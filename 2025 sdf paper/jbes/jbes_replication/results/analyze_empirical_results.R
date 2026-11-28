@@ -3,15 +3,20 @@
 # 0_best_models_summary.csv, the *_sumabs.csv files and empirical_tables.tex) by running
 # results/analyze_result.R on every cache folder of the empirical result folders, each in its
 # own R process. Run from r_project/ after run_empirical_study.R:
-#   LANG=en_US.UTF-8 Rscript results/analyze_empirical_results.R [result folder ...]
+#   LANG=en_US.UTF-8 Rscript results/analyze_empirical_results.R [--prefix=P] [result folder ...]
 # Default result folders: results/data_out_2026-emp-c, -allfunds, -navtrim20.
+# --prefix: cache folders analyzed, default q_factors_preqin_ (the q5 results); the
+# Fama-French robustness results use
+#   Rscript results/analyze_empirical_results.R --prefix=ff5_factors_preqin_ results/data_out_2026-emp-c-ff5
 # A folder without current cached rows (for example, results of a scenario not rerun after a
 # change of the prepared data) is reported and skipped, and its old summaries stay in place;
 # the exhibit scripts reject such summaries as stale. Any other error stops the run.
 args <- commandArgs(TRUE)
+prefix.arg <- grepl("^--prefix=", args)
+prefix <- if (any(prefix.arg)) sub("^--prefix=", "", args[prefix.arg][1]) else "q_factors_preqin_"
+args <- args[!prefix.arg]
 folders <- if (length(args)) args else
   c("results/data_out_2026-emp-c", "results/data_out_2026-emp-c-allfunds", "results/data_out_2026-emp-c-navtrim20")
-prefix <- "q_factors_preqin_"
 rscript <- file.path(R.home("bin"), "Rscript")
 skipped <- character(0); done <- 0L
 for (out in folders) {

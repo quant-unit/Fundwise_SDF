@@ -85,7 +85,8 @@ plot_empirical_estimates <- function(
     weighting_filter = c("EW", "FW"),
     exclude_cv = FALSE,
     region = NULL,
-    error_function = "L2_Lasso") {
+    error_function = "L2_Lasso",
+    public_filename = "q_factors") {
     source(here::here("helper/result_reporting.R"), local = TRUE) # boundary.mask()
     # -------------------------------------------------------------------------
     # Define file paths for the 4 CSV sources
@@ -95,25 +96,25 @@ plot_empirical_estimates <- function(
 
     csv_sources <- list(
         list(
-            path = file.path(data_dir, paste0("cache_q_factors_", data_source, "_EW_VYP", region_tag, ef_tag), "0_asymptotic_inference_summary.csv"),
+            path = file.path(data_dir, paste0("cache_", public_filename, "_", data_source, "_EW_VYP", region_tag, ef_tag), "0_asymptotic_inference_summary.csv"),
             label = "EW Asymptotic",
             weighting = "EW",
             method = "Asymptotic"
         ),
         list(
-            path = file.path(data_dir, paste0("cache_q_factors_", data_source, "_EW_VYP", region_tag, ef_tag), "0_cross_validation_summary.csv"),
+            path = file.path(data_dir, paste0("cache_", public_filename, "_", data_source, "_EW_VYP", region_tag, ef_tag), "0_cross_validation_summary.csv"),
             label = "EW Cross-Validation",
             weighting = "EW",
             method = "Cross-Validation"
         ),
         list(
-            path = file.path(data_dir, paste0("cache_q_factors_", data_source, "_FW_VYP", region_tag, ef_tag), "0_asymptotic_inference_summary.csv"),
+            path = file.path(data_dir, paste0("cache_", public_filename, "_", data_source, "_FW_VYP", region_tag, ef_tag), "0_asymptotic_inference_summary.csv"),
             label = "FW Asymptotic",
             weighting = "FW",
             method = "Asymptotic"
         ),
         list(
-            path = file.path(data_dir, paste0("cache_q_factors_", data_source, "_FW_VYP", region_tag, ef_tag), "0_cross_validation_summary.csv"),
+            path = file.path(data_dir, paste0("cache_", public_filename, "_", data_source, "_FW_VYP", region_tag, ef_tag), "0_cross_validation_summary.csv"),
             label = "FW Cross-Validation",
             weighting = "FW",
             method = "Cross-Validation"
@@ -920,13 +921,17 @@ plot_empirical_estimates <- function(
 # second factor) and <output_file>_data.csv (every printed cell).
 export_u_pair_tables <- function(data_dir, fund_type, output_file,
                                  factors = c("MKT", "Alpha", "EG", "IA", "ME", "ROE"),
-                                 region = "North America", data_source = "preqin") {
+                                 region = "North America", data_source = "preqin",
+                                 public_filename = "q_factors", vintage_weights = c("equal", "n.funds")) {
     source(here::here("helper/result_reporting.R"), local = TRUE)
     # Table columns, left to right: fund weighting (EW, FW) x vintage weights q_v
     # (inference: whether SE_A and markers are printed for the column)
     cols <- data.frame(weighting = c("EW", "EW", "FW", "FW"), q = c("equal", "n.funds", "equal", "n.funds"),
                        inference = c(TRUE, FALSE, TRUE, FALSE))
-    folder.of <- function(w, q) file.path(data_dir, paste0("cache_q_factors_", data_source, "_", w, "_", region, "_U_pair",
+    # vintage_weights = "equal" exports the q_v = 1 columns only (data CSV, no LaTeX table)
+    cols <- cols[cols$q %in% vintage_weights, , drop = FALSE]
+    full.table <- all(c("equal", "n.funds") %in% vintage_weights)
+    folder.of <- function(w, q) file.path(data_dir, paste0("cache_", public_filename, "_", data_source, "_", w, "_", region, "_U_pair",
         if (q == "n.funds") "_qn.funds" else ""))
     dat <- do.call(rbind, lapply(seq_len(nrow(cols)), function(j) {
         f <- file.path(folder.of(cols$weighting[j], cols$q[j]), "0_asymptotic_inference_summary.csv")
@@ -1000,9 +1005,9 @@ export_u_pair_tables <- function(data_dir, fund_type, output_file,
                 "Full-sample fits only (no cross-validation or jackknife for this criterion). ", sv.text, ".}"),
             "\\end{table}")
     }
-    writeLines(lines, con = paste0(output_file, "_tables.tex"))
+    if (full.table) writeLines(lines, con = paste0(output_file, "_tables.tex"))
     write.csv(do.call(rbind, Filter(Negate(is.null), recs)), paste0(output_file, "_data.csv"), row.names = FALSE)
-    message("U tables exported to: ", output_file, "_tables.tex")
+    message("U ", if (full.table) "tables" else "data", " exported to: ", output_file, if (full.table) "_tables.tex" else "_data.csv")
     invisible(NULL)
 }
 

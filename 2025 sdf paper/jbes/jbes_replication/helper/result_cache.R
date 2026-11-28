@@ -100,7 +100,7 @@ result.identity.hash <- function(df) {
 }
 
 public.file.path <- function(public.filename, data.prepared.folder) {
-  folder <- if (public.filename %in% c("q_factors", "ff3_factors")) "data_prepared_2026" else data.prepared.folder
+  folder <- if (public.filename %in% c("q_factors", "ff3_factors", "ff5_factors")) "data_prepared_2026" else data.prepared.folder
   file.path("empirical", folder, paste0(public.filename, ".csv"))
 }
 

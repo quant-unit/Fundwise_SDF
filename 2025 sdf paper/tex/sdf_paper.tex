@@ -595,6 +595,7 @@ To construct \emph{constant-composition} vintage portfolios free of early-report
 Cash flows are aligned on a monthly calendar from each vintage's first observed cash flow $t_v^0$, with final reported NAV booked as a terminal distribution for non-liquidated funds.
 
 Online Supplement Appendix~\ref{sec:appendix_data_engineering} verifies robustness across three data safeguards: within-vintage median size imputation for the few missing fund sizes (Table~\ref{tab:fw_imputation_sensitivity}), 0\%--100\% terminal-NAV haircuts (Figure~\ref{fig:nav_disc_BOVC_MKT}, Table~\ref{tab:terminal_nav_shares}), and alternative sample screens including all funds and a 20\%-NAV early-stopper filter (Tables~\ref{tab:robustness_samples}--\ref{tab:appendix_e_cv_folds}).
+Replacing the $q^5$ factors with the Fama--French five factors and momentum \citep{fama2015five,fama2018choosing} lowers the inception market betas by at most $0.004$ and changes no Wald test decision in Table~\ref{tab:u_l2_beta} (Online Supplement Appendix~\ref{sec:appendix_ff}).
 We study single-factor \{MKT\} ($\alpha = 0$) and two-factor \{MKT + $\alpha$, ME, IA, ROE, EG\} models, leading with equal-vintage $U_{v,0}$ ($q_v=1$) paired with calibrated horizon sensitivities, L2 VYP, $N_{\mathrm{eff}}$, and fixed-$b$ AR sets.
 
 \subsection{Single-factor market exposure ($\alpha$ fixed at zero) and AR diagnostics}
@@ -669,12 +670,12 @@ Taken together, our results point to a simple organizing principle for pooled ca
 \section*{Supplementary Materials}
 \addcontentsline{toc}{section}{Supplementary Materials}
 
-\noindent The Online Supplementary Material contains Appendices~A--F (notation; benchmark-deflator vs.\ public-SDF analysis; proofs of Lemma~\ref{lem:deal_level_timing}, Proposition~\ref{theo:inception_value}, Theorem~\ref{thm:finite_pool}, Lemmas~\ref{lem:coercivity}--\ref{lem:multiple_roots}, and Proposition~\ref{prop:optimal_H} with lookup/verification tables; primitive Assumptions~A1--A5, Lemma~\ref{lem:mixing_moment_inheritance}, proofs of Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar}, specification tests, $V=400\text{--}1{,}600$ ablation, and full MC exhibits; \citet{DLP12} reconciliation; and Preqin diagnostics and extended empirical exhibits) plus a self-contained R Replication Code Archive.
+\noindent The Online Supplementary Material contains Appendices~A--G (notation; benchmark-deflator vs.\ public-SDF analysis; proofs of Lemma~\ref{lem:deal_level_timing}, Proposition~\ref{theo:inception_value}, Theorem~\ref{thm:finite_pool}, Lemmas~\ref{lem:coercivity}--\ref{lem:multiple_roots}, and Proposition~\ref{prop:optimal_H} with lookup/verification tables; primitive Assumptions~A1--A5, Lemma~\ref{lem:mixing_moment_inheritance}, proofs of Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar}, specification tests, $V=400\text{--}1{,}600$ ablation, and full MC exhibits; \citet{DLP12} reconciliation; Preqin diagnostics and extended empirical exhibits; and estimates with Fama--French factors) plus a self-contained R Replication Code Archive.
 
 \section*{Data Availability Statement}
 \addcontentsline{toc}{section}{Data Availability Statement}
 
-\noindent U.S.\ $q^5$ factor data are public at \url{http://global-q.org/factors.html}. Fund-level PE cash flows are proprietary data licensed from Preqin (April~14, 2022 export; North American USD Buyout and VC, $V \le 2010$) and cannot be redistributed publicly; the replication archive documents exact extraction filters and provides synthetic Preqin-calibrated panels plus all public simulation scripts for end-to-end verification without a Preqin license.
+\noindent U.S.\ $q^5$ factor data are public at \url{http://global-q.org/factors.html}, and the Fama--French factors at the Kenneth R.\ French Data Library (\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}). Fund-level PE cash flows are proprietary data licensed from Preqin (April~14, 2022 export; North American USD Buyout and VC, $V \le 2010$) and cannot be redistributed publicly; the replication archive documents exact extraction filters and provides synthetic Preqin-calibrated panels plus all public simulation scripts for end-to-end verification without a Preqin license.
 
 \section*{Disclosure Statement}
 \addcontentsline{toc}{section}{Disclosure Statement}

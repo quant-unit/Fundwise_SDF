@@ -70,8 +70,12 @@ q$Date <- as.Date(q$Date)
 m <- merge(out, q, by = "Date", suffixes = c(".ff", ".q"))
 # window of the empirical section: the months spanned by the cash flows of the
 # North American Buyout and VC vintage pools (1982-12 to 2021-12)
-cf <- read.csv("empirical/data_prepared_2026_c/preqin_cashflows_EW_VYP_North America_NAV.csv")
-cf.dates <- range(as.Date(cf$Date[cf$type %in% c("BO", "VC")]))
+# (licensed data; without it the window recorded on 2026-11-28 is used)
+cf.file <- "empirical/data_prepared_2026_c/preqin_cashflows_EW_VYP_North America_NAV.csv"
+cf.dates <- if (file.exists(cf.file)) {
+  cf <- read.csv(cf.file)
+  range(as.Date(cf$Date[cf$type %in% c("BO", "VC")]))
+} else as.Date(c("1982-12-31", "2021-12-31"))
 win <- m$Date >= cf.dates[1] & m$Date <= cf.dates[2]
 cat("empirical window:", format(cf.dates), "\n")
 cat("overlap with q5:", nrow(m), "months; empirical window", sum(win), "months\n")

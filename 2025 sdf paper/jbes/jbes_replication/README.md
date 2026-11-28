@@ -19,6 +19,7 @@ Runtimes below were measured on the machine that produced the paper (macOS, 12 c
 
 1. **Public, included.**
    - `empirical/data_prepared_2026/q_factors.csv`: monthly U.S. $q^5$ factors (`RF`, `MKT`, `ME`, `IA`, `ROE`, `EG`) from `http://global-q.org/factors.html` (Hou, Xue, and Zhang 2015; Hou, Mo, Xue, and Zhang 2021).
+   - `empirical/data_prepared_2026/ff5_factors.csv`: monthly Fama–French five factors (2×3) plus momentum (`RF`, `MKT`, `SMB`, `HML`, `RMW`, `CMA`, `MOM`) for the factor-model robustness appendix (Supplement Appendix G). Built by `empirical/prep_ff5.R` from `F-F_Research_Data_5_Factors_2x3_CSV.zip` and `F-F_Momentum_Factor_CSV.zip` of the Kenneth R. French Data Library (`https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html`; files built from the 202609 CRSP database, downloaded November 28, 2026). To rebuild it, unzip both files into `empirical/data_in/ff_2026-11-28/`; the script checks the MD5 of the two CSVs, so a later release of the library stops it.
    - `empirical/data_prepared_2026_c/preqin_sample_funnel_North America.csv`: **aggregate** fund counts per strategy and vintage year only (no fund names, identifiers, sizes, or cash flows). The Monte Carlo designs use it to reproduce the vintage calendars.
 2. **Proprietary, excluded.** Preqin fund-level cash flows (April 14, 2022 export; North American USD Buyout and Venture Capital funds, vintages through 2010) cannot be redistributed under the Preqin license. Licensed users place the raw export in `empirical/data_in/` and follow Section 4.3.
 3. **Precomputed simulation outputs, included** (simulated data only, no fund-level data): `results/mc_step4/summary.csv`, `inference_checks.csv`, `v400_studentization_diagnostic.csv`, `v400_error_moments.csv`, `appendix_d_summary.csv`, `horizon_invariance_mc.csv`; `simulation/data_out_mc/summary.rds`, `d0/d0.rds`, `se_study/se_study.rds`; `simulation/optimal_H_theory/data/` (Figure 1 data).
@@ -60,12 +61,13 @@ The 19 rows of Table E.1 are the scenarios listed in `AD.BASE` at the top of `si
 Run in this order:
 
 1. `empirical/prep_preqin.R` (raw export in `empirical/data_in/`): writes the main sample `empirical/data_prepared_2026_c/` and the robustness samples `_allfunds`, `_fwmean`, `_fwdrop`. Then run `empirical/prep_nav_threshold.R` (default threshold 0.20), which writes `empirical/data_prepared_2026_c_navtrim20/`.
-2. `run_empirical_study.R`: in R, `source("run_empirical_study.R"); run_empirical_study()` runs all 48 active scenarios of `config/empirical_scenarios.yaml`. From the shell, `Rscript run_empirical_study.R <scenario_id> ...` runs selected ones. Writes result caches to `results/data_out_2026-emp-c[-allfunds|-navtrim20]/`. **About 5 h wall-clock** on 12 cores.
-3. `results/analyze_empirical_results.R` (~1 min): runs `results/analyze_result.R` on every cache folder and writes the inference and cross-validation summaries that steps 4–7 read. A folder without current results is reported and skipped.
+2. `run_empirical_study.R`: in R, `source("run_empirical_study.R"); run_empirical_study()` runs all 52 active scenarios of `config/empirical_scenarios.yaml`. From the shell, `Rscript run_empirical_study.R <scenario_id> ...` runs selected ones. Writes result caches to `results/data_out_2026-emp-c[-allfunds|-navtrim20|-ff5]/`. **About 5 h wall-clock** on 12 cores.
+3. `results/analyze_empirical_results.R` (~1 min): runs `results/analyze_result.R` on every cache folder and writes the inference and cross-validation summaries that steps 4–8 read. A folder without current results is reported and skipped. For the Fama–French results, run it a second time as `Rscript results/analyze_empirical_results.R --prefix=ff5_factors_preqin_ results/data_out_2026-emp-c-ff5`.
 4. `results/export_g1_g2_tables.R`: writes the L2 and $U_{v,H}$ data files and tables in `results/figures_bovc_us_g1/` (uses `results/plot_empirical_estimates.R`). It skips the $L_1$ tables, which are not exhibits of the paper, if the `*_l1` scenarios have no current results.
 5. `results/empirical_iv.R` (IV roots, AR sets, Supplement Table F.2), `results/vc_alpha_diagnostic.R`, and `results/calendar_vs_index_shac.R` (~1 min; Supplement Remark D.4). `results/horizon_invariance_test.R` (~30 s): the horizon-invariance test (main text, Section 3, paragraph "Horizon-invariance test") and the two-moment test on the Buyout and VC panels. Then `results/horizon_invariance_tables.R`, which also needs `results/mc_step4/horizon_invariance_mc.csv` (Section 4.1, step 6), writes Supplement Table D.1 (Remarks D.2–D.3).
 6. `results/main_exhibits_u.R`: main Tables 4–5 and Figure 3, plus Supplement Tables F.1, F.3 and F.4.
 7. `results/step5_diagnostics.R`, `results/fw_imputation_sensitivity.R`, `results/robustness_samples.R`, `results/appendix_e_cv_folds.R`, and `results/table_published_estimates.R` (run after step 6): Supplement Tables F.5–F.12. The Appendix F figures come from steps 4 and 7.
+8. `results/ff5_exhibits.R` (after steps 3 and 4): Supplement Appendix G, the empirical estimates with Fama–French factors (scenarios `ff5_*` and `u_ff5_*`) next to the $q^5$ estimates. Writes `results/figures_bovc_us_ff5/`.
 
 Without a license, `run_synthetic_verification.R` exercises the same estimation and inference code on a synthetic panel (Section 3).
 
@@ -82,7 +84,7 @@ jbes_replication/
 ├── estim_model_optimized.R             # estimation engine of the empirical and E.1 pipelines
 ├── config/                             # mc_designs.yaml (72 MC designs), empirical_scenarios.yaml, simulation_scenarios.yaml
 ├── helper/                             # estimators, admissible domain, Bartlett sandwich, fixed-b tables, caching
-├── empirical/                          # public q5 factors, aggregate funnel counts, Preqin preparation scripts
+├── empirical/                          # public q5 and Fama–French factors, aggregate funnel counts, preparation scripts
 ├── simulation/                         # Monte Carlo generator, driver, analysis, exhibits; optimal_H_theory/ (Figure 1)
 │   └── data_out_mc/                    # included summary.rds, d0/d0.rds, se_study/se_study.rds
 ├── results/                            # empirical exhibit scripts; mc_step4/ precomputed simulation CSVs

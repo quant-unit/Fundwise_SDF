@@ -674,6 +674,62 @@ scenarios:
     active: true
     
 # ============================================================================
+# FAMA-FRENCH FIVE FACTORS + MOMENTUM (robustness appendix, 2026-11-28)
+# ============================================================================
+# The main-sample estimators of the empirical section (L2 on vintage
+# portfolios, U_{v,H} with q_v = 1; EW and FW; North America, V <= 2010) with
+# Fama-French factors in place of q5 (empirical/prep_ff5.R ->
+# empirical/data_prepared_2026/ff5_factors.csv). factors_to_use "" runs the
+# same model set as the q5 scenarios: MKT alone, MKT + SMB, HML, RMW, CMA or
+# MOM, and MKT + Alpha. Own output folder, so the q5 folder stays untouched.
+
+  ff5_ew_no_cv_north_america:
+    description: "FF5+MOM factors, equal-weighted VYP, no CV, North America"
+    public_filename: "ff5_factors"
+    weighting: "EW"
+    region: "North America"
+    do_cross_validation: false
+    factors_to_use: ""
+    data_out_folder: "results/data_out_2026-emp-c-ff5"
+    active: true
+
+  ff5_fw_no_cv_north_america:
+    description: "FF5+MOM factors, fund-weighted VYP, no CV, North America"
+    public_filename: "ff5_factors"
+    weighting: "FW"
+    region: "North America"
+    do_cross_validation: false
+    factors_to_use: ""
+    data_out_folder: "results/data_out_2026-emp-c-ff5"
+    active: true
+
+  u_ff5_ew_no_cv_north_america:
+    description: "FF5+MOM factors, U_{v,H}, equal fund weights, equal vintage weights, North America"
+    public_filename: "ff5_factors"
+    weighting: "EW"
+    region: "North America"
+    use_vintage_year_pfs: false
+    error_function: "U_pair"
+    vintage_weights: "equal"
+    do_cross_validation: false
+    factors_to_use: ""
+    data_out_folder: "results/data_out_2026-emp-c-ff5"
+    active: true
+
+  u_ff5_fw_no_cv_north_america:
+    description: "FF5+MOM factors, U_{v,H}, fund-size weights, equal vintage weights, North America"
+    public_filename: "ff5_factors"
+    weighting: "FW"
+    region: "North America"
+    use_vintage_year_pfs: false
+    error_function: "U_pair"
+    vintage_weights: "equal"
+    do_cross_validation: false
+    factors_to_use: ""
+    data_out_folder: "results/data_out_2026-emp-c-ff5"
+    active: true
+
+# ============================================================================
 # ALTERNATIVE DATA SOURCES
 # ============================================================================
 

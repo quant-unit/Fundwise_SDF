@@ -17,6 +17,7 @@ This Online Supplementary Material collects all mathematical proofs, the incompl
   \item Appendix~\ref{sec:proofs_asymptotics_H} states primitive DGP Assumptions~A1--A5, proves Lemma~\ref{lem:mixing_moment_inheritance} (1D mixing inheritance, explicit moment/Lipschitz envelopes, and ULLNs), proves Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar} (1D fixed-$b$ Bartlett and AR asymptotics), documents the calendar-lag vs.\ index-lag sensitivity (Remark~\ref{rem:calendar_vs_index_shac}), resolves the large-$V$ studentization distortion (Table~\ref{tab:mc_v400_studentization}), and collects the remaining Step~4 Monte Carlo exhibits (including design-margin Figure~\ref{fig:mc_margins}).
   \item Appendix~\ref{sec:dlp_results_comparison} compares our repaired estimator against \citet{DLP12} in simulation (Table~1 replication under pipeline r5 and $n_v \times V$ infill grid).
   \item Appendix~\ref{sec:appendix_empirical_extra} documents Preqin sample filtering, within-vintage median fund-size imputation, terminal NAV haircuts (Figure~\ref{fig:nav_disc_BOVC_MKT}), and $hv$-block cross-validation, and collects all-horizon single-factor and $(\alpha,\beta)$ tables, the full four-horizon IV/AR table (Table~\ref{tab:iv_comparison}), VC cohort diagnostics (without 1993--1997), fund-size imputation sensitivity, sample robustness, Fix-$A$ vs.\ Scale-Jacobian decomposition, joint $(\alpha,\beta)$ geometry, four-year vintage-block bootstrap intervals, terminal NAV shares, $hv$-block cross-validation fold diagnostics, two-factor $q^5$ profiles, and a published-estimates comparison table.
+  \item Appendix~\ref{sec:appendix_ff} repeats the empirical estimates with the Fama--French five factors and momentum in place of the $q^5$ factors (single-factor, $(\alpha,\beta)$, and two-factor models).
 \end{itemize}
 
 % ==============================================================================
@@ -964,3 +965,55 @@ The exhibits below collect the complete 12-horizon single-factor table (Table~\r
 \label{fig:empirical_VC_q_factors}
 \end{figure}
 \input{../../r_project/results/figures_bovc_us_g1/step5/table_published_estimates.tex}
+
+\clearpage
+% ==============================================================================
+\section{Robustness to the Factor Model: Fama--French Factors}
+\label{sec:appendix_ff}
+% ==============================================================================
+
+The empirical application uses the U.S.\ $q^5$ factors. This appendix repeats its estimates with the Fama--French factors: the market excess return, SMB, HML, RMW, and CMA of the five-factor model \citep{fama2015five} and the momentum factor of the six-factor model \citep{fama2018choosing}, taken from the Kenneth R.\ French Data Library (2$\times$3 sorts; files built from the 202609 CRSP database).
+Only the factor file changes: sample, vintage pools, estimators ($U_{v,H}$ with $q_v=1$ and L2 on vintage portfolios, EW and FW), horizons, admissible domain, and fixed-$b$ inference are those of Section~\ref{sec:empirical_results_bovc}, and the model set mirrors the $q^5$ one (MKT alone, MKT with $\alpha$, and MKT with each of SMB, HML, RMW, CMA, or MOM).
+
+\paragraph{The two factor sets.}
+Table~\ref{tab:ff_factor_corr} compares the factors over the 469 months spanned by the Buyout and VC cash flows.
+The two market factors are practically the same series (correlation 1.00; monthly SD of the difference 0.023\%), and the two one-month T-bill series have correlation 0.997.
+The non-market factors overlap only in part: SMB tracks ME (0.97) and CMA tracks IA (0.92), whereas HML and RMW are looser counterparts of IA and ROE (0.67 and 0.68), and momentum has no close $q^5$ counterpart (0.48 with ROE, 0.33 with EG).
+The single-factor and $(\alpha,\beta)$ estimates therefore test sensitivity to the market and risk-free series, and the two-factor estimates test sensitivity to the choice of second factor.
+
+\input{../../r_project/results/figures_bovc_us_ff5/table_FF_factor_correlations.tex}
+
+\paragraph{Single-factor market exposure.}
+Table~\ref{tab:ff_beta} and Figure~\ref{fig:ff_beta_profiles} place the Fama--French estimates beside the $q^5$ estimates of Tables~\ref{tab:u_l2_beta} and~\ref{tab:u_l2_beta_all}.
+The headline inception estimates move in the third decimal: $U_{v,0}$ gives $\hat\beta_{\mathrm{MKT}} = 1.144$ (SE $0.118$) EW and $1.194$ ($0.142$) FW in Buyout ($q^5$: $1.147$ and $1.197$), and $1.490$ ($0.325$) EW and $1.739$ ($0.342$) FW in VC ($q^5$: $1.493$ and $1.742$); the VC sensitivity estimates at $H=12.5$~yr are $1.378$/$1.579$ ($q^5$: $1.382$/$1.583$).
+Across all 12 horizons, both asset classes, and both weightings, the Fama--French and $q^5$ estimates differ by at most $0.011$ for L2 and $0.010$ for $U_{v,H}$, except VC EW $U_{v,30}$ ($0.735$ vs.\ $0.760$, SE $2.100$).
+The Fama--French estimates are slightly lower in 46 of 48 $U_{v,H}$ cells and 47 of 48 L2 cells, consistent with (but not traced to) the slightly higher Fama--French risk-free rate (0.283\% vs.\ 0.280\% per month).
+None of the inference in Table~\ref{tab:ff_beta} changes: all 24 significance markers for $\beta=0$ and all 24 decisions at 5\% on $\beta=1$ coincide with those under $q^5$.
+
+\input{../../r_project/results/figures_bovc_us_ff5/table_FF_beta.tex}
+
+\input{../../r_project/results/figures_bovc_us_ff5/figure_FF_beta_profiles.tex}
+
+\paragraph{The $(\alpha,\beta)$ model.}
+Table~\ref{tab:ff_alpha_beta} repeats Table~\ref{tab:u_l2_alpha_beta}.
+At interior estimates, $\hat\beta$ moves by at most $0.012$ and $\hat\alpha$ by at most $0.007$ percentage points per month, and the same five fits lie on a bound of the admissible domain: both criteria and weightings in VC at $H=0$ (the $+2\%$ monthly $\alpha$ ceiling) and EW $U_{v,30}$ in Buyout ($\hat\beta=-1$).
+The Buyout identification ridge is unchanged: freeing $\alpha$ moves inception $U_{v,0}$ to $\hat\beta = 0.365$/$0.441$ with $\hat\alpha = 0.601\%$/$0.565\%$ per month (EW/FW; $q^5$: $0.362$/$0.439$ and $0.605\%$/$0.568\%$).
+
+\input{../../r_project/results/figures_bovc_us_ff5/table_FF_alpha_beta.tex}
+
+\paragraph{Two-factor models.}
+Table~\ref{tab:ff_two_factor} reports the market and second-factor loadings at $H=0$ and $H=15$~yr, and Figures~\ref{fig:ff_two_factor_BO}--\ref{fig:ff_two_factor_VC} show the L2 profiles across all horizons.
+The pattern of the $q^5$ two-factor models (Section~\ref{sec:empirical_alpha_bovc}) recurs.
+In Buyout, interior $U_{v,0}$ market loadings lie in $[0.866, 1.230]$ ($q^5$: $[0.931, 1.099]$), the FW MKT+SMB fit hits the gross-return floor at $H=0$ as the FW MKT+ME fit does under $q^5$, and every interior second loading is positive at inception and smaller at 15 years.
+In VC, the HML, RMW, CMA, and MOM loadings are positive at inception ($0.271$ to $2.871$) and lie between $-0.791$ and $0.242$ at 15 years, while the SMB loading is negative at both horizons; all VC second loadings of L2 are negative at 15 years.
+The second loadings carry large standard errors, so we read them, as under $q^5$, as evidence of horizon instability rather than as estimated factor exposures.
+
+\input{../../r_project/results/figures_bovc_us_ff5/table_FF_two_factor.tex}
+
+\input{../../r_project/results/figures_bovc_us_ff5/figure_FF_two_factor_BO.tex}
+
+\input{../../r_project/results/figures_bovc_us_ff5/figure_FF_two_factor_VC.tex}
+
+\paragraph{Scope.}
+The appendix covers the point estimates and Wald inference of Tables~\ref{tab:u_l2_beta}--\ref{tab:u_l2_alpha_beta} and the two-factor models; the AR sets, IV root diagnostics, $N_{\mathrm{eff}}$, bootstrap intervals, horizon-invariance tests, and alternative samples are not recomputed with Fama--French factors.
+Given how closely the market and risk-free series agree, we expect those diagnostics to move as little as the single-factor estimates, but we have not checked this.
