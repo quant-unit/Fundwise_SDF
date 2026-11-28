@@ -397,7 +397,7 @@ write.tex("figure_E1_beta_profiles.tex", c("\\begin{figure}[htbp]", "\\centering
     sprintf("Shaded band: pointwise 95\\%% fixed-$b$ Bartlett CI around raw $U_{v,H}$ ($\\pm%.3f$ SE Buyout; $\\pm%.3f$ SE VC). ",
       crit.BO, crit.VC),
     "Scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$, navy triangles) removes the cross-vintage $A_{v,H}^2$ reweighting artifact---eliminating the 5-year Venture Capital hump and the 30-year Buyout upward drift while isolating the monotone shared-shock duration-matching profile toward the $c_v$-robust linear Path-IV benchmark (dotted orange line). ",
-    "Values: Table~\\ref{tab:u_l2_beta} and Online Supplement Tables~\\ref{tab:u_l2_beta_all} and~\\ref{tab:horizon_decomp}.}"),
+    "Values: Table~\\ref{tab:u_l2_beta} and Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:horizon_decomp}, and~\\ref{tab:iv_comparison}.}"),
   "\\end{figure}"))
 
 cr <- do.call(rbind, lapply(cells, function(x) { for (k in c("type", "weighting", "estimator", "sample", "H")) if (!k %in% names(x)) x[[k]] <- NA; x[, c("exhibit", "type", "weighting", "estimator", "sample", "H", "column", "value", "printed", "source")] }))

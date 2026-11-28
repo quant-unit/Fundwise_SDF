@@ -588,7 +588,7 @@ write.table.tex("figure_S1_decomposition.tex", c("\\begin{figure}[htbp]", "\\cen
   "\\includegraphics[width=\\textwidth]{figure_S1_decomposition.pdf}",
   "\\caption{Monte Carlo: target shift and finite-sample bias of L2}", "\\label{fig:mc_decomposition}",
   "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ bias (true value 1) by horizon for L2 vintage portfolios---split into target shift (averaged-criterion minimizer over replications 1--200 minus 1; T3--T4) and finite-sample bias---versus $U_{v,H}$ ($q_v=1$; target 1, T7). ",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ bias (true value 1) by horizon for L2 vintage portfolios---split into target shift (averaged-criterion minimizer over replications 1--200 minus 1; Theorem~\\ref{thm:finite_pool}(c)) and finite-sample bias---versus $U_{v,H}$ ($q_v=1$; target 1, Theorem~\\ref{thm:u_pair}(a)). ",
     sprintf("Bars show $\\pm 2$ MCSE of the mean; split-half target precision is $\\le %s$ (Buyout) and $\\le %s$ (VC, $H\\le 20$~yr; %s at 30~yr), not estimated for M3. ",
       f3(max(tp.bo$MKT)), f3(max(tp.vc$MKT[tp.vc$max.month <= 240])), f3(tp.vc$MKT[tp.vc$max.month == 360])),
     "Cores as in Table~\\ref{tab:mc_core}; M3 uses $1.5\\times\\sigma$ (250 replications).}"),
@@ -598,7 +598,7 @@ write.table.tex("figure_S2_margins.tex", c("\\begin{figure}[htbp]", "\\centering
   "\\caption{Monte Carlo: one margin at a time}", "\\label{fig:mc_margins}",
   "\\par\\vspace{2pt}",
   paste0("{\\scriptsize\\textit{Notes:} Bias and RMSE of the single-factor $\\hat\\beta_{MKT}$ at 0, 15 and 30 years, L2 on vintage portfolios and $U_{v,H}$ with $q_v=1$. Each design changes one feature of the Buyout core (Table~\\ref{tab:mc_core}): ",
-    "M1 fund counts scaled by 0.25 (at least 2 per vintage) or 4; M2 the early or late half of the vintage calendar; M3 $1.5\\times$ the calibrated $\\sigma$; M4 a shared vintage shock of the size that matches the empirical Buyout $U_{v,H}$ level, or twice that (then the $U_{v,H}$ target moves away from the true value, T7); M5 investment and holding periods of 2/2 or 3/10 years; M7 true $\\beta_{MKT}=2$. ",
+    "M1 fund counts scaled by 0.25 (at least 2 per vintage) or 4; M2 the early or late half of the vintage calendar; M3 $1.5\\times$ the calibrated $\\sigma$; M4 a shared vintage shock of the size that matches the empirical Buyout $U_{v,H}$ level, or twice that (then the $U_{v,H}$ target moves away from the true value, Theorem~\\ref{thm:u_pair}(b)); M5 investment and holding periods of 2/2 or 3/10 years; M7 true $\\beta_{MKT}=2$. ",
     "Bars: $\\pm2$ Monte Carlo SE of the bias. 250 replications (M5 2/2: 1{,}000).}"),
   "\\end{figure}"))
 
@@ -609,7 +609,7 @@ write.table.tex("figure_S3_growing_V.tex", c("\\begin{figure}[htbp]", "\\centeri
   paste0("{\\scriptsize\\textit{Notes:} Single-factor $\\hat\\beta_{MKT}$ (true value 1) at $H=0$ for $V=25$, 100 and 400 consecutive vintages ending 2005 with 5 or 20 funds each, deal model of the cores. ",
     "Each replication draws its own factor path: whole months of 1967--2021 resampled i.i.d.\\ on a calendar from the first vintage to 2021 (100 or 400 vintages do not fit the history). ",
     "L2 on vintage portfolios with its target shift (the minimizer of the criterion averaged over replications 1--200, minus the true value); $U_{v,H}$ with $q_v=1$; IV as in Table~\\ref{tab:mc_size_additions}. ",
-    "The L2 bias does not fall with $V$; it equals the target shift and shrinks with the funds per vintage (the noise tilt, T3/T4), and with a fixed bias and a shrinking SE its rejection rate rises with $V$. ",
+    "The L2 bias does not fall with $V$; it equals the target shift and shrinks with the funds per vintage (the noise tilt of Theorem~\\ref{thm:finite_pool}(c)), and with a fixed bias and a shrinking SE its rejection rate rises with $V$. ",
     "Bars: $\\pm2$ Monte Carlo SE. 500 replications per design.}"),
   "\\end{figure}"))
 
