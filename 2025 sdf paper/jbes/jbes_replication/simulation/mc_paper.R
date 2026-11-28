@@ -79,7 +79,7 @@ mcse.range <- function(x) sprintf("%s--%s", f3(min(x)), f3(max(x)))
 # ---- Table S1: core designs ------------------------------------------------
 H6 <- c(0, 5, 10, 15, 20, 30)
 s1 <- c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-  "\\caption{Monte Carlo, core designs: single-factor $\\hat\\beta_{MKT}$ (true value 1)}", "\\label{tab:mc_core}",
+  "\\caption{Monte Carlo, core designs: single-factor $\\hat\\beta_{\\mathrm{MKT}}$ (true value 1)}", "\\label{tab:mc_core}",
   "\\begin{tabular}{l rrrr rrrr}", "\\toprule",
   " & \\multicolumn{4}{c}{Buyout shape} & \\multicolumn{4}{c}{VC shape} \\\\",
   "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
@@ -98,17 +98,11 @@ for (k in seq_along(EST.LABEL)) {
 }
 core.mkt <- s[s$design %in% c("core_BO", "core_VC") & s$model == "MKT", ]
 core.obs.mcse <- 100 * sqrt(core.mkt$size * (1 - core.mkt$size) / core.mkt$tested)
-l2.bo.0 <- srow("core_BO", "L2.vyp", "MKT", "MKT", 0); l2.vc.0 <- srow("core_VC", "L2.vyp", "MKT", "MKT", 0)
 s1 <- c(s1, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} 1{,}000 replications per design on common draws (the same deals feed every estimator and horizon). ",
-    "Data-shaped designs: the actual Buyout (25 vintages, 383 funds) and VC (27 vintages, 432 funds) vintage calendars and fund counts up to 2010, the historical factor path, exact pricing at $\\beta_{MKT}=1$ with mean-one lognormal deal shocks (monthly $\\sigma$ 0.130 Buyout, 0.154 VC), 15 deals per fund, quarterly cash flows. ",
-    "Estimates minimize the criterion over the admissible domain (as in the empirical tables). Bias and RMSE against the true value; SD across replications. ",
-    "Rej.: rejection of the structural value $\\beta_{MKT}=1$ at 5\\% with the empirical tables' inference (Bartlett sandwich, $S=\\lceil1.3\\sqrt V\\rceil$, fixed-$b$ critical values), among interior tested draws (all 1{,}000 draws interior for L2 VYP and $U_{v,H}$ at $H\\le20$ yr; 999--1{,}000 at 30 yr). ",
-    sprintf("We reserve ``size'' for a valid null: at $H=0$, L2 VYP rejects $\\beta_{MKT}=1$ in %s\\%% (Buyout) and %s\\%% (VC) of draws, but rejects its own criterion target $\\theta_0^\\dagger$ in %s\\%% and %s\\%% because positive target shift and negative finite-sample bias partially offset at $\\beta_{MKT}=1$. ",
-      pct(l2.bo.0$size), pct(l2.vc.0$size), pct(l2.bo.0$size.target), pct(l2.vc.0$size.target)),
-    "Outer vintage weights for $U_{v,H}$: $q_v=1$ weights each eligible ($n_v\\ge 2$) vintage year equally (main specification), whereas $q_v=n_v$ weights each vintage proportionally to its fund count $n_v$. ",
-    "For $U_{v,H}$ with $q_v=n_v$ the rejection rate is in brackets: it shows why the empirical tables report no inference for that weighting. ",
-    sprintf("Monte Carlo SE of the bias %s; of rejection rates 0.7 points at a 5\\%% rate with 1{,}000 tested draws (observed-rate MCSE across printed cells: %.2f--%.2f points).}",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} 1{,}000 common-draw replications per core design (Section~\\ref{sec:mc_design}), minimized over $\\Theta$ \\eqref{eq:admissible_domain}. ",
+    "Rej.\\,\\%: 5\\% fixed-$b$ Bartlett rejection of $\\beta_{\\mathrm{MKT}}=1$ \\eqref{eq:shac_H} among interior draws ($\\ge 999/1{,}000$ for L2 VYP and $U_{v,H}$). ",
+    "For $U_{v,H}$ ($n_v\\ge 2$), $q_v=1$ weights eligible vintages equally (main) and $q_v=n_v$ weights by fund count; brackets flag $q_v=n_v$ over-rejection. ",
+    sprintf("MCSE: %s (bias), %.2f--%.2f pp (rejection).}",
       mcse.range(core.mkt$mcse.bias), min(core.obs.mcse, na.rm = TRUE), max(core.obs.mcse, na.rm = TRUE))),
   "\\end{table}")
 write.table.tex("table_S1_core.tex", s1)
@@ -268,13 +262,13 @@ write.table.tex("table_AS2_se_study.tex", a2)
 # ---- Table A-S3 (main text Table 3): (alpha, beta) model -----------------------------
 H4 <- c(0, 5, 15, 30)
 a3 <- c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-  "\\caption{Monte Carlo, $(\\alpha,\\beta)$ model: true $\\alpha=0$, $\\beta_{MKT}=1$}", "\\label{tab:mc_alpha_beta}",
+  "\\caption{Monte Carlo, $(\\alpha,\\beta)$ model: true $\\alpha=0$, $\\beta_{\\mathrm{MKT}}=1$}", "\\label{tab:mc_alpha_beta}",
   "\\setlength{\\tabcolsep}{4pt}",
   "\\begin{tabular}{ll rrrrr rrrrr}", "\\toprule",
   "\\multicolumn{12}{l}{\\textit{Panel A: core designs ($c_v=0$, 1{,}000 replications)}} \\\\", "\\addlinespace[2pt]",
   " & & \\multicolumn{5}{c}{Buyout shape} & \\multicolumn{5}{c}{VC shape} \\\\",
   "\\cmidrule(lr){3-7} \\cmidrule(lr){8-12}",
-  " & & \\multicolumn{2}{c}{$\\hat\\beta_{MKT}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & & \\multicolumn{2}{c}{$\\hat\\beta_{MKT}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & \\\\",
+  " & & \\multicolumn{2}{c}{$\\hat\\beta_{\\mathrm{MKT}}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & & \\multicolumn{2}{c}{$\\hat\\beta_{\\mathrm{MKT}}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & \\\\",
   "\\cmidrule(lr){3-4} \\cmidrule(lr){5-6} \\cmidrule(lr){8-9} \\cmidrule(lr){10-11}",
   "Estimator & $H$ & Bias & SD & Bias & SD & Bound\\,\\% & Bias & SD & Bias & SD & Bound\\,\\% \\\\", "\\midrule")
 f3p <- function(x) f3(100 * x)
@@ -289,7 +283,7 @@ a3 <- c(a3, "\\midrule",
   "\\multicolumn{12}{l}{\\textit{Panel B: shared vintage shocks ($c_v>0$, 250 replications)}} \\\\", "\\addlinespace[2pt]",
   " & & \\multicolumn{5}{c}{Buyout shape ($\\sigma_W=0.306$, M4 $2c$)} & \\multicolumn{5}{c}{VC shape ($\\sigma_W=0.50$, VC-scale)} \\\\",
   "\\cmidrule(lr){3-7} \\cmidrule(lr){8-12}",
-  " & & \\multicolumn{2}{c}{$\\hat\\beta_{MKT}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & & \\multicolumn{2}{c}{$\\hat\\beta_{MKT}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & \\\\",
+  " & & \\multicolumn{2}{c}{$\\hat\\beta_{\\mathrm{MKT}}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & & \\multicolumn{2}{c}{$\\hat\\beta_{\\mathrm{MKT}}$} & \\multicolumn{2}{c}{$\\hat\\alpha$, \\%/month} & \\\\",
   "\\cmidrule(lr){3-4} \\cmidrule(lr){5-6} \\cmidrule(lr){8-9} \\cmidrule(lr){10-11}",
   "Estimator & $H$ & Bias & SD & Bias & SD & Bound\\,\\% & Bias & SD & Bias & SD & Bound\\,\\% \\\\", "\\midrule")
 for (e in c("L2.vyp", "U.eq", "U.n")) for (h in H4) {
@@ -302,22 +296,12 @@ for (e in c("L2.vyp", "U.eq", "U.n")) for (h in H4) {
 bo.a0 <- srow("core_BO", "U.eq", "Alpha", "Alpha", 0); vc.a0 <- srow("core_VC", "U.eq", "Alpha", "Alpha", 0)
 bo.a30 <- srow("core_BO", "U.eq", "Alpha", "Alpha", 30); vc.a30 <- srow("core_VC", "U.eq", "Alpha", "Alpha", 30)
 bo.b30 <- srow("core_BO", "U.eq", "Alpha", "MKT", 30); vc.b30 <- srow("core_VC", "U.eq", "Alpha", "MKT", 30)
-m4.u0 <- srow("m4_shared2", "U.eq", "Alpha", "Alpha", 0); m4.u15 <- srow("m4_shared2", "U.eq", "Alpha", "Alpha", 15)
-vc.u0 <- srow("u_vc_shared", "U.eq", "Alpha", "Alpha", 0); vc.u15 <- srow("u_vc_shared", "U.eq", "Alpha", "Alpha", 15)
-m4.b15 <- srow("m4_shared2", "U.eq", "Alpha", "MKT", 15); vc.b15 <- srow("u_vc_shared", "U.eq", "Alpha", "MKT", 15)
 a3 <- c(a3, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} Joint fit of $(\\alpha,\\beta_{MKT})$ over the admissible domain ($\\alpha\\in[-2\\%,2\\%]$ per month, $\\beta_{MKT}\\in[-1,4]$, monthly gross benchmark return $\\ge 0.08$). ",
-    "Outer vintage weights for $U_{v,H}$: $q_v=1$ weights each eligible ($n_v\\ge 2$) vintage year equally (main specification), whereas $q_v=n_v$ weights each vintage proportionally to its fund count $n_v$. ",
-    "Bias against the true value and SD across replications ($\\mathrm{RMSE}=\\sqrt{\\mathrm{Bias}^2+\\mathrm{SD}^2}$). ",
-    "Panel~A: core designs of Table~\\ref{tab:mc_core} ($c_v=0$). Panel~B: shared lognormal vintage shocks $W_v\\sim\\exp(\\mathcal N(-\\sigma_W^2/2,\\sigma_W^2))$ common to all deals of vintage $v$ ($\\sigma_W=0.306$ on Buyout shape, M4 $2c$; $\\sigma_W=0.50$ on VC shape, matching empirical VC cross-vintage PV dispersion of 0.44 EW / 0.54 FW). ",
-    "Bound: share of draws on an active constraint of $\\Theta$ (included in bias and SD; in VC $\\sigma_W=0.50$ at $H=0$, nearly all boundary hits are $\\alpha=+2\\%$: 40.0\\% L2 VYP, 24.8\\% $U_{v,0}$ $q_v=1$, 42.8\\% $q_v=n_v$). ",
-    sprintf("Joint inference calibration for $U_{v,H}$ ($q_v=1$): in the Panel~A cores at $H=0$, the nominal 5\\%% fixed-$b$ test of $\\alpha=0$ rejects in %s\\%% (Buyout) and %s\\%% (VC) of tested draws; at 30 years conditional rejection collapses to %s\\%%/%s\\%% for $\\alpha$ and %s\\%%/%s\\%% for $\\beta$ (same-sample SE/SD %s/%s vs.\\ %s/%s against all-draw SD). In Panel~B, $H=15$ yr cuts $U_{v,H}$ ($q_v=1$) $\\alpha=0$ rejection from %s\\%% to %s\\%% (Buyout $2c$) and from %s\\%% to %s\\%% (VC $\\sigma_W=0.50$). ",
-      pct(bo.a0$size), pct(vc.a0$size), pct(bo.a30$size), pct(vc.a30$size), pct(bo.b30$size), pct(vc.b30$size),
-      f3(bo.b30$se.ratio.tested), f3(vc.b30$se.ratio.tested), f3(bo.b30$se.ratio), f3(vc.b30$se.ratio),
-      pct(m4.u0$size), pct(m4.u15$size), pct(vc.u0$size), pct(vc.u15$size)),
-    sprintf("The horizon that removes the $\\alpha$ bias does not remove the $\\beta$ bias: at $H=15$ yr, $U_{v,H}$ ($q_v=1$) $\\hat\\beta$ is biased by $%s$ (Buyout $2c$) and $%s$ (VC) because the target itself is shifted ($%s$ and $%s$), and the test of $\\beta=1$ rejects in %s\\%% and %s\\%% of draws. ",
-      f3(m4.b15$bias), f3(vc.b15$bias), f3(m4.b15$shift), f3(vc.b15$shift), pct(m4.b15$size), pct(vc.b15$size)),
-    sprintf("Boundary rates across all 13 core and margin designs appear in Appendix Table~\\ref{tab:mc_alpha_beta_bounds}. Monte Carlo SE of $\\hat\\beta$ bias: %s (Panel~A), %s (Panel~B).}",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Joint fit over $\\Theta$ \\eqref{eq:admissible_domain}; estimators and weights as in Table~\\ref{tab:mc_core}. ",
+    "Panel~A uses the core designs ($c_v=0$); Panel~B adds common lognormal vintage shocks $W_v\\sim\\exp(\\mathcal{N}(-\\sigma_W^2/2,\\sigma_W^2))$ ($\\sigma_W=0.50$ matches empirical VC cross-vintage PV SD of $0.44$/$0.54$). ",
+    "Bound\\,\\%: share on $\\partial\\Theta$ (included in bias/SD; VC $H=0$ hits are almost all $\\alpha=+2\\%$). ",
+    "Full boundary rates and calibration details: Section~\\ref{sec:mc_alpha_beta} and Online Supplement Table~\\ref{tab:mc_alpha_beta_bounds}. ",
+    sprintf("MCSE of $\\hat\\beta$ bias: %s (Panel~A), %s (Panel~B).}",
       mcse.range(s$mcse.bias[s$design %in% c("core_BO", "core_VC") & s$model == "Alpha" & s$parameter == "MKT"]),
       mcse.range(s$mcse.bias[s$design %in% c("m4_shared2", "u_vc_shared") & s$model == "Alpha" & s$parameter == "MKT"]))),
   "\\end{table}")
@@ -334,7 +318,11 @@ for (d in c("core_BO", "core_VC", MARGINS[-1], "u_vc_shared")) {
   a3b <- c(a3b, sprintf("%s & %s \\\\", DESIGN.LABEL[d], paste(vals, collapse = " & ")))
 }
 a3b <- c(a3b, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-  "{\\scriptsize\\textit{Notes:} Share of Monte Carlo draws in which the joint $(\\alpha,\\beta_{MKT})$ $U_{v,H}$ minimizer lies on an active boundary constraint of $\\Theta$ ($\\alpha\\in[-2\\%,2\\%]$ per month, $\\beta_{MKT}\\in[-1,4]$, monthly gross benchmark return $\\ge 0.08$). Outer vintage weights: $q_v=1$ weights each eligible ($n_v\\ge 2$) vintage year equally; $q_v=n_v$ weights each vintage proportionally to its fund count $n_v$. Cores: 1{,}000 replications; M5 2/2: 1{,}000; all other margins and VC shared shock ($\\sigma_W=0.50$): 250.}",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Share of Monte Carlo draws in which the joint $(\\alpha,\\beta_{\\mathrm{MKT}})$ $U_{v,H}$ minimizer lies on an active boundary constraint of $\\Theta$ ($\\alpha\\in[-2\\%,2\\%]$ per month, $\\beta_{\\mathrm{MKT}}\\in[-1,4]$, monthly gross benchmark return $\\ge 0.08$). Outer vintage weights: $q_v=1$ weights each eligible ($n_v\\ge 2$) vintage year equally; $q_v=n_v$ weights each vintage proportionally to its fund count $n_v$. Cores: 1{,}000 replications; M5 2/2: 1{,}000; all other margins and VC shared shock ($\\sigma_W=0.50$): 250. ",
+    "In VC $\\sigma_W=0.50$ at $H=0$, nearly all boundary hits are $\\alpha=+2\\%$ (40.0\\% L2 VYP, 24.8\\% $U_{v,0}$ $q_v=1$, 42.8\\% $q_v=n_v$). ",
+    sprintf("In the Panel~A cores of Table~\\ref{tab:mc_alpha_beta}, $U_{v,30}$ ($q_v=1$) conditional 5\\%% rejection collapses to %s\\%%/%s\\%% ($\\alpha$) and %s\\%%/%s\\%% ($\\beta$) with same-sample SE/SD %s/%s vs.\\ %s/%s against all-draw SD.}",
+      pct(bo.a30$size), pct(vc.a30$size), pct(bo.b30$size), pct(vc.b30$size),
+      f3(bo.b30$se.ratio.tested), f3(vc.b30$se.ratio.tested), f3(bo.b30$se.ratio), f3(vc.b30$se.ratio))),
   "\\end{table}")
 write.table.tex("table_AS3b_alpha_beta_bounds.tex", a3b)
 
@@ -595,16 +583,15 @@ message("wrote ", file.path(out.dir, "figure_S3_growing_V.pdf"))
 
 # ---- figure environments with captions (for \input in the paper) ------------------
 tp <- attr(s.rds, "target.precision"); tp <- tp[tp$estimator == "L2.vyp" & tp$model == "MKT", ]
-tp.text <- function(d) { y <- tp[tp$design == d, ]; sprintf("%s--%s at 0--20 years, %s at 30 years",
-  f3(min(y$MKT[y$max.month <= 240])), f3(max(y$MKT[y$max.month <= 240])), f3(y$MKT[y$max.month == 360])) }
+tp.bo <- tp[tp$design == "core_BO", ]; tp.vc <- tp[tp$design == "core_VC", ]
 write.table.tex("figure_S1_decomposition.tex", c("\\begin{figure}[htbp]", "\\centering",
   "\\includegraphics[width=\\textwidth]{figure_S1_decomposition.pdf}",
-  "\\caption{Monte Carlo: where the bias of L2 comes from}", "\\label{fig:mc_decomposition}",
+  "\\caption{Monte Carlo: target shift and finite-sample bias of L2}", "\\label{fig:mc_decomposition}",
   "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} Bias of the single-factor $\\hat\\beta_{MKT}$ (true value 1) by horizon. L2 on vintage portfolios is split into the target shift (the minimizer of the criterion averaged over replications 1--200, minus the true value; T3/T4) and the finite-sample bias (mean estimate minus that target). ",
-    "$U_{v,H}$ with $q_v=1$ for comparison; its target is the true value (T7). Bars: $\\pm2$ Monte Carlo SE of the mean estimate; ",
-    sprintf("the target's own Monte Carlo precision (half the difference between replications 1--100 and 101--200) is %s (Buyout) and %s (VC), not estimated for M3. ", tp.text("core_BO"), tp.text("core_VC")),
-    "Core designs as in Table~\\ref{tab:mc_core} (1{,}000 replications); M3: Buyout core with $1.5\\times$ the calibrated $\\sigma$ (250 replications).}"),
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ bias (true value 1) by horizon for L2 vintage portfolios---split into target shift (averaged-criterion minimizer over replications 1--200 minus 1; T3--T4) and finite-sample bias---versus $U_{v,H}$ ($q_v=1$; target 1, T7). ",
+    sprintf("Bars show $\\pm 2$ MCSE of the mean; split-half target precision is $\\le %s$ (Buyout) and $\\le %s$ (VC, $H\\le 20$~yr; %s at 30~yr), not estimated for M3. ",
+      f3(max(tp.bo$MKT)), f3(max(tp.vc$MKT[tp.vc$max.month <= 240])), f3(tp.vc$MKT[tp.vc$max.month == 360])),
+    "Cores as in Table~\\ref{tab:mc_core}; M3 uses $1.5\\times\\sigma$ (250 replications).}"),
   "\\end{figure}"))
 write.table.tex("figure_S2_margins.tex", c("\\begin{figure}[htbp]", "\\centering",
   "\\includegraphics[width=\\textwidth]{figure_S2_margins.pdf}",

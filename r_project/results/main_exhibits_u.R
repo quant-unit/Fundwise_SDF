@@ -162,7 +162,7 @@ for (ty in names(TYPES)) {
   if (ty == "BO") e1.lines <- c(e1.lines, "\\addlinespace")
 }
 write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-  "\\caption{Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero): $U_{v,H}$, L2, and inception ($H=0$) identification diagnostics}",
+  "\\caption{Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero): $U_{v,H}$, L2, and inception ($H=0$) diagnostics}",
   "\\label{tab:u_l2_beta}",
   "\\resizebox{\\linewidth}{!}{%",
   "\\begin{tabular}{l rrr rr rrr rr}", "\\toprule",
@@ -182,12 +182,16 @@ write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\
   "Series & L2$-U_{v,0}$ & Expected core gap & IV roots & LOO no-root & $N_{\\mathrm{eff}}(U_{v,0})$ & Nominal 95\\% AR set \\\\", "\\midrule",
   panel.b.lines, "\\bottomrule", "\\end{tabular}%", "}",
   "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero). ", NOTE.COMMON, NOTE.STARS.E1,
-    "Panel~B reports inception ($H=0$) L2$-U_{v,0}$ gaps (Buyout: LOO jackknife SE in parentheses; VC: full-sample 27-vintage L2 minus 23-vintage $U_{v,0}$, followed in brackets by the matched 23-vintage difference), paired expected core MC gaps (MC SE), all roots of the inception mean pricing moment $V^{-1}\\sum_v PV_v(\\beta)=0$ on $\\Theta$ (using all 25 Buyout / 27 VC vintages), delete-one-vintage refits losing all roots, $U_{v,0}$ score-concentration count $N_{\\mathrm{eff}}$, and centered Bartlett fixed-$b$ nominal 95\\% AR confidence sets \\eqref{eq:ar_set} (all 27 VC vintages). Full 12-horizon estimates and four-horizon IV/AR diagnostics: Online Supplement Tables~\\ref{tab:u_l2_beta_all} and~\\ref{tab:iv_comparison}.}"),
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} ",
+    sprintf("Preqin North America, vintages $\\le 2010$ (%d Buyout; %d VC for L2/IV/AR, %d with $n_v\\ge 2$ for $U_{v,H}$); $q_v=1$ and Bartlett fixed-$b$ SEs \\eqref{eq:shac_H}. ",
+      nV(l2, "BO"), nV(l2, "VC"), nV(u, "VC")),
+    "Stars on $U_{v,H}$ denote two-sided fixed-$b$ tests of $\\beta=0$ ($^{*}$\\,$p<0.05$, $^{**}$\\,$p<0.01$, $^{***}$\\,$p<0.001$); $p_1$ tests $\\beta=1$ (FW Design~B and $H>0$ T8 caveats: Sections~\\ref{sec:asymptotic_framework} and~\\ref{sec:mc_hardening}). ",
+    "Panel~B reports $H=0$ $\\mathrm{L2}-U_{v,0}$ gaps (Buyout: jackknife SE in parentheses; VC: 27-vintage full-sample [23-vintage matched]), core MC expected gaps (MCSE), roots of $V^{-1}\\sum_v PV_v(\\beta)=0$ on $\\Theta$, delete-one-vintage no-root counts, $N_{\\mathrm{eff}}(U_{v,0})$, and 95\\% fixed-$b$ AR sets \\eqref{eq:ar_set}. ",
+    "Extended exhibits: Online Supplement Tables~\\ref{tab:u_l2_beta_all} and~\\ref{tab:iv_comparison}.}"),
   "\\end{table}"))
 
 # ---- Table E2: (alpha, beta) model (stars suppressed per calibration audit) -------------
-make.e2 <- function(H.vec, file, label, caption, record = FALSE) {
+make.e2 <- function(H.vec, file, label, caption, record = FALSE, short_note = FALSE) {
   lines <- character(0)
   for (ty in names(TYPES)) for (w in names(WTS)) {
     lines <- c(lines, sprintf("\\multicolumn{5}{l}{\\textit{%s, %s}} \\\\", TYPES[[ty]], WTS[[w]]))
@@ -208,22 +212,29 @@ make.e2 <- function(H.vec, file, label, caption, record = FALSE) {
       lines <- c(lines, sprintf("\\quad %s & %s \\\\", hlab(m), paste(v, collapse = " & "))) }
     if (!(ty == "VC" && w == "FW")) lines <- c(lines, "\\addlinespace")
   }
+  note.e2 <- if (short_note) {
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. Sample, estimators ($q_v=1$), and Bartlett SEs (in parentheses) as in Table~\\ref{tab:u_l2_beta}. ",
+      "Significance stars are omitted due to finite-$V$ joint over-rejection and 30-year boundary distortion (Section~\\ref{sec:mc_alpha_beta}); SEs are approximate. ",
+      "$^{\\dagger}$: estimate on $\\partial\\Theta$ \\eqref{eq:admissible_domain}, no SE. Complete 7-horizon estimates: Online Supplement Table~\\ref{tab:u_l2_alpha_beta_all}.}")
+  } else {
+    paste0("{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. ", NOTE.COMMON,
+      "Significance stars are omitted in this table: in the EW core Monte Carlo at $H=0$, the nominal 5\\% fixed-$b$ test of $\\alpha=0$ for $U_{v,H}$ rejects 12.1\\% (Buyout) and 10.9\\% (VC) of draws (Table~\\ref{tab:mc_alpha_beta}); FW joint calibration is not separately simulated; and at 30 years conditional rejection collapses to 0.4--0.5\\% for $\\alpha$ and 0.3--1.1\\% for $\\beta$ with 6.4--8.0\\% on the boundary. ",
+      "SEs are therefore reported as approximate precision measures only. $^{\\dagger}$: estimate on a bound of the admissible domain, no SE. ",
+      "In VC the estimate at $H=0$ sits on the $+2\\%$ monthly $\\alpha$ bound under both criteria because the criterion keeps falling in $\\alpha$; that comes from the 1993--1997 vintages as a group, and without them $\\hat\\alpha$ is negative at every horizon (Online Supplement Table~\\ref{tab:vc_without_1993_1997}). ",
+      if (length(H.vec) < length(H.E2)) "Complete 7-horizon estimates: Online Supplement Table~\\ref{tab:u_l2_alpha_beta_all}.}" else "The horizon then imposes a minimum in $\\alpha$ without identifying it.}")
+  }
   write.tex(file, c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
     sprintf("\\caption{%s}", caption), sprintf("\\label{%s}", label),
     "\\begin{tabular}{l rr rr}", "\\toprule",
     " & \\multicolumn{2}{c}{$U_{v,H}$ (main)} & \\multicolumn{2}{c}{L2} \\\\", "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5}",
     "Horizon & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) \\\\", "\\midrule",
     lines, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-    paste0("{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. ", NOTE.COMMON,
-      "Significance stars are omitted in this table: in the EW core Monte Carlo at $H=0$, the nominal 5\\% fixed-$b$ test of $\\alpha=0$ for $U_{v,H}$ rejects 12.1\\% (Buyout) and 10.9\\% (VC) of draws (Table~\\ref{tab:mc_alpha_beta}); FW joint calibration is not separately simulated; and at 30 years conditional rejection collapses to 0.4--0.5\\% for $\\alpha$ and 0.3--1.1\\% for $\\beta$ with 6.4--8.0\\% on the boundary. ",
-      "SEs are therefore reported as approximate precision measures only. $^{\\dagger}$: estimate on a bound of the admissible domain, no SE. ",
-      "In VC the estimate at $H=0$ sits on the $+2\\%$ monthly $\\alpha$ bound under both criteria because the criterion keeps falling in $\\alpha$; that comes from the 1993--1997 vintages as a group, and without them $\\hat\\alpha$ is negative at every horizon (Online Supplement Table~\\ref{tab:vc_without_1993_1997}). ",
-      if (length(H.vec) < length(H.E2)) "Complete 7-horizon estimates: Online Supplement Table~\\ref{tab:u_l2_alpha_beta_all}.}" else "The horizon then imposes a minimum in $\\alpha$ without identifying it.}"),
+    note.e2,
     "\\end{table}"))
 }
 make.e2(H.E2, "table_E2_alpha_beta.tex", "tab:u_l2_alpha_beta_legacy", "The $(\\alpha,\\beta)$ model: $U_{v,H}$ and L2", record = TRUE)
 make.e2(H.E2, "table_E2_alpha_beta_all.tex", "tab:u_l2_alpha_beta_all", "The $(\\alpha,\\beta)$ model: $U_{v,H}$ and L2 (all seven horizons)", record = FALSE)
-make.e2(c(0, 60, 180, 360), "table_E2_alpha_beta_jbes.tex", "tab:u_l2_alpha_beta", "The $(\\alpha,\\beta)$ model: $U_{v,H}$ and L2", record = FALSE)
+make.e2(c(0, 60, 180, 360), "table_E2_alpha_beta_jbes.tex", "tab:u_l2_alpha_beta", "Joint $(\\alpha,\\beta_{\\mathrm{MKT}})$ estimates across horizons: $U_{v,H}$ and L2", record = FALSE, short_note = TRUE)
 
 # ---- Online Appendix: VC (alpha, beta) without 1993-1997 -----------------------------------
 chk.full <- 0
@@ -307,15 +318,15 @@ ggsave(file.path(out.dir, "figure_E1_beta_profiles.pdf"), p, width = 7, height =
 message("wrote ", file.path(out.dir, "figure_E1_beta_profiles.pdf"))
 write.tex("figure_E1_beta_profiles.tex", c("\\begin{figure}[htbp]", "\\centering",
   "\\includegraphics[width=0.85\\textwidth]{figure_E1_beta_profiles.pdf}",
-  "\\caption{Single-factor $\\hat\\beta_{MKT}$ across horizons: $U_{v,H}$ and L2}", "\\label{fig:u_beta_profiles}",
+  "\\caption{Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ across horizons: $U_{v,H}$ and L2}", "\\label{fig:u_beta_profiles}",
   "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} ", NOTE.COMMON,
-    sprintf("Shaded band: pointwise 95\\%% fixed-$b$ confidence band around $U_{v,H}$ ($\\pm%.3f$ SE for Buyout, $b=%.3f$; $\\pm%.3f$ SE for VC, $b=%.3f$), matching the table inference. ",
-      crit.BO, bU.BO, crit.VC, bU.VC),
-    "Triangles: $U_{v,H}$ plus the expected estimator gap (mean L2 minus $U_{v,H}$, combining target shift and finite-sample difference) in the data-shaped core Monte Carlo without vintage-level effects ",
-    "(EW at 0, 5, 15 and 30 years; FW, with the data's fund-size dispersion, at 0 and 15 years). ",
-    "In VC, full-sample L2 uses 27 vintages while $U_{v,H}$ uses the 23 vintages with $n_v\\ge2$; matched-vintage 23-vintage L2 gaps are reported alongside full-sample gaps in Table~\\ref{tab:iv_comparison}. ",
-    "The headline estimate is $U_{v,H}$ at $H=0$; the profile across $H$ is a display, not a choice of horizon. Values: Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_beta_all}.}"),
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} ",
+    sprintf("Preqin North America, vintages $\\le 2010$ (%d Buyout; %d VC for L2, %d with $n_v\\ge 2$ for $U_{v,H}$); $\\alpha=0$, $q_v=1$, and Bartlett fixed-$b$ SEs as in Sections~\\ref{sec:model_id}--\\ref{sec:horizon_inference} and~\\ref{sec:empirical_data}. ",
+      nV(l2, "BO"), nV(l2, "VC"), nV(u, "VC")),
+    sprintf("Shaded band: pointwise 95\\%% fixed-$b$ CI around $U_{v,H}$ ($\\pm%.3f$ SE Buyout; $\\pm%.3f$ SE VC). ",
+      crit.BO, crit.VC),
+    "Triangles: $U_{v,H}$ plus the core Monte Carlo expected $\\mathrm{L2}-U_{v,H}$ gap (EW at $H=0,5,15,30$~yr; FW Design~B at $0,15$~yr). ",
+    "Values: Table~\\ref{tab:u_l2_beta} and Online Supplement Table~\\ref{tab:u_l2_beta_all}.}"),
   "\\end{figure}"))
 
 cr <- do.call(rbind, lapply(cells, function(x) { for (k in c("type", "weighting", "estimator", "sample", "H")) if (!k %in% names(x)) x[[k]] <- NA; x[, c("exhibit", "type", "weighting", "estimator", "sample", "H", "column", "value", "printed", "source")] }))

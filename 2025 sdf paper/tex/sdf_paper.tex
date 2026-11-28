@@ -11,7 +11,7 @@
 \usepackage{graphicx}
 \graphicspath{{./}{figure/}{../../r_project/results/mc_step4/paper/}{../../r_project/results/figures_bovc_us_g1/}{../../r_project/results/figures_bovc_us_g1/main_u/}{../../r_project/results/figures_bovc_us_g1/step5/}}
 \usepackage[letterpaper, margin=1in]{geometry}
-\usepackage[margin=0.8cm]{caption}
+\usepackage[justification=raggedright,singlelinecheck=false]{caption}
 \usepackage{setspace}
 \usepackage{url}
 \usepackage{etoolbox}
@@ -339,6 +339,8 @@ Suppose all funds in vintage $v$ share origin $t_v^0$ and evaluation set $\mathc
 \begin{table}[htbp]
 \centering
 \footnotesize
+\caption{Comparison of pooled cash-flow pricing criteria}
+\label{tab:criteria_comparison}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
 \toprule
@@ -352,8 +354,8 @@ Suppose all funds in vintage $v$ share origin $t_v^0$ and evaluation set $\mathc
 \bottomrule
 \end{tabular}%
 }
-\caption{\textbf{Comparison of pooled cash-flow pricing criteria.} Contrast of identifying moments, conditioning assumptions, separation requirements, and bounded-$n_v$ population targets across L2 VYP, cross-fund $U_{v,H}$, and the linear inception mean moment.}
-\label{tab:criteria_comparison}
+\par\vspace{2pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Identifying moments, conditioning sets, separation restrictions, and bounded-$n_v$ ($V\to\infty$) targets from Theorem~\ref{thm:finite_pool} and Section~\ref{sec:ar_diagnostic}.}
 \end{table}
 
 \paragraph{Admissible parameter domain $\Theta$.}
@@ -444,11 +446,10 @@ In our Preqin calibration ($I=5$~yr, $h \in [0.25,11.5]$~yr, $g=13.3\%$, $\sigma
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.96\textwidth]{figure_optimal_H_theory.pdf}
-  \caption{\textbf{Duration-matching geometry across error-dependence regimes (Proposition~\ref{prop:optimal_H}).}
-  \emph{Panel~A:} M-estimation slope geometry---shared shocks lift $\mathbb{E}[U_{v,H}(\theta)]$, while the nonzero slope at $\theta_0$ tilts the target to $\theta_0^\dagger$; at $H=H_0^\ast$, the Scale-Jacobian pull zeroes the slope.
-  \emph{Panel~B:} Continuous-time zero-score horizon $H_0^\ast$ against $T_{\mathrm{eff}}$ under flat returns ($2T_{\mathrm{eff}}$), deterministic $g=13.3\%$, and the stylized multiplicative-shift lognormal model ($g=13.3\%$, $\sigma_m=15.4\%$), locating our calibration under static $W_v$ ($12.65$~yr) and calendar $e_u$ ($14.78\text{--}15.02$~yr).
-  \emph{Panel~C:} Finite-$V$ annualized $\hat\alpha$ RMSE of $U_{v,H}$ on the Preqin Buyout calendar ($V=25$, 383 funds, $\sigma_W=0.306$, 500 reps; Table~\ref{tab:mc_regimes_verification}) across Regimes~1--3b; shaded band marks $12.5\text{--}15$~yr.}
+  \caption{Duration-matching geometry across error-dependence regimes (Proposition~\ref{prop:optimal_H})}
   \label{fig:optimal_H_theory}
+  \par\vspace{2pt}
+  \parbox{\linewidth}{\scriptsize\textit{Notes:} \emph{Panel~A:} Population criterion $\mathbb{E}[U_{v,H}(\theta)]$ under shared shocks; $H=H_0^\ast$ zeroes the score at $\theta_0$. \emph{Panel~B:} Continuous-time $H_0^\ast$ versus $T_{\mathrm{eff}}$ under flat returns ($2T_{\mathrm{eff}}$), constant drift ($g=13.3\%$), and lognormal returns ($\sigma_m=15.4\%$), marking calibrated static-$W_v$ ($12.65$~yr) and calendar-$e_u$ ($14.78\text{--}15.02$~yr) roots. \emph{Panel~C:} Annualized $\hat\alpha$ RMSE of $U_{v,H}$ on the Buyout calendar ($V=25$, $\sigma_W=0.306$, 500 replications; Online Supplement Table~\ref{tab:mc_regimes_verification}); shaded band marks $12.5\text{--}15$~yr.}
 \end{figure}
 
 \subsection{Identification-robust inception moment diagnostic}
@@ -543,13 +544,19 @@ Because public-calibrated SDFs and cash-flow-identified deflators target distinc
 \subsection{Does $U_{v,0}$ remove finite-pool bias without distorting inference?}
 \label{sec:mc_core}
 
-Table~\ref{tab:mc_core} and Figure~\ref{fig:mc_decomposition} present the core single-factor results and yield four main conclusions:
-\begin{enumerate}
-  \item \emph{Individual-fund L2 is severely biased across horizons} ($+0.249$ at $H=0$; $-0.190$ BO / $-0.370$ VC at $H=30$), rejecting $\beta=1$ in up to $79.6\%$ of draws.
-  \item \emph{Vintage-portfolio L2 reduces but does not eliminate finite-pool bias.} At $H=0$, L2 VYP is biased upward by $+0.075$ (BO) and $+0.177$ (VC), crosses near zero at 15 years ($-0.007$ / $-0.028$), and drops to $-0.111$ (BO) and $-0.375$ (VC) at 30 years. Figure~\ref{fig:mc_decomposition} confirms that almost this entire horizon slope stems from the population target shift $\theta_H^\dagger - \theta_0$ (Theorem~\ref{thm:finite_pool}(T3--T6)); L2 VYP rejects $\beta=1$ in only $4.1\%/6.3\%$ of draws at $H=0$ because positive target shift and negative finite-sample bias partially offset, whereas against its own target $\theta_0^\dagger$ it rejects in $13.1\%$ (BO) and $34.9\%$ (VC) of draws (Online Supplement Table~\ref{tab:mc_hardening}).
-  \item \emph{Equal-vintage $U_{v,H}$ ($q_v=1$) eliminates finite-pool bias at every horizon and minimizes RMSE at $H = 0$.} At $H=0$, $U_{v,0}$ has near-zero bias ($-0.007$ BO, $-0.017$ VC), the lowest RMSE among estimators with near-nominal tests ($0.084$ BO, $0.107$ VC---less than half L2 VYP's $0.296$ in VC), and near-nominal fixed-$b$ rejection ($4.6\%$ BO, $6.4\%$ VC). Extending $H$ leaves $U_{v,H}$ nearly unbiased while monotonically inflating SD ($0.084 \to 0.186$ BO; $0.106 \to 0.273$ VC).
-  \item \emph{Fund-count vintage weighting ($q_v = n_v$) ruins fixed-$b$ size.} Because late 2005--2008 vintages hold far more funds than 1985--1995 vintages, $q_v = n_v$ concentrates effective sample size in a handful of overlapping vintages and rejects $\beta=1$ in $20.3\%$ (BO) and $20.0\%$ (VC) of draws at $H=0$, although its RMSE is lower ($0.056$ BO, $0.086$ VC). A leave-one-vintage-out jackknife with $t_{V-1}$ critical values brings the Buyout rejection down to $10.3\%$, still twice nominal (Online Supplement Table~\ref{tab:mc_se_study}). We therefore use $q_v = 1$ for all empirical inference.
-\end{enumerate}
+Table~\ref{tab:mc_core} and Figure~\ref{fig:mc_decomposition} present the core single-factor results.
+Individual-fund L2 is severely biased across horizons ($+0.249$ at $H=0$; $-0.190$ BO / $-0.370$ VC at $H=30$), rejecting $\beta=1$ in up to $79.6\%$ of draws.
+Pooling into vintage portfolios reduces but does not eliminate finite-pool bias: at $H=0$, L2 VYP is biased upward by $+0.075$ (BO) and $+0.177$ (VC), crosses near zero at 15 years ($-0.007$ / $-0.028$), and drops to $-0.111$ (BO) and $-0.375$ (VC) at 30 years.
+Figure~\ref{fig:mc_decomposition} confirms that almost this entire horizon slope stems from the population target shift $\theta_H^\dagger - \theta_0$ (Theorem~\ref{thm:finite_pool}(T3--T6)); L2 VYP rejects $\beta=1$ in only $4.1\%/6.3\%$ of draws at $H=0$ because positive target shift and negative finite-sample bias partially offset, whereas against its own target $\theta_0^\dagger$ it rejects in $13.1\%$ (BO) and $34.9\%$ (VC) of draws (Online Supplement Table~\ref{tab:mc_hardening}).
+
+By contrast, equal-vintage $U_{v,H}$ ($q_v=1$) eliminates finite-pool bias at every horizon and minimizes RMSE at $H = 0$.
+At inception, $U_{v,0}$ has near-zero bias ($-0.007$ BO, $-0.017$ VC), the lowest RMSE among estimators with near-nominal tests ($0.084$ BO, $0.107$ VC---less than half L2 VYP's $0.296$ in VC), and near-nominal fixed-$b$ rejection ($4.6\%$ BO, $6.4\%$ VC).
+Extending $H$ leaves $U_{v,H}$ nearly unbiased while monotonically inflating SD ($0.084 \to 0.186$ BO; $0.106 \to 0.273$ VC).
+
+Fund-count vintage weighting ($q_v = n_v$), however, ruins fixed-$b$ size.
+Because late 2005--2008 vintages hold far more funds than 1985--1995 vintages, $q_v = n_v$ concentrates effective sample size in a handful of overlapping vintages and rejects $\beta=1$ in $20.3\%$ (BO) and $20.0\%$ (VC) of draws at $H=0$, although its RMSE is lower ($0.056$ BO, $0.086$ VC).
+A leave-one-vintage-out jackknife with $t_{V-1}$ critical values brings the Buyout rejection down to $10.3\%$, still twice nominal (Online Supplement Table~\ref{tab:mc_se_study}).
+We therefore use $q_v = 1$ for all empirical inference.
 
 \input{../../r_project/results/mc_step4/paper/table_S1_core.tex}
 
@@ -561,11 +568,16 @@ Adding a shared vintage shock (M4) introduces a $U_{v,0}$ tilt ($+0.042$ at $c$,
 \subsection{When does moderate $H>0$ rescue joint $(\alpha,\beta)$ under shared shocks?}
 \label{sec:mc_alpha_beta}
 
-Table~\ref{tab:mc_alpha_beta} evaluates joint $(\alpha,\beta_{\mathrm{MKT}})$ estimation ($\alpha_0 = 0$, $\beta_{\mathrm{MKT},0} = 1$) without shared vintage shocks (Panel~A, $c_v = 0$) and with shared vintage shocks (Panel~B, $c_v > 0$):
-\begin{enumerate}
-  \item \emph{Without shared shocks ($c_v = 0$, Panel~A), individual-fund L2 suffers severe $H=0$ exploding-$\alpha$ bias} ($+0.904\%$/mo BO; $+1.864\%$/mo VC with $76.5\%$ pinned at $+2\%$) that $H = 15$~yr coercivity eliminates ($0.0\%$ bound hits). Pooled L2 VYP retains a moderate horizon tilt ($+0.054\% / +0.144\%$ at $H=0$ reversing to $-0.221\% / -0.473\%$ at $H=30$). Equal-vintage $U_{v,0}$ is nearly unbiased ($\hat\beta$ bias $+0.005$ BO / $-0.007$ VC; $\hat\alpha$ bias $-0.009\% / -0.004\%$/mo; $\le 0.1\%$ bound hits) and achieves its lowest RMSE across horizons at $H=0$, though nominal 5\% fixed-$b$ tests of $\alpha = 0$ still over-reject ($12.1\%$ BO, $10.9\%$ VC) and 30-year boundary hits climb to $6.4\%$--$8.0\%$ (driving conditional rejection down to $0.3\%$--$1.1\%$). We therefore suppress significance stars in empirical $(\alpha,\beta)$ tables.
-  \item \emph{Under substantial shared shocks ($c_v > 0$, Panel~B), $U_{v,0}$ hits exploding $\alpha$, and moderate $H > 0$ rescues it.} In Buyout M4~$2c$ ($\sigma_W = 0.306$), moving $U_{v,H}$ ($q_v = 1$) from $H=0$ to $H=15$~yr cuts $\hat\alpha$ bias 16-fold ($+0.345\% \to +0.021\%$/mo), halves $\hat\alpha$ RMSE ($0.474\% \to 0.198\%$; $\hat\beta$ RMSE $0.489 \to 0.328$), and lowers $\alpha=0$ rejection ($28.1\% \to 6.0\%$). Under VC-scale shared shocks ($\sigma_W = 0.50$), $25.6\%$ of $U_{v,0}$ draws hit the boundary ($+1.144\%$/mo $\alpha$ bias, $-0.801$ $\beta$ bias); $H = 15$~yr removes boundary hits ($0.0\%$), cuts $\hat\alpha$ bias 20-fold ($+0.057\%$) and RMSE fivefold ($1.327\% \to 0.259\%$), and drops $\alpha=0$ rejection ($31.2\% \to 6.4\%$). As Proposition~\ref{prop:optimal_H}(iii) predicts for $p=2$, removing $\alpha$ bias leaves a target shift in $\beta$ ($-0.074$ Buyout $2c$, $-0.191$ VC at $H=15$~yr; target shifts $-0.083$/$-0.199$; $\beta=1$ rejection $9.6\%$). Online Supplement Table~\ref{tab:mc_regimes_verification} further verifies $\rho_W$-invariance, the $+2.0$~yr calendar-shock shift, $86\%$--$100\%$ boundary hits for $\widetilde{U}_{0,m}^{\mathrm{cross}}$ ($m \ge 5$), and persistent-shock over-rejection ($18.4\%$--$20.8\%$ at $V=25$, $H=12.5$--$15$~yr).
-\end{enumerate}
+Table~\ref{tab:mc_alpha_beta} evaluates joint $(\alpha,\beta_{\mathrm{MKT}})$ estimation ($\alpha_0 = 0$, $\beta_{\mathrm{MKT},0} = 1$) without shared vintage shocks (Panel~A, $c_v = 0$) and with shared vintage shocks (Panel~B, $c_v > 0$).
+Without shared shocks (Panel~A), individual-fund L2 suffers severe $H=0$ exploding-$\alpha$ bias ($+0.904\%$/mo BO; $+1.864\%$/mo VC with $76.5\%$ pinned at $+2\%$) that $H = 15$~yr coercivity eliminates ($0.0\%$ bound hits), while pooled L2 VYP retains a moderate horizon tilt ($+0.054\% / +0.144\%$ at $H=0$ reversing to $-0.221\% / -0.473\%$ at $H=30$).
+Equal-vintage $U_{v,0}$ is nearly unbiased ($\hat\beta$ bias $+0.005$ BO / $-0.007$ VC; $\hat\alpha$ bias $-0.009\% / -0.004\%$/mo; $\le 0.1\%$ bound hits) and achieves its lowest RMSE across horizons at $H=0$, though nominal 5\% fixed-$b$ tests of $\alpha = 0$ still over-reject ($12.1\%$ BO, $10.9\%$ VC) and 30-year boundary hits climb to $6.4\%$--$8.0\%$ (driving conditional rejection down to $0.3\%$--$1.1\%$).
+We therefore suppress significance stars in empirical $(\alpha,\beta)$ tables.
+
+Under substantial shared shocks ($c_v > 0$, Panel~B), $U_{v,0}$ hits exploding $\alpha$, and moderate $H > 0$ rescues it.
+In Buyout M4~$2c$ ($\sigma_W = 0.306$), moving $U_{v,H}$ ($q_v = 1$) from $H=0$ to $H=15$~yr cuts $\hat\alpha$ bias 16-fold ($+0.345\% \to +0.021\%$/mo), halves $\hat\alpha$ RMSE ($0.474\% \to 0.198\%$; $\hat\beta$ RMSE $0.489 \to 0.328$), and lowers $\alpha=0$ rejection ($28.1\% \to 6.0\%$).
+Under VC-scale shared shocks ($\sigma_W = 0.50$), $25.6\%$ of $U_{v,0}$ draws hit the boundary ($+1.144\%$/mo $\alpha$ bias, $-0.801$ $\beta$ bias); $H = 15$~yr removes boundary hits ($0.0\%$), cuts $\hat\alpha$ bias 20-fold ($+0.057\%$) and RMSE fivefold ($1.327\% \to 0.259\%$), and drops $\alpha=0$ rejection ($31.2\% \to 6.4\%$).
+As Proposition~\ref{prop:optimal_H}(iii) predicts for $p=2$, removing $\alpha$ bias leaves a target shift in $\beta$ ($-0.074$ Buyout $2c$, $-0.191$ VC at $H=15$~yr; target shifts $-0.083$/$-0.199$; $\beta=1$ rejection $9.6\%$).
+Online Supplement Table~\ref{tab:mc_regimes_verification} further verifies $\rho_W$-invariance, the $+2.0$~yr calendar-shock shift, $86\%$--$100\%$ boundary hits for $\widetilde{U}_{0,m}^{\mathrm{cross}}$ ($m \ge 5$), and persistent-shock over-rejection ($18.4\%$--$20.8\%$ at $V=25$, $H=12.5$--$15$~yr).
 
 \input{../../r_project/results/mc_step4/paper/table_AS3_alpha_beta.tex}
 
@@ -574,13 +586,23 @@ For two-factor $q^5$ models ($\beta_{\mathrm{MKT}}=1$, $\beta_{\mathrm{2nd}}=0.5
 \subsection{How do fund sizes, path correlation, and heavy tails affect inference?}
 \label{sec:mc_hardening}
 
-Online Supplement Tables~\ref{tab:mc_size}--\ref{tab:mc_hardening}, \ref{tab:mc_v400_studentization}, and Figure~\ref{fig:mc_growing_v} test harder departures from the core design:
-\begin{itemize}
-  \item \emph{Heterogeneous fund sizes (Design~B, Table~\ref{tab:mc_hardening}, Panel~A):} Calibrated lognormal fund sizes ($\sigma_{\log S} = 1.19$ BO, $0.90$ VC) leave FW $U_{v,0}$ nearly unbiased ($-0.013$ BO, $-0.018$ VC) with mild over-rejection at $H = 0$ ($8.1\%$ BO, $8.5\%$ VC), which we flag as a qualification on FW markers in Table~\ref{tab:u_l2_beta}.
-  \item \emph{Path-correlated shocks and AR replay (Designs~A$'$ and~A, Table~\ref{tab:mc_hardening}, Panels~B--C):} When deal payoffs depend on realized factor paths in a way that preserves (P) while violating (X) (Design~A$'$), L2 and $U_{v,H}$ stay biased as $V$ grows from $25$ to $100$ ($+0.15$ to $+0.30$), whereas $H=0$ IV approaches $\beta_0 = 1$. Replaying the centered fixed-$b$ AR test \eqref{eq:ar_set} at $\beta = 1$ yields $4.0\%/3.4\%$ rejection in the independent BO/VC cores, $9.4\%/11.1\%$ under persistent AR(1) M4 shocks ($\rho_W = 0.6$, $c/2c$), and $19.2\%/8.8\%$ ($c$) and $21.8\%/9.8\%$ ($2c$) in Design~A$'$ ($V = 25/100$), showing root robustness and finite-$V$ persistence coverage are distinct.
-  \item \emph{Large-$V$ studentization and score concentration (Tables~\ref{tab:mc_size_additions} and~\ref{tab:mc_v400_studentization}):} On resampled paths at $V = 400$, equal-vintage $U_{v,H}$ still rejects $\beta_0 = 1$ in $6.8\%$--$10.8\%$ of draws with low $N_{\mathrm{eff}} = 13$--$27$ and left-tail excess, though $\hat\beta - 1$ is near-Gaussian (kurtosis $3.0$--$3.5$) and scales near $V^{-1/2}$. At $V = 1{,}600$, $H=0$ Wald size returns to nominal ($4.4\%$ at $n_v=20$, $5.0\%$ at $n_v=5$), and ablations (Online Supplement Appendix~\ref{sec:v400_studentization_app}) isolate two compounding-kurtosis channels: (1)~at $H=0$, lognormal payoffs produce left-skewed scores and $\mathrm{Corr}(\hat\beta-1, \widehat{\mathrm{SE}}) \in [+0.28, +0.47]$, shrinking $\widehat{\mathrm{SE}}$ in the left tail (unchanged under Gaussian returns; removed by low-$\sigma$ or symmetric shocks); (2)~at $H=15$~yr, $A_{v,15}^2$ inflates score kurtosis via $A_{v,15}^8$ \citep[cf.][]{Martin12}, halving $N_{\mathrm{eff}}$ even under symmetric deals ($50.4 \to 19.2$, rejection $3.2\% \to 9.0\%$). Evaluating the centered fixed-$b$ score test at $\beta_0$ avoids plug-in leverage shrinkage ($3.6\%$--$4.8\%$ at $H=15, V=400$; $4.2\%$--$5.4\%$ at $V=1{,}600$; $6.0\%$--$7.8\%$ at $H=0, V=400\text{--}800$). Practically, this motivates reporting $N_{\mathrm{eff}}$ alongside fixed-$b$ SEs and pairing Wald tests with AR diagnostics when $N_{\mathrm{eff}}$ is modest.
-  \item \emph{Reconciliation with \citet{DLP12} (Online Supplement Appendix~\ref{sec:dlp_simulation}):} Table~\ref{tab:mc_grid} isolates the $n_v \times V$ infill noise effect within our simulator, while Table~\ref{tab:driessen_comparison} documents the remaining scenario differences relative to \citet[Table~1]{DLP12}.
-\end{itemize}
+Online Supplement Tables~\ref{tab:mc_size}--\ref{tab:mc_hardening}, \ref{tab:mc_v400_studentization}, and Figure~\ref{fig:mc_growing_v} test four harder departures from the core design.
+
+\paragraph{Heterogeneous fund sizes (Design~B, Table~\ref{tab:mc_hardening}, Panel~A).}
+Calibrated lognormal fund sizes ($\sigma_{\log S} = 1.19$ BO, $0.90$ VC) leave FW $U_{v,0}$ nearly unbiased ($-0.013$ BO, $-0.018$ VC) with mild over-rejection at $H = 0$ ($8.1\%$ BO, $8.5\%$ VC), which we flag as a qualification on FW markers in Table~\ref{tab:u_l2_beta}.
+
+\paragraph{Path-correlated shocks and AR replay (Designs~A$'$ and~A, Table~\ref{tab:mc_hardening}, Panels~B--C).}
+When deal payoffs depend on realized factor paths in a way that preserves (P) while violating (X) (Design~A$'$), L2 and $U_{v,H}$ stay biased as $V$ grows from $25$ to $100$ ($+0.15$ to $+0.30$), whereas $H=0$ IV approaches $\beta_0 = 1$.
+Replaying the centered fixed-$b$ AR test \eqref{eq:ar_set} at $\beta = 1$ yields $4.0\%/3.4\%$ rejection in the independent BO/VC cores, $9.4\%/11.1\%$ under persistent AR(1) M4 shocks ($\rho_W = 0.6$, $c/2c$), and $19.2\%/8.8\%$ ($c$) and $21.8\%/9.8\%$ ($2c$) in Design~A$'$ ($V = 25/100$), showing root robustness and finite-$V$ persistence coverage are distinct.
+
+\paragraph{Large-$V$ studentization and score concentration (Tables~\ref{tab:mc_size_additions} and~\ref{tab:mc_v400_studentization}).}
+On resampled paths at $V = 400$, equal-vintage $U_{v,H}$ still rejects $\beta_0 = 1$ in $6.8\%$--$10.8\%$ of draws with low $N_{\mathrm{eff}} = 13$--$27$ and left-tail excess, though $\hat\beta - 1$ is near-Gaussian (kurtosis $3.0$--$3.5$) and scales near $V^{-1/2}$.
+At $V = 1{,}600$, $H=0$ Wald size returns to nominal ($4.4\%$ at $n_v=20$, $5.0\%$ at $n_v=5$), and ablations (Online Supplement Appendix~\ref{sec:v400_studentization_app}) isolate two compounding-kurtosis channels: (1)~at $H=0$, lognormal payoffs produce left-skewed scores and $\mathrm{Corr}(\hat\beta-1, \widehat{\mathrm{SE}}) \in [+0.28, +0.47]$, shrinking $\widehat{\mathrm{SE}}$ in the left tail (unchanged under Gaussian returns; removed by low-$\sigma$ or symmetric shocks); (2)~at $H=15$~yr, $A_{v,15}^2$ inflates score kurtosis via $A_{v,15}^8$ \citep[cf.][]{Martin12}, halving $N_{\mathrm{eff}}$ even under symmetric deals ($50.4 \to 19.2$, rejection $3.2\% \to 9.0\%$).
+Evaluating the centered fixed-$b$ score test at $\beta_0$ avoids plug-in leverage shrinkage ($3.6\%$--$4.8\%$ at $H=15, V=400$; $4.2\%$--$5.4\%$ at $V=1{,}600$; $6.0\%$--$7.8\%$ at $H=0, V=400\text{--}800$).
+Practically, this motivates reporting $N_{\mathrm{eff}}$ alongside fixed-$b$ SEs and pairing Wald tests with AR diagnostics when $N_{\mathrm{eff}}$ is modest.
+
+\paragraph{Reconciliation with \citet{DLP12} (Online Supplement Appendix~\ref{sec:dlp_simulation}).}
+Table~\ref{tab:mc_grid} isolates the $n_v \times V$ infill noise effect within our simulator, while Table~\ref{tab:driessen_comparison} documents the remaining scenario differences relative to \citet[Table~1]{DLP12}.
 
 
 %% =============================================================================
