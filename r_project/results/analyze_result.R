@@ -37,9 +37,11 @@ if (nrow(df.f) > 0) {
 # df.f$validation.error[is.na(df.f$validation.error)] <- Inf
 
 # Determine public factor file from prefix
-# prefix is e.g. "q_factors_preqin_" or "ff3_factors_preqin_"
+# prefix is e.g. "q_factors_preqin_", "ff3_factors_preqin_" or "ff5_factors_preqin_"
 if (grepl("^ff3_factors", prefix)) {
   public_factor_file <- "ff3_factors.csv"
+} else if (grepl("^ff5_factors", prefix)) {
+  public_factor_file <- "ff5_factors.csv"
 } else {
   public_factor_file <- "q_factors.csv"
 }
@@ -71,7 +73,7 @@ for (Factor in q.factors) {
   if (Factor == "MKT") {
     select_cols <- c("MKT", "Type", "max.month", "validation.error", "validation.error.H0")
   } else if (Factor == "ALL" || grepl("\\+", Factor)) {
-    available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "ME", "ROE", "IA", "EG"), colnames(df.f)), "MKT")
+    available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "RMW", "CMA", "MOM", "ME", "ROE", "IA", "EG"), colnames(df.f)), "MKT")
     select_cols <- c("MKT", available_factors, "Type", "max.month", "validation.error", "validation.error.H0")
   } else {
     select_cols <- c("MKT", Factor, "Type", "max.month", "validation.error", "validation.error.H0")
@@ -133,7 +135,7 @@ if (length(cv.res) > 0) {
     cv_select_cols <- c(cv_select_cols, "Coef", "SE.Coef")
   }
   if (any(df.cv$Factor == "ALL" | grepl("\\+", df.cv$Factor))) {
-    available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "ME", "ROE", "IA", "EG"), colnames(df.cv)), "MKT")
+    available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "RMW", "CMA", "MOM", "ME", "ROE", "IA", "EG"), colnames(df.cv)), "MKT")
     for (f in available_factors) {
       cv_select_cols <- c(cv_select_cols, f, paste0("SE.", f))
     }
@@ -203,7 +205,7 @@ if (any(df.all$Factor != "ALL")) {
   all_select_cols <- c(all_select_cols, "Coef", "SE.Coef", "SE.Coef.indep", "SE.Coef.jk")
 }
 if (any(df.all$Factor == "ALL")) {
-  available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "ME", "ROE", "IA", "EG"), colnames(df.all)), c("MKT"))
+  available_factors <- setdiff(intersect(c("Alpha", "SMB", "HML", "RMW", "CMA", "MOM", "ME", "ROE", "IA", "EG"), colnames(df.all)), c("MKT"))
   for (f in available_factors) {
     all_select_cols <- c(all_select_cols, f, paste0("SE.", f), paste0("SE.", f, ".indep"), paste0("SE.", f, ".jk"))
   }
@@ -553,7 +555,7 @@ plot.log.return <- function(type, df.f) {
   # df.f <- df.f[df.f$Factor != "Alpha", ]
 
   # Dynamically determine factor columns present in both df.f and df.q
-  all_possible_factors <- c("RF", "MKT", "ME", "IA", "ROE", "EG", "SMB", "HML", "Alpha")
+  all_possible_factors <- c("RF", "MKT", "ME", "IA", "ROE", "EG", "SMB", "HML", "RMW", "CMA", "MOM", "Alpha")
   cols <- intersect(all_possible_factors, intersect(colnames(df.f), colnames(df.q)))
 
   if (nrow(df.f) == 0 || length(cols) == 0) {

@@ -130,7 +130,7 @@ source("helper/result_cache.R")
 # 1.2) load data -----
 
 # load public data
-if (public.filename %in% c("q_factors", "ff3_factors")) {
+if (public.filename %in% c("q_factors", "ff3_factors", "ff5_factors")) {
   df.public <- read.csv(public.file.path(public.filename, data.prepared.folder))
 } else {
   df.public <- read.csv2(paste0("empirical/", data.prepared.folder, "/", public.filename, ".csv"))
@@ -703,6 +703,14 @@ iter.run <- function(input.list) {
     # factors <- "Alpha"
     factors <- c(factors, "Alpha")
 
+    types <- c("PE", "VC", "PD", "RE", "NATRES", "INF", "BO", "GroBO") # asset classes
+    if (use.simulation) types <- levels(df0$type)
+  }
+  if (public.filename == "ff5_factors") {
+    # Fama-French five factors plus momentum (empirical/prep_ff5.R): the same
+    # model set as q_factors, i.e. MKT alone, MKT + each other factor, and
+    # MKT + Alpha
+    factors <- c("MKT", "SMB", "HML", "RMW", "CMA", "MOM", "Alpha")
     types <- c("PE", "VC", "PD", "RE", "NATRES", "INF", "BO", "GroBO") # asset classes
     if (use.simulation) types <- levels(df0$type)
   }
