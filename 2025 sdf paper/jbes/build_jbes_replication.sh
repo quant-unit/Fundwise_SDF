@@ -24,7 +24,7 @@ done < <(find "$pkg" -type f ! -name '.DS_Store' -print0)
 echo "files refreshed from r_project/: $refreshed"
 
 # Identifying strings: author names, affiliations, e-mail domains, local paths, prior review
-pattern='tausch|bohnert|assetmetrix|quant-unit|hm\.edu|web\.de|gmail|christausch|/Users/|icloud|fundwise|jfec|jfinecon|referee'
+pattern='tausch|bohnert|assetmetrix|quant-unit|hm\.edu|web\.de|gmail|christausch|/Users/|icloud|fundwise|jfec|jfinecon|referee|opus55|original submission'
 if grep -rIniE "$pattern" "$pkg"; then
   echo "ERROR: identifying strings found in $pkg (see above)" >&2; exit 1
 fi

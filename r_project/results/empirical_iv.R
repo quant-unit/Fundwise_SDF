@@ -306,9 +306,10 @@ for (ty in c("BO", "VC")) for (w in c("EW", "FW")) {
     gap.str <- if (r$V.full == r$V.matched) {
       sprintf("%s (%s)", rec(key, "gap.l2u", r$gap.l2u, f3(r$gap.l2u)), rec(key, "gap.l2u.jse", r$gap.l2u.jse, f3(r$gap.l2u.jse)))
     } else {
-      sprintf("%s [%s]",
+      sprintf("%s [%s (%s)]",
         rec(key, "gap.l2u", r$gap.l2u, f3(r$gap.l2u)),
-        rec(key, "gap.l2u.matched", r$gap.l2u.matched, f3(r$gap.l2u.matched)))
+        rec(key, "gap.l2u.matched", r$gap.l2u.matched, f3(r$gap.l2u.matched)),
+        rec(key, "gap.l2u.matched.jse", r$gap.l2u.matched.jse, f3(r$gap.l2u.matched.jse)))
     }
     pred.str <- if (is.finite(r$pred.l2u)) {
       sprintf("%s (%s)", rec(key, "pred.l2u", r$pred.l2u, f3(r$pred.l2u)), rec(key, "pred.l2u.mcse", r$pred.l2u.mcse, f3(r$pred.l2u.mcse)))
@@ -336,7 +337,7 @@ tex <- c(
   "Horizon & $U_{v,H}$, $q_v=1$ & L2 (full) & L2$-U_{v,H}$ & Expected gap & IV roots & LOO no-root & Nominal 95\\% AR set \\\\", "\\midrule",
   lines, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
   paste0("{\\scriptsize\\textit{Notes:} North America, vintages up to 2010, single-factor $\\hat\\beta_{MKT}$ (Bartlett sandwich SE, $S=\\lceil1.3\\sqrt V\\rceil$). ",
-    "L2$-U_{v,H}$: for Buyout ($V=25$ for both estimators), full-sample difference with leave-one-vintage-out (LOO) jackknife SE in parentheses (fixed full-sample domain); for VC ($V=27$ full vs.\\ $V=23$ eligible $n_v\\ge2$ vintages), full-sample difference followed in brackets by the matched-vintage difference on the same 23 vintages (matched L2 estimates, jackknife SEs, and matched AR sets are recorded in \\texttt{iv\\_comparison\\_rows.csv}). ",
+    "L2$-U_{v,H}$: for Buyout ($V=25$ for both estimators), full-sample difference with leave-one-vintage-out (LOO) jackknife SE in parentheses (fixed full-sample domain); for VC ($V=27$ full vs.\\ $V=23$ eligible $n_v\\ge2$ vintages), full-sample difference followed in brackets by the matched-vintage difference and its LOO jackknife SE in parentheses on the same 23 vintages (full matched outputs in \\texttt{iv\\_comparison\\_rows.csv}). ",
     "Expected gap: paired mean L2 minus $U_{v,H}$ difference in the data-shaped core Monte Carlo without vintage-level effects (EW: \\texttt{core\\_BO/VC}; FW: \\texttt{s\\_core\\_BO/VC} at 0 and 15 yr), MC SE in parentheses. ",
     "IV roots: all zeros of $V^{-1}\\sum_v z_v PV_v(\\beta)=0$ ($z_v=A_{v,H}(1)/A_{v,0}(1)$, $z_v=1$ at $H=0$) on the admissible domain; LOO no-root: share of delete-one-vintage refits on the fixed full-sample domain that lose every root (zero-root refits are never replaced by squared-moment minimizers). ",
     "Nominal 95\\% AR set: acceptance region from inverting the centered Bartlett fixed-$b$ moment test (scores $s_v(\\beta)-\\bar s(\\beta)$, $S=\\lceil1.3\\sqrt V\\rceil$, $b=S/V$, critical values 2.790 for $V=25$ and 2.722 for $V=27$), avoiding root selection and weak-slope division. ",
