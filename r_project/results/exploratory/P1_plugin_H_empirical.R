@@ -3,6 +3,9 @@
 ### (1) Two-step U-norm at each series' own plug-in horizon H0* (computed once from the data at
 ###     beta_hat_{U,0}), with first-step-corrected HAC SE, null-score p-value for beta = 1 and the
 ###     QLR set, compared with H = 12.5.
+###     H-G1 variants (2026-11-29): (b) the beta root at beta_hat_{U,0}; (b1) one fixed-point step,
+###     the beta root at the (b) estimate (post hoc, Section 1A); (c) the timing-only alpha root at
+###     theta_ref = (0, 1); and the fixed 12.5 years.
 ### (2) Is the plug-in horizon stable along the alpha-beta ridge? H0* for beta evaluated at
 ###     (alpha = 0, beta_hat_{U,0}) and at the joint (alpha_hat, beta_hat) on the ridge.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/exploratory/P1_plugin_H_empirical.R
@@ -40,11 +43,16 @@ for (ty in c("BO", "VC")) for (w in c("EW", "FW")) {
   b0 <- mc.fit(est.U(w), ff, "MKT", 0)$MKT
   Hs <- empirical.H0.star(ff, c(MKT = b0), sizes = sz)$H.star
   Hs.r <- tryCatch(empirical.H0.star(ff, ridge[[k]], sizes = sz)$H.star, error = function(e) NA_real_)
-  for (Hy in c(Hs, 12.5)) {
+  b.b <- fit.u.norm(ff, "MKT", as.integer(round(12 * Hs)), sizes = sz, normalize = TRUE, ref = c(MKT = b0))$par[["MKT"]]
+  Hs1 <- empirical.H0.star(ff, c(MKT = b.b), sizes = sz)$H.star
+  Hc <- empirical.H0.star(ff, c(MKT = 1), sizes = sz, param = "Alpha")$H.star
+  H.rules <- c("plug-in (b)" = Hs, "plug-in (b1)" = Hs1, "alpha root (c)" = Hc, "fixed 12.5" = 12.5)
+  for (hr in names(H.rules)) {
+    Hy <- H.rules[[hr]]
     m <- as.integer(round(12 * Hy))
     bh <- fit.u.norm(ff, "MKT", m, sizes = sz, normalize = TRUE, ref = c(MKT = b0))$par[["MKT"]]
     tt <- unorm.tests(bh, b0, 1, ff, m, sz)
-    rows[[length(rows) + 1L]] <- data.frame(type = ty, weighting = w, H.rule = if (Hy == 12.5) "fixed 12.5" else "plug-in",
+    rows[[length(rows) + 1L]] <- data.frame(type = ty, weighting = w, H.rule = hr, beta.U0 = b0,
       H.years = Hy, H.months = m, H.star.on.ridge = Hs.r, Unorm = bh, se.hac.c = tt[["se.hac.c"]],
       wald.lo = bh - tt[["crit"]] * tt[["se.hac.c"]], wald.hi = bh + tt[["crit"]] * tt[["se.hac.c"]],
       p.beta1.score.c = tt[["p.scr.hac.c"]], p.beta1.wald.c = tt[["p.wald.hac.c"]],

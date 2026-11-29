@@ -70,7 +70,7 @@ A third, external review on 2026-11-29 found errors in the pillar-3 algebra and 
 | R2-11 (J-curve and schedule mismatch) | **Done 2026-11-29.** Path-IV is valid under mismatch and only loses precision. A fixed horizon fails when deal schedules differ, and the plug-in fixes that, which motivates the plug-in rule (Section 1A). |
 | Storyline (Section 1A) | **Decided 2026-11-29:** three pillars in one streamlined main section (U, plug-in duration matching, what is identified). Q9 resolved; current title kept (recommended, Q1). |
 | Direction A, pillar 3 (Section 1B) | **Adopted 2026-11-29.** A-G0 (first-order ridge check) is done. A-G1 to A-G3 are open, with A-G2 cut to 6–8 cells (Section 0A). A-G4 decides how much pillar-3 material enters the main section. |
-| Horizon theory, pillar 2 (Section 1A) | **Slimmed 2026-11-29 (Section 0A):** one gate, H-G1, compares four horizon variants. T4 and T5 are cut; T1 and T2 shrink to a remark if the chosen variant depends only on timing. P1 check done: Ĥ0* moves ≤ 0.8 years along the ridge. |
+| Horizon theory, pillar 2 (Section 1A) | **Slimmed 2026-11-29 (Section 0A):** one gate, H-G1, compares four horizon variants. T4 and T5 are cut. P1 check done: Ĥ0* moves ≤ 0.8 years along the ridge. **H-G1 run 2026-11-29:** no pre-registered variant passes. The timing-only α roots (c) and (d) over-correct; the post-hoc (b1) passes in all 16 designs. Decision Q11 is open; Preqin is unaffected (Ŭ within 0.019). |
 | New ideas I1–I7, B, C (Section 11) | Their status is in the Section 1B table: I1 and I2 absorbed or adopted; I3 and I4 repurposed; I5 moved into the pillar-2 agenda (T3); I7 deferred; I6 and B dropped; C partly absorbed. |
 
 ---
@@ -252,6 +252,19 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
   - Among the variants that do, it has the lowest median RMSE relative to the oracle fixed horizon.
   - Ties go to the simpler variant: (c) before (d).
   - If no variant passes, the paper uses (a) with the R2-11 limitation stated, and (b) as a sensitivity check.
+- **H-G1 run order and scope (fixed 2026-11-29, before the run; approved by the authors).**
+  - (c) runs first. It needs no new code: `empirical.H0.star(ff, c(MKT = 1), param = "Alpha")`.
+  - (d) needs per-vintage horizons in the U code, which is new code. It is built **only if (c) fails the bias criterion**. If (c) passes, it is adopted without building (d); this is a scope choice under Section 0A, not a claim that (d) would do worse.
+  - (a) and (b) are not rerun. Their draws come from `G1_feasible_unorm_draws.csv`, `G3_plugin_H_draws.csv` and `R211_jcurve_mismatch_draws.csv`, on the same seeds.
+  - Designs: the 10 (X) designs of G1 and G3, plus the 6 R2-11 designs. The two `X_fails` designs (`pd_V25_2c`, `pd_V100_2c`) are left out because the criteria do not use them.
+  - Same handling as G3: Ĥ is clipped to [5, 20] years, with a fallback to 12.5 if there is no root.
+  - The RMSE ratio uses the RMSE of (a) as the denominator in every design, including the R2-11 designs, where 12.5 is not the oracle.
+- **H-G1 outcome (run 2026-11-29; detail in Section 2, "H-G1 result").**
+  - No pre-registered variant passes. (a) fails under schedule mismatch and at β₀ = 1.5; (b) fails in `u_vc_shared` (feedback) and, within Monte Carlo noise, in `cal_R3b_BO`; (c) and (d) over-correct under strong shared shocks, because the α-bracket root is 1.0–1.4 years longer than the β root at β₀ = 1 (more at β₀ > 1).
+  - The registered fallback is (a) fixed 12.5, with the R2-11 limitation stated and (b) as sensitivity.
+  - A post-hoc variant, (b1) (one fixed-point step of (b)), passes in all 16 designs and recovers the shock-free horizon. It costs 4–40% RMSE when the schedule matches.
+  - On Preqin all rules give the same answer (Ŭ within 0.019).
+  - **Which rule the paper states is decision Q11 (Section 8).**
 - **Preqin, with variant (b), the β-based plug-in, for now:**
 
   | Series | Ĥ0* (years) | Ŭ at Ĥ0* (fixed 12.5) | Corrected HAC SE | Score p, β = 1 | QLR set |
@@ -266,12 +279,13 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 
 ### Toward an optimal-horizon theory (pillar 2 agenda, slimmed 2026-11-29)
 - **H-G1 (the only new gate for pillar 2).**
-  - Compare variants (a)–(d) above in all G1 designs and the six R2-11 designs, at 300 draws each, reusing the G1 and R2-11 scripts and seeds.
+  - Compare variants (a)–(d) above in the 10 (X) designs of G1 and the six R2-11 designs, reusing the G1 and R2-11 seeds. Run order and scope are fixed above.
   - Report bias, RMSE, and the size of the corrected Wald and null-score tests.
   - Pass criteria as above.
 - **T1 / T2 (consistency of the plug-in; inference with an estimated horizon).**
   - If the chosen variant depends only on timing and the public path, these become one remark: the horizon is then a function of observables that do not involve the estimated loading, and its estimation error is ignored at first order.
   - Otherwise, add a bootstrap over the plug-in step. That would be the only extra inference object.
+  - *H-G1 update:* no timing-only variant passes, so the first branch is gone. But the null-score test holds size with the estimated (b1) horizon in all 16 designs (≤ 4.8%), so the second branch can be a remark backed by that Monte Carlo, with no bootstrap, if Q11 picks (b1).
 - **Cut** (Section 0A): T4 (MSE-optimal horizon; Proposition 2(iii) already covers it) and T5 (now the two-sentence P1 check).
 
 ### Streamlined paper outline
@@ -642,6 +656,69 @@ For each draw: compute the plug-in Ĥ0* from β̂_{U,0} (clipped to 5–20 years
   - Ŭ is also flat over 10–15 years in the data (N2).
   - The paper must present 12.5 as the data's duration match, not as a universal constant. The schedule-mismatch table belongs in the supplement.
 
+### H-G1 result: choice of the plug-in horizon (run 2026-11-29)
+*Code:* `r_project/simulation/mc_hg1_horizon_variants.R` (mode `full` runs (c); mode `d` runs (d) and (b1)). *Outputs:* `results/mc_extensions/HG1_horizon_variants.csv` (a, b, c), `HG1_horizon_variants_all.csv` (all five variants), `HG1_horizon_variants_draws.csv`, `HG1_horizon_variants_d_draws.csv`, and two gitignored logs.
+- (a) and (b) come from the stored G1, G3 and R2-11 draws; (c), (d) and (b1) are new.
+- Same draws: the first-step β̂_{U,0} matches the stored runs to 5·10⁻¹⁵, and the (b) estimate recomputed inside (b1) matches G3 and R2-11 to 5·10⁻¹⁵.
+- The per-unit horizon code for (d) reproduces the scalar helpers exactly (difference 0 for constant and mixed horizons; identical fits and tests).
+- **(b1) was not pre-registered.** It is one fixed-point step of (b): Ĥ1 = H0*(Ŭ at H0*(β̂_{U,0})). It was added after (c) failed, as the direct fix for the feedback mechanism of (b) (Section 0A, item 6).
+
+Bias of two-step Ŭ by horizon variant. True β is 1, except 2 (`m7_beta2`) and 1.5 (`b15_shared2`). Bold marks the pre-registered failures of (a) and (b). The last column is the Monte Carlo SE of the bias for (b1); the other variants' SEs differ from it by at most 0.009.
+
+| Design | Ĥ median, (b) / (b1) / (c) | (a) fixed 12.5 | (b) β root at β̂_{U,0} | (c) α root, pooled | (d) α roots per vintage | (b1) post hoc | MC SE |
+|---|---|---|---|---|---|---|---|
+| core_BO | 12.9 / 12.9 / 14.1 | +0.001 | +0.002 | +0.001 | +0.001 | +0.001 | 0.005 |
+| core_VC | 13.0 / 13.0 / 14.2 | −0.005 | −0.002 | −0.003 | −0.002 | −0.005 | 0.006 |
+| het_time_BO | 11.0 / 11.0 / 11.6 | −0.009 | −0.010 | −0.010 | −0.007 | −0.010 | 0.005 |
+| m7_beta2 | 9.6 / 9.7 / 14.8 | +0.004 | +0.003 | +0.005 | +0.004 | +0.001 | 0.005 |
+| m4_shared | 12.7 / 12.9 / 14.1 | −0.001 | −0.001 | −0.011 | −0.011 | −0.003 | 0.007 |
+| m4_shared2 | 12.3 / 13.0 / 14.2 | −0.007 | +0.008 | −0.048 | −0.045 | −0.008 | 0.012 |
+| u_vc_shared | 11.8 / 12.8 / 14.2 | −0.013 | **+0.049** | −0.115 | −0.109 | +0.005 | 0.024 |
+| b15_shared2 | 11.3 / 11.6 / 14.6 | **−0.040** | +0.002 | −0.099 | −0.104 | −0.007 | 0.014 |
+| m4p_shared2 | 12.4 / 12.9 / 14.1 | −0.007 | +0.007 | −0.043 | −0.043 | −0.005 | 0.018 |
+| cal_R3b_BO | 12.3 / 12.7 / 14.0 | +0.024 | **+0.036** | +0.001 | −0.005 | +0.029 | 0.026 |
+| core_BO_short (3/8) | 8.9 / 8.9 / 10.1 | −0.001 | −0.001 | −0.002 | −0.001 | −0.002 | 0.005 |
+| core_BO_long (6/14) | 15.9 / 15.8 / 16.8 | −0.008 | −0.005 | −0.006 | −0.006 | −0.006 | 0.004 |
+| core_VC_short (3/8) | 8.9 / 8.9 / 10.2 | −0.006 | −0.007 | −0.008 | −0.005 | −0.007 | 0.006 |
+| m4_shared2_short (3/8) | 8.4 / 8.9 / 10.1 | **−0.163** | +0.007 | −0.063 | −0.051 | −0.011 | 0.014 |
+| m4_shared2_long (6/14) | 14.8 / 15.8 / 16.8 | +0.029 | +0.003 | −0.034 | −0.034 | −0.012 | 0.010 |
+| u_vc_shared_short (3/8) | 7.9 / 8.9 / 10.2 | **−0.379** | +0.020 | −0.144 | −0.113 | −0.028 | 0.030 |
+| **Designs with abs. bias > 0.03** | | 3 | 2 | 7 | 7 | 0 | |
+| **Max abs. bias** | | 0.379 | 0.049 | 0.144 | 0.113 | 0.029 | |
+| **Median RMSE ratio to (a)** | | 1.000 | 1.025 | 0.986 | 0.986 | 1.006 | |
+| **Max null-score size (corrected)** | | 8.0% | 4.4% | 6.0% | 7.6% | 4.8% | |
+
+**Findings:**
+- **As pre-registered, no variant passes.** The registered fallback therefore applies: (a) fixed 12.5 years, with the R2-11 limitation stated, and (b) as a sensitivity check. *Decision pending: Q11.*
+- **Why (c) and (d) fail: the bracket must be taken in the direction of the estimated loading.**
+  - At β₀ = 1 the α root is 1.0–1.4 years longer than the (b1) β root in every schedule (14.1 vs 12.9 in `core_BO`); the exception is `het_time_BO` (0.6 years). The gap is 3.0 years at β₀ = 1.5 and 5.2 years at β₀ = 2.
+  - (d)'s median per-vintage horizon is within 0.1 years of (c)'s in every design, so (d) inherits the offset. The offset comes from the direction of the bracket, not from pooling.
+  - The shared-shock bias works through the β-score, which weights each month by F_u/G_u. The α-bracket weights each month by 1/G_u. On the historical path the two roots differ, so a "timing-only" root over-corrects: bias −0.034 to −0.144 in the seven designs with strong shared shocks (the weak-shock `m4_shared` gives −0.011).
+  - (c) and (d) have the lowest RMSE (median ratio 0.986), because they trade bias for variance. The criteria rule that out.
+  - The hope in Section 1A, that a timing-only variant would shrink T1/T2 to a remark, does not hold.
+- **(b1) removes the feedback and keeps the schedule robustness.**
+  - It passes in all 16 designs: max abs. bias 0.029 (`cal_R3b_BO`), median RMSE ratio 1.006, null-score size ≤ 4.8%.
+  - Paired with (b) in `u_vc_shared`, the bias change is −0.044 (paired SE 0.004).
+  - Its horizon does not move with the shock level. At each schedule it is the same with and without shared shocks: 12.7–13.0, 8.9 and 15.8 years. So it recovers the shock-free duration match, the object Proposition 2(i) defines.
+  - The cost is precision. The estimated horizon is noisy and moves with the error, so (b1)'s RMSE is 4–40% above (a)'s in the shared-shock designs at the calibrated schedule (`u_vc_shared` 0.375 vs 0.268), and corrected Wald size worsens (22.4% vs 13.2% there). Under a schedule mismatch, its RMSE is 6–9% below (a)'s in the two shared-shock short schedules and 6% above it in `m4_shared2_long`.
+- **The 0.03 bias criterion is close to Monte Carlo noise in three designs.**
+  - The MC SE of the bias is 0.024 (`u_vc_shared`), 0.026 (`cal_R3b_BO`) and 0.030 (`u_vc_shared_short`).
+  - In `cal_R3b_BO` every variant's bias (−0.005 to +0.036) is within 1.5 MC SEs of zero. (b)'s failure and (b1)'s pass there cannot be told apart from noise.
+  - Paired differences between variants are precise (paired SEs 0.0001–0.02).
+  - Failures beyond noise: (a) in `b15_shared2` (3.4 MC SEs), `m4_shared2_short` and `u_vc_shared_short`; (b) in `u_vc_shared` (2.1 MC SEs, and 12 paired SEs from (b1)); (c) and (d) in the seven strong-shock designs (at least 2.8 MC SEs each; `m4p_shared2` is the closest).
+- **`cal_R3b_BO` may be structural for every β plug-in, not only noise.** The plug-in uses the static-shock bracket, and Proposition 2(ii) says overlapping calendar shocks lengthen the optimal horizon by 2.1–2.4 years. (a), (b) and (b1) all sit at 12.3–12.7 years there and are all biased upward (+0.024 to +0.036); (c) and (d) sit at 14.0 years and are unbiased. A confirmation run of (b1) could fail there for this reason, so a strict or scoped treatment of that design has to be fixed before running (see the brief).
+- **Inference with an estimated horizon (T2).** The null-score test ignores the horizon's estimation error and still holds size: ≤ 4.8% for (b1) in all 16 designs. A bootstrap over the plug-in step is therefore not needed for the score rule. The Wald over-rejection is the known shared-shock problem (D4), not a new one.
+- **Preqin (`P1_plugin_H_empirical.csv`, rerun 2026-11-29 with all four rules).** The choice barely matters for the data: across the rules Ŭ moves by at most 0.019.
+
+  | Series | Ĥ: (b) / (b1) / (c) / (a) | Ŭ: (b) / (b1) / (c) / (a) | Null-score p, β = 1: (b1) / (a) | Corrected Wald p, β = 1: (b1) / (a) |
+  |---|---|---|---|---|
+  | Buyout EW | 11.50 / 11.13 / 12.48 / 12.5 | 1.251 / 1.252 / 1.249 / 1.249 | 0.031 / 0.023 | 0.086 / 0.077 |
+  | Buyout FW | 11.57 / 11.05 / 12.72 / 12.5 | 1.343 / 1.338 / 1.357 / 1.354 | 0.028 / 0.015 | 0.089 / 0.063 |
+  | VC EW | 12.25 / 12.81 / 12.92 / 12.5 | 1.325 / 1.321 / 1.320 / 1.323 | 0.419 / 0.419 | 0.501 / 0.501 |
+  | VC FW | 11.50 / 12.27 / 12.97 / 12.5 | 1.531 / 1.521 / 1.514 / 1.518 | 0.293 / 0.292 | 0.352 / 0.352 |
+
+  - The Buyout pattern is the same under every rule: the null-score test rejects β = 1 (p = 0.015–0.031), the corrected Wald test does not (p = 0.060–0.089).
+
 ### G2. Shared shocks versus vintage heterogeneity
 **Problem.**
 - Ŭ's horizon pull acts on any positive level of U_{v,0}.
@@ -961,8 +1038,9 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [ ] A-G4: how much pillar-3 material goes in the main section.
 
 **Phase 2B: pillar 2, slimmed 2026-11-29 (Section 0A).**
-- [ ] H-G1: horizon variants (a)–(d) in the G1 and R2-11 designs. Pass criteria are in Section 1A.
-- [ ] T1/T2: a remark if the chosen variant depends only on timing; otherwise a bootstrap over the plug-in step.
+- [x] H-G1: horizon variants (a)–(d), plus the post-hoc (b1), in the 10 (X) designs of G1 and the 6 R2-11 designs (2026-11-29). No pre-registered variant passes; (b1) passes. See Section 2, "H-G1 result".
+- [ ] **Q11: the authors choose the horizon rule** (the registered fallback (a), or (b1) after a fresh-seed confirmation).
+- [ ] T1/T2: a remark. No timing-only variant survived, but the null-score test holds size with the estimated (b1) horizon, so no bootstrap is needed.
 - [x] T4 and T5: cut. T5 survives as the two-sentence P1 check.
 
 **Phase 3: restructure the text along the streamlined outline (Section 1A).**
@@ -1008,6 +1086,10 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - **Q9. How direction A enters.** **Resolved 2026-11-29 by a third option (the authors).** A is pillar 3 of a streamlined storyline, next to the U estimator and the plug-in horizon theory, in one main section (Section 1A). The options considered were:
   - (1) A as the organizing framework of the JBES paper. Recommended at first.
   - (2) A as a separate paper.
+- **Q11. Horizon rule after H-G1.** Open (2026-11-29). No pre-registered variant passed (Section 2, "H-G1 result"). A self-contained brief for outside review is in `jbes/hg1_decision_brief.md`: what (b1) is, the timeline, all results, and the `cal_R3b_BO` risk for a confirmation run. Options:
+  - (i) *The registered fallback.* Headline at fixed 12.5 years. State the R2-11 limitation (fixed horizons fail when deal schedules differ), and report the plug-in as a sensitivity check. Pillar 2 then argues that 12.5 is the data's own duration match (every plug-in variant gives 11.0–13.0 years on Preqin).
+  - (ii) *Adopt (b1) as the horizon rule.* Disclose it as a post-hoc refinement of (b), motivated by the diagnosed feedback. Confirm it first on fresh seeds, with the criterion unchanged (abs. bias ≤ 0.03 in all 16 designs), 1,000 draws in the three designs whose MC SE exceeds 0.02, and 300 elsewhere. If it fails the confirmation, fall back to (i).
+  - Recommendation: (ii). It is the only rule that is unbiased across schedules and shock levels with valid score inference; it is what pillar 2 promises (a duration match computed from the data); and on Preqin it changes nothing. The cost is a disclosed post-hoc step and 4–40% RMSE when the schedule happens to match.
 - **Q10. Which α values to report (E-A3).** Proposal: the curve, plus β at α = 0, ±2% and ±4% a year, plus the α at which β = 1 with its null-score CI. Open.
 ---
 
@@ -1141,6 +1223,13 @@ Every number in this plan was rechecked against the files named next to it. The 
 - The predicted trade-off slope (−1.44 / −1.41 for Buyout EW / FW) is within about 10% of the slope between the paper's joint and α ≡ 0 fits (−1.30 / −1.33).
 - The exploratory QLR and ICC numbers (I2, I6) were first computed from a session-scratchpad script. They were then reproduced exactly by the tracked `results/exploratory/I2_qlr_sets.R` (output `I2_qlr_sets.csv`).
 
+**H-G1 (run 2026-11-29).** Results are in Section 2, "H-G1 result".
+- The run order (c first, then (d) only if (c) failed) was written into Section 1A before the run.
+- (b1) was added after (c) failed and is labelled post hoc throughout.
+- Checks: β̂_{U,0} and the (b) estimate match the stored draws to 5·10⁻¹⁵; the per-unit horizon code reproduces the scalar helpers exactly; the pooled per-vintage roots reproduce `empirical.H0.star(..., param = "Alpha")`.
+- One patch attempt failed on a text anchor that matched twice (the known trap); the edit was redone with the Edit tool before any run.
+- `P1_plugin_H_empirical.R` now reports four horizon rules; its (b) and fixed-12.5 rows reproduce the earlier values.
+
 **R2-11 (run 2026-11-29).** Results are in Section 2, "R2-11 result". One attempt to patch the script failed on a text anchor. The re-run it triggered reproduced identical numbers, which confirms the script is deterministic.
 
 **Gate G2 (run 2026-11-29).** Results are in Section 2, "G2 result". A first attempt to add the extra designs failed (a text anchor matched twice), so the script re-ran the four standard designs. That re-run reproduced identical numbers, which confirms the script is deterministic.
@@ -1260,6 +1349,8 @@ The two broader directions discussed in the same session are recorded at the end
 | G2: heterogeneity | `r_project/simulation/mc_g2_heterogeneity.R` → `results/mc_extensions/G2_heterogeneity*.csv` (modes `full`, `extra`) |
 | G3 check: plug-in horizon | `r_project/simulation/mc_g3_plugin_H.R` → `results/mc_extensions/G3_plugin_H*.csv` |
 | R2-11: J-curve and schedule mismatch | `r_project/simulation/mc_r211_jcurve_mismatch.R` → `results/mc_extensions/R211_jcurve_mismatch*.csv` |
+| H-G1 decision brief (Q11, for outside review) | `2025 sdf paper/jbes/hg1_decision_brief.md` |
+| H-G1: horizon variants (a)–(d) and post-hoc (b1) | `r_project/simulation/mc_hg1_horizon_variants.R` (modes `full`, `d`) → `results/mc_extensions/HG1_horizon_variants*.csv` |
 | P1 check: plug-in horizon on Preqin, Ĥ0* along the ridge (exploratory) | `r_project/results/exploratory/P1_plugin_H_empirical.R` → `extensions/P1_plugin_H_empirical.csv` |
 | A-G0: first-order ridge check (exploratory) | `r_project/results/exploratory/A0_ridge_check.R` → `extensions/A0_ridge_check.csv` |
 | I2 QLR sets and I6 ICC (exploratory) | `r_project/results/exploratory/I2_qlr_sets.R` → `extensions/I2_qlr_sets.csv` |
