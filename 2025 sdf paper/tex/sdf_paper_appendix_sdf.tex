@@ -36,7 +36,7 @@ For example, a one-period investment of one pays $R_0N$, where $R_0>0$, $N\ge0$,
 \]
 Its minimizer is $z=1/(1+\sigma_N^2)$, corresponding to a higher fitted discount rate $R^\dagger=(1+\sigma_N^2)R_0>R_0$ and a nonzero mean pricing error $-\sigma_N^2/(1+\sigma_N^2)$. Thus, the family contains a PE-specific SDF, yet squared loss fails to recover it. Averaging $n$ independent copies replaces $\sigma_N^2$ by $\sigma_N^2/n$, isolating the role of diversifiable cash-flow noise in the gap between pricing and the squared-loss target.
 
-Under the conditions for extremum consistency, $\hat\theta_H$ converges in probability to the population criterion target $\theta_H^\dagger$. By continuity on the positive-return domain, the fitted deflator converges on each fixed horizon to $\Psi(\theta_H^\dagger)$. This limit carries the PE-specific SDF interpretation only if it satisfies \eqref{eq:appendix_sdf_pe_pricing}. Under bounded within-vintage pooling ($n_v<\infty$), $\theta_H^\dagger$ generally differs from $\theta_0$ and need not price the PE claims. Recovery of $\theta_0$---and hence of a PE-specific SDF---holds under diffuse within-vintage infill ($\sum_i \omega_{v,i}^2 \to 0$; Online Supplement Lemma~\ref{lem:infill}) when common vintage shocks vanish, under bounded $n_v\ge 2$ via $U_{v,H}$ or scale-normalized $\breve{U}_{v,H}$ under Theorem~\ref{thm:u_pair}(a) ($c_v = 0$), or under arbitrary $c_v$ via optimal-proxy linear Path-IV (Section~\ref{sec:path_iv_hierarchy}) when Condition~(X) holds.
+Under the conditions for extremum consistency, $\hat\theta_H$ converges in probability to the population criterion target $\theta_H^\dagger$. By continuity on the positive-return domain, the fitted deflator converges on each fixed horizon to $\Psi(\theta_H^\dagger)$. This limit carries the PE-specific SDF interpretation only if it satisfies \eqref{eq:appendix_sdf_pe_pricing}. Under bounded within-vintage pooling ($n_v<\infty$), $\theta_H^\dagger$ generally differs from $\theta_0$ and need not price the PE claims. Recovery of $\theta_0$---and hence of a PE-specific SDF---holds under diffuse within-vintage infill ($\sum_i \omega_{v,i}^2 \to 0$; Online Supplement Lemma~\ref{lem:infill}) when common vintage shocks vanish, under bounded $n_v\ge 2$ via $U_{v,H}$ or scale-normalized $\breve{U}_{v,H}$ under Theorem~\ref{thm:u_pair}(a) ($c_v = 0$), or under arbitrary $c_v$ via J-curve proxy linear Path-IV (Section~\ref{sec:path_iv_hierarchy}) when Condition~(X) holds.
 
 \subsection{Comparison with public-market pricing}
 
@@ -80,13 +80,13 @@ This $m_F$ is the $L^2$ projection of any square-integrable kernel $m^\ast$ pric
 \addlinespace[2pt]
 \textbf{Role of $\alpha$ and $\beta$} & Both estimated from PE cash flows ($\alpha$ = return wedge) & Public risk-price loadings $\gamma$; no PE $\beta$; GPME = ex-post PV error & PE $\beta$ strips realized factor-path noise; $\alpha$ anchored to public SDF & Both estimated from PE cash flows ($\alpha$ = return wedge; $\beta$ = benchmark loading) \\
 \addlinespace[2pt]
-\textbf{Criterion \& dates} & Squared pooled NPV at inception ($H=0$) & Public-market GMM; ex-post PE GPME at $H=0$ & Public-SDF GMM plus benchmark-adjusted PE valuation at $H=0$ & Pair-product $U_{v,0}$ / $\breve{U}_{v,H}$, linear Path-IV/CUE, and Condition-(P) AR \\
+\textbf{Criterion \& dates} & Squared pooled NPV at inception ($H=0$) & Public-market GMM; ex-post PE GPME at $H=0$ & Public-SDF GMM plus benchmark-adjusted PE valuation at $H=0$ & Pair-product $U_{v,0}$ / $\breve{U}_{v,H}$, linear Path-IV, and Condition-(P) AR \\
 \addlinespace[2pt]
 \textbf{Asymptotic device} & Diffuse infill ($\sum_i \omega_{v,i}^2 \to 0$ in fixed vintages) & Growing calendar span (nonoverlapping windows) & Growing calendar span & Increasing-domain vintages ($V \to \infty$, bounded $n_v \ge 2$; $n_v\ge 1$ for Path-IV/AR) \\
 \addlinespace[2pt]
 \textbf{Finite-$n_v$ noise tilt} & Present in squared loss (Theorem~\ref{thm:finite_pool}) & Absent (linear mean PE evaluation moment) & Absent in linear PE pricing moments (uses return structure) & Removed by $U_{v,0}$ (Theorem~\ref{thm:u_pair}) when $c_v=0$; shared shocks handled via $\breve{U}_{v,H^\ast}$ or Path-IV \\
 \addlinespace[2pt]
-\textbf{Inference} & Bootstrap & Spatial HAC \citep{C99} & Spatial HAC & Two-tier: conditional-on-path HC3 / null score ($c_v=0$); 1D fixed-$b$ Bartlett HAC \& AR \\
+\textbf{Inference} & Bootstrap & Spatial HAC \citep{C99} & Spatial HAC & One-dimensional fixed-$b$ Bartlett HAC (null-score and Wald) and AR \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
@@ -98,13 +98,18 @@ This $m_F$ is the $L^2$ projection of any square-integrable kernel $m^\ast$ pric
 \subsection{Functional-form dependence: arithmetic versus power-law / log-linear deflators}
 \label{sec:appendix_sdf_functional_form}
 
-Condition~(X) requires $\mathbb{E}[PV_i(\theta_0)\mid\mathcal{G}_v] = 0$ under a specific compounding formula for $G_u(\theta)$. Comparing the monthly-rebalanced arithmetic benchmark $G_u^{\mathrm{arith}}(\beta) = 1 + r_{f,u} + \beta F_u$ with the power-law (log-linear) benchmark $G_u^{\mathrm{log}}(\beta) = (1 + r_{f,u})\exp\!\bigl(\beta \log(1 + F_u/(1+r_{f,u}))\bigr) = (1+r_{f,u})^{1-\beta}(1+R_{m,u})^\beta$, a second-order Taylor expansion in the discounted excess return $x_u := F_u/(1+r_{f,u})$ gives
+Condition~(X) requires $\mathbb{E}[PV_i(\theta_0)\mid\mathcal{G}_v] = 0$ under a specific compounding formula for $G_u(\theta)$. To assess functional-form dependence and eliminate the arithmetic gross-return positivity floor $\underline{G} > 0$, we compare the monthly-rebalanced arithmetic benchmark $G_u^{\mathrm{arith}}(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ against the strictly positive \emph{log-linear (power-law) deflator}
+\begin{equation}
+\label{eq:loglin_deflator}
+G_u^{\mathrm{log}}(\theta) := (1 + r_{f,u})\exp\!\left(\alpha + \sum_{k=1}^{p_F} \beta_k \log\!\left(1 + \frac{F_{k,u}}{1 + r_{f,u}}\right)\right),
+\end{equation}
+which for a single factor at $\alpha = 0$ simplifies to $(1+r_{f,u})^{1-\beta}(1+R_{m,u})^\beta$. A second-order Taylor expansion in the discounted excess return $x_u := F_u/(1+r_{f,u})$ gives
 \begin{align*}
 \log G_u^{\mathrm{arith}}(\beta) - \log G_u^{\mathrm{log}}(\beta)
 &= \log(1 + \beta x_u) - \beta\log(1 + x_u) \\
 &= -\frac{1}{2}\beta(\beta - 1)\,x_u^2 + O(|x_u|^3).
 \end{align*}
-Summing over a holding window $\{a+1,\dots,b\}$ of length $k = b - a$, the ratio of an unadjusted power-law payoff to an arithmetic monthly-rebalanced benchmark equals
+Summing over a holding window $\{a+1,\dots,b\}$ of length $k = b - a$ months, the ratio of an unadjusted power-law payoff to an arithmetic monthly-rebalanced benchmark equals
 \[
 \frac{\prod_{u=a+1}^b G_u^{\mathrm{log}}(\beta)}{\prod_{u=a+1}^b G_u^{\mathrm{arith}}(\beta)}
 \approx \exp\!\left(\frac{1}{2}\beta(\beta - 1)\sum_{u=a+1}^b x_u^2\right).
@@ -112,7 +117,7 @@ Summing over a holding window $\{a+1,\dots,b\}$ of length $k = b - a$, the ratio
 On 1985--2021 monthly U.S.\ $q^5$ market returns over 7-year ($84$-month) rolling windows, this ratio averages $1.020$ at $\beta = 1.2$, $1.065$ at $\beta = 1.5$, and $1.187$ (SD $0.062$) at $\beta = 2.0$.
 Two structural cases must therefore be distinguished:
 \begin{enumerate}
-  \item \emph{Unadjusted power-law claims:} If payoffs scale directly with $(1+r_f)^{1-\beta}(1+R_m)^\beta Z$ without a convexity adjustment, the realized-variance wedge enters $\mathbb{E}[PV_i^{\mathrm{arith}}(\beta_0)\mid\mathcal{F}^{\mathrm{pub}}]$ systematically, biasing arithmetic estimators upward ($+0.185$ for $U_{v,0}$ and $+0.403$ for Path-IV at $\beta_0 = 2.0$; Table~\ref{tab:functional_form}, Panel~A), whereas the log-linear deflator $G_u^{\mathrm{log}}(\theta)$ recovers $\beta_0$ with zero bias and has no gross-return positivity floor $\underline{G}$.
-  \item \emph{No-arbitrage It\^o-adjusted power claims:} In continuous time, a traded claim paying $(S_T/S_0)^\beta$ under geometric Brownian motion with volatility $\sigma_m$ has fair drift subtracting $-\frac{1}{2}\beta(\beta-1)\sigma_m^2 T$. Subtracting this mean It\^o drift cancels the mean convexity wedge to second order, leaving only stochastic realized-variance fluctuations $\frac{1}{2}\beta(\beta-1)(\sum x_u^2 - \bar\sigma^2 k)$---where arithmetic $U_{v,0}$ and Path-IV show minimal bias ($-0.031$ to $-0.036$ at $\beta_0 = 2.0$; Table~\ref{tab:functional_form}, Panel~A), whereas the unadjusted log-linear deflator omits the It\^o term and is biased by $-0.270$.
+  \item \emph{Unadjusted power-law claims:} If payoffs scale directly with $(1+r_f)^{1-\beta}(1+R_m)^\beta Z$ without a convexity adjustment, the realized-variance wedge enters $\mathbb{E}[PV_i^{\mathrm{arith}}(\beta_0)\mid\mathcal{F}^{\mathrm{pub}}]$ systematically, biasing arithmetic estimators upward ($+0.185$ for $U_{v,0}$ and $+0.403$ for Path-IV at $\beta_0 = 2.0$; Table~\ref{tab:functional_form}, Panel~A), whereas the log-linear deflator~\eqref{eq:loglin_deflator} recovers $\beta_0$ with zero bias and has no gross-return positivity floor $\underline{G}$.
+  \item \emph{No-arbitrage It\^o-adjusted power claims:} In continuous time, a traded claim paying $(S_T/S_0)^\beta$ under geometric Brownian motion with volatility $\sigma_m$ has fair drift incorporating the It\^o adjustment $-\frac{1}{2}\beta(\beta-1)\sigma_m^2 T$. This mean It\^o drift cancels the mean convexity wedge to second order, leaving only stochastic realized-variance fluctuations $\frac{1}{2}\beta(\beta-1)(\sum x_u^2 - \bar\sigma^2 k)$---where arithmetic $U_{v,0}$ and Path-IV show minimal bias ($-0.013$ to $-0.036$ at $\beta_0 = 2.0$ across $V=25$ and $V=100$; Table~\ref{tab:functional_form}, Panel~A), whereas the unadjusted log-linear deflator omits the It\^o term and is biased by $-0.270$.
 \end{enumerate}
-Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Panel~B) show both deflators agree closely while the log-linear specification avoids the October~1987 $\underline{G} = 0.08$ boundary entirely.
+Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Panel~B) show both deflators agree closely while the log-linear specification avoids the October~1987 $\underline{G} = 0.08$ boundary entirely, though buy-and-hold levered equity payoffs bias both monthly-rebalanced deflators negatively (Table~\ref{tab:functional_form}, Panel~A).

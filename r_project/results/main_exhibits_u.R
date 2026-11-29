@@ -144,7 +144,7 @@ table.e1.all <- function(H, file, label, caption, ex) {
     "Horizon & $\\hat\\beta$ & $\\mathrm{SE}_{\\mathrm{HAC}}$ & $p_1$ & $\\hat\\beta$ & $\\mathrm{SE}_{\\mathrm{HAC}}$ & $\\hat\\beta$ & $\\mathrm{SE}_{\\mathrm{HAC}}$ & $p_1$ & $\\hat\\beta$ & $\\mathrm{SE}_{\\mathrm{HAC}}$ \\\\", "\\midrule",
     lines, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
     paste0("{\\scriptsize\\textit{Notes:} Single-factor excess-return loading $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero). ", NOTE.COMMON,
-      "Significance stars are omitted because VC directly rejects $c_v=0$ ($p=0.007$, Table~\\ref{tab:u_l2_beta}), and plug-in Bartlett SEs contract sharply at 10--12.5~yr in Buyout due to negative sample score autocorrelation (Table~\\ref{tab:se_iid_hac}; in Buyout FW at 12.5~yr, $p_1=0.016$ under Bartlett HAC vs.\\ $0.115$ under lag-0 EHW and $0.097$ under null-evaluated score). ",
+      "Significance stars are omitted because VC rejects the direct specification test ($p=0.007$, Table~\\ref{tab:u_l2_beta}), and plug-in Bartlett SEs for raw $U_{v,H}$ contract at 10--12.5~yr in Buyout due to negative sample score autocorrelation (Table~\\ref{tab:se_iid_hac}; in Buyout FW at 12.5~yr, $p_1=0.016$ under Bartlett HAC vs.\\ $0.115$ under lag-0 EHW and $0.097$ under null-evaluated score). ",
       "Scale-normalized $\\breve{U}_{v,H}$ profiles and vintage-heterogeneity decompositions appear in Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:horizon_decomp}.}"),
     "\\end{table}"))
 }
@@ -203,7 +203,7 @@ for (ty in names(TYPES)) for (w in names(WTS)) {
 
 write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\caption{Single-factor benchmark loading $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero): horizon profiles, scale-normalized $\\breve{U}_{v,H}$, shared-shock tests, and linear Path-IV comparators}",
-  "\\label{tab:u_l2_beta}",
+  "\\label{tab:u_l2_beta_legacy}",
   "\\resizebox{\\linewidth}{!}{%",
   "\\begin{tabular}{l rrrr rrrr}", "\\toprule",
   "\\multicolumn{9}{l}{\\textit{Panel A: Single-factor $\\hat\\beta_{\\mathrm{MKT}}$ ($\\alpha$ fixed at zero) across horizons --- raw $U_{v,H}$, scale-normalized $\\breve{U}_{v,H}$, and L2 (VYP)}} \\\\",
@@ -307,7 +307,7 @@ make.e2.all <- function(H.vec, file, label, caption) {
     lines, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
     paste0("{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. ", NOTE.COMMON,
       "Significance stars are omitted: plug-in Wald tests of $\\alpha=0$ over-reject at $H=0$ (12.1\\% Buyout / 10.9\\% VC in the cores; 28.1\\%/31.2\\% under shared shocks), and 30-year boundary hits reach 6.4--8.0\\%. ",
-      "Formal 2D Path-IV fixed-$b$ AR tests do not reject $\\alpha=0$ in any series (Table~\\ref{tab:u_l2_alpha_beta}, Panel~B). ",
+      "The one-dimensional trade-off curves and break-even abnormal-return score sets appear in main-text Table~\\ref{tab:pillar3} and Figure~\\ref{fig:tradeoff}. ",
       "$^{\\dagger}$: estimate on $\\partial\\Theta$, no SE. Without 1993--1997, VC $\\hat\\alpha$ is interior and negative at every horizon (Table~\\ref{tab:vc_without_1993_1997}).}"),
     "\\end{table}"))
 }
@@ -358,10 +358,12 @@ theme_paper <- theme_minimal(base_size = 10, base_family = "serif") +
 SER <- c("raw_u", "norm_u", "l2", "path_iv")
 SER.LABS <- c(
   raw_u   = expression("Raw " * italic(U)[v*","*H] * " (" * italic(q)[v] * " = 1), fixed-" * italic(b) * " 95% band"),
-  norm_u  = expression("Scale-normalized " * italic(U)[v*","*H]^{"norm"}),
+  norm_u  = expression("Scale-normalized pair products (two-step)"),
   l2      = expression("L2 (VYP)"),
   path_iv = expression("Path-IV (" * italic(H) * " = 0, linear " * italic(c)[v] * "-robust)")
 )
+p1.dm <- rdop("P1_plugin_H_empirical.csv")
+dm.rng <- range(p1.dm$H.years[p1.dm$H.rule %in% c("beta root at 1 (e)", "plug-in (b)", "beta root at headline 12.5 estimate")])
 fd <- do.call(rbind, lapply(names(TYPES), function(ty) {
   crit.ty <- if (ty == "BO") crit.BO else crit.VC
   do.call(rbind, lapply(names(WTS), function(w) {
@@ -389,6 +391,8 @@ E1.COL <- setNames(c(COL[["purple"]], COL[["navy"]], COL[["teal"]], COL[["orange
 E1.LTY <- setNames(c("solid", "solid", "dashed", "dotted"), SER)
 E1.SHP <- setNames(c(15, 17, 16, NA), SER)
 p <- ggplot(fd, aes(H, value, colour = series, linetype = series, shape = series)) +
+  annotate("rect", xmin = dm.rng[1], xmax = dm.rng[2], ymin = -Inf, ymax = Inf, fill = "grey75", alpha = 0.22) +
+  geom_vline(xintercept = 12.5, colour = "grey45", linewidth = 0.35, linetype = "dashed") +
   geom_ribbon(data = fd[fd$series == SER[1] & is.finite(fd$lo), ], aes(ymin = lo, ymax = hi), fill = COL[["purple"]], alpha = 0.11, colour = NA, show.legend = FALSE) +
   geom_line(linewidth = 0.72) +
   geom_point(data = fd[!fd$bound & fd$series != SER[4], ], size = 1.7, stroke = 0.8) +
@@ -410,10 +414,12 @@ write.tex("figure_E1_beta_profiles.tex", c("\\begin{figure}[htbp]", "\\centering
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} ",
     sprintf("Preqin North America, vintages $\\le 2010$ (%d Buyout; %d VC for L2/Path-IV, %d with $n_v\\ge 2$ for $U_{v,H}$ and $\\breve{U}_{v,H}$); $\\alpha\\equiv 0$, $q_v=1$. ",
       nV(l2, "BO"), nV(l2, "VC"), nV(u, "VC")),
-    sprintf("Shaded band: pointwise 95\\%% fixed-$b$ Bartlett CI around raw $U_{v,H}$ ($\\pm%.3f$ SE Buyout; $\\pm%.3f$ SE VC). ",
+    sprintf("Vertical shaded band marks the data's duration-match range (%.1f--%.1f years across loadings from $\\beta=1$ to the inception and headline estimates); dashed vertical line marks $H=12.5$ years. ",
+      dm.rng[1], dm.rng[2]),
+    sprintf("Purple shaded band: pointwise 95\\%% fixed-$b$ Bartlett CI around raw $U_{v,H}$ ($\\pm%.3f$ SE Buyout; $\\pm%.3f$ SE VC). ",
       crit.BO, crit.VC),
-    "Scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$, navy triangles) removes the cross-vintage $A_{v,H}^2$ reweighting artifact---eliminating the 5-year Venture Capital hump and the 30-year Buyout upward drift while isolating the monotone shared-shock duration-matching profile toward the $c_v$-robust linear Path-IV benchmark (dotted orange line). ",
-    "Values: Table~\\ref{tab:u_l2_beta} and Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:horizon_decomp}, and~\\ref{tab:iv_comparison}.}"),
+    "Two-step scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$, navy triangles) removes the cross-vintage $A_{v,H}^2$ reweighting artifact---eliminating the 5-year Venture Capital hump and the 30-year Buyout upward drift---and is flat across the duration-match range (dotted orange line: linear Path-IV). ",
+    "Values: main-text Table~\\ref{tab:u_l2_beta} and Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:horizon_decomp}, and~\\ref{tab:iv_comparison}.}"),
   "\\end{figure}"))
 
 cr <- do.call(rbind, lapply(cells, function(x) { for (k in c("type", "weighting", "estimator", "sample", "H")) if (!k %in% names(x)) x[[k]] <- NA; x[, c("exhibit", "type", "weighting", "estimator", "sample", "H", "column", "value", "printed", "source")] }))

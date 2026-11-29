@@ -6,8 +6,13 @@
 ###   table_supp_direction.tex   the horizon must be matched in the direction of the loading (Proposition 2(iii)):
 ###                              the alpha root against the beta root at the true loading, and the bias of
 ###                              \breve{U}_{v,12.5}-type estimation at each (H-G1 variants (c) and (e));
-###   figure_prop2_panelC.tex    wrapper for figure_optimal_H_theory_C.pdf (Proposition 2, finite-V RMSE by regime).
-### Sources: results/mc_extensions/R211_jcurve_mismatch.csv, HG1_horizon_variants_six.csv.
+###   figure_prop2_panelC.tex       wrapper for figure_optimal_H_theory_C.pdf (Proposition 2, finite-V RMSE by regime);
+###   table_supp_g1_size.tex        feasible two-step \breve{U}_{v,12.5} vs oracle and U_{v,0}: bias, RMSE, Wald and null-score size (G1);
+###   table_supp_g2_heterogeneity.tex  shared shocks vs vintage loading heterogeneity: direct test and estimator targets (G2);
+###   table_supp_propA_check.tex    Proposition A first-order geometry vs sample criteria on Preqin (A1 + A-G3);
+###   table_supp_rperp.tex          Monte Carlo spread and 2D sandwich coverage of r_perp (AG3 / Q13).
+### Sources: results/mc_extensions/{R211_jcurve_mismatch,HG1_horizon_variants_six,G1_feasible_unorm,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
+###          results/figures_bovc_us_g1/{extensions/A1_propA_check,pillar3/pillar3_summary}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R
 ######################
 mc.dir <- "results/mc_extensions"; out.dir <- "results/figures_bovc_us_g1/jbes_supp"; dir.create(out.dir, showWarnings = FALSE)
@@ -73,4 +78,126 @@ write.tex("figure_prop2_panelC.tex", c("\\begin{figure}[htbp]", "\\centering",
   "\\par\\vspace{2pt}",
   "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Annualized RMSE of the abnormal return from $U_{v,H}$ on the Buyout calendar ($V=25$, shared-shock scale $\\sigma_W=0.306$, 500 replications; Table~\\ref{tab:mc_regimes_verification}) under independent vintage shocks, persistent vintage shocks and calendar shocks; the shaded band marks 12.5--15 years. This was Panel~C of the main-text duration-matching figure.}",
   "\\end{figure}"))
+
+f2 <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)
+fs2 <- function(x) sprintf("$%s%s$", if (round(x, 2) > 0) "+" else if (round(x, 2) < 0) "-" else "", formatC(abs(round(x, 2)), format = "f", digits = 2))
+
+# ---- G1: feasible two-step \breve{U}_{v,12.5} bias, RMSE and test size across all 12 designs ----
+g1 <- read.csv(file.path(mc.dir, "G1_feasible_unorm.csv"), stringsAsFactors = FALSE)
+g1.des <- c(core_BO = "Buyout core, no shock", core_VC = "VC core, no shock", het_time_BO = "Buyout, mixed schedules",
+            m7_beta2 = "Buyout, no shock ($\\beta_0=2$)", m4_shared = "Buyout, shared shock $c$",
+            m4_shared2 = "Buyout, shared shock $2c$", u_vc_shared = "VC, strong shared shock",
+            b15_shared2 = "Buyout, shared $2c$ ($\\beta_0=1.5$)", m4p_shared2 = "Buyout, persistent $2c$",
+            cal_R3b_BO = "Buyout, calendar shock", pd_V25_2c = "Design~A$'$ ($V=25$, (X) fails)",
+            pd_V100_2c = "Design~A$'$ ($V=100$, (X) fails)")
+g1.rows <- vapply(names(g1.des), function(d) {
+  u0 <- g1[g1$design == d & g1$estimator == "U.0", ]; uf <- g1[g1$design == d & g1$estimator == "Ufix.H125", ]
+  ut <- g1[g1$design == d & g1$estimator == "Utwo.H125", ]
+  stopifnot(nrow(u0) == 1, nrow(uf) == 1, nrow(ut) == 1)
+  sprintf("%s & %g & %s & %s & %s & %s & %s & %s \\\\",
+          g1.des[[d]], ut$truth, br(u0$bias, u0$rmse), fs3(uf$bias), br(ut$bias, ut$rmse),
+          f1(ut$wald.hac.c), f1(ut$scr.hac.c), f1(u0$wald.hac))
+}, "")
+write.tex("table_supp_g1_size.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{Feasible two-step $\\breve{U}_{v,12.5}$: bias, RMSE, and 5\\% rejection rates of corrected fixed-$b$ Wald and null-score tests}",
+  "\\label{tab:supp_g1_size}",
+  "\\resizebox{\\linewidth}{!}{%",
+  "\\begin{tabular}{@{}l c c c c ccc@{}}", "\\toprule",
+  " & & $U_{v,0}$ & Fixed-ref.\\ $\\breve{U}_{12.5}$ & Two-step $\\breve{U}_{12.5}$ & \\multicolumn{2}{c}{Two-step $\\breve{U}_{12.5}$ size (\\%)} & $U_{v,0}$ \\\\",
+  "\\cmidrule(lr){6-7}",
+  "Design & $\\beta_0$ & Bias / RMSE & Bias & Bias / RMSE & Wald (corr.) & Null-score (corr.) & Wald (\\%) \\\\", "\\midrule",
+  g1.rows[1:4], "\\addlinespace[2pt]", g1.rows[5:10], "\\addlinespace[2pt]", g1.rows[11:12],
+  "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
+  "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws (200--300 replications per design). Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. Across all ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $5.6\\%$, whereas the Wald test over-rejects under strong shared shocks ($13.2\\%$), at $\\beta_0=1.5$ ($11.3\\%$, where fixed $12.5$~yr also leaves a $-0.040$ bias because a higher loading shortens $H_0^\\ast$), and under calendar shocks ($26.8\\%$).}",
+  "\\end{table}"))
+
+# ---- G2: shared shocks vs vintage loading heterogeneity ----
+g2 <- rbind(read.csv(file.path(mc.dir, "G2_heterogeneity.csv"), stringsAsFactors = FALSE),
+            read.csv(file.path(mc.dir, "G2_heterogeneity_extra.csv"), stringsAsFactors = FALSE))
+g2.des <- c(het_dotcom_VC = "Dot-com block (1993--97 at $\\beta=2$), VC cal.",
+            het_dotcom_BO = "Dot-com block (1993--97 at $\\beta=2$), BO cal.",
+            het_rand_VC = "$\\beta_v \\sim \\mathcal{N}(1, 0.3^2)$, VC cal.",
+            het_rand_BO = "$\\beta_v \\sim \\mathcal{N}(1, 0.3^2)$, BO cal.",
+            het_rand_VC_sd06 = "$\\beta_v \\sim \\mathcal{N}(1, 0.6^2)$, VC cal.",
+            het_rand_VC_sd10 = "$\\beta_v \\sim \\mathcal{N}(1, 1.0^2)$, VC cal.")
+g2.rows <- vapply(names(g2.des), function(d) {
+  sub <- g2[g2$design == d, ]
+  gt <- function(e) { r <- sub[sub$estimator == e, ]; stopifnot(nrow(r) == 1); r }
+  u0 <- gt("U.0"); l2 <- gt("L2.0"); ut <- gt("Utwo.125"); pv <- gt("PathIV")
+  sprintf("%s & %s & %s & %s & %s / %s & %s & %s & %s & %s \\\\",
+          g2.des[[d]], f3(u0$mean.tgt.mean), f3(u0$mean.tgt.jw), f3(u0$med.sqrtU.commit),
+          f1(u0$dc.rej.iid), f1(u0$dc.rej.hac), f3(l2$mean.clean), f3(u0$mean.clean), f3(ut$mean.clean), f3(pv$mean.clean))
+}, "")
+write.tex("table_supp_g2_heterogeneity.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{Vintage loading heterogeneity without shared shocks ($c_v=0$): direct test rejection and noise-free estimator targets}",
+  "\\label{tab:supp_g2_heterogeneity}",
+  "\\resizebox{\\linewidth}{!}{%",
+  "\\begin{tabular}{@{}l ccc c cccc@{}}", "\\toprule",
+  " & Mean & $J$-wtd. & Med.\\ $\\sqrt{\\widehat{U}_0}$ & Direct test rej.\\ (\\%) & \\multicolumn{4}{c}{Noise-free estimator target} \\\\",
+  "\\cmidrule(lr){6-9}",
+  "Heterogeneity design & $\\beta_v$ & target & per commit. & lag-0 / HAC & L2 & $U_{v,0}$ & $\\breve{U}_{12.5}$ & Path-IV \\\\", "\\midrule",
+  g2.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
+  "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} 300 replications per design; each vintage's deals are priced at its own $\\beta_v$ with $c_v=0$. The $J$-weighted target is the local first-order formula of Remark~\\ref{rem:heterogeneity_target}; each estimator's noise-free target applies the estimator to a zero-noise copy of the draw. $\\sqrt{\\widehat{U}_0}$ per commitment divides deal units by 15 (empirical data: $0.147$ Buyout, $0.29$--$0.34$ VC). The direct test rejects at $8\\%$--$83\\%$ (lag-0) and $3\\%$--$37\\%$ (HAC) without shared shocks, making it a joint specification test. Under random dispersion at SD $0.6$--$1.0$, all pooled targets lie above mean $\\beta_v$ and reproduce the empirical VC ordering ($\\mathrm{L2} \\approx U_{v,0} > \\breve{U}_{12.5} > \\mathrm{Path\\text{-}IV}$); under the dot-com block pattern, pooled targets lie below mean $\\beta_v$, though $\\sqrt{\\widehat{U}_0}$ reaches only $0.05$--$0.06$.}",
+  "\\end{table}"))
+
+# ---- A1 + A-G3: Proposition A first-order geometry check on Preqin ----
+a1p <- read.csv("results/figures_bovc_us_g1/extensions/A1_propA_check.csv", stringsAsFactors = FALSE)
+p3s <- read.csv("results/figures_bovc_us_g1/pillar3/pillar3_summary.csv", stringsAsFactors = FALSE)
+TYS <- c(BO = "Buyout", VC = "Venture Capital")
+pa.rows <- character(0)
+for (ty in names(TYS)) for (w in c("EW", "FW")) {
+  ru0 <- a1p[a1p$type == ty & a1p$weighting == w & a1p$criterion == "U0", ]
+  run <- a1p[a1p$type == ty & a1p$weighting == w & a1p$criterion == "Unorm", ]
+  rur <- a1p[a1p$type == ty & a1p$weighting == w & a1p$criterion == "Uraw", ]
+  rp3 <- p3s[p3s$type == ty & p3s$weighting == w, ]
+  stopifnot(nrow(ru0) == 1, nrow(run) == 1, nrow(rur) == 1, nrow(rp3) == 1)
+  pa.rows <- c(pa.rows, sprintf("%s & %s & %s / %s & %s / %s & %s / %s / %s & %s (%s) & %s (%s) \\\\",
+    if (w == "EW") TYS[[ty]] else "", w,
+    fs3(rp3$slope.at0.per.pctyr), fs3(rp3$slope.first.order.per.pctyr),
+    f2(rp3$alpha.be.pctyr), f2(run$alpha.be.pred.pctyr),
+    f2(ru0$cv), f2(run$cv), f2(rur$cv),
+    f2(rp3$cv.joint), fs2(rp3$rho.at0), fs2(rp3$rho.joint), f2(rp3$r.perp.pctyr)))
+}
+write.tex("table_supp_propA_check.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{First-order identification geometry (Proposition~\\ref{prop:identification_geometry}) compared with the sample criteria on Preqin}",
+  "\\label{tab:supp_propA_check}",
+  "\\resizebox{\\linewidth}{!}{%",
+  "\\begin{tabular}{@{}ll cc c cc@{}}", "\\toprule",
+  " & & $\\breve{U}_{12.5}$ slope at $\\alpha=0$ & Break-even $\\alpha$ (\\%/yr) & $\\mathrm{CV}$ at $\\alpha=0$ & Joint $\\mathrm{CV}$ & $\\rho$ at joint \\\\",
+  "Strategy & Wt. & Est.\\ / 1st-order & Curve / 1st-order & $U_{v,0}$ / $\\breve{U}_{12.5}$ / Raw $U_{12.5}$ & ($\\rho$ at $\\alpha=0$) & ($r_\\perp$, \\%/yr) \\\\", "\\midrule",
+  pa.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
+  "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Local slope is per $+1\\%$ a year of abnormal return; first-order predictions use Proposition~\\ref{prop:identification_geometry}'s vintage Jacobians $J_v$ with criterion-specific weights at $(0,\\hat\\beta(0))$. For two-step $\\breve{U}_{12.5}$, the first-order slope lies within $2\\%$--$13\\%$ of the estimated curve's local slope (and within $2\\%$--$11\\%$ of the first-order value), and the first-order break-even abnormal return lies within $0.21$ percentage points a year of the curve root. Raw compounding cuts $\\mathrm{CV}$ by $43\\%$--$48\\%$, whereas scale normalization keeps it close to $U_{v,0}$. Because discounting is nonlinear, $\\mathrm{CV}$ and first-order $\\rho = -\\operatorname{sign}(m_F)(1+\\mathrm{CV}^2)^{-1/2}$ depend on the evaluation point: Buyout and VC differ sharply at $\\alpha=0$ but look similar at the joint minima. The final entry in parentheses reports the point illustration $r_\\perp = \\hat\\alpha + \\hat m_F\\hat\\beta$ at the joint minimum (no SE; Table~\\ref{tab:supp_rperp}).}",
+  "\\end{table}"))
+
+# ---- AG3: Monte Carlo validation of r_perp (sampling spread and 2D sandwich under-coverage) ----
+ag3 <- read.csv(file.path(mc.dir, "AG3_rperp.csv"), stringsAsFactors = FALSE)
+ag3d <- read.csv(file.path(mc.dir, "AG3_rperp_draws.csv"), stringsAsFactors = FALSE)
+ag3.lab <- c(V25_a0_noshock = "Buyout, $\\alpha_0=0$, no shock",
+             V25_a0_2c = "Buyout, $\\alpha_0=0$, shared $2c$",
+             V25_a05_noshock = "Buyout, $\\alpha_0=6\\%$/yr, no shock",
+             V25_a05_2c = "Buyout, $\\alpha_0=6\\%$/yr, shared $2c$",
+             VC_a0_noshock = "VC, $\\alpha_0=0$, no shock",
+             VC_a0_ushared = "VC, $\\alpha_0=0$, strong shared")
+ag3.rows <- vapply(names(ag3.lab), function(c) {
+  r <- ag3[ag3$cell == c, ]; d <- ag3d[ag3d$cell == c, ]
+  stopifnot(nrow(r) == 1)
+  sd.r <- sd(d$r.hat - d$r.target); sd.a <- sd(d$alpha.hat)
+  sprintf("%s & %s & %s & %s & %s & %s & %s \\\\",
+          ag3.lab[[c]], fs2(r$r.bias.pctyr), f2(r$r.sd.pctyr), f2(1200 * sd.a),
+          f2(sd.r / sd.a), f1(r$R1.cover.rperp), f1(r$cover.alpha))
+}, "")
+write.tex("table_supp_rperp.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{Monte Carlo performance of the precise combination $r_\\perp = \\alpha + m_F\\beta$ and its 2D sandwich interval (500 replications)}",
+  "\\label{tab:supp_rperp}",
+  "\\begin{tabular}{@{}l cccc cc@{}}", "\\toprule",
+  " & Bias of $r_\\perp$ & SD of $r_\\perp$ & SD of $\\hat\\alpha$ & Spread ratio & \\multicolumn{2}{c}{2D sandwich 95\\% cov.\\ (\\%)} \\\\",
+  "\\cmidrule(lr){6-7}",
+  "Design ($V=25$ BO / $23$ VC) & (\\%/yr) & (\\%/yr) & (\\%/yr) & $\\mathrm{SD}(r_\\perp)/\\mathrm{SD}(\\hat\\alpha)$ & $r_\\perp$ & $\\alpha$ \\\\", "\\midrule",
+  ag3.rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
+  "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Joint two-parameter $\\breve{U}_{v,12.5}$ fits with reference $(0,\\hat\\beta_{U,0})$, true $\\beta_0=1$. Across all six cells, the sampling spread of $\\hat r_\\perp - r_{\\perp,0}$ is $0.57$--$0.74$ times that of $\\hat\\alpha$, confirming Proposition~\\ref{prop:identification_geometry}(b). However, the 2D first-step-corrected fixed-$b$ sandwich interval under-covers under shared shocks ($79.0\\%$--$87.6\\%$ for nominal $95\\%$), so the main paper treats $r_\\perp$ as an illustration without a standard error and relies on one-dimensional score inference for the break-even abnormal return.}",
+  "\\end{table}"))
 cat("done\n")

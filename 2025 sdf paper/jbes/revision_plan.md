@@ -793,6 +793,13 @@ For comparison:
 ### Corrections made while slimming the plan (2026-11-29)
 - The Buyout FW Wald interval is **[0.98, 1.73]** (lower end 0.975, `P1_plugin_H_empirical.csv`, fixed-12.5 row), as Table 5 shows. Earlier plan text said [0.97, 1.73].
 - The Buyout null-score p-values for β = 1 are **0.023 (EW) and 0.015 (FW)** in Table 5. The record's 0.022 and 0.014 come from the score-set grid.
+- **Core_BO RMSE:** `0.080 / 0.079` (`HG1_horizon_variants_six.csv`, `table_mc_three_panel.tex`); earlier plan line 269 wrote `0.080 / 0.080`.
+- **Pre-rewrite audit refinements (approved 2026-11-29):**
+  - *Exhibit fixes:* removed hard-coded `"Table 5"` from `figure_tradeoff.pdf` legend and replaced `Table~5` / `Proposition~[A]` with real labels in `pillar3_figure.R`; fixed `"Buyout EW band"` → `"both Buyout bands"` in `figure_tradeoff.tex`; updated `table5_alpha0.tex` note to describe the direct test as a joint test (no shared shocks or vintage heterogeneity) and note the total excess-return loading; cleaned up pre-R2 notes in `table_published_estimates.R`, `make_upgraded_exhibits.R` (`table_mc_direct_cv.tex`), and `main_exhibits_u.R` (`figure_E1_beta_profiles.pdf` now marks the 11.0–14.2 yr duration-match band; `table_E1_beta_jbes.tex` relabelled `tab:u_l2_beta_legacy` to prevent label collision).
+  - *Proposition A refinements:* added one sentence in Remark A.1 on curvature metric vs. sandwich variance; qualified Part (d)'s $\partial_\beta Q = 0$ equivalence (unique interior stationary point) and Proof Step 6's two-step consistency condition ($\alpha_0 = 0, c_v = 0$); removed stray condition-number sentence in Step 3; corrected slope-gap wording to `2% to 13%` relative to the estimated slope.
+  - *Section 3.4 & Section 5:* state the two-step first-step-corrected score explicitly in Section 3.4 (and supplement proof note); move old Proposition 3(i) and raw-$U$ Buyout SE-dip / bootstrap audits to the supplement; keep one short robustness paragraph at the end of Section 5.
+  - *Supplement exhibits:* added four compact generated tables in `jbes_supp_exhibits.R` from existing CSVs (`table_supp_g1_size.tex`, `table_supp_g2_heterogeneity.tex`, `table_supp_propA_check.tex`, `table_supp_rperp.tex`); drop redundant/2D-AR tables (`table_E1_beta_jbes`, `table_E2_alpha_beta_jbes`, `table_mc_alpha0_ar`, `figure_ar2d_alpha_beta`) from the supplement when updating it.
+  - *Numbering notes:* in the streamlined main text, the three tables are Table 1 (`tab:mc_three_panel`), Table 2 (`tab:u_l2_beta`), and Table 3 (`tab:pillar3`). The P1 ridge check (`11.50 -> 12.25`) was evaluated at the inception joint fit; between $\beta = 1$ and $\hat\beta_{U,0}$ the $\beta$ roots span 11.5–14.1 years (11.0–14.2 including the headline $\breve{U}_{12.5}$ estimate).
 
 ---
 
@@ -948,32 +955,22 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 ## 4. Smaller fixes (S1–S14)
 
-- [ ] **S1.** Theorem 2(c)(ii) (`:393`) is an illustration resting on one simulated draw. Its general claim (μ_v μ_w < 0 for θ ≠ θ0) is false near θ0 when the J_v share a sign. Move it to a remark; keep part (c)(i) as the theorem.
-- [ ] **S2.** "Exact" is overused: `:572` (HAC "strictly required and exact"), `:680` ("exact size"), and the supplement ("asymptotically exact" for the direct test).
-- [ ] **S3.** `:626`: the power range 46.7–95.7% mixes HAC and lag-0 results. Give each separately: HAC 46.7–83.0%, lag-0 53.3–95.7%.
-- [ ] **S4.** `:752`: "throughout" fails for L2, which reaches −1.151. Restrict the statement to U.
-- [ ] **S5.** `:270`: double negative ("subtracts the Itô drift −½…"), and k is undefined.
-- [ ] **S6.** `:689`: the Itô-adjusted range "−0.031 to −0.036" leaves out Path-IV at V = 100 (−0.013).
-- [ ] **S7.** Table 5 Panel A has no SE for Ŭ.
-  - The B1 SEs (`Unorm.125.se.iid` / `se.hac`) belong to the reference-1 fit (Ŭ = 1.236 for Buyout EW).
-  - The table reports the two-step value (1.249).
-  - Compute two-step SEs (G1).
-- [ ] **S8.** The supplement proof of the heterogeneity remark (~l.252) says normalization "freezes the weights … across all horizons". That holds only to first order. The scale-Jacobian term acts on μ_v(θ†)², so say so.
-- [ ] **S9.** Path-CUE appears in Table 5 and the intro as an equal estimator, although its RMSE is 1.5–7× Path-IV's. Drop it or demote it (D5).
+- [x] **S1.** Theorem 2(c)(ii) (`:393`) is an illustration resting on one simulated draw. Its general claim (μ_v μ_w < 0 for θ ≠ θ0) is false near θ0 when the J_v share a sign. Moved to Online Supplement Remark `rem:cross_cohort_sign` with softened R2-7 crash-straddling wording; part (c)(i) kept in Theorem 2.
+- [x] **S2.** "Exact" is overused: `:572` (HAC "strictly required and exact"), `:680` ("exact size"), and the supplement ("asymptotically exact" for the direct test → "asymptotically valid"). All fixed.
+- [x] **S3.** `:626`: the power range 46.7–95.7% mixes HAC and lag-0 results. Separated in Sections 3.4 and 4.1: HAC 46.7–83.0%, lag-0 53.3–95.7%.
+- [x] **S4.** `:752`: "throughout" fails for L2, which reaches −1.151. Restricted to $U$ in Section 5.4.
+- [x] **S5.** `:270`: double negative ("subtracts the Itô drift −½…"), and k is undefined. Fixed in Appendix B (`sdf_paper_appendix_sdf.tex`) and `make_upgraded_exhibits.R` (`table_functional_form.tex`), with Remark 1 moved to Appendix B (Lever 4).
+- [x] **S6.** `:689`: the Itô-adjusted range "−0.031 to −0.036" leaves out Path-IV at V = 100 (−0.013). Fixed to "−0.013 to −0.036" in Section 4.4 and Appendix B.
+- [x] **S7.** Table 5 Panel A has no SE for Ŭ. Replaced by `jbes_main/table5_alpha0.tex` with first-step-corrected two-step fixed-$b$ SEs, approximate 95% intervals, and null-score p-values.
+- [x] **S8.** The supplement proof of the heterogeneity remark (~l.252) says normalization "freezes the weights … across all horizons". Qualified in `sdf_paper_online_appendices.tex` to hold only to first order around $\theta_{\mathrm{ref}} = \theta^\dagger$, noting the Scale-Jacobian acts on $\mu_v(\theta^\dagger)^2$.
+- [x] **S9.** Path-CUE appears in Table 5 and the intro as an equal estimator, although its RMSE is 1.5–7× Path-IV's. Dropped from main text; kept only in the supplement horse-race table and one parenthetical in `table_published_estimates.tex`.
 - [ ] **S10.** Provenance.
-  - Every regenerated exhibit is stamped "(uncommitted changes)".
-  - `table_published_estimates.tex` is stamped `210a478`.
-  - Rerun from a clean committed state (Phase 5).
-  - **Fix the ACGP18 row before regenerating** (`r_project/results/table_published_estimates.R:56` and the note at `:61`), checked against ACGP18 Table III on 2026-11-29:
-    - The data column says "Preqin (1994--2015)". The vintages are 1994–2008; only the cash flows run to 2015Q2.
-    - The β ranges 1.22–1.32 (Buyout) and 1.72–1.80 (VC) mix CAPM with multi-factor market betas. Report the CAPM β separately: 1.25 and 1.80.
-    - Add the VC CAPM α = 0.0% a year, which is missing.
-    - The implied Buyout α + βF̄ is 0.333 + 1.25 × 0.793 ≈ 1.32%/month, not 1.30.
-    - Say that α is the constant making the value-weighted PME equal one at the estimated β.
-- [ ] **S11.** A supplement table note contains the internal path `r_project/simulation/mc_generate.R`, found by the PDF text scan of `jbes_supplement_blind.pdf`. Replace it with "replication archive".
-- [ ] **S12.** LaTeX comments mention "REFEREE REPORTS" (`sdf_paper.tex:72`, `:82`, `:118`). Reword them neutrally (e.g. "STYLE RULES — DO NOT REGRESS") so the readability guardrails can stay in the source.
-- [ ] **S13.** Neon's plan has inconsistent tracking: its tracker says done while every detailed checklist is unticked. Use this file as the tracker from now on.
-- [ ] **S14.** Length: the supplement grew from 60 to 85 pages, and the main text is exactly 40. Proposed target: ≤ 65 pages, as a cleanliness goal rather than a hard constraint. A second reviewer says JBES does not cap the supplement and cites an 85-page supplement among `jbes/similar_papers/`; that claim is not verified, so check the current author guidelines. Because D5 moves material in, reaching 65 pages means merging or dropping overlapping Appendix D and F exhibits.
+  - Every regenerated exhibit is stamped "(uncommitted changes)" pending Phase 5 commit and clean rerun.
+  - `table_published_estimates.tex` ACGP18 row and note fixes applied in `table_published_estimates.R` and regenerated; final clean-commit rerun in Phase 5.
+- [x] **S11.** Internal path `r_project/simulation/mc_generate.R` (in `mc_paper.R` → `table_AS6_optimal_H_regimes.tex`) and four script/csv paths in `sdf_paper_online_appendices.tex` replaced with "replication archive". Verified clean in compiled PDF scan.
+- [x] **S12.** LaTeX comments mentioning "REFEREE REPORTS" in `sdf_paper.tex` reworded neutrally to "STYLE RULES".
+- [x] **S13.** Use this file as the single revision tracker.
+- [ ] **S14.** Length: after the readability streamlining and moving Lemma 1 plus secondary remarks/displays (Remarks `rem:heterogeneity_target`, `rem:fixed_beta_vs_breakeven`, `eq:path_iv_proxy`, `eq:ar_set`, Corollary 1(ii)) to the Online Supplement, the main text is **41 pages total** (**38.5 pages through Conclusion**, 2.5 pp. References) and the supplement is **92 pages**. Ready for author read-through and Phase 5 packaging decision.
 
 ---
 
@@ -1005,19 +1002,18 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - The old Monte Carlo floats (`table_S1_core`, `figure_S1_decomposition`, `table_AS3_alpha_beta`, the main-text horse race) leave the main text; the supplement keeps them where they serve.
 - Placeholders in drafts and notes, "Proposition~[A]" and "Table~[6]", become real labels when Proposition A is inserted.
 
-**Phase 3: restructure the text along the streamlined outline (Section 1A).**
-- [ ] Throughout: follow the writing guidance (Section 0B). Draft for clarity and do not trim to the page cap yet. Make the Phase 4 claim fixes in each passage while rewriting it.
-- [ ] Section 3, the main section: 3.1 pair products (Theorem 2(c)(ii) moves to a supplement remark, refinement 7), 3.2 the optimal horizon (Proposition 2 reorganised, transportability remark, the "Empirical plug-in duration matching" paragraph), 3.3 what is identified (Proposition A from `tex/drafts/prop_A_draft.tex`, in the main text per A-G4), 3.4 inference.
-- [ ] Wire in the main exhibits built in step 7 ("Exhibit build" above): the three-panel Monte Carlo table, Table 5, Table 6, the trade-off figure and the Proposition 2 figure (Panels A–B). The horizon-profile figure goes to the supplement (Q12).
-- [ ] Abstract (one paragraph, 120–150 words), intro (`:140–176`) and contributions: three questions and three answers (the recipe's framing), one estimator family, one horizon rule, and honest VC and α statements.
-- [ ] Conclusion: two short paragraphs ending on cash-flow pricing itself, not on a PE question (Q12 (3); the structure is in Section 1A, "Fit with the editorial recipe").
-- [ ] Table 1 (hierarchy, `:428–452`): **fold it into the text** (Q12 (2)), as one account of the estimators. Carry over the corrected Ŭ and inception-AR statements (R2-3, R2-4).
-- [ ] Monte Carlo section: built around the one three-panel table (question-based headings, per the recipe); the rest goes to the supplement.
-- [ ] Present H = 12.5 as the data's duration match. Main-text Monte Carlo: fixed vs H0*(θ0) across schedules. Keep the "Empirical plug-in duration matching" paragraph short (`sdf_paper.tex:532–535`) and drop its α-root claim. Keep the conclusion short; its existing future-research sentence covers data-driven selection.
+**Phase 3: restructure the text along the streamlined outline (Section 1A).** *(Completed 2026-11-29; compiled with zero errors, zero undefined references, zero overfull lines; awaiting author review and Phase 5 page-cap/packaging decisions.)*
+- [x] Throughout: followed the writing guidance (Section 0B), applied approved page-budget Levers 2–5 (keeping Lemma 1 in Section 2.1 for now), and embedded Phase 4 claim fixes in each rewritten section.
+- [x] Section 3, the main section: 3.1 pair products (Theorem 2(c)(ii) moved to supplement Remark `rem:cross_cohort_sign`), 3.2 the optimal horizon (Proposition 2 reorganised, transportability remark, Figure 1 Panels A–B, short "Empirical plug-in duration matching" paragraph, Table 1 folded into text as linear benchmarks), 3.3 what is identified (Proposition 3 from `tex/drafts/prop_A_draft.tex`, refined; Preqin numbers moved to Section 5 per Lever 5), 3.4 one-dimensional fixed-$b$ inference (A1–A5 condensed into plain prose per Lever 3, explicit first-step-corrected score).
+- [x] Wired in all five main exhibits (`table_mc_three_panel.tex`, `table5_alpha0.tex`, `table_pillar3.tex`, `figure_tradeoff.tex`, `figure_optimal_H_theory_AB.pdf`) and moved `figure_E1_beta_profiles.tex` + `figure_prop2_panelC.tex` + new validation tables (`table_supp_*`, `table_mc_horse_race.tex`, `table_S1_core.tex`, `table_AS3_alpha_beta.tex`) into the Online Supplement (dropping 2D-AR exhibits `table_mc_alpha0_ar.tex` and `figure_ar2d_alpha_beta.tex`).
+- [x] Abstract (139 words, zero notation/numbers), Introduction (4.5 pp., zero notation, Lever 2 applied), and Conclusion (two short paragraphs, 0.7 pp., zero notation/numbers, ending on cash-flow pricing itself).
+- [x] Table 1 folded into Section 3.2 prose with corrected $\breve{U}$ and inception-AR statements (R2-3, R2-4).
+- [x] Monte Carlo section rebuilt around the single three-panel table with question-based subsections plus inference/functional-form synthesis.
+- [x] Empirical application rebuilt around `table5_alpha0.tex`, `table_pillar3.tex`, and `figure_tradeoff.tex`, with Buyout break-even headline, VC shared-shocks-vs-heterogeneity range, like-for-like literature map, and concise robustness summary.
 
-**Phase 4: claim fixes** (mostly made during Phase 3; this phase is the sweep for whatever the rewrite did not touch).
-- [ ] R2-1 to R2-11, except R2-5, which pillar 3 absorbs. The R2-7 timing check is done; its text fix remains.
-- [ ] S1 to S14.
+**Phase 4: claim fixes** *(Completed 2026-11-29 except S10 clean-commit rerun and S14 final trim decision in Phase 5.)*
+- [x] R2-1 to R2-11 (R2-5 absorbed into Proposition 3 / Section 5.3; R2-1..R2-4, R2-6..R2-11 verified in compiled PDFs).
+- [x] S1–S9, S11–S13 completed and verified (S10 clean-commit regeneration and S14 page-trim decision deferred to Phase 5).
 
 **Phase 5: clean rerun and packaging.**
 - [ ] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts; the 2026-11-27 audit found that skipping it leaves the exhibits on stale numbers.

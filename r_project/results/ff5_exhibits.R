@@ -148,7 +148,7 @@ write.tex <- function(file, body) { writeLines(c(header(), body), file.path(out.
 hlab <- function(m) paste(format(m / 12), "yr")
 nV <- function(d, ty) { v <- unique(d$hac.V[d$Type == ty]); stopifnot(length(v) == 1); v }
 
-NOTE.SAMPLE <- sprintf(paste0("Same sample, estimators, admissible domain and inference as Tables~\\ref{tab:u_l2_beta}--\\ref{tab:u_l2_alpha_beta} ",
+NOTE.SAMPLE <- sprintf(paste0("Same sample, estimators, admissible domain and inference as Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_alpha_beta_all} ",
   "(North America, vintages up to 2010; Buyout %d vintages; VC %d, of which the %d with at least two funds enter $U_{v,H}$; $U_{v,H}$ with $q_v=1$; ",
   "L2 on vintage portfolios; Bartlett sandwich SE over vintage years, $S=\\lceil1.3\\sqrt V\\rceil$, fixed-$b$ $p$-values), with the Fama--French ",
   "market factor and risk-free rate in place of the $q^5$ ones. "), nV(ff.l2, "BO"), nV(ff.l2, "VC"), nV(ff.u, "VC"))
@@ -315,8 +315,8 @@ write.tex("table_FF_alpha_beta.tex", c("\\begin{table}[htbp]", "\\centering", "\
   "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-9}",
   "Horizon & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) & $\\hat\\beta$ & $\\hat\\alpha$ & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) & $\\hat\\beta$ & $\\hat\\alpha$ \\\\", "\\midrule",
   ab.lines, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. FF: Fama--French market factor and risk-free rate; $q^5$: the estimates of Tables~\\ref{tab:u_l2_alpha_beta} and~\\ref{tab:u_l2_alpha_beta_all}. ",
-    NOTE.SAMPLE, "As in Table~\\ref{tab:u_l2_alpha_beta}, significance markers are omitted (Monte Carlo over-rejection of the $\\alpha$ test and boundary distortion at 30 years, Section~\\ref{sec:mc_alpha_beta}); SEs are approximate precision measures. ",
+  paste0("{\\scriptsize\\textit{Notes:} $\\hat\\alpha$ in percent per month. FF: Fama--French market factor and risk-free rate; $q^5$: the estimates of Table~\\ref{tab:u_l2_alpha_beta_all}. ",
+    NOTE.SAMPLE, "As in Table~\\ref{tab:u_l2_alpha_beta_all}, significance markers are omitted (Monte Carlo over-rejection of two-parameter Wald tests and boundary distortion at 30 years); SEs are approximate precision measures. ",
     NOTE.BOUND, "}"),
   "\\end{table}"))
 
