@@ -1,4 +1,4 @@
-# A JBES editorial recipe for the pooled cash-flow paper
+# A JBES editorial recipe for the pooled cash-flow paper (How to present in JBES)
 
 Keep the public-versus-private valuation opening. Use it to explain why cash-flow pricing matters, then give the reader a plain-language account of how it works. Once the reader understands the task, organize the rest of the paper around three questions.
 
@@ -82,9 +82,9 @@ The remaining papers offer narrower models for particular editorial choices.
 | [Wang, Weiergraeber and Xiao, *Identification of Dynamic Discrete Choice Models with Hyperbolic Discounting Using a Terminating Action*][wang] | Organize the theory around what the researcher observes and put step-by-step detail in an appendix. See §3 and Appendix C.1. |
 | [Aguiar and Kashaev, *Identification and Estimation of Discrete Choice Models with Unobserved Choice Sets*][aguiar] | Give the applied comparison a clear economic question and explain the scope of comparisons with earlier work near the data discussion. See §5. |
 
-[draft]: <../../tex/sdf_paper.tex>
-[draft-pdf]: <../../tex/sdf_paper.pdf>
-[plan]: <../revision_plan.md>
+[draft]: <../tex/sdf_paper.tex>
+[draft-pdf]: <../tex/sdf_paper.pdf>
+[plan]: <revision_plan.md>
 [harding]: <Combining Instrumental Variable Estimators for a Panel Data Model with Factors.pdf>
 [massacci]: <Instability of Factor Strength in Asset Returns.pdf>
 [zhang]: <Testing Alphas in Linear Factor Models  A Portfolio Approach.pdf>

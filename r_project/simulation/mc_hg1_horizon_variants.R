@@ -23,11 +23,15 @@
 ### Run from r_project/:
 ###   LANG=en_US.UTF-8 Rscript simulation/mc_hg1_horizon_variants.R [mode] [workers]
 ### mode: "full" (default; variant (c)), "d" (variants (d) and (b1); needs the
-###       "full" draws), "smoke" or "smoke_d" (3 reps, 3 designs)
+###       "full" draws), "e" (variant (e), the beta root at the fixed reference
+###       (0, 1); needs the "full" and "d" draws), "smoke", "smoke_d" or "smoke_e"
+###       (3 reps, 3 designs)
 ### Output: results/mc_extensions/HG1_horizon_variants.csv (summary, a/b/c),
 ###         HG1_horizon_variants_draws.csv (variant (c) per draw);
 ###         mode "d": HG1_horizon_variants_d_draws.csv and HG1_horizon_variants_all.csv
-###         (summary for a, b, c, d, b1)
+###         (summary for a, b, c, d, b1);
+###         mode "e": HG1_horizon_variants_e_draws.csv and HG1_horizon_variants_six.csv
+###         (summary for a, b, c, d, b1, e and Path-IV)
 ######################
 suppressMessages({
   source("simulation/mc_driver.R")
@@ -68,7 +72,7 @@ specs <- list(
   m4_shared2_long   = list(design = sched(D$m4_shared2$design, 6, 14),  reps = 300L, het = FALSE, truth = 1, src = "R211"),
   u_vc_shared_short = list(design = sched(D$u_vc_shared$design, 3, 8),  reps = 250L, het = FALSE, truth = 1, src = "R211")
 )
-if (mode %in% c("smoke", "smoke_d")) {
+if (mode %in% c("smoke", "smoke_d", "smoke_e")) {
   specs <- specs[c("core_BO", "u_vc_shared", "m4_shared2_short")]
   for (nm in names(specs)) specs[[nm]]$reps <- 3L
 }
@@ -175,7 +179,7 @@ one.draw.d <- function(s, sp) {
              Ub1.p.wald.hac.c = t1[["p.wald.hac.c"]], Ub1.p.scr.hac.c = t1[["p.scr.hac.c"]])
 }
 
-if (!(mode %in% c("smoke", "smoke_d"))) {
+if (!(mode %in% c("smoke", "smoke_d", "smoke_e"))) {
   g1d <- read.csv(file.path(out.dir, "G1_feasible_unorm_draws.csv"), stringsAsFactors = FALSE)
   g3d <- read.csv(file.path(out.dir, "G3_plugin_H_draws.csv"), stringsAsFactors = FALSE)
   r2d <- read.csv(file.path(out.dir, "R211_jcurve_mismatch_draws.csv"), stringsAsFactors = FALSE)
@@ -295,5 +299,80 @@ if (mode %in% c("d", "smoke_d")) {
                   paste(z$design[abs(z$bias) > 0.03], collapse = ", "), stats::median(z$rmse.ratio.a), max(z$wald.c), max(z$score.c)))
     }
     cat("Saved HG1 (d) outputs\n")
+  }
+}
+
+# ---- Mode "e" (added 2026-11-29 after an outside review; post hoc like (b1)) ----
+# (e) beta root at the fixed reference theta_ref = (0, 1): the beta-direction
+#     bracket (as in (b)) evaluated at beta = 1 instead of beta_hat_{U,0}, so the
+#     horizon depends only on cash-flow timing and the public path (no feedback).
+# Writes HG1_horizon_variants_e_draws.csv and HG1_horizon_variants_six.csv: all six
+# variants plus Path-IV (paper's proxy; its AR rejection rate in the score.c column).
+one.draw.e <- function(s, sp) {
+  dr <- if (sp$het) draw_het_timing(sp$design, s, pub) else mc.draw(sp$design, s, pub)
+  ff <- mc.as.fast(dr, pub, "fund")
+  f.u0 <- fit.u.norm(ff, "MKT", 0, normalize = FALSE)
+  b0 <- f.u0$par[["MKT"]]
+  He <- tryCatch(empirical.H0.star(ff, c(MKT = 1))$H.star, error = function(e) NA_real_)
+  m <- as.integer(round(12 * clip.H(He)))
+  fe <- fit.u.norm(ff, "MKT", m, normalize = TRUE, ref = c(MKT = b0))
+  te <- if (!fe$at.bound && !f.u0$at.bound) unorm.tests(fe$par[["MKT"]], b0, sp$truth, ff, m) else NULL
+  if (is.null(te)) te <- NA.TESTS
+  data.frame(rep = s, U.0.e = b0, H.e = He, Ue = fe$par[["MKT"]], Ue.bound = as.numeric(fe$at.bound),
+             Ue.p.wald.hac.c = te[["p.wald.hac.c"]], Ue.p.scr.hac.c = te[["p.scr.hac.c"]])
+}
+if (mode %in% c("e", "smoke_e")) {
+  if (mode == "e") {
+    cd <- read.csv(file.path(out.dir, "HG1_horizon_variants_draws.csv"), stringsAsFactors = FALSE)
+    ddr <- read.csv(file.path(out.dir, "HG1_horizon_variants_d_draws.csv"), stringsAsFactors = FALSE)
+  }
+  ed <- list(); S <- list()
+  for (nm in names(specs)) {
+    sp <- specs[[nm]]; t0 <- proc.time()[["elapsed"]]
+    res <- parallel::mclapply(seq_len(sp$reps), function(s) tryCatch(one.draw.e(s, sp), error = function(e) conditionMessage(e)),
+                              mc.cores = workers, mc.preschedule = FALSE)
+    bad <- !vapply(res, is.data.frame, TRUE)
+    if (any(bad)) cat("  errors:", head(unique(unlist(res[bad])), 3), "\n")
+    res <- do.call(rbind, res[!bad]); res$design <- nm; ed[[nm]] <- res
+    if (mode == "smoke_e") { print(res); next }
+    piv <- if (sp$src == "G1") g1d[g1d$design == nm, c("rep", "PathIV", "PathIV.ar.rej")] else r2d[r2d$design == nm, c("rep", "PathIV", "PathIV.ar.rej")]
+    x <- merge(merge(merge(merge(ab.draws(nm, sp$src), cd[cd$design == nm, setdiff(names(cd), c("design", "truth"))], by = "rep"),
+                           ddr[ddr$design == nm, setdiff(names(ddr), "design")], by = "rep"), res, by = "rep"), piv, by = "rep")
+    chk <- max(abs(x$U.0.e - x$U.0.a))
+    V <- list(a  = list(est = x$Ua,  w = x$Ua.p.wald.hac.c,  sc = x$Ua.p.scr.hac.c,  H = rep(12.5, nrow(x))),
+              b  = list(est = x$Ub,  w = x$Ub.p.wald.hac.c,  sc = x$Ub.p.scr.hac.c,  H = x$H.b),
+              c  = list(est = x$Uc,  w = x$Uc.p.wald.hac.c,  sc = x$Uc.p.scr.hac.c,  H = x$H.c),
+              d  = list(est = x$Ud,  w = x$Ud.p.wald.hac.c,  sc = x$Ud.p.scr.hac.c,  H = x$H.d.med),
+              b1 = list(est = x$Ub1, w = x$Ub1.p.wald.hac.c, sc = x$Ub1.p.scr.hac.c, H = x$H.b1),
+              e  = list(est = x$Ue,  w = x$Ue.p.wald.hac.c,  sc = x$Ue.p.scr.hac.c,  H = x$H.e),
+              PathIV = list(est = x$PathIV, w = rep(NA_real_, nrow(x)), sc = ifelse(x$PathIV.ar.rej == 1, 0, 1), H = rep(NA_real_, nrow(x))))
+    rm.a <- NA_real_
+    for (v in names(V)) {
+      e <- V[[v]]$est[is.finite(V[[v]]$est)] - sp$truth
+      rmse <- sqrt(mean(e^2)); if (v == "a") rm.a <- rmse
+      H <- V[[v]]$H
+      S[[length(S) + 1L]] <- data.frame(design = nm, src = sp$src, truth = sp$truth, n = nrow(x), variant = v,
+        preregistered = v %in% c("a", "b", "c", "d"), bias = mean(e), mcse = stats::sd(e) / sqrt(length(e)),
+        rmse = rmse, rmse.ratio.a = rmse / rm.a,
+        wald.c = 100 * mean(V[[v]]$w < 0.05, na.rm = TRUE), score.c = 100 * mean(V[[v]]$sc < 0.05, na.rm = TRUE),
+        H.med = stats::median(H, na.rm = TRUE), H.p10 = stats::quantile(H, 0.1, na.rm = TRUE, names = FALSE),
+        H.p90 = stats::quantile(H, 0.9, na.rm = TRUE, names = FALSE), check.b0 = chk, stringsAsFactors = FALSE)
+    }
+    z <- do.call(rbind, S); z <- z[z$design == nm, ]
+    cat(sprintf("[%-17s %3.0fs] (e) H med %.1f [%.1f, %.1f] | %s | check %.1e\n", nm, proc.time()[["elapsed"]] - t0,
+                stats::median(x$H.e, na.rm = TRUE), stats::quantile(x$H.e, 0.1, na.rm = TRUE), stats::quantile(x$H.e, 0.9, na.rm = TRUE),
+                paste(sprintf("%s %+.3f/%.3f", z$variant, z$bias, z$rmse), collapse = " "), chk))
+  }
+  if (mode == "e") {
+    S <- do.call(rbind, S)
+    write.csv(do.call(rbind, ed), file.path(out.dir, "HG1_horizon_variants_e_draws.csv"), row.names = FALSE)
+    write.csv(S, file.path(out.dir, "HG1_horizon_variants_six.csv"), row.names = FALSE)
+    cat("\nAll rules (|bias| > 0.03 count; max |bias|; median RMSE ratio to (a); max score/AR size):\n")
+    for (v in c("a", "b", "c", "d", "b1", "e", "PathIV")) {
+      z <- S[S$variant == v, ]
+      cat(sprintf("  %-6s fails %d: %s | max |bias| %.3f | median RMSE ratio %.3f | max test size %.1f%%\n", v, sum(abs(z$bias) > 0.03),
+                  paste(z$design[abs(z$bias) > 0.03], collapse = ", "), max(abs(z$bias)), stats::median(z$rmse.ratio.a), max(z$score.c)))
+    }
+    cat("Saved HG1 (e) outputs\n")
   }
 }

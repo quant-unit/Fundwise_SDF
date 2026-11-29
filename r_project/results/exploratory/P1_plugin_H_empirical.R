@@ -5,7 +5,8 @@
 ###     QLR set, compared with H = 12.5.
 ###     H-G1 variants (2026-11-29): (b) the beta root at beta_hat_{U,0}; (b1) one fixed-point step,
 ###     the beta root at the (b) estimate (post hoc, Section 1A); (c) the timing-only alpha root at
-###     theta_ref = (0, 1); and the fixed 12.5 years.
+###     theta_ref = (0, 1); (e) the beta root at the fixed reference (0, 1) (post hoc, after an outside
+###     review); and the fixed 12.5 years.
 ### (2) Is the plug-in horizon stable along the alpha-beta ridge? H0* for beta evaluated at
 ###     (alpha = 0, beta_hat_{U,0}) and at the joint (alpha_hat, beta_hat) on the ridge.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/exploratory/P1_plugin_H_empirical.R
@@ -46,7 +47,8 @@ for (ty in c("BO", "VC")) for (w in c("EW", "FW")) {
   b.b <- fit.u.norm(ff, "MKT", as.integer(round(12 * Hs)), sizes = sz, normalize = TRUE, ref = c(MKT = b0))$par[["MKT"]]
   Hs1 <- empirical.H0.star(ff, c(MKT = b.b), sizes = sz)$H.star
   Hc <- empirical.H0.star(ff, c(MKT = 1), sizes = sz, param = "Alpha")$H.star
-  H.rules <- c("plug-in (b)" = Hs, "plug-in (b1)" = Hs1, "alpha root (c)" = Hc, "fixed 12.5" = 12.5)
+  He <- empirical.H0.star(ff, c(MKT = 1), sizes = sz)$H.star
+  H.rules <- c("plug-in (b)" = Hs, "plug-in (b1)" = Hs1, "alpha root (c)" = Hc, "beta root at 1 (e)" = He, "fixed 12.5" = 12.5)
   for (hr in names(H.rules)) {
     Hy <- H.rules[[hr]]
     m <- as.integer(round(12 * Hy))

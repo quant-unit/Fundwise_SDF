@@ -1,6 +1,7 @@
 # Decision brief: which compounding horizon should the paper use? (H-G1, Q11)
 
 *Prepared 2026-11-29 for an outside review. Self-contained: no other file is needed to follow it.*
+*Decided 2026-11-29 by the authors: option (i), fixed H = 12.5 years. Data-driven horizon selection moves to the paper's conclusion as future research (see `revision_plan.md`, Section 1A, "Pillar 2 decided"). This brief is now the record of that decision.*
 *Source of every number: the result files listed in Section 12, recomputed before writing.*
 
 ---
@@ -368,3 +369,45 @@ The run takes roughly 10–15 minutes.
 | Full revision tracker | `2025 sdf paper/jbes/revision_plan.md`: Section 1A (horizon rule), Section 2 ("H-G1 result"), Section 8 (Q11) |
 
 **Loose end (does not affect the decision).** The manuscript says the Preqin α-root is 12.0–12.4 years. Recomputed at the reference (0, 1), it is 12.48–12.97 years. The manuscript's evaluation point is undocumented, so the claim needs reconciling in the text revision.
+
+---
+
+## 13. Update after the outside review (2026-11-29)
+
+An outside review of this brief raised two points the brief had missed: there was no Path-IV comparison, and the β-root at the fixed reference β = 1, labelled **(e)**, had been set aside without being tested. Both were then checked on the same seeds (`r_project/results/mc_extensions/HG1_horizon_variants_six.csv`).
+
+**RMSE across the 16 designs** (best in bold; full table in `revision_plan.md`, Section 2, H-G1 addendum):
+
+| Design | (a) 12.5 | (b1) | (e) β-root at 1 | Path-IV | (e) bias |
+|---|---|---|---|---|---|
+| core_BO | 0.080 | 0.080 | 0.079 | **0.076** | +0.001 |
+| core_VC | 0.107 | **0.105** | 0.108 | 0.122 | −0.004 |
+| m4_shared2 | 0.177 | 0.203 | **0.175** | 0.195 | −0.015 |
+| u_vc_shared | 0.268 | 0.375 | **0.261** | 0.358 | −0.039 |
+| b15_shared2 (β₀ = 1.5) | **0.205** | 0.241 | 0.209 | 0.228 | −0.080 |
+| m4p_shared2 | 0.276 | 0.315 | **0.275** | 0.313 | −0.015 |
+| cal_R3b_BO | 0.391 | 0.417 | **0.384** | 0.443 | +0.021 |
+| m4_shared2_short | 0.257 | 0.243 | **0.207** | 0.300 | −0.022 |
+| m4_shared2_long | 0.169 | 0.179 | **0.150** | 0.166 | −0.020 |
+| u_vc_shared_short | 0.523 | 0.477 | **0.392** | 0.560 | −0.048 |
+
+**Summary:**
+
+| Rule | Designs with \|bias\| > 0.03 | Max \|bias\| | Median RMSE ratio to (a) | Beats Path-IV in RMSE (9 shared-shock designs) |
+|---|---|---|---|---|
+| (a) fixed 12.5 | 3 | 0.379 | 1.000 | 8 of 9 |
+| (b1) | 0 | 0.029 | 1.006 | 3 of 9 (ratio 0.81–1.08) |
+| (e) β-root at 1 | 3 | 0.080 | 0.992 | 9 of 9 |
+| Path-IV | 2 | 0.082 | 1.106 | — |
+
+**Reading:**
+- No rule dominates. The adaptive horizon (b1) is unbiased, but its noise moves with the estimation error, and it gives up Ŭ's precision edge over Path-IV.
+- (e) has the tightest horizon (10th–90th percentile about 0.6 years) and the best RMSE. It is biased where its reference is wrong (−0.080 at β₀ = 1.5) and under strong shocks (−0.039 and −0.048). The paper's VC data, with β̂ about 1.3–1.5 and strong shocks, sit close to the β₀ = 1.5 design.
+- On Preqin, all five rules give Ŭ within 0.020. (e) gives horizons of 12.00, 12.26, 13.99 and 14.15 years, and Ŭ of 1.250, 1.351, 1.314 and 1.511.
+- **Revised recommendation: option (i)**, with no confirmation run and no pre-registration language in the paper.
+  - The headline uses H = 12.5, presented as the data's duration match: every data-based root lies between 11.0 and 14.2 years, and Ŭ is flat across them.
+  - A supplement table reports (a), (b1), (e) and Path-IV across the designs, as the documented trade-off.
+- **Corrections to the review itself:**
+  - Its Path-IV table left out the designs where (b1) beats Path-IV.
+  - Its predicted −0.04 bias for (e) at β₀ = 1.5 is in fact −0.080.
+  - The chance that an exactly unbiased rule fails the gate by noise is about 60%, not 70%.
