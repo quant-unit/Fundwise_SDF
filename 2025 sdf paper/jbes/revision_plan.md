@@ -4,18 +4,22 @@
 *Branch:* `revision-2026`.
 - Neon's three revision commits (`cb580dc`, `74fc852`, `ef3eca0`) are pushed.
 - The user committed this plan as `f1b0844`; that commit is pushed.
-- `bd2b89b` (2026-11-29) holds the plan and the G1–G3 work. It is **not pushed**.
-- Work after `bd2b89b` was uncommitted when this header was last updated: R2-11, the new-ideas section, direction A, the three-pillar storyline, the P1 check and the exploratory scripts.
+- `bd2b89b` (2026-11-29) holds the plan and the G1–G3 work.
+- `98e40ea` (the user, 2026-11-29) holds R2-11, the exploratory scripts, direction A and the three-pillar storyline.
+- Both are pushed.
+- The commit after `98e40ea` (2026-11-29; not pushed) holds:
+  - the third-review fixes: Section 0A, the corrections throughout, and the re-run `A0`, `I2` and `P1` scripts and CSVs;
+  - the user's move of the two older plans into `jbes/archive/`.
 - The paper text is unchanged since `ef3eca0`.
 *Scope:* this plan records two mock JBES referee reviews and the decisions taken since.
 - Round 1 reviewed `210a478`.
 - Round 2 reviewed Neon's revision at `ef3eca0`.
 - The plan also records the choice of headline estimator, the validation runs (G1–G3, R2-11), the three-pillar storyline (Section 1A), direction A as pillar 3 (Section 1B), and everything left to do before submission.
-- It replaces the "next steps" parts of `opus_55_revision_plan.md`. That file stays as the record of what Neon did.
+- It replaces the "next steps" parts of `archive/opus_55_revision_plan.md`. That file stays as the record of what Neon did.
 
 *Companion files:*
-- `opus_55_revision_plan.md` (Neon's plan and log)
-- `jbes_revision_plan.md`
+- `archive/opus_55_revision_plan.md` (Neon's plan and log)
+- `archive/jbes_revision_plan.md`
 - `jbes_referee_revision_plan.md`
 
 *Table numbers:* follow the compiled main text at `ef3eca0`. The empirical tables are Table 5 (`tab:u_l2_beta`, single-factor) and Table 6 (`tab:u_l2_alpha_beta`, joint α–β); Table 3 is the Monte Carlo horse race. My round-2 chat report called the empirical tables "Table 2/3", following the old numbering.
@@ -49,23 +53,93 @@ On 2026-11-29 the authors adopted **direction A** (Section 1B), which asks what 
 2. duration-matched compounding with a **plug-in horizon** Ĥ0*;
 3. what is identified: the precise direction, the trade-off curve β(α), and the α at which β = 1.
 
-The estimators and all gate results stay. The horizon rule is now the plug-in, and the Preqin headline moves by at most 0.013.
+The estimators and all gate results stay. The horizon rule is a plug-in duration match; the variant is chosen by H-G1. On Preqin the headline moves by at most 0.013.
+
+A third, external review on 2026-11-29 found errors in the pillar-3 algebra and in the QLR scripts, and flagged scope creep. **Section 0A records the fixes and the binding scope rules.**
 
 | Area | Status |
 |---|---|
 | Round-1 text errors E1–E10, including the blind-review leak | Fixed. One leftover nit and one internal path; see Section 4. |
 | Round-1 major points M1–M8 | Mostly addressed. Five are reopened in a new form; see Section 6. |
-| Headline estimator | **Decided 2026-11-29 (Q7, option b):** two-step Ŭ, kept after G1 although G1 failed as pre-registered. Disclose that the decision came after G1. **Horizon: the plug-in Ĥ0*** (Section 1A), which is 11.5–12.3 years for Preqin; 12.5 is a sensitivity check. |
-| Gate G2 (heterogeneity) | **Done 2026-11-29.** The direct test is a joint specification test, and VC shared shocks cannot be told apart from large β-heterogeneity. U_{v,0} and L2 overstate VC either way. |
-| Inference rule | **Decided 2026-11-29 (D4, Q8):** null-score fixed-b HAC tests, with the first-step correction, for β = 0, β = 1 and lower bounds; approximate Wald intervals with the corrected HAC SE for width; full score sets in the supplement. |
+| Headline estimator | **Decided 2026-11-29 (Q7, option b):** two-step Ŭ, kept after G1 although G1 failed as pre-registered. Disclose that the decision came after G1. **Horizon: a plug-in duration match** (Section 1A); the variant is chosen by H-G1, because the β-based plug-in has a feedback problem under shared shocks (Section 0A, item 6). For Preqin the β-based plug-in gives 11.5–12.3 years, and Ŭ barely moves. |
+| Gate G2 (heterogeneity) | **Done 2026-11-29.** The direct test is a joint specification test, and VC shared shocks cannot be told apart from large β-heterogeneity. Among the mechanisms that reproduce VC's U level, U_{v,0} and L2 lie above the target. A dot-com-block pattern moves pooled targets *below* the vintage mean, but cannot reproduce the U level (corrected 2026-11-29; Section 0A, item 9). |
+| Inference rule | **Decided 2026-11-29 (D4, Q8):** null-score fixed-b HAC tests, with the first-step correction, for β = 0, β = 1 and lower bounds; approximate Wald intervals with the corrected HAC SE for width; full score sets in the supplement. Plus a null-score CI for α with β fixed at 1 (pillar 3). **QLR sets are dropped** (Section 0A). |
 | Round-2 findings R2-1 to R2-11 | Open (Section 3). G1, G2 and R2-11 have settled the evidence for R2-1, R2-2 and R2-11, but the text changes are still to do. Direction A absorbs R2-5. |
 | Smaller fixes S1–S14 | Open (Section 4). |
 | Clean rerun, provenance, packaging | Open (Phase 5, Section 7). |
 | R2-11 (J-curve and schedule mismatch) | **Done 2026-11-29.** Path-IV is valid under mismatch and only loses precision. A fixed horizon fails when deal schedules differ, and the plug-in fixes that, which motivates the plug-in rule (Section 1A). |
 | Storyline (Section 1A) | **Decided 2026-11-29:** three pillars in one streamlined main section (U, plug-in duration matching, what is identified). Q9 resolved; current title kept (recommended, Q1). |
-| Direction A, pillar 3 (Section 1B) | **Adopted 2026-11-29.** A-G0 (first-order ridge check) is done. A-G1 to A-G3 are open. A-G4 now decides how much pillar-3 material enters the main section. |
-| Horizon theory, pillar 2 (Section 1A) | **New agenda T1–T5 and gate H-G1:** properties of the plug-in, inference with an estimated horizon, a less noisy plug-in, and the horizon along the ridge. P1 check done: Ĥ0* moves ≤ 0.8 years along the ridge. |
+| Direction A, pillar 3 (Section 1B) | **Adopted 2026-11-29.** A-G0 (first-order ridge check) is done. A-G1 to A-G3 are open, with A-G2 cut to 6–8 cells (Section 0A). A-G4 decides how much pillar-3 material enters the main section. |
+| Horizon theory, pillar 2 (Section 1A) | **Slimmed 2026-11-29 (Section 0A):** one gate, H-G1, compares four horizon variants. T4 and T5 are cut; T1 and T2 shrink to a remark if the chosen variant depends only on timing. P1 check done: Ĥ0* moves ≤ 0.8 years along the ridge. |
 | New ideas I1–I7, B, C (Section 11) | Their status is in the Section 1B table: I1 and I2 absorbed or adopted; I3 and I4 repurposed; I5 moved into the pillar-2 agenda (T3); I7 deferred; I6 and B dropped; C partly absorbed. |
+
+---
+
+## 0A. Scope guard and third review (2026-11-29; authoritative)
+
+*Why this section exists.* Round 2's main criticism was scope creep. On 2026-11-29 a third review (another AI model) audited this plan and the new scripts, and the authors agreed that "the creep risk is real". **Where older text below conflicts with this section, this section wins.**
+
+### Scope rules
+- **One in, one out.** No new estimator, inference object or exhibit without removing one.
+- **Page budget.** The main text stays ≤ 40 pages. Each pillar gets one theory statement, one main-text Monte Carlo exhibit and one main-text empirical exhibit.
+- **No internal process language** in the manuscript (gates, "pre-registered", "post-hoc"). The paper reports the Monte Carlo fully, failures included: the β₀ = 1.5 bias, and Wald size under strong and calendar shocks. It justifies its choices by that evidence and by the comparison with U_{v,0}. It must not present simulation-driven choices as fixed in advance.
+- **Notation** (CV_w, r_⊥, F̄*, Ĥ0*) stays out of the abstract, the introduction and the conclusion.
+
+### Final scope
+
+| Pillar | Theory | Main-text Monte Carlo | Main-text empirics |
+|---|---|---|---|
+| 1. Pair products (U) | Theorems 1–2 | finite-pool bias (existing core table) | L2 vs U_{v,0} (Table 5) |
+| 2. Duration matching with a plug-in horizon | Proposition 2, plus a short remark on the plug-in | fixed vs plug-in horizon, including schedule mismatch (H-G1) | Ŭ at the plug-in horizon (Table 5), horizon-profile figure |
+| 3. What is identified | Proposition A: r_⊥, the valley slope −1/F̄*, the correlation formula | curve recovery and band coverage (A-G2, 6–8 cells) | Table 6 (pillar-3 summary) and one trade-off figure with the published estimates overlaid |
+
+**Inference:** fixed-b Bartlett HAC, one-dimensional problems only.
+- Null-score tests for β = 0 and β = 1 on the α ≡ 0 slice.
+- A null-score confidence interval for α with β fixed at 1.
+- First-step-corrected Wald intervals, for the slice and pointwise along the curve.
+
+### Cut from this paper
+- **QLR / criterion-based sets and the Chernozhukov–Hong–Tamer framing.** They are invalid in 2D. In 1D, the corrected sets nearly equal the Wald intervals: Buyout [0.960, 1.522] and [0.973, 1.709], against Wald [0.97, 1.53] and [0.97, 1.73].
+- **The Europe data** and cross-market identification.
+- **T4** (MSE-optimal horizon; Proposition 2(iii) already covers it) and **T5** (now the two-sentence P1 check).
+- **A separate T2 machinery** (delta method or bootstrap for the estimated horizon), unless H-G1 shows the chosen plug-in variant is noisy.
+- **The full A-G2 grid;** 6–8 cells remain.
+- **Out of the main text:** direction B, I6, I7, Path-CUE and the log-linear deflator (supplement at most).
+
+### Third review: verified and accepted
+1. **The precise combination is α + m_F·β (minimum variance), not α + F̄*·β.**
+   - With H ∝ [[1, m_F], [m_F, m₂]]: Var(α̂ + γβ̂) ∝ 1 + (γ − m_F)²/s_F².
+   - The combination α + F̄*·β is constant along the valley floor. Its variance is (1 + CV²) times larger: 2.19 and 2.60 for Buyout, 1.22 and 1.23 for VC.
+   - Fixed in Section 1B.
+2. **The raw condition number (83,244–99,743) is a unit artifact.** The scale-free number (1+|ρ|)/(1−|ρ|) is 5.2 and 4.3 for Buyout, 20.3 and 19.4 for VC. `A0_ridge_check.R` now reports both, with the raw one marked "do not report".
+3. **F̄_v is a deflator-adjusted excess return.**
+   - Over 1985–2021 at β = 1.147, F_u/G_u averages 0.552%/month against F_u's 0.793. That drag of 0.24 ≈ β·E[F²] = 0.234.
+   - Cash-flow weighting lowers it further, to 0.27–0.32 in Buyout.
+   - Fixed in Section 1B.
+4. **The QLR scripts lacked the first-step correction.**
+   - Corrected, no Buyout QLR set excludes β = 1. The corrected QLR at β = 1 is 5.75 / 6.39 against 7.78 at 12.5 years, and 5.53 / 5.71 at the plug-in.
+   - The claim that QLR "reconciles the score–Wald tension" was wrong.
+   - The scripts (`I2_qlr_sets.R`, `P1_plugin_H_empirical.R`) now report both versions. QLR is dropped.
+5. **2D QLR with c_KV² is not pivotal,** because H and Ψ are not proportional, and the Chernozhukov–Hong–Tamer framework targets set-identified models. Ours is point-identified but weakly conditioned. Dropped.
+6. **The β-based plug-in Ĥ0*(β̂_{U,0}) has a feedback loop.**
+   - H0* falls as β rises, and β̂_{U,0} is biased upward under shared shocks. So Ĥ comes out too short and the correction too weak.
+   - In G3's `u_vc_shared`, bias is +0.049 against −0.013, and RMSE 0.364 against 0.268.
+   - The horizon rule is therefore **not locked to this variant**; H-G1 chooses among four (Section 1A).
+7. **"Buyout's loading exceeds 1" rests on one test.**
+   - Only the score test rejects (p = 0.029 / 0.022 at the plug-in).
+   - The corrected Wald test (p = 0.084 / 0.079), the corrected QLR, U_{v,0} (p ≈ 0.3) and Path-IV do not.
+   - Recast as **borderline**, which bridges to pillar 3: an abnormal return of about 2–3% a year brings β to 1.
+8. **A self-normalized score test cannot reject when one vintage dominates.** For a score vector (M, 0, …, 0), |t_iid| = 1 for every M and V. That sharpens the explanation of the unbounded score sets near the October 1987 pole (see "Score-set check").
+9. **G2 overstated one result.**
+   - "Every pooled estimator's target lies above the vintage-average β" is false for the dot-com designs: mean 1.217 / 1.200 against targets of 1.04–1.08.
+   - The direction depends on the heterogeneity pattern. Corrected in "G2 result".
+   - "U_{v,0} and L2 overstate VC either way" holds only among mechanisms that reproduce VC's U level.
+10. **Internal contradictions** (horizon rule in Sections 1B and 2, inference rule D4 vs Section 1A, table bloat): fixed in this update.
+11. **R2-7** (whether vintage 1987's negative pair product follows fund timing around the crash) is still pending; it stays in Phase 4.
+
+### Third review: not accepted (with reasons)
+- **That the first-step correction in the null-score test is a "trap" because it uses g0 at b̂0.** Plugging in the first step's estimated influence g0(b̂0) is standard, and the corrected score test kept size ≤ 5.6% in all ten (X) designs (G1). The correction stays. The Buyout result is fragile for other reasons (item 7).
+- **Removing all disclosure.** The scope rule above takes the middle ground: no gate narrative, but no pretence that simulation-driven choices were fixed in advance.
 
 ---
 
@@ -99,7 +173,7 @@ The estimators and all gate results stay. The horizon rule is now the plug-in, a
 - The reference parameter is **open (Q5)**. Two-step θ_ref = β̂_{U,0} is the feasible version currently used on the data. Fixed θ_ref = (0, 1) is the version the Monte Carlo currently validates.
 
 ### D3. Main empirical table (replaces Table 5, `tab:u_l2_beta`)
-- **Under the three-pillar storyline: extended.** See Section 1A, "Main exhibits": one table holding L2, U_{v,0}, Ŭ at Ĥ0*, r* and the α at which β = 1, plus the curve figure. The columns below are its α ≡ 0 part, with Ŭ_{12.5} replaced by Ŭ at Ĥ0*.
+- **Under the three-pillar storyline: split into two tables** (revised after the third review; Section 1A, "Main exhibits"). Table 5 keeps only the α ≡ 0 estimators: the columns below, with Ŭ_{12.5} replaced by Ŭ at the chosen plug-in horizon. Table 6 becomes the compact pillar-3 summary, and one trade-off figure is added.
 - **Rows:** Buyout EW, Buyout FW, VC EW, VC FW.
 - **Columns:**
 
@@ -112,13 +186,13 @@ The estimators and all gate results stay. The horizon rule is now the plug-in, a
 - The horizon-profile figure (`figure_E1_beta_profiles`) can stay in the main text as a diagnostic. The full horizon table (current Panel A) moves to the supplement.
 
 ### D4. Inference rule (decided 2026-11-29: Option B, after G1)
-- **Under direction A:** this rule stays for the α ≡ 0 slice. For the identified set and the trade-off curve, QLR (criterion-based) sets are added (I2), subject to the A-G2 size study.
+- **Under the three-pillar storyline (revised after the third review, Section 0A):** this rule stays for the α ≡ 0 slice. It is extended by pointwise corrected-Wald bands along the trade-off curve and a null-score CI for α with β fixed at 1. QLR sets are dropped.
 - **Decision (final, 2026-11-29).** The same rule applies to every series and horizon:
   - **Tests.** Tests of β = 0 and β = 1, and the 95% lower bound, come from the null-evaluated fixed-b Bartlett HAC score test with the first-step correction.
   - **Intervals.** Interval width is the Wald interval β̂ ± c_KV(b) × SE_HAC,corrected, labelled approximate. G1 shows it over-rejects under strong shared or calendar shocks (13–27%).
   - **Score sets.** The full score sets go in the supplement, stated as unbounded above.
   - **Disclosure.** Both choices (Q7 and Q8) were made after the G1 and score-set results, and the paper must say so.
-  - *Numbers in this bullet are at H = 12.5. At the plug-in Ĥ0*, which is now the rule, see Section 1A: score p = 0.029 / 0.022, QLR [0.985, 1.509] / [0.998, 1.672].*
+  - *Numbers in this bullet are at H = 12.5. At the β-based plug-in (Section 1A): score p = 0.029 / 0.022, and corrected Wald p = 0.084 / 0.079.*
   - **What the text must explain.** For Buyout, the score test rejects β = 1 (p = 0.022 EW, 0.014 FW) while the approximate Wald interval just includes it ([0.97, 1.53], [0.97, 1.73]). The reason is that the Wald interval uses the score variance at the estimate and is symmetric, while the score test uses the variance at the null value. Since the score test is conservative in the Monte Carlo, its rejection is the stronger evidence.
 - The text below is the pre-G1 reasoning, kept for the record.
 - **Recommendation:** one rule for every series and horizon. Use the fixed-b Bartlett HAC Wald test (S = ⌈1.3√V⌉, KV05 critical values), with no switching between tiers.
@@ -126,7 +200,7 @@ The estimators and all gate results stay. The horizon rule is now the plug-in, a
 - **Update after G1:** the plug-in Wald test fails G1(iii) in three designs. The null-score test passes in all ten (X) designs (0.7–5.6%). The recommendation therefore moves to Option B; see Q7.
 
 ### D5. Moved to the supplement (or dropped)
-- **Under direction A:** reversed for the joint (α, β) material, which becomes central (E-A2, E-A3). The 2D Path-IV AR figure stays out, replaced by the QLR region. Every other item below stands.
+- **Under the three-pillar storyline:** the joint (α, β) material returns to the main text only as Table 6 (the pillar-3 summary) and the trade-off figure; the old seven-horizon joint table stays in the supplement (Section 1A). The 2D Path-IV AR figure stays out. Every other item below stands.
 - Raw U_{v,H} horizon profiles at every horizon.
 - The full seven-horizon joint (α, β) table and the 2D AR figure. A compact Table 6 (α + βF̄ plus the honest ridge statement of R2-5) stays in the main text, because referees will ask why α = 0 is imposed (see Phase 3).
 - The log-linear deflator.
@@ -145,7 +219,7 @@ The estimators and all gate results stay. The horizon rule is now the plug-in, a
 Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 1. Fund-level noise interacts with nonlinear discounting and biases squared-NPV estimation, whatever the number of vintages. **Pillar 1: within-vintage pair products (U)** remove that bias with as few as two funds per vintage.
 2. Shocks shared by a vintage survive pairing. **Pillar 2: duration-matched horizon compounding** offsets their first-order bias. The matching horizon is a property of cash-flow timing, so it is **estimated from the data** (the plug-in Ĥ0*). Scale normalization keeps vintage weights stable.
-3. Even without bias, cash flows identify risk only partly. **Pillar 3: what is identified.** One direction (≈ α + β·F̄*) is pinned down precisely. β is separated from α only through cross-vintage variation in realized market paths. So results are reported as the identified direction, the trade-off curve β(α) and the α at which β crosses 1.
+3. Even without bias, cash flows identify risk only partly. **Pillar 3: what is identified.** One combination, α + m_F·β (the minimum-variance direction), is pinned down precisely. β is separated from α only through cross-vintage variation in realized market paths. So results are reported as the identified direction, the trade-off curve β(α) and the α at which β crosses 1.
 
 ### How the pillars work together (with evidence)
 - **Pillar 1 → 2.** U removes the idiosyncratic term at *every* horizon (Theorem 2), so the horizon can be chosen for shared shocks alone.
@@ -155,14 +229,30 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
   - Ŭ is flat over 10–15 years in the data (N2).
   - So pillar 2 is robust to pillar 3's weak direction.
 - **Pillar 3 reads pillars 1–2.** The α ≡ 0 estimate is one point on the curve, and the identified direction is the precise object.
-- **One inference approach.** Criterion-based (QLR) sets serve both the α ≡ 0 slice and the curve. Score tests handle specific values (β = 0, β = 1).
+- **One inference machinery.** Fixed-b HAC on one-dimensional problems:
+  - null-score tests for specific values (β = 0 and β = 1, and α with β fixed at 1);
+  - first-step-corrected Wald intervals, for the slice and pointwise along the curve.
 
-### Horizon rule (revised 2026-11-29; replaces "fixed 12.5")
-- **The method:** the plug-in Ĥ0*, computed once from each series' data at β̂_{U,0}, before estimating Ŭ.
-- **Why:**
-  - A fixed horizon fails when deal schedules differ from the calibration. In R2-11 the bias was −0.16 and −0.38, and the plug-in brought it to +0.007 and +0.020.
-  - The cost is some precision when a fixed horizon happens to be right: RMSE was 6–36% higher in G3, where 12.5 is right by construction.
-- **Preqin:**
+  QLR sets are dropped (Section 0A).
+
+### Horizon rule (revised 2026-11-29, then refined after the third review)
+- **The method:** a plug-in duration-matched horizon, computed once from each series' data before estimating Ŭ. The specific variant is chosen by **H-G1**, from four candidates:
+  - (a) fixed 12.5 years (the oracle in the calibrated designs);
+  - (b) the β-based root Ĥ0*(β̂_{U,0}), the current plug-in;
+  - (c) a timing-only root of the **α-duration bracket** at the fixed reference θ_ref = (0, 1), pooled over vintages;
+  - (d) the same root **per vintage**, H_v.
+- **Why not (b) as it stands.** It has a feedback loop (Section 0A, item 6): H0* falls as β rises, and β̂_{U,0} is biased upward under shared shocks, so Ĥ comes out too short. In G3's `u_vc_shared` the bias is +0.049 and the RMSE +36%.
+- **Why (c) and (d) are promising.**
+  - They do not depend on β̂_{U,0}.
+  - The α-sensitivity Σ G_u(0,1)⁻¹ rises in every vintage, so each vintage's root is unique. The β-sensitivity can fall in crash vintages.
+  - If the chosen variant depends only on timing and the public path, T1 and T2 shrink to a short remark.
+- **Why a plug-in at all.** A fixed horizon fails when deal schedules differ from the calibration: bias −0.16 and −0.38 in R2-11, against +0.007 and +0.020 for the β-based plug-in. The cost is some precision when a fixed horizon happens to be right: RMSE 6–36% higher in G3.
+- **H-G1 pass criteria (fixed now, before the run).**
+  - The chosen variant keeps |bias| ≤ 0.03 in every (X) design, including the R2-11 schedule-mismatch designs.
+  - Among the variants that do, it has the lowest median RMSE relative to the oracle fixed horizon.
+  - Ties go to the simpler variant: (c) before (d).
+  - If no variant passes, the paper uses (a) with the R2-11 limitation stated, and (b) as a sensitivity check.
+- **Preqin, with variant (b), the β-based plug-in, for now:**
 
   | Series | Ĥ0* (years) | Ŭ at Ĥ0* (fixed 12.5) | Corrected HAC SE | Score p, β = 1 | QLR set |
   |---|---|---|---|---|---|
@@ -174,29 +264,24 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
   - The headline moves by at most 0.013.
   - The fixed 12.5 years becomes a sensitivity check.
 
-### Toward an optimal-horizon theory (pillar 2 agenda)
-- **T1. Properties of the plug-in.** Consistency and rate of Ĥ0*, which is a root of an estimated score bracket.
-- **T2. Inference with an estimated horizon.**
-  - Ĥ0* is noisy (10th–90th percentile 9.7–13.8 years in `u_vc_shared`), and β̂ moves about 0.05 per year of H under VC-scale shocks.
-  - The inference must therefore carry the horizon's uncertainty, by a delta method or a bootstrap over the plug-in step.
-- **T3. A less noisy plug-in.** Options:
-  - a timing-only root at a fixed reference;
-  - shrinking toward the constant-return root;
-  - horizons matched per vintage (I5), which the supplement already links to exact cancellation vintage by vintage.
-- **T4. Zero-bias vs MSE-optimal horizon.** Proposition 2(iii) already gives the expansion. Make it operational, or state it as a limit.
-- **T5. The horizon along the ridge.** Formalize the P1-check evidence: the root depends on the discount-rate level. Also handle the joint (α, β) case, where Proposition 2(iii) says one H cannot zero both coordinates.
-- **Gate H-G1 (Monte Carlo).** The plug-in vs fixed H in all G1/R2-11 designs, with T2-type intervals and T3 variants.
-  - Most of this already exists in G1, G3 and R2-11. What is new: inference that accounts for the estimated horizon, and the T3 variants.
-  - Proposed pass criteria: the best T3 variant matches the oracle fixed horizon's RMSE within 10% when schedules match, and keeps |bias| ≤ 0.03 when they do not.
+### Toward an optimal-horizon theory (pillar 2 agenda, slimmed 2026-11-29)
+- **H-G1 (the only new gate for pillar 2).**
+  - Compare variants (a)–(d) above in all G1 designs and the six R2-11 designs, at 300 draws each, reusing the G1 and R2-11 scripts and seeds.
+  - Report bias, RMSE, and the size of the corrected Wald and null-score tests.
+  - Pass criteria as above.
+- **T1 / T2 (consistency of the plug-in; inference with an estimated horizon).**
+  - If the chosen variant depends only on timing and the public path, these become one remark: the horizon is then a function of observables that do not involve the estimated loading, and its estimation error is ignored at first order.
+  - Otherwise, add a bootstrap over the plug-in step. That would be the only extra inference object.
+- **Cut** (Section 0A): T4 (MSE-optimal horizon; Proposition 2(iii) already covers it) and T5 (now the two-sentence P1 check).
 
 ### Streamlined paper outline
 1. **Introduction.** Three obstacles, three answers. One estimator family, one horizon rule, one way to read the result.
 2. **Model and the finite-pool trap** (Theorem 1).
 3. **Estimating risk from pooled cash flows: the main section.**
    - 3.1 Pair products (Theorem 2).
-   - 3.2 Duration-matched compounding and the plug-in horizon (Proposition 2 plus T1–T2).
+   - 3.2 Duration-matched compounding and the plug-in horizon (Proposition 2 plus a remark on the plug-in variant chosen by H-G1).
    - 3.3 What is identified (Proposition A, Section 1B), and how 3.1–3.2 affect it.
-   - 3.4 Inference: QLR sets, and score tests for specific values.
+   - 3.4 Inference: fixed-b HAC null-score tests and first-step-corrected Wald intervals, all one-dimensional.
 4. **Monte Carlo.** One compact exhibit per pillar:
    - finite-pool bias;
    - plug-in vs fixed horizon, with schedule mismatch;
@@ -211,18 +296,24 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 
 Everything else goes to the supplement (D5).
 
-### Main exhibits (proposal)
-- **Table (replaces Table 5):** one row per series, with these columns:
+### Main exhibits (revised 2026-11-29 after the third review)
+- **Table 5: the α ≡ 0 estimators only.** One row per series (Buyout EW and FW, VC EW and FW), with five or six columns:
   - L2;
   - U_{v,0};
-  - **Ŭ at Ĥ0*** with its QLR set and the score p for β = 1;
-  - Ĥ0*;
-  - the direct test;
-  - the identified direction r* (with SE);
-  - the α at which β = 1.
-- **Figure (new):** the trade-off curves β(α) with QLR bands, marking the α ≡ 0 points and the published estimates.
-- **Figure (kept):** the horizon profile, marking Ĥ0*.
-- **Compact Table 6:** the joint (α, β) fits.
+  - Ŭ at the chosen plug-in horizon, with its corrected Wald interval and the score p for β = 1;
+  - Path-IV;
+  - the direct test.
+
+  Ĥ is noted in a column or the note.
+- **Table 6: a compact pillar-3 summary,** four rows (one per series):
+  - r_⊥ = α + m_F·β, with SE;
+  - the implied correlation and the scale-free condition number;
+  - the valley slope −1/F̄*;
+  - β(α) at α = 0, ±2% and ±4% a year;
+  - the null-score CI for α with β fixed at 1.
+- **One figure:** the trade-off curves β(α) with pointwise corrected-Wald bands, marking the α ≡ 0 points and overlaying the published estimates. This merges E-A2 and E-A5.
+- **Kept:** the horizon-profile figure, marking the chosen Ĥ.
+- **To the supplement:** the old joint (α, β) table (seven horizons).
 
 ### Title
 The current title, "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference", covers all three pillars. Identification now spans both the finite-pool result and the identification of risk. **Recommendation: keep it** (Q1).
@@ -237,7 +328,7 @@ Later the same day they decided that A is **pillar 3 of the streamlined storylin
 
 ### Thesis
 LP cash flows identify one direction of risk precisely and the other only weakly.
-- With a benchmark deflator, each vintage's cash flows pin down the combination α + β·F̄_v. Here F̄_v is the market excess return the vintage experienced, weighted by its discounted cash flows.
+- With a benchmark deflator, each vintage's cash flows pin down the combination α + β·F̄_v. Here F̄_v = J_{v,β}/J_{v,α} is a **deflator-adjusted** excess return, accumulated to each cash-flow date and weighted by the vintage's *signed* discounted cash flows. F_u/G_u averages 0.552%/month over 1985–2021 at β = 1.147, against 0.793 for F_u; the drag of 0.24 ≈ β·E[F²]. Cash-flow weighting lowers it further.
 - β can be separated from α only through *cross-vintage variation* in F̄_v. With about 25 overlapping vintages that variation is limited.
 - The data therefore deliver three things:
   1. a precisely identified direction;
@@ -257,7 +348,12 @@ IRR and PME summarise an average return. They cannot say how much of it is compe
 - *Hessian:* the U_{v,0} Hessian is H = Σ_v w_v J_{v,α}² (1, F̄_v)′(1, F̄_v). It has rank 2 only if F̄_v varies across vintages.
 - *Correlation:* the Hessian-implied correlation is corr(α̂, β̂) = −1/√(1 + CV_w²), where CV_w is the J_{v,α}²-weighted coefficient of variation of F̄_v.
 - *Trade-off slope:* the curve β(α) has slope dβ/dα = −E_w[F̄_v]/E_w[F̄_v²].
-- *Identified combination:* α + β·F̄*, with F̄* := E_w[F̄_v²]/E_w[F̄_v]. This is not the sample mean F̄ = 0.793%/month used in Table 6.
+- *Most precisely determined combination (corrected 2026-11-29; Section 0A, item 1):* r_⊥ := α + m_F·β, with m_F := E_w[F̄_v]. In general Var(α̂ + γβ̂) ∝ 1 + (γ − m_F)²/s_F².
+- *Combination constant along the valley floor:* α + F̄*·β, with F̄* := E_w[F̄_v²]/E_w[F̄_v] = 1/|slope|. Its variance is (1 + CV²) times that of r_⊥.
+- *Values:*
+  - F̄* = 0.696 / 0.709 (Buyout EW / FW) and 0.826 / 0.847 (VC EW / FW), in %/month;
+  - the scale-free condition number (1+|ρ|)/(1−|ρ|) is 5.2 / 4.3 for Buyout and 20.3 / 19.4 for VC.
+  - Never report the raw-unit condition number.
 - *First evidence (A-G0, `results/figures_bovc_us_g1/extensions/A0_ridge_check.csv`, at α = 0 and β = β̂_{U,0}):*
 
   | Series | F̄_v mean (%/month) | F̄_v SD | CV_w | Implied corr(α̂, β̂) | Slope dβ/dα (per 1%/month) |
@@ -271,7 +367,7 @@ IRR and PME summarise an average return. They cannot say how much of it is compe
   - The formula −1/√(1 + CV²) reproduces the Hessian-implied correlation exactly.
   - The supplement's sandwich-based correlation at H = 0 is −0.78 to −0.81 for Buyout. That has the same sign and is somewhat stronger, because the sandwich is not the inverse Hessian.
   - VC's α and β are much less separable than Buyout's (CV_w 0.47 vs 1.1–1.3).
-- *Note for Table 6:* its β_eq = β̂ + α̂/F̄ uses the sample mean F̄. Under A1 the right normalization is the estimated F̄*.
+- *Note for Table 6:* its β_eq = β̂ + α̂/F̄ uses the sample mean F̄. For the α ≡ 0 *projection*, the right normalization is the valley quantity F̄*. For the *precise combination* it is m_F.
 
 **A2. Misspecified α ≡ 0.**
 - To first order, β† ≈ β0 + α0·E_w[F̄_v]/E_w[F̄_v²]. The weights are estimator-specific, so different estimators cross α = 0 at different β. This links to I4 and explains part of the gaps between estimators.
@@ -279,13 +375,13 @@ IRR and PME summarise an average return. They cannot say how much of it is compe
 
 **A3. Identified set and bounds.**
 - Under |α| ≤ ᾱ, β lies on the corresponding segment of the curve. To first order that is β(0) ± ᾱ × |slope|.
-- Exact sets come from the criterion: QLR sets in the sense of Chernozhukov, Hong and Tamer (2007), building on I2.
+- Exact statements come from the criterion itself: β̂(α) at each fixed α, with pointwise corrected-Wald bands, and a null-score CI for α with β fixed at 1. *(Replaces the earlier proposal of 2D QLR sets in the Chernozhukov–Hong–Tamer sense, which the third review showed to be inappropriate; Section 0A.)*
 - *Example:* Buyout EW, with ᾱ = 2% a year (0.167%/month), gives β(0) ± 0.24.
 
 **A4. What breaks the ridge.** Anything that raises CV_w:
 - vintages with very different realized market paths, such as those straddling the crashes of 1986–88, 1997–2002 and 2006–08;
 - more vintages;
-- regions with different market paths. The prepared data include Europe files, which would need a European benchmark factor, such as the public Fama–French Europe factors.
+- regions with different market paths. Europe files exist, but this is **out of scope for this paper** (Section 0A).
 
 Estimator weights also matter:
 - Raw horizon compounding reweights vintages by A² and lowers CV_w. That fits the supplement's correlation of −0.99 at H = 15.
@@ -296,34 +392,38 @@ Estimator weights also matter:
 - β-heterogeneity turns the curve into a band (G2). Report results under both readings.
 
 ### Estimands and exhibits
-- **E-A1.** The identified combination r* = α + β·F̄*, with its SE. It is point-identified and precise.
-- **E-A2 (headline figure).** The trade-off curve β̂(α) over an α grid, with pointwise QLR bands. Its α = 0 point is the current single-factor estimate.
-- **E-A3.** β bounds for stated α ranges (|α| ≤ 0, 2 and 4% a year; Q10), and the α at which β = 1.
-- **E-A4.** Identification diagnostics: CV_w, the implied correlation and the condition number. Also the leave-vintage-block-out influence on the curve ("which vintages identify β"), which uses I3.
+- **E-A1.** The minimum-variance combination r_⊥ = α + m_F·β, with its SE.
+- **E-A2 (headline figure).** The trade-off curve β̂(α) over an α grid, with pointwise first-step-corrected Wald bands. Each fixed α is a one-dimensional problem. Its α = 0 point is the current single-factor estimate.
+- **E-A3.** β at stated α values (0, ±2% and ±4% a year; Q10), and the α at which β = 1.
+  - First order: α₁ ≈ F̄*·(β(0) − 1), about 0.17–0.25%/month (2–3% a year) for Buyout.
+  - Inference: invert the one-dimensional null-score test over α with β fixed at 1. At β = 1 the deflator stays far from the October 1987 pole (G ≈ 0.78), so the set should be bounded. To be confirmed in A-G3.
+- **E-A4.** Identification diagnostics: CV_w, the implied correlation and the **scale-free** condition number. Also the leave-vintage-block-out influence on the curve ("which vintages identify β"), which uses I3.
 - **E-A5.** A literature map: published (α, β) pairs placed against our curves. The text must say that sample differences shift levels, not only positions on the curve.
 
 ### Estimation and inference
-- **Criterion:** two-step Ŭ_{12.5} over (α, β). U_{v,0} and L2 serve as comparisons.
-- **Inference:**
-  - For the 2D identified set and the curve: QLR (criterion-based) sets, by profile QLR along α.
-  - For r*: Wald.
-  - The α ≡ 0 slice keeps D4's rule, so results stay comparable.
+*Revised 2026-11-29; Section 0A.*
+- **Criterion:** two-step Ŭ over (α, β), at the plug-in horizon chosen by H-G1. U_{v,0} and L2 serve as comparisons.
+- **Inference:** one-dimensional only.
+  - The curve uses pointwise first-step-corrected Wald bands at each fixed α.
+  - The α ≡ 0 slice keeps D4's rule.
+  - The α at which β = 1 comes from a null-score CI.
+  - No 2D QLR, and no Chernozhukov–Hong–Tamer framing.
 
 ### Gates for direction A
 - **A-G0 (done 2026-11-29).** First-order check on the data. Results are in the A1 table; code `results/exploratory/A0_ridge_check.R`.
 - **A-G1. Theory.** Write and prove Proposition A (A1–A3) in the supplement. Check it against A-G0 and A-G2.
-- **A-G2. Monte Carlo.** A new suite, built by extending the G1 script.
-  - *Designs:* α0 ∈ {0, +0.25, +0.5}%/month, crossed with {no shocks, c, 2c}, on both calendars, at V = 25 on the historical path and V = 100 on resampled paths.
+- **A-G2. Monte Carlo** (slimmed to 6–8 cells; Section 0A). Extend the G1 script.
+  - *Designs:* α0 ∈ {0, +0.5%/month} × {no shocks, 2c}, on the Buyout calendar, at V = 25 (historical path) and V = 100 (resampled paths).
   - *Report:*
     - recovery of the curve at the true α;
-    - CV_w and the correlation for U_{v,0}, raw U_{v,12.5} and Ŭ_{12.5};
-    - QLR coverage for the 2D set and the curve;
+    - CV_w and the correlation for U_{v,0}, raw U_{v,12.5} and Ŭ, to see whether scale normalization keeps identification strength;
+    - coverage of the pointwise Wald bands;
     - accuracy of the A1–A2 formulas.
   - *Proposed pass criteria (fix before running):*
     - the curve at the true α is within ±0.03 of β0 for Ŭ under shared shocks;
-    - nominal 95% QLR sets cover at least 90% of the time;
+    - nominal 95% bands cover at least 90% of the time;
     - Ŭ keeps CV_w within 10% of U_{v,0}'s.
-- **A-G3. Empirics.** E-A1 to E-A5 for Buyout and VC, EW and FW. Optional: a Europe feasibility check of data and factors.
+- **A-G3. Empirics.** E-A1 to E-A5 for Buyout and VC, EW and FW, as Table 6 plus the one trade-off figure.
 - **A-G4. Decision gate.**
   - *Revised 2026-11-29:* the gate now decides how much pillar-3 material goes into the main section, not whether to rebuild the paper.
   - If A-G1 and A-G2 pass: Section 3.3, the curve figure and the α-at-which-β = 1 statement go in the main text.
@@ -334,7 +434,7 @@ Estimator weights also matter:
 | Idea | Under A | Status |
 |---|---|---|
 | I1 Discount-rate headline | Becomes E-A1, the identified direction. It is presented as the identified combination, not as a "cost of capital". Use F̄*, not the sample mean F̄. | Absorbed |
-| I2 QLR sets | The inference tool for the identified set and the curve. Size study in A-G2. | Adopted |
+| I2 QLR sets | Dropped after the third review: invalid in 2D, and in 1D the corrected sets nearly equal the Wald intervals (Section 0A). | Dropped |
 | I3 Block-then-aggregate | Repurposed as "what breaks the ridge": blocks with different F̄_v. Under homogeneity, their curves intersect at (α, β); if they do not intersect, that signals heterogeneity. | Repurposed |
 | I4 Ŭ − Path-IV contrast | Under A2, estimators with different weights cross α = 0 at different β, so the contrast also carries (weak) information on α. The Buyout gaps (−0.046, +0.140) may reflect α ≈ 0.6%/month rather than heterogeneity. | Repurposed |
 | I5 Duration matching per vintage | Part of the pillar-2 horizon agenda: T3, a less noisy plug-in (Section 1A). | In agenda (T3) |
@@ -350,10 +450,10 @@ Estimator weights also matter:
 | Finite-pool theory and pair products (Theorems 1–2) | **Stays.** They are what makes the identified set estimable without bias. |
 | D1 headline estimator | **Stays:** two-step Ŭ, now at the plug-in horizon Ĥ0* (Section 1A). Pillar 3 adds E-A1 to E-A3 *next to* the α ≡ 0 estimate. |
 | D2 "α ≡ 0 is a total loading" | **Complemented.** The α ≡ 0 estimate stays a main result, read as one point on the curve (E-A2). |
-| D3 main table | **Extended** per Section 1A, "Main exhibits": one table holding L2, U_{v,0}, Ŭ at Ĥ0*, r* and the α at which β = 1, plus the curve figure. |
-| D4 inference (score tests plus Wald intervals) | **Stays for the α ≡ 0 slice.** QLR sets (I2) are added for the curve and the identified set. |
+| D3 main table | **Split** per Section 1A, "Main exhibits": Table 5 (α ≡ 0 estimators only), Table 6 (pillar-3 summary: r_⊥, the scale-free condition number, the valley slope, β(α) at fixed α, and the CI for α at β = 1), and one trade-off figure. |
+| D4 inference (score tests plus Wald intervals) | **Stays for the α ≡ 0 slice.** It adds pointwise Wald bands along the curve and a null-score CI for α with β fixed at 1. No QLR. |
 | D5 supplement moves | **Reversed for joint (α, β) material,** which becomes central. The 2D Path-IV AR figure stays out, replaced by the QLR region. Path-CUE stays dropped. |
-| G1, G2, G3, score-set check, R2-11 | **All results stand.** They concern the α ≡ 0 slice estimator, which stays in the paper. The horizon rule (duration match, 12.5 for Preqin) stands. |
+| G1, G2, G3, score-set check, R2-11 | **All results stand.** They concern the α ≡ 0 slice estimator, which stays in the paper. The horizon rule is a plug-in duration match, with the variant chosen by H-G1 (Section 1A). |
 | R2-1 to R2-11 text fixes | **Stay,** except R2-5, which A absorbs: the powerless 2D AR test is replaced by A's analysis. |
 | S1–S14, Phase 5 hygiene | **Stay.** |
 | Q1 title | **Keep the current title** (Section 1A). |
@@ -458,7 +558,7 @@ This decision belongs to the authors (Q7).
 | VC EW | 1.323 | 0.390 [0.381] | 0.236 [0.231] | 0.509 [0.501] | 0.185 | 0.538 [0.419] |
 | VC FW | 1.518 | 0.448 [0.434] | 0.273 [0.265] | 0.366 [0.352] | 0.071 | 0.451 [0.292] |
 
-- **The two tests disagree on Buyout.** The corrected Wald test does not reject β = 1 (p = 0.077 / 0.063). The null-score test does reject (p = 0.023 / 0.015 corrected). Because the score test is conservative in the Monte Carlo (0.7–1.0% in `core_BO`), its rejection is the stronger evidence. Under a score-test rule, "Buyout's total loading exceeds 1" becomes a finding.
+- **The two tests disagree on Buyout.** The corrected Wald test does not reject β = 1 (p = 0.077 / 0.063). The null-score test does reject (p = 0.023 / 0.015 corrected). Because the score test is conservative in the Monte Carlo (0.7–1.0% in `core_BO`), its rejection is the stronger evidence. Under a score-test rule, "Buyout's total loading exceeds 1" becomes a finding. *Corrected 2026-11-29 (Section 0A, item 7):* this rests on one test, and the corrected Wald test, the corrected QLR, U_{v,0} and Path-IV do not reject. It is to be reported as **borderline**.
 - **The two-step SEs differ from the reference-1 ones** used earlier in G4 (0.093 vs 0.087 for EW HAC).
 
 ### Score-set check (run 2026-11-29, after the Q7 decision)
@@ -476,8 +576,10 @@ The null-score fixed-b HAC test was inverted for two-step Ŭ_{12.5}, with the fi
 - **No islands for Buyout.** The far-away pieces seen for U_{v,0} do not appear for Buyout Ŭ_{12.5}: its set is one piece. VC keeps a small island at the lower edge.
 - **But no upper bound.** In all four series the set runs to the box edge (3.994).
   - The Buyout p-values plateau at 0.06–0.16 for β ≥ 2 and never drop below 0.05; VC's stay at 0.23–0.41.
-  - The cause: at large β the mean score and its HAC SE grow together, so the t-ratio levels off.
+  - The cause: at large β a few vintages' scores dominate, so the mean score and its HAC SE grow together and the t-ratio levels off.
+  - Sharper version (third review, verified): for a score vector (M, 0, …, 0) with one dominant vintage, |t_iid| = 1 for every M and V. So no self-normalized score test can reject where one vintage dominates. Near β = 3.99 that vintage is 1987, near the October 1987 pole of the arithmetic deflator.
 - **So the score rule is informative only for tests of specific values and lower bounds.** It shows that Buyout's loading exceeds about 1.05, and it rejects β = 1. It cannot bound β from above.
+- *Note (2026-11-29, after the third review):* the QLR comparison above was uncorrected. With the first-step correction, the Buyout QLR sets include β = 1, and QLR is dropped (Section 0A).
 - **Refinement of D4, approved 2026-11-29 (Q8 a):**
   - Tests of β = 0 and β = 1, and lower bounds, come from the null-score test.
   - Interval width comes from the Wald interval with the first-step-corrected HAC SE, labelled approximate. It over-rejects only under strong shared or calendar shocks (G1). Approximate 95% intervals (fixed-b critical values 2.790 for Buyout and 2.867 for VC): Buyout EW [0.97, 1.53], Buyout FW [0.97, 1.73], VC EW [0.23, 2.42], VC FW [0.27, 2.76].
@@ -594,10 +696,14 @@ For comparison:
   - *U level.* VC's √Û_0 (0.29–0.34) needs either shared shocks between 2c and σ_W = 0.50, or β-heterogeneity with SD around 1 or more (0.23 at SD 1.0). Buyout's 0.147 fits c-scale shocks (≈ 0.13) or heterogeneity with SD ≈ 0.6 (0.155).
   - *Ordering.* Heterogeneity with SD 1.0 reproduces the VC ordering L2 ≈ U_{v,0} > Ŭ > Path-IV (1.63 / 1.61 / 1.37 / 1.21). The steps are similar to the data's: U_{v,0} → Ŭ is −0.23 (data −0.17 / −0.22), and U_{v,0} → Path-IV is −0.39 (data −0.43 / −0.55).
   - *Vintage spread.* VC's vintage-level β̂_v have SD 0.96 / 1.05 (robust: 0.77 / 0.65; 18 vintages with an estimate). Buyout's are 0.45 / 0.46. These include estimation noise, but they do not rule out a true SD of 0.6–1.0 in VC.
-- **One conclusion survives under both readings: U_{v,0} and L2 overstate VC's loading.**
+- **One conclusion survives, restricted to mechanisms that reproduce VC's U level** (*corrected 2026-11-29; Section 0A, item 9*).
   - Under shared shocks, Ŭ_{12.5} and Path-IV are close to the common β (G1).
-  - Under β-heterogeneity, every pooled estimator's target lies *above* the vintage-average β (by +0.09 to +0.65 at SD 0.6–1.0). Path-IV is the closest, and U_{v,0} and L2 are the farthest.
-  - Either way, VC's U_{v,0} (1.49 / 1.74) and L2 (1.93 / 2.29) are too high. The plausible range lies at or below Ŭ_{12.5} (1.32 / 1.52), with Path-IV (1.07 / 1.19) the lowest pooled estimate.
+  - Under *random* β-dispersion with SD 0.6–1.0, every pooled estimator's target lies *above* the vintage-average β, by +0.09 to +0.65. Path-IV is the closest; U_{v,0} and L2 are the farthest.
+  - Under the *dot-com-block* designs the targets lie **below** the vintage mean: 1.04–1.08 against 1.217 (VC calendar) and 1.200 (Buyout calendar). So the direction depends on the heterogeneity pattern.
+  - The dot-com pattern alone produces √Û_0 of only 0.05–0.06, far below VC's 0.29–0.34.
+  - The original wording ("every pooled estimator's target lies above") was wrong.
+  - Among the mechanisms that reproduce VC's U level (shared shocks between 2c and σ_W = 0.50, or random β-dispersion with SD ≈ 1), VC's U_{v,0} (1.49 / 1.74) and L2 (1.93 / 2.29) are too high. There, the plausible range lies at or below Ŭ (1.32 / 1.52), with Path-IV (1.07 / 1.19) the lowest pooled estimate.
+  - The text must state this restriction.
 - **The first-order heterogeneity formula fails at realistic dispersion.** The J-weighted target is 0.57 at SD 1.0, against own targets of 1.2–1.6. Remark `rem:heterogeneity_target` should be labelled a local approximation and not used quantitatively.
 - **An economic clarification for the text.** A random, path-independent vintage shift in *abnormal performance* (α_v with mean zero) leaves (X) intact. It is a shared shock in the paper's sense, so Ŭ's correction is valid for it. Path-dependent *loading* differences (β_v) are not. That marks the dividing line between "shared shocks" and "heterogeneity".
 
@@ -843,33 +949,32 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] R2-10: the V = 100 path-regime difference, verified in code. The text change is still to do.
 - [x] P1 check: Ŭ at the plug-in horizon on Preqin, and Ĥ0* along the ridge.
 
-**Phase 2A: pillar 3 (direction A).**
-- [x] A-G0: first-order ridge check on the data.
-- [ ] A-G1: Proposition A (A1–A3), stated and proved in the supplement.
-- [ ] A-G2: Monte Carlo suite for joint (α, β) along the ridge.
-  - Includes QLR coverage, and whether scale normalization keeps identification strength.
-  - Pass criteria to be fixed before running.
-- [ ] A-G3: empirical exhibits E-A1 to E-A5.
+**Phase 2A: pillar 3 (direction A), slimmed 2026-11-29 (Section 0A).**
+- [x] A-G0: first-order ridge check on the data. Corrected after the third review: r_⊥ uses m_F, and the condition number is scale-free.
+- [ ] A-G1: Proposition A (A1–A3), stated and proved in the supplement:
+  - r_⊥ as the minimum-variance combination;
+  - the valley slope −1/F̄*;
+  - corr = −1/√(1+CV²);
+  - the α ≡ 0 projection β† ≈ β0 + α0/F̄*.
+- [ ] A-G2: Monte Carlo, 6–8 cells (Section 1B). Fix the pass criteria before running.
+- [ ] A-G3: Table 6 and the one trade-off figure, including the null-score CI for α with β fixed at 1.
 - [ ] A-G4: how much pillar-3 material goes in the main section.
 
-**Phase 2B: pillar 2 (toward an optimal-horizon theory).**
-- [ ] T1: properties of the plug-in Ĥ0* (consistency, rate).
-- [ ] T2: inference with an estimated horizon (delta method or bootstrap over the plug-in step).
-- [ ] T3: a less noisy plug-in (timing-only root, shrinkage, or horizons per vintage).
-- [ ] T4: zero-bias vs MSE-optimal horizon, operational or stated as a limit.
-- [ ] T5: the horizon along the ridge and in the joint (α, β) case.
-- [ ] H-G1: Monte Carlo of the plug-in variants against the fixed horizon in the G1 and R2-11 designs, with T2 intervals. Pass criteria in Section 1A.
+**Phase 2B: pillar 2, slimmed 2026-11-29 (Section 0A).**
+- [ ] H-G1: horizon variants (a)–(d) in the G1 and R2-11 designs. Pass criteria are in Section 1A.
+- [ ] T1/T2: a remark if the chosen variant depends only on timing; otherwise a bootstrap over the plug-in step.
+- [x] T4 and T5: cut. T5 survives as the two-sentence P1 check.
 
 **Phase 3: restructure the text along the streamlined outline (Section 1A).**
 - [ ] Section 3, the main section: 3.1 pair products, 3.2 duration matching and the plug-in, 3.3 what is identified (scope set by A-G4), 3.4 inference.
-- [ ] Main exhibits per Section 1A: the combined table, the trade-off curve figure, the horizon-profile figure marking Ĥ0*, and a compact Table 6.
+- [ ] Main exhibits per Section 1A: Table 5 (α ≡ 0 estimators), Table 6 (pillar-3 summary), one trade-off figure with published estimates, and the horizon-profile figure marking Ĥ.
 - [ ] Abstract, intro (`:140–176`), contributions and conclusion: three obstacles and three answers, one estimator family, one horizon rule, and honest VC and α statements.
 - [ ] Table 1 (hierarchy, `:428–452`): correct the Ŭ and inception-AR rows (R2-3, R2-4).
 - [ ] Monte Carlo section: one compact exhibit per pillar; the rest goes to the supplement.
 - [ ] Present the horizon as the data's plug-in duration match. The schedule-mismatch table goes in the supplement.
 
 **Phase 4: claim fixes.**
-- [ ] R2-1 to R2-11, except R2-5, which A absorbs.
+- [ ] R2-1 to R2-11, except R2-5, which A absorbs. This includes the pending R2-7 timing check.
 - [ ] S1 to S14.
 
 **Phase 5: clean rerun and packaging.** Unchanged:
@@ -903,7 +1008,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - **Q9. How direction A enters.** **Resolved 2026-11-29 by a third option (the authors).** A is pillar 3 of a streamlined storyline, next to the U estimator and the plug-in horizon theory, in one main section (Section 1A). The options considered were:
   - (1) A as the organizing framework of the JBES paper. Recommended at first.
   - (2) A as a separate paper.
-- **Q10. Which α ranges to report bounds for (E-A3).** Proposal: the full curve, plus |α| ≤ 2% and ≤ 4% a year as reference ranges, plus the α at which β = 1. Open.
+- **Q10. Which α values to report (E-A3).** Proposal: the curve, plus β at α = 0, ±2% and ±4% a year, plus the α at which β = 1 with its null-score CI. Open.
 ---
 
 ## 9. Reference numbers (verified 2026-11-29)
@@ -1018,6 +1123,13 @@ Every number in this plan was rechecked against the files named next to it. The 
   - **Buyout optics.** Added to D1. Its claim that null-score p-values for Ŭ do not reject β = 1 is unverified, since they have not been computed for Ŭ; this is now a G1 task. Its pretest alternative is Q6.
   - **Supplement target.** Kept as soft. The claim that JBES has no supplement cap is unverified.
 
+**Third review (2026-11-29).** Another AI model audited the plan and the scripts; see Section 0A.
+- All its numerical claims were re-derived from the output files: the corrected Wald p-values 0.084 / 0.079 at the plug-in, the scale-free condition numbers, the variance inflation at F̄*, the corrected QLR at β = 1, and the convexity drag of 0.241 (scratchpad check: mean F_u/G_u = 0.552 against F_u 0.793 at β = 1.147).
+- Scripts corrected and re-run:
+  - `A0_ridge_check.R` adds `Fbar.star.pct`, `var.ratio.at.Fbar.star` and `cond.scalefree`, and renames the raw number to `cond.number.raw.units`.
+  - `I2_qlr_sets.R` and `P1_plugin_H_empirical.R` now report uncorrected and first-step-corrected QLR sets.
+- Corrected QLR sets: Buyout [0.960, 1.522] (EW) and [0.973, 1.709] (FW) at 12.5 years; [0.960, 1.534] and [0.948, 1.722] at the plug-in.
+
 **P1 check: plug-in horizon on Preqin and along the ridge (run 2026-11-29).**
 - Code: `results/exploratory/P1_plugin_H_empirical.R` (tracked); output `extensions/P1_plugin_H_empirical.csv`. It produced the Section 1A table and the ridge-stability evidence.
 - At the plug-in horizon, Ŭ moves by at most 0.013 from the 12.5-year values. The Buyout score test still rejects β = 1 (p = 0.029 EW, 0.022 FW).
@@ -1049,7 +1161,7 @@ Every number in this plan was rechecked against the files named next to it. The 
 
 *Status after direction A and the three-pillar decision (2026-11-29):* the authors chose direction A, which is related to C below, as pillar 3 of a streamlined storyline (Section 1A). The table in Section 1B gives each idea's role under A:
 - I1 absorbed, as E-A1 without the "cost of capital" framing;
-- I2 adopted as A's inference tool;
+- I2 dropped after the third review (invalid in 2D; no gain in 1D);
 - I3 and I4 repurposed, as "what breaks the ridge" and as information on α;
 - I5 moved into the pillar-2 agenda (T3), I7 deferred;
 - I6 dropped.
@@ -1065,7 +1177,8 @@ The two broader directions discussed in the same session are recorded at the end
 **I2. Criterion-based (QLR / distance-metric) confidence sets as the single inference rule.**
 - *Problem it addresses:* score sets have no upper bound, and Wald intervals are symmetric.
 - *Idea:* the set is {b : 2V(Q(b) − Q(β̂))·Ĥ/Ψ̂ ≤ c_KV²}. Locally it equals the Wald test, but globally it follows the criterion's shape.
-- *Evidence (`results/exploratory/I2_qlr_sets.R`, output `extensions/I2_qlr_sets.csv`):* on the data, two-step Ŭ_{12.5} gives bounded single intervals.
+- **Dropped 2026-11-29 (Section 0A, items 4–5).** The table below was *uncorrected*. With the first-step correction, Buyout gives [0.960, 1.522] and [0.973, 1.709], and both include β = 1.
+- *Evidence (`results/exploratory/I2_qlr_sets.R`, output `extensions/I2_qlr_sets.csv`, uncorrected columns):* on the data, two-step Ŭ_{12.5} gives bounded single intervals.
 
   | Series | QLR set | QLR at β = 1 (critical value² 7.78) |
   |---|---|---|
@@ -1074,7 +1187,7 @@ The two broader directions discussed in the same session are recorded at the end
   | VC EW | [0.186, 2.296] | — |
   | VC FW | [0.174, 2.608] | — |
 
-  This reconciles the score–Wald tension.
+  *(Uncorrected. The claim that this reconciles the score–Wald tension was wrong; see the corrected sets above.)*
 - *Still needed:* a Monte Carlo size study on the G1 designs. It may share Wald's over-rejection under strong shocks.
 - *What it replaces:* the score-test-plus-Wald rule (D4/Q8).
 

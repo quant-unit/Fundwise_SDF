@@ -14,14 +14,22 @@ for (ex in parse("results/empirical_g1_unorm.R")) {            # reuse unorm.tes
 }
 pieces <- function(grid, acc) { if (!any(acc)) return("empty"); r <- rle(acc); e <- cumsum(r$lengths); st <- e - r$lengths + 1L; k <- which(r$values)
   paste(sprintf("[%.3f, %.3f]", grid[st[k]], grid[e[k]]), collapse = " U ") }
-qlr.set <- function(ff, sz, m, b0, bh) {
-  A0 <- compute.A.ref(ff, m, ref = c(MKT = b0)); gh <- u.vintage.grad.hess.1d(bh, ff, m, sz, A0)
+# QLR set with and without the first-step correction (stacked influence, as in unorm.tests):
+# Psi from c_v = g_v(bhat; b0) - (G_b / H0) g0_v(b0) instead of g_v alone.
+qlr.sets <- function(ff, sz, m, b0, bh, db = 1e-3) {
+  A0 <- compute.A.ref(ff, m, ref = c(MKT = b0)); Ap <- compute.A.ref(ff, m, ref = c(MKT = b0 + db)); Am <- compute.A.ref(ff, m, ref = c(MKT = b0 - db))
+  gh <- u.vintage.grad.hess.1d(bh, ff, m, sz, A0); gp <- u.vintage.grad.hess.1d(bh, ff, m, sz, Ap); gm <- u.vintage.grad.hess.1d(bh, ff, m, sz, Am)
+  g0 <- u.vintage.grad.hess.1d(b0, ff, 0, sz)
   V <- gh$V; S <- hac.bandwidth.llsw(V); b.rat <- S / V; K <- outer(gh$vint, gh$vint, bartlett.weight, bw = S)
-  gc <- gh$g - mean(gh$g); Psi <- as.numeric(crossprod(gc, K %*% gc)) / V; H <- mean(gh$h)
+  hac <- function(x) { xc <- x - mean(x); as.numeric(crossprod(xc, K %*% xc)) / V }
+  H <- mean(gh$h); Gb <- (mean(gp$g) - mean(gm$g)) / (2 * db)
+  Psi <- hac(gh$g); Psi.c <- hac(gh$g - (Gb / mean(g0$h)) * g0$g)
   crit <- stats::uniroot(function(t) fixedb.q1.pvalue(t^2, b.rat) - 0.05, c(1.5, 6))$root
   br <- feasible.interval(mc.domain(ff, "MKT")); grid <- seq(br[1], br[2], length.out = 401L)
   Q <- function(b) fast.u.norm.criterion(c(MKT = b), ff, m, sizes = sz, A.ref = A0); Qh <- Q(bh)
-  pieces(grid, vapply(grid, function(b) 2 * V * (Q(b) - Qh) * H / Psi, 0) <= crit^2)
+  dq <- vapply(grid, function(b) 2 * V * (Q(b) - Qh) * H, 0)
+  list(set = pieces(grid, dq / Psi <= crit^2), set.corr = pieces(grid, dq / Psi.c <= crit^2),
+       at1 = 2 * V * (Q(1) - Qh) * H / Psi, at1.corr = 2 * V * (Q(1) - Qh) * H / Psi.c, crit.sq = crit^2)
 }
 # Joint (alpha, beta) points on the ridge: Table 6 / B4 (alpha in %/month); BO at H = 0, VC at H = 12.5 (H = 0 is on the bound)
 ridge <- list("BO EW" = c(MKT = 0.3624, Alpha = 0.006048), "BO FW" = c(MKT = 0.4389, Alpha = 0.005682),
@@ -40,8 +48,9 @@ for (ty in c("BO", "VC")) for (w in c("EW", "FW")) {
       H.years = Hy, H.months = m, H.star.on.ridge = Hs.r, Unorm = bh, se.hac.c = tt[["se.hac.c"]],
       wald.lo = bh - tt[["crit"]] * tt[["se.hac.c"]], wald.hi = bh + tt[["crit"]] * tt[["se.hac.c"]],
       p.beta1.score.c = tt[["p.scr.hac.c"]], p.beta1.wald.c = tt[["p.wald.hac.c"]],
-      qlr.set = qlr.set(ff, sz, m, b0, bh), stringsAsFactors = FALSE)
-    print(rows[[length(rows)]][, c("type", "weighting", "H.rule", "H.years", "H.star.on.ridge", "Unorm", "se.hac.c", "p.beta1.score.c", "qlr.set")])
+      qlr.set.uncorrected = (qs <- qlr.sets(ff, sz, m, b0, bh))$set, qlr.set.corrected = qs$set.corr,
+      qlr.at.beta1.corrected = qs$at1.corr, crit.sq = qs$crit.sq, stringsAsFactors = FALSE)
+    print(rows[[length(rows)]][, c("type", "weighting", "H.rule", "H.years", "H.star.on.ridge", "Unorm", "se.hac.c", "p.beta1.score.c", "qlr.set.corrected")])
   }
 }
 write.csv(do.call(rbind, rows), file.path(out.dir, "P1_plugin_H_empirical.csv"), row.names = FALSE)
