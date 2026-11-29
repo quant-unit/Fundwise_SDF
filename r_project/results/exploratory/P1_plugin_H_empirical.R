@@ -1,0 +1,47 @@
+######################
+### Streamlined storyline check (revision_plan.md, Section 1A). Exploratory.
+### (1) Two-step U-norm at each series' own plug-in horizon H0* (computed once from the data at
+###     beta_hat_{U,0}), with first-step-corrected HAC SE, null-score p-value for beta = 1 and the
+###     QLR set, compared with H = 12.5.
+### (2) Is the plug-in horizon stable along the alpha-beta ridge? H0* for beta evaluated at
+###     (alpha = 0, beta_hat_{U,0}) and at the joint (alpha_hat, beta_hat) on the ridge.
+### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/exploratory/P1_plugin_H_empirical.R
+### Output: results/figures_bovc_us_g1/extensions/P1_plugin_H_empirical.csv
+######################
+source("results/exploratory/common_load.R")
+for (ex in parse("results/empirical_g1_unorm.R")) {            # reuse unorm.tests()
+  txt <- paste(deparse(ex), collapse = "\n"); if (grepl("^unorm.tests <- ", txt)) eval(ex)
+}
+pieces <- function(grid, acc) { if (!any(acc)) return("empty"); r <- rle(acc); e <- cumsum(r$lengths); st <- e - r$lengths + 1L; k <- which(r$values)
+  paste(sprintf("[%.3f, %.3f]", grid[st[k]], grid[e[k]]), collapse = " U ") }
+qlr.set <- function(ff, sz, m, b0, bh) {
+  A0 <- compute.A.ref(ff, m, ref = c(MKT = b0)); gh <- u.vintage.grad.hess.1d(bh, ff, m, sz, A0)
+  V <- gh$V; S <- hac.bandwidth.llsw(V); b.rat <- S / V; K <- outer(gh$vint, gh$vint, bartlett.weight, bw = S)
+  gc <- gh$g - mean(gh$g); Psi <- as.numeric(crossprod(gc, K %*% gc)) / V; H <- mean(gh$h)
+  crit <- stats::uniroot(function(t) fixedb.q1.pvalue(t^2, b.rat) - 0.05, c(1.5, 6))$root
+  br <- feasible.interval(mc.domain(ff, "MKT")); grid <- seq(br[1], br[2], length.out = 401L)
+  Q <- function(b) fast.u.norm.criterion(c(MKT = b), ff, m, sizes = sz, A.ref = A0); Qh <- Q(bh)
+  pieces(grid, vapply(grid, function(b) 2 * V * (Q(b) - Qh) * H / Psi, 0) <= crit^2)
+}
+# Joint (alpha, beta) points on the ridge: Table 6 / B4 (alpha in %/month); BO at H = 0, VC at H = 12.5 (H = 0 is on the bound)
+ridge <- list("BO EW" = c(MKT = 0.3624, Alpha = 0.006048), "BO FW" = c(MKT = 0.4389, Alpha = 0.005682),
+              "VC EW" = c(MKT = 1.6216, Alpha = -0.002201), "VC FW" = c(MKT = 1.9150, Alpha = -0.003205))
+rows <- list()
+for (ty in c("BO", "VC")) for (w in c("EW", "FW")) {
+  k <- paste(ty, w); ff <- load.units(w, FALSE, ty); sz <- u.sz(w, ff)
+  b0 <- mc.fit(est.U(w), ff, "MKT", 0)$MKT
+  Hs <- empirical.H0.star(ff, c(MKT = b0), sizes = sz)$H.star
+  Hs.r <- tryCatch(empirical.H0.star(ff, ridge[[k]], sizes = sz)$H.star, error = function(e) NA_real_)
+  for (Hy in c(Hs, 12.5)) {
+    m <- as.integer(round(12 * Hy))
+    bh <- fit.u.norm(ff, "MKT", m, sizes = sz, normalize = TRUE, ref = c(MKT = b0))$par[["MKT"]]
+    tt <- unorm.tests(bh, b0, 1, ff, m, sz)
+    rows[[length(rows) + 1L]] <- data.frame(type = ty, weighting = w, H.rule = if (Hy == 12.5) "fixed 12.5" else "plug-in",
+      H.years = Hy, H.months = m, H.star.on.ridge = Hs.r, Unorm = bh, se.hac.c = tt[["se.hac.c"]],
+      wald.lo = bh - tt[["crit"]] * tt[["se.hac.c"]], wald.hi = bh + tt[["crit"]] * tt[["se.hac.c"]],
+      p.beta1.score.c = tt[["p.scr.hac.c"]], p.beta1.wald.c = tt[["p.wald.hac.c"]],
+      qlr.set = qlr.set(ff, sz, m, b0, bh), stringsAsFactors = FALSE)
+    print(rows[[length(rows)]][, c("type", "weighting", "H.rule", "H.years", "H.star.on.ridge", "Unorm", "se.hac.c", "p.beta1.score.c", "qlr.set")])
+  }
+}
+write.csv(do.call(rbind, rows), file.path(out.dir, "P1_plugin_H_empirical.csv"), row.names = FALSE)
