@@ -35,6 +35,12 @@ f1  <- function(x) if (is.na(x)) "--" else formatC(round(x, 1) + 0, format = "f"
 # ==============================================================================
 if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
   a1 <- read.csv(file.path(mc.dir, "A1_horse_race.csv"), stringsAsFactors = FALSE)
+  # R2-1/R2-3 (2026-11-29): the feasible two-step \breve{U}_{v,12.5} (reference beta_hat_{U,0}, as on the data)
+  # from the G1 draws (same seeds as A1) replaces the oracle Unorm.125 (reference = truth), and raw U_{v,12.5}
+  # (A1 "U.125") is added; note numbers are computed, not hard-coded.
+  g1d <- read.csv(file.path(mc.dir, "G1_feasible_unorm_draws.csv"), stringsAsFactors = FALSE)
+  feas <- function(d) { z <- g1d[g1d$design == d, ]; e <- z$Utwo.H125[is.finite(z$Utwo.H125)] - z$truth[1]
+                        data.frame(bias = mean(e), rmse = sqrt(mean(e^2))) }
   des.labels <- c(
     core_BO     = "Buyout core ($c_v=0$, $V=25$)",
     core_VC     = "VC core ($c_v=0$, $V=27$/$23$)",
@@ -58,43 +64,56 @@ if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
     sprintf("%s / %s", fs3(r$bias), rm)
   }
   make.row <- function(d) {
-    ests <- c("L2.0", "U.0", "Unorm.125", "PathIV", "PathCUE", "NaiveIV")
+    ests <- c("L2.0", "U.0", "U.125", "PathIV", "PathCUE", "NaiveIV")
     rs <- lapply(ests, function(e) get.c(d, e))
     names(rs) <- ests
+    rs$Utwo <- feas(d)
     rmses <- vapply(rs, `[[`, 0, "rmse")
     best <- names(which.min(rmses))
     c.piv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$PathIV, best == "PathIV"), 100 * rs$PathIV$ar.rej5)
     c.cue <- sprintf("%s (%.1f/%.1f\\%%)", fmt.br(rs$PathCUE, best == "PathCUE"), 100 * rs$PathCUE$ar.rej5, 100 * rs$PathCUE$k.rej5)
     c.niv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$NaiveIV, best == "NaiveIV"), 100 * rs$NaiveIV$ar.rej5)
-    sprintf("\\quad %s & %s & %s & %s & %s & %s & %s \\\\",
+    sprintf("\\quad %s & %s & %s & %s & %s & %s & %s & %s \\\\",
       des.labels[[d]],
       fmt.br(rs$L2.0, best == "L2.0"),
       fmt.br(rs$U.0, best == "U.0"),
-      fmt.br(rs$Unorm.125, best == "Unorm.125"),
+      fmt.br(rs$U.125, best == "U.125"),
+      fmt.br(rs$Utwo, best == "Utwo"),
       c.piv, c.cue, c.niv)
   }
   lines <- c(
-    "\\multicolumn{7}{l}{\\textit{Panel A: Condition~(X) with no shared shocks ($c_v=0$; 300 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel A: Condition~(X) with no shared shocks ($c_v=0$; 300 replications)}} \\\\",
     make.row("core_BO"), make.row("core_VC"), make.row("het_time_BO"),
     "\\addlinespace[3pt]",
-    "\\multicolumn{7}{l}{\\textit{Panel B: Condition~(X) with shared vintage or calendar shocks ($c_v>0$; 250--300 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel B: Condition~(X) with shared vintage or calendar shocks ($c_v>0$; 250--300 replications)}} \\\\",
     make.row("m4_shared"), make.row("m4_shared2"), make.row("m4p_shared2"), make.row("u_vc_shared"), make.row("cal_R3b_BO"),
     "\\addlinespace[3pt]",
-    "\\multicolumn{7}{l}{\\textit{Panel C: Path-correlated payoffs --- Condition~(X) fails, only Condition~(P) holds (200--250 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel C: Path-correlated payoffs --- Condition~(X) fails, only Condition~(P) holds (200--250 replications)}} \\\\",
     make.row("pd_V25_2c"), make.row("pd_V100_2c")
   )
   wr("table_mc_horse_race.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-    "\\caption{Unified Monte Carlo horse race: L2, JIVE $U_{v,0}$, scale-normalized $\\breve{U}_{v,12.5}$, and linear Path-IV / Path-CUE / inception IV (single-factor $\\beta_0=1$)}",
+    "\\caption{Unified Monte Carlo horse race: L2, JIVE $U_{v,0}$, raw and scale-normalized compounding at 12.5 years, and linear Path-IV / Path-CUE / inception IV (single-factor $\\beta_0=1$)}",
     "\\label{tab:mc_horse_race}",
     "\\resizebox{\\linewidth}{!}{%",
-    "\\begin{tabular}{@{}l ccc ccc@{}}", "\\toprule",
-    " & L2 ($H=0$) & $U_{v,0}$ & $\\breve{U}_{v,12.5}$ & Path-IV ($z_v^{\\mathrm{J}}$) & Path-CUE ($1, z_v^{\\mathrm{J}}$) & Inception IV ($z_v\\equiv 1$) \\\\",
-    "Design & Bias / RMSE & Bias / RMSE & Bias / RMSE & Bias / RMSE (AR\\,\\%) & Bias / RMSE (AR/K\\,\\%) & Bias / RMSE (AR\\,\\%) \\\\",
+    "\\begin{tabular}{@{}l cccc ccc@{}}", "\\toprule",
+    " & L2 ($H=0$) & $U_{v,0}$ & Raw $U_{v,12.5}$ & $\\breve{U}_{v,12.5}$ & Path-IV ($z_v^{\\mathrm{J}}$) & Path-CUE ($1, z_v^{\\mathrm{J}}$) & Inception IV ($z_v\\equiv 1$) \\\\",
+    "Design & Bias / RMSE & Bias / RMSE & Bias / RMSE & Bias / RMSE & Bias / RMSE (AR\\,\\%) & Bias / RMSE (AR/K\\,\\%) & Bias / RMSE (AR\\,\\%) \\\\",
     "\\midrule",
     lines,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws across all estimators (true $\\beta_0=1$, $\\alpha\\equiv 0$); bold marks the lowest RMSE per design. $\\breve{U}_{v,12.5}$ is scale-normalized pair-product estimation at $H=12.5$~yr ($\\theta_{\\mathrm{ref}}=1$; Proposition~\\ref{prop:optimal_H}). Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ using the purely $\\mathcal{F}^{\\mathrm{pub}}$-measurable Chamberlain J-curve proxy $z_v^{\\mathrm{J}}(1)$ (zero root loss in Panels~A--B except $0.4\\%$ in VC high shock and calendar shock, versus $4.0\\%$--$11.6\\%$ root loss for Inception IV $z_v\\equiv 1$). Path-CUE minimizes the two-moment fixed-$b$ continuously-updated GMM objective with $Z_v=(1,z_v^{\\mathrm{J}})$; parentheses report 5\\% rejection of $\\beta_0=1$ by centered fixed-$b$ AR tests (and Kleibergen $K$-tests for Path-CUE). Under heterogeneous deal timing (Panel~A), within-cohort JIVE ($U_{v,0}$ and $\\breve{U}_{v,12.5}$) adapts to exact vintage cash-flow schedules and beats fixed-proxy Path-IV in RMSE. Under shared and calendar shocks (Panel~B), Path-IV eliminates $c_v$ bias without horizon calibration while $\\breve{U}_{v,12.5}$ achieves near-zero bias ($|\\mathrm{bias}|\\le 0.013$) and the lowest RMSE across every shared-shock design; Path-CUE suffers finite-$V$ dispersion inflation. When Condition~(X) fails (Panel~C, Design~A$'$), all quadratic and path-instrumented estimators remain biased by $+0.25$ to $+0.31$ through $V=100$, leaving only the Condition-(P) inception moment ($z_v\\equiv 1$) consistent.}",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws across all estimators (true $\\beta_0=1$, $\\alpha\\equiv 0$); bold marks the lowest RMSE per design. ",
+      "Raw $U_{v,12.5}$ compounds to 12.5 years without scale normalization; $\\breve{U}_{v,12.5}$ is the feasible two-step scale-normalized estimator with reference $\\hat\\beta_{U,0}$, as applied to the data. ",
+      "Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ with the $\\mathcal{F}^{\\mathrm{pub}}$-measurable J-curve proxy $z_v^{\\mathrm{J}}(1)$; it finds no root in at most ",
+      sprintf("%.1f\\%%", 100 * max(a1$no.root.share[a1$estimator == "PathIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")])),
+      " of draws in Panels~A--B, against ",
+      sprintf("%.1f\\%%--%.1f\\%%", 100 * min(a1$no.root.share[a1$estimator == "NaiveIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")]),
+              100 * max(a1$no.root.share[a1$estimator == "NaiveIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")])),
+      " for inception IV ($z_v\\equiv 1$). Path-CUE minimizes the two-moment fixed-$b$ continuously-updated GMM objective with $Z_v=(1,z_v^{\\mathrm{J}})$; parentheses report 5\\% rejection of $\\beta_0=1$ by centered fixed-$b$ AR tests (and Kleibergen $K$-tests for Path-CUE). ",
+      "When Condition~(X) fails (Panel~C, Design~A$'$), L2, $U_{v,0}$, raw and scale-normalized compounding, and Path-IV are biased by ",
+      sprintf("$%+.2f$ to $%+.2f$", min(c(a1$bias[a1$design %in% c("pd_V25_2c", "pd_V100_2c") & a1$estimator %in% c("L2.0", "U.0", "U.125", "PathIV")], feas("pd_V25_2c")$bias, feas("pd_V100_2c")$bias)),
+              max(c(a1$bias[a1$design %in% c("pd_V25_2c", "pd_V100_2c") & a1$estimator %in% c("L2.0", "U.0", "U.125", "PathIV")], feas("pd_V25_2c")$bias, feas("pd_V100_2c")$bias))),
+      ", while the Condition-(P) inception moment ($z_v\\equiv 1$) remains consistent.}"),
     "\\end{table}"
   ))
 }
@@ -220,14 +239,15 @@ if (file.exists(file.path(mc.dir, "A4_tier1_inference_size.csv"))) {
 if (file.exists(file.path(mc.dir, "A5_functional_form.csv")) && file.exists(file.path(emp.dir, "B5_loglin_and_bootstrap_audit.csv"))) {
   a5 <- read.csv(file.path(mc.dir, "A5_functional_form.csv"), stringsAsFactors = FALSE)
   b5 <- read.csv(file.path(emp.dir, "B5_loglin_and_bootstrap_audit.csv"), stringsAsFactors = FALSE)
+  # R2-10 (2026-11-29): the V = 100 rows are labelled as resampled paths, and the note explains the path regimes.
   d5lab <- c(
     BO_pow_raw_b15   = "Unadjusted power-law ($\\beta_0=1.5$, $V=25$)",
     BO_pow_raw_b20   = "Unadjusted power-law ($\\beta_0=2.0$, $V=25$)",
     BO_pow_ito_b20   = "It\\^o-adjusted power-law ($\\beta_0=2.0$, $V=25$)",
     BO_buyhold_b15   = "Buy-and-hold levered equity ($\\beta_0=1.5$, $V=25$)",
     BO_buyhold_b20   = "Buy-and-hold levered equity ($\\beta_0=2.0$, $V=25$)",
-    V100_pow_raw_b20 = "Unadjusted power-law ($\\beta_0=2.0$, $V=100$)",
-    V100_pow_ito_b20 = "It\\^o-adjusted power-law ($\\beta_0=2.0$, $V=100$)"
+    V100_pow_raw_b20 = "Unadjusted power-law ($\\beta_0=2.0$, $V=100$, resampled paths)",
+    V100_pow_ito_b20 = "It\\^o-adjusted power-law ($\\beta_0=2.0$, $V=100$, resampled paths)"
   )
   a5.lines <- character(0)
   for (d in names(d5lab)) {
@@ -275,7 +295,7 @@ if (file.exists(file.path(mc.dir, "A5_functional_form.csv")) && file.exists(file
     "\\midrule",
     b5.lines,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Panel~A generates deals from three non-affine structures: unadjusted power-law payoffs $\\prod(1+r_{f,u})^{1-\\beta_0}(1+R_{m,u})^{\\beta_0} Z$ (carrying the full second-order convexity wedge $+\\frac{1}{2}\\beta_0(\\beta_0-1)\\sum F_u^2$), no-arbitrage It\\^o-adjusted power claims (subtracting the average volatility drift $-\\frac{1}{2}\\beta_0(\\beta_0-1)\\bar\\sigma^2 k$, leaving only stochastic realized-variance fluctuations), and buy-and-hold levered equity $\\max(0.01, \\beta_0 R^m_{a,b} - (\\beta_0-1)R^f_{a,b})Z$. Arithmetic estimators use $G_u=1+r_{f,u}+\\beta F_u$; the log-linear estimator uses $G_u^{\\mathrm{log}}=(1+r_{f,u})\\exp(\\beta\\log(1+F_u/(1+r_{f,u})))$, which is strictly positive on $\\mathbb{R}^p$ with no gross-return floor. Panel~B applies both deflators to Preqin ($B=500$ 4-yr block-bootstrap draws; $B=1{,}000$ in Table~\\ref{tab:block_bootstrap}): the log-linear deflator achieves a lower criterion value $\\widehat{U}_0$ in all four series, keeps qualitative conclusions intact (Buyout $+0.086$/$+0.102$; VC $-0.019$/$-0.019$), and eliminates all boundary hits in Buyout FW block bootstrap ($0.0\\%$ vs.\\ $3.6\\%$ at $B=500$ / $4.6\\%$ at $B=1{,}000$ under the arithmetic deflator, where vintage~1987 hits $\\underline{G}=0.08$; interior-branch arithmetic boot SD is $0.146$, while log-linear right-tail skewness reflects resampled blocks oversampling low-beta-gradient 1999--2003 vintages).}",
+    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Panel~A generates deals from three non-affine structures: unadjusted power-law payoffs $\\prod(1+r_{f,u})^{1-\\beta_0}(1+R_{m,u})^{\\beta_0} Z$ (carrying the full second-order convexity wedge $+\\frac{1}{2}\\beta_0(\\beta_0-1)\\sum F_u^2$), no-arbitrage It\\^o-adjusted power claims (subtracting the average volatility drift $-\\frac{1}{2}\\beta_0(\\beta_0-1)\\bar\\sigma^2 k$, leaving only stochastic realized-variance fluctuations), and buy-and-hold levered equity $\\max(0.01, \\beta_0 R^m_{a,b} - (\\beta_0-1)R^f_{a,b})Z$. The $V=25$ rows use the historical 1985--2021 factor path; the $V=100$ rows resample monthly factors i.i.d.\\ from 1967--2021, so differences between them mix the number of vintages with the path regime. Arithmetic estimators use $G_u=1+r_{f,u}+\\beta F_u$; the log-linear estimator uses $G_u^{\\mathrm{log}}=(1+r_{f,u})\\exp(\\beta\\log(1+F_u/(1+r_{f,u})))$, which is strictly positive on $\\mathbb{R}^p$ with no gross-return floor. Panel~B applies both deflators to Preqin ($B=500$ 4-yr block-bootstrap draws; $B=1{,}000$ in Table~\\ref{tab:block_bootstrap}): the log-linear deflator achieves a lower criterion value $\\widehat{U}_0$ in all four series, keeps qualitative conclusions intact (Buyout $+0.086$/$+0.102$; VC $-0.019$/$-0.019$), and eliminates all boundary hits in Buyout FW block bootstrap ($0.0\\%$ vs.\\ $3.6\\%$ at $B=500$ / $4.6\\%$ at $B=1{,}000$ under the arithmetic deflator, where vintage~1987 hits $\\underline{G}=0.08$; interior-branch arithmetic boot SD is $0.146$, while log-linear right-tail skewness reflects resampled blocks oversampling low-beta-gradient 1999--2003 vintages).}",
     "\\end{table}"
   ))
 }

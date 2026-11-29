@@ -1,0 +1,162 @@
+% =============================================================================
+% DRAFT (2026-11-29): Proposition A, "identification geometry" (pillar 3).
+% Status: working draft for the Phase 3 rewrite (revision_plan.md, Section 1B,
+% A-G1). Part 1 is the main-text block for Section 3.3; Part 2 is the proof for
+% the Online Supplement. Not yet \input into sdf_paper.tex; labels and the
+% proposition number change when it is inserted (it becomes the proposition
+% after Proposition 2). Notation follows sdf_paper.tex: theta = (alpha, beta),
+% mu_v, J_v and q_v as in Theorem 2(a); A_{v,H}, D_{v,t}, S_{v,t} and theta_ref
+% as in Section 3.1 and Proposition 2.
+% Numerical claims: r_project/results/figures_bovc_us_g1/extensions/
+% A1_propA_check.csv (script r_project/results/exploratory/A1_propA_check.R).
+% Compile standalone: pdflatex prop_A_draft.tex
+% =============================================================================
+\documentclass[12pt]{article}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{A}
+\newtheorem{remark}{Remark}
+\renewcommand{\theremark}{A.\arabic{remark}}
+\newcommand{\Ew}{\mathbb{E}_{\omega}}
+
+\begin{document}
+
+\section*{Part 1. Main text, Section 3.3: What pooled cash flows identify about risk}
+
+Removing finite-pool and shared-shock bias does not by itself separate market exposure from abnormal performance.
+Within a vintage, every fund faces the same realized factor path, so the vintage's pricing error responds to the abnormal return $\alpha$ and to the loading $\beta$ in a fixed ratio.
+A higher abnormal return and a lower loading can then price that vintage equally well.
+Only differences in realized market paths across vintages separate the two.
+Proposition~\ref{prop:identification_geometry} makes this precise for a single benchmark factor.
+
+Write $\theta = (\alpha, \beta)^\top$ with scalar $\beta$, let $J_v = (J_{v,\alpha}, J_{v,\beta})^\top := \nabla_\theta \mu_v(\theta_0)$ as in Theorem~2(a), and assume $J_{v,\alpha} \neq 0$.
+Because $\nabla_\theta PV_v(\theta) = -\sum_t D_{v,t}(\theta)\,CF_{v,t}\,S_{v,t}(\theta)$, with the cumulative sensitivity $S_{v,t}(\theta) = \sum_{u = t_v^0+1}^{t} G_u(\theta)^{-1}(1, F_u)^\top$ of Proposition~2, the \emph{vintage ridge slope}
+\begin{equation}
+\label{eq:ridge_slope}
+\bar F_v := \frac{J_{v,\beta}}{J_{v,\alpha}}
+= \frac{\mathbb{E}\!\left[\sum_t D_{v,t}(\theta_0)\,CF_{v,t}\sum_{u=t_v^0+1}^{t} F_u/G_u(\theta_0) \,\middle|\, \mathcal{G}_v\right]}
+       {\mathbb{E}\!\left[\sum_t D_{v,t}(\theta_0)\,CF_{v,t}\sum_{u=t_v^0+1}^{t} 1/G_u(\theta_0) \,\middle|\, \mathcal{G}_v\right]}
+\end{equation}
+is the vintage's realized deflator-adjusted excess return $F_u/G_u$, accumulated to each cash-flow date and averaged with weights proportional to the signed discounted cash flows.
+For a criterion with vintage weights $w_v$, namely $w_v = q_v$ for $U_{v,0}$, $w_v = q_v\,(A_{v,H}(\theta_0)/A_{v,H}(\theta_{\mathrm{ref}}))^2$ for $\breve U_{v,H}$, and $w_v = q_v\,A_{v,H}(\theta_0)^2$ for $U_{v,H}$, write $\Ew[X_v] := \mathbb{E}[w_v J_{v,\alpha}^2 X_v]/\mathbb{E}[w_v J_{v,\alpha}^2]$ and define
+\begin{equation}
+\label{eq:ridge_moments}
+m_F := \Ew[\bar F_v], \qquad
+s_F^2 := \Ew\bigl[(\bar F_v - m_F)^2\bigr], \qquad
+\mathrm{CV} := \frac{s_F}{|m_F|}, \qquad
+\bar F^\ast := \frac{\Ew[\bar F_v^2]}{m_F}.
+\end{equation}
+
+\begin{proposition}[Identification geometry of pooled cash-flow pricing]
+\label{prop:identification_geometry}
+Suppose Condition~(X) and the conditions of Theorem~2(a) hold with a common conditional mean $\mu_v$ and $c_v \equiv 0$, a single benchmark factor, $J_{v,\alpha} \neq 0$ and $m_F \neq 0$.
+Let $Q(\theta) := \mathbb{E}[q_v C_v(\theta)]$ for $C_v \in \{U_{v,0}, \breve U_{v,H}, U_{v,H}\}$, with the matching weights $w_v$, and put $\kappa := \mathbb{E}[w_v J_{v,\alpha}^2] > 0$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Curvature.)} For $\Delta = \theta - \theta_0$,
+  \[
+  Q(\theta_0 + \Delta) = \kappa\Bigl[(\Delta_\alpha + m_F\Delta_\beta)^2 + s_F^2\,\Delta_\beta^2\Bigr] + O(\|\Delta\|^3).
+  \]
+  The Hessian $\nabla^2 Q(\theta_0)$ is nonsingular if and only if $s_F^2 > 0$.
+  \item[\textbf{(b)}] \emph{(The precisely identified combination.)} In the curvature metric $[\nabla^2 Q(\theta_0)]^{-1}$, the variance of $\alpha + \gamma\beta$ is proportional to $1 + (\gamma - m_F)^2/s_F^2$, so it is smallest for $r_\perp := \alpha + m_F\,\beta$. The implied correlation of $(\alpha, \beta)$ is $\rho = -\operatorname{sign}(m_F)\,(1 + \mathrm{CV}^2)^{-1/2}$.
+  \item[\textbf{(c)}] \emph{(Trade-off curve.)} The profile $\beta^\dagger(\alpha) := \arg\min_\beta Q(\alpha, \beta)$ passes through $\theta_0$ and has slope $-1/\bar F^\ast$ there. Along it, $\alpha + \bar F^\ast\beta$ is constant to first order; its variance in the curvature metric is $1 + \mathrm{CV}^2$ times that of $r_\perp$.
+  \item[\textbf{(d)}] \emph{(Zero abnormal return and the break-even abnormal return.)} Imposing $\alpha \equiv 0$ targets $\beta^\dagger(0) = \beta_0 + \alpha_0/\bar F^\ast + O(\alpha_0^2)$. If $m_F > 0$ and $\beta^\dagger$ is strictly decreasing, the break-even abnormal return $\alpha_{\mathrm{be}}$ defined by $\beta^\dagger(\alpha_{\mathrm{be}}) = 1$, equivalently by $\partial_\beta Q(\alpha_{\mathrm{be}}, 1) = 0$, satisfies $\beta_0 > 1$ if and only if $\alpha_0 < \alpha_{\mathrm{be}}$, and $\alpha_{\mathrm{be}} = \bar F^\ast\bigl(\beta^\dagger(0) - 1\bigr) + O\bigl(\alpha_0^2 + (\beta_0 - 1)^2\bigr)$.
+  \item[\textbf{(e)}] \emph{(Scale normalization keeps the inception geometry.)} For $\breve U_{v,H}$ with $\theta_{\mathrm{ref}} = \theta_0$, $w_v = q_v$ at every horizon, so parts (a)--(d) hold with the same $m_F$, $s_F$ and $\bar F^\ast$ as for $U_{v,0}$. Raw compounding $U_{v,H}$ reweights vintages by $A_{v,H}(\theta_0)^2$ and in general changes $\mathrm{CV}$.
+\end{enumerate}
+\end{proposition}
+
+Part (a) separates two kinds of information in pooled cash flows.
+The level of cash-flow pricing pins down one combination, $r_\perp$: the abnormal return plus the loading times the average realized excess return of the vintages.
+The loading is separated from the abnormal return only by the dispersion of $\bar F_v$ across vintages, that is, by vintages that lived through different market paths.
+Part (b) condenses identification strength into one number, the dispersion ratio $\mathrm{CV}$.
+Parts (c) and (d) give the objects we report: the trade-off curve, the loading implied by a zero abnormal return, and the break-even abnormal return at which the loading equals one.
+Part (e) shows that scale normalization keeps the inception geometry at every horizon, whereas raw compounding weights vintages by their realized compounding.
+Because discounting is nonlinear, the geometry is local: $\bar F_v$, and with it $\mathrm{CV}$, moves with the point at which it is evaluated.
+At zero abnormal return, $\mathrm{CV}$ for $\breve U_{v,12.5}$ is $1.2$ to $1.5$ in Buyout and about $0.4$ in Venture Capital; at the joint minima it is about $0.7$ to $0.8$ in both.
+The contrast between the two strategies therefore rests on the width of the estimated bands and score sets in Table~[6], not on $\mathrm{CV}$ alone.
+At zero abnormal return, raw compounding at the same horizon lowers $\mathrm{CV}$ to $0.6$ to $0.7$ in Buyout and about $0.25$ in Venture Capital.
+The combination $r_\perp$ is better determined than the abnormal return by a factor that grows as the ridge steepens; in our simulations its sampling spread is about $0.6$ to $0.7$ times that of $\hat\alpha$.
+
+\begin{remark}[Shared shocks, the estimated curve, and fixing the loading]
+\label{rem:geometry_caveats}
+(i)~Under shared shocks, $\mathbb{E}[q_v \breve U_{v,H}(\theta)] = \mathbb{E}[q_v (A_{v,H}(\theta)/A_{v,H}(\theta_{\mathrm{ref}}))^2(\mu_v(\theta)^2 + c_v(\theta))]$ acquires curvature proportional to $c_v$, so Proposition~\ref{prop:identification_geometry} describes the pricing component of the curvature.
+We therefore compute the slope and the break-even abnormal return from the estimated curve itself.
+For $\breve U_{v,12.5}$ the first-order slope $-1/\bar F^\ast$ lies within $2\%$ to $11\%$ of the estimated curve's local slope, and the first-order break-even abnormal return within a quarter of a percentage point a year of the estimated one, in all four series (Online Supplement Table~[A1]).
+(ii)~Fixing $\beta = 1$ and minimizing over $\alpha$ answers a different question: which abnormal return the cash flows imply if a unit loading is imposed, as with a public market equivalent.
+Relative to the minimizer $\theta^\ast$ of $Q$, that value is $\alpha^\ast + m_F(\beta^\ast - 1)$ to first order, whereas the break-even abnormal return is $\alpha^\ast + \bar F^\ast(\beta^\ast - 1)$.
+The two differ by $(s_F^2/m_F)(\beta^\ast - 1)$, so they coincide only without cross-vintage dispersion.
+We report the break-even abnormal return, which is where the trade-off curve crosses one and agrees with the score test of a unit loading at $\alpha = 0$.
+\end{remark}
+
+\newpage
+\section*{Part 2. Online Supplement: Proof of Proposition~\ref{prop:identification_geometry}}
+
+\paragraph{Step 1: the criterion near $\theta_0$.}
+Under Assumptions A1, A2 and A4, $PV_v(\theta)$ is a finite sum of cash flows multiplied by products of $G_u(\theta)^{-1}$ with $G_u(\theta) \ge \underline G > 0$, so $\mu_v$ and $A_{v,H}$ are three times continuously differentiable on a neighbourhood $N$ of $\theta_0$, with derivatives dominated by the moment envelopes of A4.
+By Theorem~2(a) with a common conditional mean and $c_v \equiv 0$, and because $A_{v,H}(\theta)$ and $A_{v,H}(\theta_{\mathrm{ref}})$ are $\mathcal{G}_v$-measurable,
+\[
+\mathbb{E}[q_v C_v(\theta) \mid \mathcal{G}_v] = q_v\,g_v(\theta)^2\,\mu_v(\theta)^2,
+\qquad
+g_v(\theta) :=
+\begin{cases}
+1 & \text{for } U_{v,0},\\
+A_{v,H}(\theta)/A_{v,H}(\theta_{\mathrm{ref}}) & \text{for } \breve U_{v,H},\\
+A_{v,H}(\theta) & \text{for } U_{v,H}.
+\end{cases}
+\]
+Since $\mu_v(\theta_0) = 0$, a Taylor expansion gives $\mu_v(\theta_0 + \Delta) = J_v^\top\Delta + O(\|\Delta\|^2)$ and $g_v(\theta_0 + \Delta)^2 = g_v(\theta_0)^2 + O(\|\Delta\|)$, so
+$g_v(\theta_0+\Delta)^2\mu_v(\theta_0+\Delta)^2 = g_v(\theta_0)^2 (J_v^\top\Delta)^2 + O(\|\Delta\|^3)$, with a remainder dominated uniformly on $N$.
+Taking expectations and using $w_v = q_v\,g_v(\theta_0)^2$,
+\[
+Q(\theta_0 + \Delta) = \mathbb{E}\bigl[w_v (J_v^\top\Delta)^2\bigr] + O(\|\Delta\|^3)
+= \mathbb{E}\bigl[w_v J_{v,\alpha}^2 (\Delta_\alpha + \bar F_v\Delta_\beta)^2\bigr] + O(\|\Delta\|^3).
+\]
+
+\paragraph{Step 2: part (a).}
+With $\kappa = \mathbb{E}[w_v J_{v,\alpha}^2]$ and the weighted moments~\eqref{eq:ridge_moments},
+\[
+\mathbb{E}\bigl[w_v J_{v,\alpha}^2(\Delta_\alpha + \bar F_v\Delta_\beta)^2\bigr]
+= \kappa\bigl[\Delta_\alpha^2 + 2m_F\Delta_\alpha\Delta_\beta + (m_F^2 + s_F^2)\Delta_\beta^2\bigr]
+= \kappa\bigl[(\Delta_\alpha + m_F\Delta_\beta)^2 + s_F^2\Delta_\beta^2\bigr].
+\]
+Hence $\nabla^2 Q(\theta_0) = 2\kappa M$ with $M = \begin{pmatrix} 1 & m_F \\ m_F & m_F^2 + s_F^2\end{pmatrix}$ and $\det M = s_F^2$, which proves (a).
+
+\paragraph{Step 3: part (b).}
+If $s_F^2 > 0$, then $M^{-1} = s_F^{-2}\begin{pmatrix} m_F^2 + s_F^2 & -m_F \\ -m_F & 1 \end{pmatrix}$, so
+\[
+(1, \gamma)\,M^{-1}(1, \gamma)^\top = \frac{m_F^2 + s_F^2 - 2\gamma m_F + \gamma^2}{s_F^2} = 1 + \frac{(\gamma - m_F)^2}{s_F^2},
+\]
+which is minimized at $\gamma = m_F$.
+The implied correlation is $-m_F/\sqrt{m_F^2 + s_F^2} = -\operatorname{sign}(m_F)(1 + \mathrm{CV}^2)^{-1/2}$.
+After standardization to unit diagonal, both $M$ and $M^{-1}$ have eigenvalues $1 \pm |\rho|$, so the scale-free condition number is $(1 + |\rho|)/(1 - |\rho|)$.
+
+\paragraph{Step 4: part (c).}
+Theorem~2(a) makes $\theta_0$ a minimizer of $Q \ge 0$, and $\partial^2_{\beta\beta}Q(\theta_0) = 2\kappa(m_F^2 + s_F^2) > 0$, so $\beta^\dagger(\alpha_0) = \beta_0$.
+The implicit function theorem applied to $\partial_\beta Q(\alpha, \beta) = 0$ gives a twice continuously differentiable profile near $\alpha_0$ with
+\[
+\frac{d\beta^\dagger}{d\alpha}\Big|_{\alpha_0} = -\frac{\partial^2_{\alpha\beta}Q(\theta_0)}{\partial^2_{\beta\beta}Q(\theta_0)} = -\frac{m_F}{m_F^2 + s_F^2} = -\frac{1}{\bar F^\ast}.
+\]
+Therefore $\frac{d}{d\alpha}\bigl[\alpha + \bar F^\ast\beta^\dagger(\alpha)\bigr] = 0$ at $\alpha_0$.
+Setting $\gamma = \bar F^\ast$ in Step~3 and using $\bar F^\ast - m_F = s_F^2/m_F$ gives the variance ratio $1 + s_F^2/m_F^2 = 1 + \mathrm{CV}^2$.
+
+\paragraph{Step 5: part (d).}
+By Step~4, $\beta^\dagger(0) = \beta_0 + \alpha_0/\bar F^\ast + O(\alpha_0^2)$.
+If $m_F > 0$, then $\bar F^\ast = \Ew[\bar F_v^2]/m_F > 0$ and the profile slopes downward.
+If $\beta^\dagger$ is strictly decreasing, $\beta^\dagger(\alpha) > 1$ exactly when $\alpha < \alpha_{\mathrm{be}}$; evaluating at $\alpha = \alpha_0$, where $\beta^\dagger(\alpha_0) = \beta_0$, gives $\beta_0 > 1 \Leftrightarrow \alpha_0 < \alpha_{\mathrm{be}}$.
+Because $\beta^\dagger(\alpha_{\mathrm{be}}) = 1$ is the interior minimizer of $Q(\alpha_{\mathrm{be}}, \cdot)$, $\partial_\beta Q(\alpha_{\mathrm{be}}, 1) = 0$.
+Finally, Step~4 gives $\alpha_{\mathrm{be}} = \alpha_0 + \bar F^\ast(\beta_0 - 1) + O((\beta_0 - 1)^2)$, and substituting $\beta_0 = \beta^\dagger(0) - \alpha_0/\bar F^\ast + O(\alpha_0^2)$ yields $\alpha_{\mathrm{be}} = \bar F^\ast(\beta^\dagger(0) - 1) + O(\alpha_0^2 + (\beta_0 - 1)^2)$.
+
+\paragraph{Step 6: part (e).}
+For $\breve U_{v,H}$ with $\theta_{\mathrm{ref}} = \theta_0$, $g_v(\theta_0) = 1$, so $w_v = q_v$ for every $H$ and Steps~1--5 involve the same $J_v$ and weights as for $U_{v,0}$.
+For $U_{v,H}$, $w_v = q_v A_{v,H}(\theta_0)^2$, which varies across vintages with the realized compounding over the first $H$ years and therefore changes $m_F$, $s_F$ and $\bar F^\ast$.
+With a consistent two-step reference $\hat\theta_{\mathrm{ref}} \xrightarrow{p} \theta_0$, the weights of $\breve U_{v,H}$ converge to $q_v$. \qed
+
+\paragraph{Proof of Remark~\ref{rem:geometry_caveats}.}
+(i)~With $c_v > 0$, Theorem~2(b) gives $\mathbb{E}[q_v \breve U_{v,H}(\theta) \mid \mathcal{G}_v] = q_v g_v(\theta)^2(\mu_v(\theta)^2 + c_v(\theta))$; the Hessian at $\theta_0$ adds $\nabla^2\bigl(g_v^2 c_v\bigr)(\theta_0)$ to $2 g_v(\theta_0)^2 J_v J_v^\top$.
+(ii)~Around a minimizer $\theta^\ast$ with $\nabla^2 Q(\theta^\ast) \propto M$, the condition $\partial_\alpha Q(\alpha, 1) = 0$ gives $\alpha = \alpha^\ast - m_F(1 - \beta^\ast)$, whereas $\beta^\dagger(\alpha) = 1$ gives $\alpha = \alpha^\ast - \bar F^\ast(1 - \beta^\ast)$, to first order; the difference is $(\bar F^\ast - m_F)(\beta^\ast - 1) = (s_F^2/m_F)(\beta^\ast - 1)$.
+
+\end{document}

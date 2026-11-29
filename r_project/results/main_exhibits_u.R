@@ -35,6 +35,22 @@ WTS    <- c(EW = "equally weighted", FW = "fund-size weighted")
 # ---- inputs -------------------------------------------------------------------------
 rd   <- function(f) read.csv(file.path(src.dir, f), stringsAsFactors = FALSE)
 rdop <- function(f) read.csv(file.path(op.dir, f), stringsAsFactors = FALSE)
+# R2-8 (2026-11-29): the Table 5 note's H = 0 score-set sentence, computed from the null-score sets
+# (results/empirical_g1_score_sets.R -> extensions/G1_score_sets.csv) instead of hard-coded numbers.
+score.set.sentence <- function() {
+  ss <- rdop("G1_score_sets.csv"); ss <- ss[ss$H == 0, ]
+  pcs <- function(set) { m <- as.numeric(regmatches(set, gregexpr("-?[0-9]+\\.[0-9]+", set))[[1]]); matrix(m, ncol = 2, byrow = TRUE) }
+  has <- function(set, x) { p <- pcs(set); any(x >= p[, 1] & x <= p[, 2]) }
+  piece <- function(set, x) { p <- pcs(set); k <- which(x >= p[, 1] & x <= p[, 2]); sprintf("[%.2f, %.2f]", p[k, 1], p[k, 2]) }
+  r <- function(ty, w) ss[ss$type == ty & ss$weighting == w, ]
+  bo <- list(EW = r("BO", "EW"), FW = r("BO", "FW")); vc <- list(EW = r("VC", "EW"), FW = r("VC", "FW"))
+  stopifnot(!has(bo$EW$set, 0), !has(bo$FW$set, 0))
+  sprintf(paste0("Under null-evaluated fixed-$b$ score tests at $H=0$, the Buyout 95\\%% score sets exclude $\\beta=0$; ",
+                 "the pieces containing the estimate are $%s$ (EW) and $%s$ (FW), and the sets have %d and %d pieces in all, ",
+                 "with the others near the bounds of the parameter domain. The VC sets %s $\\beta=0$. "),
+          piece(bo$EW$set, bo$EW$estimate), piece(bo$FW$set, bo$FW$estimate), bo$EW$n.pieces, bo$FW$n.pieces,
+          if (has(vc$EW$set, 0) && has(vc$FW$set, 0)) "contain" else "do not both contain")
+}
 l2   <- rbind(rd("empirical_BO_US_MKT_data.csv"), rd("empirical_VC_US_MKT_data.csv"))
 l2   <- l2[l2$method == "Asymptotic" & l2$Factor %in% c("MKT", "Alpha"), ]
 u    <- rbind(rd("upair_BO_US_data.csv"), rd("upair_VC_US_data.csv"))
@@ -208,7 +224,7 @@ write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\
     sprintf("Preqin North America, vintages $\\le 2010$ (%d Buyout; %d VC for L2/Path-IV/AR, %d with $n_v\\ge 2$ for $U_{v,H}$ and $\\breve{U}_{v,H}$), $\\alpha\\equiv 0$ (total excess-return discount-rate loading $\\approx\\beta+\\alpha/\\bar{F}$). ",
       nV(l2, "BO"), nV(l2, "VC"), nV(u, "VC")),
     "Panel~A compares raw $U_{v,H}$ ($q_v=1$, Bartlett $\\mathrm{SE}_{\\mathrm{HAC}}$ and lag-0 $\\mathrm{SE}_{\\mathrm{iid}}$; HC3 at $H=0$ is $0.159$/$0.147$ BO and $0.282$/$0.272$ VC), two-step scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$; Proposition~\\ref{prop:optimal_H}), and L2 (VYP). ",
-    "Under null-evaluated fixed-$b$ score tests at $H=0$, Buyout rejects $\\beta=0$ ($t_{\\mathrm{HAC}}=-3.16$/$-3.42$, $p<0.05$) with tight interior 95\\% score intervals ($[0.81, 1.48]$ EW, $[0.85, 1.65]$ FW), whereas VC does not reject $\\beta=0$ ($t_{\\mathrm{HAC}}=-2.06$/$-1.85$) and rejects $c_v=0$. ",
+    score.set.sentence(),   # R2-8 (2026-11-29): computed from extensions/G1_score_sets.csv; replaces hard-coded intervals and t-statistics
     "Panel~B reports matched-vintage L2$-U_{v,0}$ gaps with leave-one-vintage-out jackknife SEs (identical 25 BO / 23 VC vintages; full 27-vintage VC gaps are $0.432$/$0.546$), the direct one-sided test of $c_v=0$ via $\\widehat{U}_0(\\hat\\beta_{U,0})>0$ ($19/23$ VC vintages positive, $p=0.007$), the first-order static shared-shock bias bound $+2\\hat{c}\\bar{S}^{\\mathrm{div}}/\\hat{\\mathcal{H}}_0$, empirical plug-in $\\widehat{H}_0^\\ast(\\beta)$, optimal-proxy Path-IV ($z_v^{\\mathrm{J}}$, unique interior root in all four series), two-moment Path-CUE ($Z_v=(1,z_v^{\\mathrm{J}})$, $p_J$: fixed-$b$ overidentification $p$-value), $N_{\\mathrm{eff}}(U_{v,0})$, and Condition-(P) 95\\% fixed-$b$ AR sets ($z_v\\equiv 1$). ",
     "Extended tables: Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:iv_comparison}, \\ref{tab:horizon_decomp}, and~\\ref{tab:se_iid_hac}.}"),
   "\\end{table}"))
