@@ -13,6 +13,7 @@
 - `jbes_revision_plan.md`
 - `jbes_referee_revision_plan.md`
 
+*Table numbers:* follow the compiled main text at `ef3eca0`. The empirical tables are Table 5 (`tab:u_l2_beta`, single-factor) and Table 6 (`tab:u_l2_alpha_beta`, joint α–β); Table 3 is the Monte Carlo horse race. My round-2 chat report called the empirical tables "Table 2/3", following the old numbering.
 *Line numbers:* unless stated otherwise, `sdf_paper.tex:NNN` refers to `2025 sdf paper/tex/sdf_paper.tex` at `ef3eca0`, and "supplement" means `2025 sdf paper/tex/sdf_paper_online_appendices.tex` at `ef3eca0`.
 
 ---
@@ -36,9 +37,10 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
 |---|---|
 | Round-1 text errors E1–E10, including the blind-review leak | Fixed. One leftover nit and one internal path; see Section 4. |
 | Round-1 major points M1–M8 | Mostly addressed. Five are reopened in a new form; see Section 6. |
-| Headline estimator | Ŭ_{v,12.5} provisionally chosen; depends on gates G1–G3. |
-| Inference rule | Open (G4). Recommendation in Section 1. |
-| Round-2 findings R2-1 to R2-11 | Open (Section 3). |
+| Headline estimator | **Decided 2026-11-29 (Q7, option b):** two-step Ŭ_{v,12.5}, kept after G1 although G1 failed as pre-registered. Disclose that the decision came after G1. G3 check: H stays fixed at 12.5. |
+| Gate G2 (heterogeneity) | **Done 2026-11-29.** The direct test is a joint specification test, and VC shared shocks cannot be told apart from large β-heterogeneity. U_{v,0} and L2 overstate VC either way. |
+| Inference rule | **Decided 2026-11-29 (D4, Q8):** null-score fixed-b HAC tests, with the first-step correction, for β = 0, β = 1 and lower bounds; approximate Wald intervals with the corrected HAC SE for width; full score sets in the supplement. |
+| Round-2 findings R2-1 to R2-11 | Open (Section 3). G1 and G2 have settled the evidence for R2-1 and R2-2; the text changes are still to do. |
 | Smaller fixes S1–S14 | Open (Section 4). |
 | Clean rerun, provenance, packaging | Open (Phase 5, Section 7). |
 
@@ -46,7 +48,7 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
 
 ## 1. Decisions
 
-### D1. Headline estimator: Ŭ_{v,12.5} (provisional)
+### D1. Headline estimator: Ŭ_{v,12.5} (confirmed 2026-11-29, after G1)
 - **Decided by the authors on 2026-11-29.** The reason is the story: one estimator family carries both novelties.
 - **Ŭ_{v,H} nests U_{v,0} at H = 0.** The paper can present a single family:
   - pair products remove idiosyncratic finite-pool noise;
@@ -57,6 +59,10 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
   - In the data, the reference choice barely moves Ŭ_{12.5}: by 0.007–0.026 (Section 9, Table N2).
   - In the data, Ŭ is flat over 10–15 years (Section 9, Table N2).
 - **Conditions:** it stays the headline only if gates G1–G3 pass. If not, the headline reverts to U_{v,0}, and horizon selection becomes theory plus diagnostics.
+- **Buyout optics to weigh before locking D1.** In Buyout the direct test does not reject, yet two-step Ŭ_{12.5} gives 1.249 (EW) / 1.354 (FW).
+  - FW then sits above L2 (1.224), the benchmark the paper says is biased upward.
+  - The test of β = 1 is borderline under G4 Option A.
+  - This is defensible if explained, since the Buyout estimates are within about one SE across criteria. Q6 records the alternative.
 
 ### D2. What the headline number means
 - α ≡ 0. The single-factor estimate is a **total excess-return loading** (≈ β + α/F̄), not a pure risk exposure.
@@ -64,7 +70,7 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
 - Both EW and FW columns stay. They answer different questions: the average fund versus the average dollar.
 - The reference parameter is **open (Q5)**. Two-step θ_ref = β̂_{U,0} is the feasible version currently used on the data. Fixed θ_ref = (0, 1) is the version the Monte Carlo currently validates.
 
-### D3. Main empirical table (replaces Table 2)
+### D3. Main empirical table (replaces Table 5, `tab:u_l2_beta`)
 - **Rows:** Buyout EW, Buyout FW, VC EW, VC FW.
 - **Columns:**
 
@@ -76,13 +82,21 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
   - If it rejects (VC), report Ŭ_{12.5}, U_{v,0} and Path-IV as a range. Say that the data cannot tell shared shocks from vintage heterogeneity, unless G2 shows otherwise, and do not pick a point inside the range.
 - The horizon-profile figure (`figure_E1_beta_profiles`) can stay in the main text as a diagnostic. The full horizon table (current Panel A) moves to the supplement.
 
-### D4. Inference rule (open; decide in G4, before final tables)
+### D4. Inference rule (decided 2026-11-29: Option B, after G1)
+- **Decision (final, 2026-11-29).** The same rule applies to every series and horizon:
+  - **Tests.** Tests of β = 0 and β = 1, and the 95% lower bound, come from the null-evaluated fixed-b Bartlett HAC score test with the first-step correction.
+  - **Intervals.** Interval width is the Wald interval β̂ ± c_KV(b) × SE_HAC,corrected, labelled approximate. G1 shows it over-rejects under strong shared or calendar shocks (13–27%).
+  - **Score sets.** The full score sets go in the supplement, stated as unbounded above.
+  - **Disclosure.** Both choices (Q7 and Q8) were made after the G1 and score-set results, and the paper must say so.
+  - **What the text must explain.** For Buyout, the score test rejects β = 1 (p = 0.022 EW, 0.014 FW) while the approximate Wald interval just includes it ([0.97, 1.53], [0.97, 1.73]). The reason is that the Wald interval uses the score variance at the estimate and is symmetric, while the score test uses the variance at the null value. Since the score test is conservative in the Monte Carlo, its rejection is the stronger evidence.
+- The text below is the pre-G1 reasoning, kept for the record.
 - **Recommendation:** one rule for every series and horizon. Use the fixed-b Bartlett HAC Wald test (S = ⌈1.3√V⌉, KV05 critical values), with no switching between tiers.
 - **Alongside it:** report null-evaluated fixed-b score p-values for β = 0 and β = 1. That test has the best size in the Monte Carlo. Report p-values only, not inverted sets (see R2-8).
+- **Update after G1:** the plug-in Wald test fails G1(iii) in three designs. The null-score test passes in all ten (X) designs (0.7–5.6%). The recommendation therefore moves to Option B; see Q7.
 
 ### D5. Moved to the supplement (or dropped)
 - Raw U_{v,H} horizon profiles at every horizon.
-- Joint (α, β) fits and the 2D AR test.
+- The full seven-horizon joint (α, β) table and the 2D AR figure. A compact Table 6 (α + βF̄ plus the honest ridge statement of R2-5) stays in the main text, because referees will ask why α = 0 is imposed (see Phase 3).
 - The log-linear deflator.
 - HC3, wild bootstrap and null-score confidence sets.
 - The block bootstrap.
@@ -109,14 +123,127 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
 - [ ] Add at least one design with β₀ ≠ 1, so that the fixed reference (0, 1) is not the truth. `m7_beta2` already exists; consider also β₀ = 1.5 with shared shocks.
 - [ ] Report Ŭ at H = 10, 12.5 and 15. For each, give bias, SD, RMSE, and the 5% rejection rate of the fixed-b HAC Wald test and of the null-score test.
 - [ ] Check whether SEs that ignore the first step are adequate. If they are not, use a stacked or delta-method SE.
+- [ ] On the data, compute two-step SEs and null-score p-values for β = 1 for Ŭ_{12.5}. So far these exist only for raw U_{v,12.5} (FW lag-0 score p = 0.097) and for the reference-1 fit.
 - [ ] Add raw U_{v,12.5} and U_{v,15} as columns in the horse-race table (`results/make_upgraded_exhibits.R` → `exhibits_v2/table_mc_horse_race.tex`). They were computed but left out (R2-3).
 
 **Proposed pass criteria** (fix these before running, not after):
 - (i) Two-step Ŭ_{12.5} has |bias| ≤ 0.03 in every design where (X) holds, including the β₀ ≠ 1 design.
 - (ii) Its RMSE is no worse than U_{v,0}'s in the designs without shared shocks.
-- (iii) Its Wald rejection rate is ≤ 8% in the three A1 designs without shared shocks (for comparison, U_{v,0} gets 4.6% / 6.4% in the cores), and ≤ 10% in the shared-shock designs where Ŭ is claimed unbiased.
+- (iii) Its Wald rejection rate is:
+  - ≤ 8% in the designs without shared shocks (`core_BO`, `core_VC`, `het_time`, `m7_beta2`). For comparison, U_{v,0} gets 4.6% / 6.4% in the cores.
+  - ≤ 10% in the independent shared-shock designs (`m4_shared`, `m4_shared2`, `u_vc_shared`, and the new β₀ = 1.5 shared-shock design).
+  - ≤ 15% in the persistent and calendar designs (`m4p_shared2`, `cal_R3b_BO`), where strong cross-vintage dependence at V = 25 is hard for a plug-in test. Report these next to the Path-IV AR test (2.7% / 6.0%) and the inception AR test (12.7% / 19.2%) in the same designs. The Path-IV numbers show the 10% bar is attainable, so 15% is a concession to plug-in Wald, not a ceiling for every test.
 
 **If G1 fails:** the headline reverts to U_{v,0} (D1), and Ŭ is reported as a robustness check.
+
+### G1 result (run 2026-11-29)
+*Code:* `r_project/simulation/mc_g1_feasible_unorm.R` (uncommitted at the time of the run) and `r_project/results/empirical_g1_unorm.R`.
+*Outputs:* `results/mc_extensions/G1_feasible_unorm.csv` (summary), `G1_feasible_unorm_draws.csv` (per draw), `G1_feasible_unorm.log`, and `results/figures_bovc_us_g1/extensions/G1_empirical_unorm.csv`.
+*Reproduction check:* the script reuses A1's seeds. U_{v,0}, the oracle Ŭ_{12.5} and Path-IV reproduce A1's bias and RMSE to the reported digits; for example, `u_vc_shared` gives +0.249/0.406, −0.012/0.259 and +0.033/0.358.
+
+**Monte Carlo: two-step Ŭ_{12.5}**
+
+| Design | β₀ | U_{v,0} bias / RMSE | Ŭ oracle bias | **Ŭ two-step bias / RMSE** | Wald HAC (corrected) | Null-score HAC (corrected) | U_{v,0} Wald |
+|---|---|---|---|---|---|---|---|
+| core_BO | 1 | −0.003 / 0.088 | +0.001 | +0.001 / 0.080 | 4.0% (4.0%) | 1.0% (0.7%) | 5.3% |
+| core_VC | 1 | −0.014 / 0.114 | −0.005 | −0.005 / 0.107 | 5.3% (6.0%) | 2.7% (2.3%) | 6.7% |
+| het_time_BO | 1 | −0.014 / 0.084 | −0.009 | −0.009 / 0.081 | 3.7% (4.0%) | 3.7% (3.0%) | 4.0% |
+| m7_beta2 | 2 | +0.001 / 0.097 | +0.002 | +0.004 / 0.094 | 7.3% (7.3%) | 1.0% (1.0%) | 7.3% |
+| m4_shared | 1 | +0.038 / 0.133 | −0.002 | −0.001 / 0.114 | 5.7% (6.0%) | 1.0% (1.3%) | 7.0% |
+| m4_shared2 | 1 | +0.137 / 0.251 | −0.007 | −0.007 / 0.177 | 7.0% (8.7%) | 2.3% (1.3%) | 11.0% |
+| u_vc_shared | 1 | +0.249 / 0.406 | −0.012 | −0.013 / 0.268 | **12.4% (13.2%)** | 2.0% (1.6%) | 20.8% |
+| b15_shared2 | 1.5 | +0.059 / 0.222 | −0.037 | **−0.040** / 0.205 | 9.7% (**11.3%**) | 1.0% (1.0%) | 8.0% |
+| m4p_shared2 | 1 | +0.116 / 0.319 | −0.012 | −0.007 / 0.276 | 13.0% (13.7%) | 4.3% (3.0%) | 15.3% |
+| cal_R3b_BO | 1 | +0.108 / 0.414 | +0.013 | +0.024 / 0.391 | **27.2% (26.8%)** | 6.4% (5.6%) | 32.8% |
+| Design A′, V = 25 | 1 | +0.304 / 0.456 | +0.289 | +0.317 / 0.471 | 59.2% (57.6%) | 16.8% (18.0%) | 61.2% |
+| Design A′, V = 100 | 1 | +0.283 / 0.308 | +0.279 | +0.296 / 0.324 | 84.0% (77.5%) | 48.0% (64.0%) | 81.5% |
+
+**Against the pass criteria fixed before the run** (bold cells above are the failures):
+
+- **(i) |bias| ≤ 0.03 in every design where (X) holds.**
+  - Passes in 9 of 10. Fails in `b15_shared2` (−0.040; the oracle gives −0.037).
+  - With β₀ = 1.5, the zero-bias horizon is shorter than 12.5 years: bias is +0.015 at 10 years and −0.112 at 15. That fits Proposition 2(i): the root shrinks as the return rate rises.
+- **(ii) RMSE no worse than U_{v,0} without shared shocks.** Passes in all 4 designs (e.g. 0.080 vs 0.088).
+- **(iii) Wald rejection ≤ 8% / 10% / 15%.**
+  - Passes in all 4 designs without shared shocks (4.0–7.3%), in `m4_shared` and `m4_shared2`, and in `m4p_shared2` (13.7% against a bar of 15%).
+  - Fails in `u_vc_shared` (13.2%), in `b15_shared2` (11.3% corrected; 9.7% uncorrected) and in `cal_R3b_BO` (26.8%).
+
+**Verdict as pre-registered: G1 fails.** It fails (i) in one design and (iii) in three. The pre-registered fallback is the U_{v,0} headline.
+
+**But the fallback fails the same checks by wider margins:**
+- U_{v,0}'s Wald test rejects 20.8% in `u_vc_shared` and 32.8% under calendar shocks.
+- Its bias is +0.04 to +0.25 in every shared-shock design.
+- The failures are about plug-in Wald inference under strong shared or calendar shocks, which affects every quadratic estimator.
+
+This decision belongs to the authors (Q7).
+
+**Other findings:**
+- **Feasible ≈ oracle in the Monte Carlo.** Bias differs by ≤ 0.011 and RMSE by ≤ 0.009. This holds even in `m7_beta2`, where the fixed reference (0, 1) is wrong (bias +0.002 fixed vs +0.004 two-step). So R2-1's reference problem is not a Monte Carlo problem. The reference's large effect in the data at H = 5 (0.2–0.4) points to vintage heterogeneity, which makes G2 more important.
+- **The first-step correction is immaterial.** SE/SD is unchanged (e.g. 0.80 → 0.80 in `core_BO`), and corrected rejection rates move by ≤ 1.6 points. The uncorrected SE is adequate.
+- **The null-score fixed-b HAC test controls size in all 10 designs where (X) holds** (0.7–5.6% corrected). It is conservative, often at 1–3%. It is the only procedure that would pass (iii) everywhere.
+- **Ranking:**
+  - Ŭ two-step beats Path-IV in RMSE in 9 of 10 (X) designs; Path-IV wins only in `core_BO`, 0.076 vs 0.080.
+  - Raw U_{v,12.5} still beats Ŭ in `u_vc_shared` (0.252 vs 0.268) and `cal_R3b_BO` (0.361 vs 0.391), and ties in `m4p_shared2`.
+
+**Data: two-step Ŭ_{12.5}** (`G1_empirical_unorm.csv`; first-step-corrected values in brackets)
+
+| Series | Ŭ_{12.5} | SE HAC | SE iid | β = 1: Wald HAC p | β = 1: lag-0 Wald p | β = 1: null-score HAC p |
+|---|---|---|---|---|---|---|
+| Buyout EW | 1.249 | 0.093 [0.101] | 0.112 [0.122] | 0.058 [0.077] | 0.035 | 0.039 [0.023] |
+| Buyout FW | 1.354 | 0.122 [0.136] | 0.146 [0.161] | 0.044 [0.063] | 0.024 | 0.023 [0.015] |
+| VC EW | 1.323 | 0.390 [0.381] | 0.236 [0.231] | 0.509 [0.501] | 0.185 | 0.538 [0.419] |
+| VC FW | 1.518 | 0.448 [0.434] | 0.273 [0.265] | 0.366 [0.352] | 0.071 | 0.451 [0.292] |
+
+- **The two tests disagree on Buyout.** The corrected Wald test does not reject β = 1 (p = 0.077 / 0.063). The null-score test does reject (p = 0.023 / 0.015 corrected). Because the score test is conservative in the Monte Carlo (0.7–1.0% in `core_BO`), its rejection is the stronger evidence. Under a score-test rule, "Buyout's total loading exceeds 1" becomes a finding.
+- **The two-step SEs differ from the reference-1 ones** used earlier in G4 (0.093 vs 0.087 for EW HAC).
+
+### Score-set check (run 2026-11-29, after the Q7 decision)
+*Code:* `r_project/results/empirical_g1_score_sets.R`. *Outputs:* `results/figures_bovc_us_g1/extensions/G1_score_sets.csv` (summary) and `G1_score_sets_grid.csv` (401-point grid over the feasible interval).
+
+The null-score fixed-b HAC test was inverted for two-step Ŭ_{12.5}, with the first-step correction, and for U_{v,0}:
+
+| Series | U_{v,0} 95% score set | Ŭ_{12.5} 95% score set (corrected) | p(β = 1), Ŭ_{12.5} corrected |
+|---|---|---|---|
+| Buyout EW | [−1.000, −0.376] ∪ [0.810, 1.472] ∪ [2.471, 3.994] | [1.048, 3.994] | 0.022 |
+| Buyout FW | [−1.000, −0.451] ∪ [0.860, 1.572] ∪ [2.383, 3.994] | [1.085, 3.994] | 0.014 |
+| VC EW | [−1.000, 3.994] | [−1.000, −0.313] ∪ [0.523, 3.994] | 0.41 |
+| VC FW | [−1.000, 3.994] | [−1.000, −0.713] ∪ [0.461, 3.994] | 0.29 |
+
+- **No islands for Buyout.** The far-away pieces seen for U_{v,0} do not appear for Buyout Ŭ_{12.5}: its set is one piece. VC keeps a small island at the lower edge.
+- **But no upper bound.** In all four series the set runs to the box edge (3.994).
+  - The Buyout p-values plateau at 0.06–0.16 for β ≥ 2 and never drop below 0.05; VC's stay at 0.23–0.41.
+  - The cause: at large β the mean score and its HAC SE grow together, so the t-ratio levels off.
+- **So the score rule is informative only for tests of specific values and lower bounds.** It shows that Buyout's loading exceeds about 1.05, and it rejects β = 1. It cannot bound β from above.
+- **Refinement of D4, approved 2026-11-29 (Q8 a):**
+  - Tests of β = 0 and β = 1, and lower bounds, come from the null-score test.
+  - Interval width comes from the Wald interval with the first-step-corrected HAC SE, labelled approximate. It over-rejects only under strong shared or calendar shocks (G1). Approximate 95% intervals (fixed-b critical values 2.790 for Buyout and 2.867 for VC): Buyout EW [0.97, 1.53], Buyout FW [0.97, 1.73], VC EW [0.23, 2.42], VC FW [0.27, 2.76].
+  - The full score sets go to the supplement, stating plainly that they are unbounded above.
+- **R2-8 refined.** The hard-coded Buyout EW interval "[0.81, 1.48]" is the middle piece of a three-piece computed set. The FW interval "[0.85, 1.65]" matches no computed set: the middle piece is [0.860, 1.572].
+
+### G3 check: plug-in horizon vs fixed 12.5 years (run 2026-11-29)
+*Code:* `r_project/simulation/mc_g3_plugin_H.R`. It uses the same seeds as G1. *Outputs:* `results/mc_extensions/G3_plugin_H.csv`, `G3_plugin_H_draws.csv` and `G3_plugin_H.log`.
+
+For each draw: compute the plug-in Ĥ0* from β̂_{U,0} (clipped to 5–20 years), then fit two-step Ŭ at that horizon.
+
+| Design | β₀ | Ĥ0* median (10th–90th pct.) | Plug-in bias / RMSE | Fixed 12.5 bias / RMSE | Wald, corrected (plug-in vs fixed) | Null-score, corrected (plug-in vs fixed) |
+|---|---|---|---|---|---|---|
+| core_BO | 1 | 12.9 (12.3–13.5) | +0.002 / 0.080 | +0.001 / 0.080 | 4.3% vs 4.0% | 0.7% vs 0.7% |
+| core_VC | 1 | 13.0 (12.4–13.7) | −0.002 / 0.109 | −0.005 / 0.107 | 6.0% vs 6.0% | 1.7% vs 2.3% |
+| het_time_BO | 1 | 11.0 (10.6–11.4) | −0.010 / 0.081 | −0.009 / 0.081 | 4.3% vs 4.0% | 3.0% vs 3.0% |
+| m7_beta2 | 2 | 9.6 (8.3–10.6) | +0.003 / 0.095 | +0.004 / 0.094 | 6.7% vs 7.3% | 1.0% vs 1.0% |
+| m4_shared | 1 | 12.7 (11.8–13.5) | −0.001 / 0.119 | −0.001 / 0.114 | 6.0% vs 6.0% | 1.3% vs 1.3% |
+| m4_shared2 | 1 | 12.3 (10.8–13.6) | +0.008 / 0.204 | −0.007 / 0.177 | 11.0% vs 8.7% | 1.0% vs 1.3% |
+| u_vc_shared | 1 | 11.8 (9.7–13.8) | +0.049 / 0.364 | −0.013 / 0.268 | 21.6% vs 13.2% | 1.6% vs 1.6% |
+| b15_shared2 | 1.5 | 11.3 (9.3–12.5) | +0.002 / 0.237 | −0.040 / 0.205 | 12.7% vs 11.3% | 1.0% vs 1.0% |
+| m4p_shared2 | 1 | 12.4 (10.3–14.2) | +0.007 / 0.314 | −0.007 / 0.276 | 17.3% vs 13.7% | 2.3% vs 3.0% |
+| cal_R3b_BO | 1 | 12.3 (9.9–14.3) | +0.036 / 0.415 | +0.024 / 0.391 | 28.0% vs 26.8% | 4.4% vs 5.6% |
+
+- **Fixed 12.5 years wins.**
+  - The plug-in removes the β₀ = 1.5 bias (−0.040 → +0.002).
+  - But the estimated horizon is noisy, so RMSE rises in all five shared-shock designs (by 6–36%).
+  - Wald size also gets worse (e.g. 13.2% → 21.6% in `u_vc_shared`).
+  - Without shared shocks, the two are equivalent.
+- **Recommendation:** keep the G3 rule (H = 12.5 fixed in advance). Report the plug-in Ĥ0* (11.5–12.3 years in the data) as corroboration. State the β₀ = 1.5 bias (−0.040) as a limitation: when the true loading is well above 1, the zero-bias horizon is shorter than 12.5 years (9.6 years at β₀ = 2).
 
 ### G2. Shared shocks versus vintage heterogeneity
 **Problem.**
@@ -132,11 +259,57 @@ The authors' choice of headline is **Ŭ_{v,12.5}**, because it carries both nove
   - the weighted target of eq. `heterogeneity_target` (weights q_v A² J_v J_v′);
   - the simple average of β_v.
 - [ ] Report the direct test's rejection rate under pure heterogeneity.
+- [ ] Record √Û_0 per commitment under pure heterogeneity (deal-unit √U divided by 15), and compare it with VC's empirical 0.29–0.34. This shows whether plausible heterogeneity alone can produce VC's U level.
 
 **How to read the results.**
 - If the direct test rejects often under pure heterogeneity, call it a **specification test**, not a shared-shock test, everywhere in the paper.
 - If Ŭ stays near U_{v,0}'s target, the VC story can read "shared shocks or heterogeneity".
 - If Ŭ moves away, the paper must say that the VC adjustment assumes the positive U level comes from shared shocks.
+
+### G2 result (run 2026-11-29)
+*Code:* `r_project/simulation/mc_g2_heterogeneity.R`. *Outputs:* `results/mc_extensions/G2_heterogeneity.csv`, `G2_heterogeneity_draws.csv`, `G2_heterogeneity_extra.csv`, `G2_heterogeneity_extra_draws.csv` and the logs.
+
+*Design:* each vintage's deals are re-priced exactly at their own β_v, with c_v = 0 and the payoff noise draw kept. The core seeds are used, with 300 draws per design.
+- Each estimator's *own target* is the same estimator applied to a noise-free copy of the draw.
+- The "J-weighted" target is the first-order formula of Remark `rem:heterogeneity_target`.
+- √Û_0 is per commitment: deal units ÷ 15.
+
+| Design | Mean β_v | J-weighted target | √Û_0 per commitment (median) | Direct test rejection, lag-0 / HAC | Own target: L2 / U_{v,0} / Ŭ_{12.5} / Path-IV |
+|---|---|---|---|---|---|
+| Dot-com block (1993–97 at β = 2), VC calendar | 1.217 | 1.022 | 0.048 | 8.0% / 2.7% | 1.069 / 1.080 / 1.056 / 1.038 |
+| Dot-com block, BO calendar | 1.200 | 1.019 | 0.060 | 14.7% / 6.7% | 1.074 / 1.073 / 1.050 / 1.040 |
+| β_v ~ N(1, 0.3²), VC calendar | 0.996 | 0.958 | 0.072 | 20.3% / 10.0% | 1.079 / 1.078 / 1.040 / 1.019 |
+| β_v ~ N(1, 0.3²), BO calendar | 0.997 | 0.956 | 0.086 | 28.0% / 15.0% | 1.081 / 1.081 / 1.039 / 1.019 |
+| β_v ~ N(1, 0.6²), VC calendar | 0.993 | 0.836 | 0.155 | 57.3% / 25.0% | 1.287 / 1.279 / 1.153 / 1.079 |
+| β_v ~ N(1, 1.0²), VC calendar | 0.988 | 0.568 | 0.230 | 83.3% / 37.0% | 1.633 / 1.606 / 1.372 / 1.212 |
+
+For comparison:
+- **Null size of the direct test** (A3, no shocks): 4.0–4.75% lag-0 and 1.25–2.0% HAC.
+- **U levels.** Data: Buyout 0.147, VC 0.29–0.34. Shared shocks (per commitment): about 0.13 at c, 0.25 at 2c, and 0.41–0.44 at σ_W = 0.50.
+- **Finite-sample bias against each estimator's own target** is at most 0.042 in absolute value for U_{v,0}, Ŭ and Path-IV. L2's is +0.07 to +0.20, the variance tilt.
+
+**Against the reading rules:**
+- **The direct test responds to heterogeneity, so it is a joint specification test.**
+  - It rejects 8–28% (lag-0) under modest heterogeneity and 57–83% under SD 0.6–1.0, against 4–5% under the null.
+  - The paper should call it a test of "no shared shocks *and* no vintage heterogeneity", not a shared-shock test.
+- **Ŭ moves under heterogeneity, so the VC adjustment rests on an assumption.**
+  - Relative to U_{v,0}'s target, Ŭ_{12.5}'s target shifts by −0.02 to −0.04 under modest heterogeneity, by −0.13 at SD 0.6, and by −0.23 at SD 1.0.
+  - Under the plan's rule, the paper must therefore say that Ŭ's VC adjustment assumes the positive U level comes from shared shocks. Under β-heterogeneity it is a change of target, not a bias correction.
+- **The data cannot tell the two mechanisms apart.**
+  - *U level.* VC's √Û_0 (0.29–0.34) needs either shared shocks between 2c and σ_W = 0.50, or β-heterogeneity with SD around 1 or more (0.23 at SD 1.0). Buyout's 0.147 fits c-scale shocks (≈ 0.13) or heterogeneity with SD ≈ 0.6 (0.155).
+  - *Ordering.* Heterogeneity with SD 1.0 reproduces the VC ordering L2 ≈ U_{v,0} > Ŭ > Path-IV (1.63 / 1.61 / 1.37 / 1.21). The steps are similar to the data's: U_{v,0} → Ŭ is −0.23 (data −0.17 / −0.22), and U_{v,0} → Path-IV is −0.39 (data −0.43 / −0.55).
+  - *Vintage spread.* VC's vintage-level β̂_v have SD 0.96 / 1.05 (robust: 0.77 / 0.65; 18 vintages with an estimate). Buyout's are 0.45 / 0.46. These include estimation noise, but they do not rule out a true SD of 0.6–1.0 in VC.
+- **One conclusion survives under both readings: U_{v,0} and L2 overstate VC's loading.**
+  - Under shared shocks, Ŭ_{12.5} and Path-IV are close to the common β (G1).
+  - Under β-heterogeneity, every pooled estimator's target lies *above* the vintage-average β (by +0.09 to +0.65 at SD 0.6–1.0). Path-IV is the closest, and U_{v,0} and L2 are the farthest.
+  - Either way, VC's U_{v,0} (1.49 / 1.74) and L2 (1.93 / 2.29) are too high. The plausible range lies at or below Ŭ_{12.5} (1.32 / 1.52), with Path-IV (1.07 / 1.19) the lowest pooled estimate.
+- **The first-order heterogeneity formula fails at realistic dispersion.** The J-weighted target is 0.57 at SD 1.0, against own targets of 1.2–1.6. Remark `rem:heterogeneity_target` should be labelled a local approximation and not used quantitatively.
+- **An economic clarification for the text.** A random, path-independent vintage shift in *abnormal performance* (α_v with mean zero) leaves (X) intact. It is a shared shock in the paper's sense, so Ŭ's correction is valid for it. Path-dependent *loading* differences (β_v) are not. That marks the dividing line between "shared shocks" and "heterogeneity".
+
+**Consequences for the text (feed into Phase 3 and R2-2):**
+- The VC paragraph presents both readings and the robust conclusion above.
+- The direct test is renamed as a joint specification test.
+- The abstract and intro drop "Venture Capital's shared-shock structure" in favour of "shared shocks or vintage heterogeneity".
 
 ### G3. Fix the horizon by rule before rerunning
 - [ ] State H = 12.5 as the pre-specified horizon. It comes from the constant-return duration-matching root (12.65 years under static shocks).
@@ -253,7 +426,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 **R2-8. Inference has become a menu.**
 - *Evidence:*
-  - **Asymmetric choices.** Buyout gets lag-0 SEs where HAC rejects β = 1 (`:724`). VC keeps HAC where lag-0 would reject: VC FW lag-0 p = 0.0035 at H = 0 (`extensions/B3_se_iid_vs_hac.csv`). Table 2's primary SE is HAC for both.
+  - **Asymmetric choices.** Buyout gets lag-0 SEs where HAC rejects β = 1 (`:724`). VC keeps HAC where lag-0 would reject: VC FW lag-0 p = 0.0035 at H = 0 (`extensions/B3_se_iid_vs_hac.csv`). Table 5's primary SE is HAC for both.
   - **Size across 14 designs without shared shocks** (`A4_tier1_inference_size.csv`):
 
     | Test | Median rejection | Maximum |
@@ -266,7 +439,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
     | Wild bootstrap | ≈10.8% | — |
 
   - **Score sets.** `invert.u.score.set` (`r_project/helper/jive_pathiv_extensions.R:612–643`) reports the smallest and largest accepted grid points. That span is [−1, 3.994] for all four series (`B1_unified_comparison.csv`, columns `U.0.ci.scr.hac.*`).
-  - **Unsourced numbers.** The "[0.81, 1.48] / [0.85, 1.65]" intervals and "t_HAC = −3.16/−3.42" are **hard-coded text** in `r_project/results/main_exhibits_u.R:211` (the Table 2 note) and repeated at `sdf_paper.tex:719`. No output file contains them: the computed lag-0 score and wild sets start at 0.848 (EW) and 0.923 (FW).
+  - **Unsourced numbers.** The "[0.81, 1.48] / [0.85, 1.65]" intervals and "t_HAC = −3.16/−3.42" are **hard-coded text** in `r_project/results/main_exhibits_u.R:211` (the Table 5 note) and repeated at `sdf_paper.tex:719`. No output file contains them: the computed lag-0 score and wild sets start at 0.848 (EW) and 0.923 (FW).
   - **Other robust sets.** The Path-IV AR set spans [−1, 3.994] for Buyout. The inception AR sets end at 3.994 in all four series.
   - **Redundant column.** `rad.raw` equals `wild.rad` in all 14 rows of A4. This is not a bug. Rademacher sign flips leave Σg² unchanged, so the studentized bootstrap t increases with the raw mean, and the two p-values coincide (`jive_pathiv_extensions.R:586` vs `:600`).
 - *Fix:*
@@ -293,7 +466,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - *Evidence:*
   - The J-curve proxy uses entries uniform over 5 years and holds of 0.25–11.5 years (`sdf_paper.tex:416–421`). That is the same schedule that generates the simulated funds (`:639`).
   - The code confirms this: `build.path.instruments(..., inv.years = 5, hold.max = 11.5)` (`jive_pathiv_extensions.R:40`).
-  - Only `het_time` tests a mismatch. Its vintages alternate short (3/6) and long (6/13) lives (`mc_extensions.R:40`). There Path-IV loses to U_{v,0} (RMSE 0.093 vs 0.084).
+  - Only `het_time` tests a mismatch. Its vintages alternate short and long schedules: odd vintages have 2-year investment and 4-year holds, even vintages 6-year investment and 14-year holds (code in `draw_het_timing`; the comment at `mc_extensions.R:40` that says 3/6 vs 6/13 is stale). There Path-IV loses to U_{v,0} (RMSE 0.093 vs 0.084).
   - "Optimal-proxy" also overstates a fixed proxy that leaves out Chamberlain's variance weighting.
 - *Fix:*
   - Add a design where every vintage departs from the proxy in the same direction, e.g. all with a 3-year investment period, or all with holds of 2–8 years. Alternating mismatches may partly cancel.
@@ -309,20 +482,20 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [ ] **S4.** `:752`: "throughout" fails for L2, which reaches −1.151. Restrict the statement to U.
 - [ ] **S5.** `:270`: double negative ("subtracts the Itô drift −½…"), and k is undefined.
 - [ ] **S6.** `:689`: the Itô-adjusted range "−0.031 to −0.036" leaves out Path-IV at V = 100 (−0.013).
-- [ ] **S7.** Table 2 Panel A has no SE for Ŭ.
+- [ ] **S7.** Table 5 Panel A has no SE for Ŭ.
   - The B1 SEs (`Unorm.125.se.iid` / `se.hac`) belong to the reference-1 fit (Ŭ = 1.236 for Buyout EW).
   - The table reports the two-step value (1.249).
   - Compute two-step SEs (G1).
 - [ ] **S8.** The supplement proof of the heterogeneity remark (~l.252) says normalization "freezes the weights … across all horizons". That holds only to first order. The scale-Jacobian term acts on μ_v(θ†)², so say so.
-- [ ] **S9.** Path-CUE appears in Table 2 and the intro as an equal estimator, although its RMSE is 1.5–7× Path-IV's. Drop it or demote it (D5).
+- [ ] **S9.** Path-CUE appears in Table 5 and the intro as an equal estimator, although its RMSE is 1.5–7× Path-IV's. Drop it or demote it (D5).
 - [ ] **S10.** Provenance.
   - Every regenerated exhibit is stamped "(uncommitted changes)".
   - `table_published_estimates.tex` is stamped `210a478`.
   - Rerun from a clean committed state (Phase 5).
 - [ ] **S11.** A supplement table note contains the internal path `r_project/simulation/mc_generate.R`, found by the PDF text scan of `jbes_supplement_blind.pdf`. Replace it with "replication archive".
-- [ ] **S12.** LaTeX comments mention "REFEREE REPORTS" (`sdf_paper.tex:72`, `:82`, `:118`). Strip comments if source files are ever uploaded.
+- [ ] **S12.** LaTeX comments mention "REFEREE REPORTS" (`sdf_paper.tex:72`, `:82`, `:118`). Reword them neutrally (e.g. "STYLE RULES — DO NOT REGRESS") so the readability guardrails can stay in the source.
 - [ ] **S13.** Neon's plan has inconsistent tracking: its tracker says done while every detailed checklist is unticked. Use this file as the tracker from now on.
-- [ ] **S14.** Length: the supplement grew from 60 to 85 pages, and the main text is exactly 40. Proposed target: supplement ≤ 65 pages after moving and dropping material (D5).
+- [ ] **S14.** Length: the supplement grew from 60 to 85 pages, and the main text is exactly 40. Proposed target: ≤ 65 pages, as a cleanliness goal rather than a hard constraint. A second reviewer says JBES does not cap the supplement and cites an 85-page supplement among `jbes/similar_papers/`; that claim is not verified, so check the current author guidelines. Because D5 moves material in, reaching 65 pages means merging or dropping overlapping Appendix D and F exhibits.
 
 ---
 
@@ -371,8 +544,8 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 **Phase 3: restructure the text around the headline.**
 - [ ] Abstract, intro (`:140–176`), contributions and conclusion: one estimator family, one inference rule, and the honest VC and α statements.
 - [ ] Table 1 (hierarchy, `:428–452`): correct the Ŭ and inception-AR rows (R2-3, R2-4).
-- [ ] New Table 2 per D3, via `results/main_exhibits_u.R` → `main_u/table_E1_beta_jbes.tex`. Move the current Panel A to the supplement.
-- [ ] Table 3 (`table_E2_alpha_beta_jbes.tex`): keep α + βF̄. Rewrite the Panel B notes per R2-5.
+- [ ] New Table 5 per D3, via `results/main_exhibits_u.R` → `main_u/table_E1_beta_jbes.tex`. Move the current Panel A to the supplement.
+- [ ] Table 6 (`table_E2_alpha_beta_jbes.tex`): keep a compact main-text version (H = 0 and 12.5, with α + βF̄). Rewrite the Panel B notes per R2-5. Move the full seven-horizon version and the 2D AR figure to the supplement.
 - [ ] Sections 2–4: Ŭ becomes the main estimator; U_{v,0} is its H = 0 case; Path-IV is the shared-shock-robust check.
 
 **Phase 4: claim fixes.**
@@ -392,11 +565,20 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 ## 8. Open questions for the authors
 
 - **Q1. Title.** Keep "Horizon Selection" in the title? Yes if Ŭ stays the headline. Reconsider if G1 fails.
-- **Q2. Inference rule.** A, B or C (G4)? The recommendation is A.
+- **Q2. Inference rule.** Resolved 2026-11-29: Option B (see D4 and Q7).
 - **Q3. Path-CUE.** Drop it, or keep one supplement line?
 - **Q4. Log-linear deflator.** Keep it as robustness only (recommended), or give it a main-text role?
 - **Q5. Reference parameter for Ŭ.** Two-step β̂_{U,0}, which adapts to the data and is what the text currently reports? Or fixed (0, 1), which is simpler but is not the truth when β₀ ≠ 1? Decide after G1.
-
+- **Q6. Pretest rule for the headline?** Report U_{v,0} when the direct test does not reject (Buyout) and Ŭ_{12.5} when it does (VC). This avoids the Buyout optics in D1, but makes the headline depend on a pretest, whose effect on size must then be reported. Not recommended by default: in the oracle Monte Carlo, Ŭ costs nothing in RMSE without shared shocks. Decide after G1.
+- **Q7. After G1: keep Ŭ_{12.5} or fall back?** **Resolved 2026-11-29: option (b).** The options considered were as follows. G1 failed as pre-registered (see "G1 result"), but the fallback U_{v,0} fails the same checks by wider margins. Options:
+  - (a) Follow the rule and revert to U_{v,0}.
+  - (b) Keep Ŭ_{12.5} and adopt the null-score test as the inference rule (G4 Option B). Disclose that this was decided after G1, and present Wald intervals as approximate.
+  - (c) Keep Ŭ_{12.5} with the Wald test and report its over-rejection under strong shocks.
+  - Recommendation: (b). Before locking it, compute the null-score *set* for Ŭ_{12.5} on the data, to check whether the far-away islands seen for U_{v,0} also appear.
+  - Also decide whether H should follow the plug-in Ĥ0*, given the `b15_shared2` result (G3). Checked 2026-11-29: keep H fixed at 12.5 (see "G3 check").
+- **Q8. Interval rule under the score test.** **Resolved 2026-11-29: option (a).** The score sets are unbounded above (see "Score-set check"). The options considered were:
+  - (a) Recommended: score tests and lower bounds, plus approximate Wald intervals with the corrected HAC SE.
+  - (b) Score sets only.
 ---
 
 ## 9. Reference numbers (verified 2026-11-29)
@@ -454,7 +636,7 @@ Source: A1. β₀ = 1; reference 1 for Ŭ (the oracle version).
   - q = 2 Wald: 15.82 at b = 0.28 and 16.86 at b = 0.304.
 
 ### N5. Checked and correct (no action needed)
-- **Arithmetic in Tables 2–3** (`table_E1_beta_jbes.tex`, `table_E2_alpha_beta_jbes.tex`).
+- **Arithmetic in Tables 5–6** (`table_E1_beta_jbes.tex`, `table_E2_alpha_beta_jbes.tex`).
   - α + βF̄ and β_eq are correct at every horizon (F̄ = 0.793%/month).
   - Example: Buyout EW H = 0 gives 0.605 + 0.362 × 0.793 = 0.892, so β_eq = 1.125.
 - **VC 5-year hump decomposition.**
@@ -482,7 +664,7 @@ Every number in this plan was rechecked against the files named next to it. The 
 - **`rad.raw` (R2-8).** I called it a possible bug. It is redundant by construction.
 
 **Claims strengthened by the check:**
-- The score intervals quoted in Table 2 and at `:719` are hard-coded text, not computed output (R2-8).
+- The score intervals quoted in Table 5 and at `:719` are hard-coded text, not computed output (R2-8).
 - The V = 25 and V = 100 functional-form rows use different path regimes (R2-10).
 - The J-curve proxy uses exactly the simulator's schedule (R2-11).
 - The 1993–97 weights are confirmed: 60.6% → 83.8% (EW), and 74.9% → 94.1% (FW), which is stronger still (R2-2).
@@ -499,6 +681,23 @@ Every number in this plan was rechecked against the files named next to it. The 
 - Fixed-b critical values: 2.790 and 15.82 at b = 0.28.
 - A4 medians: 8.4 / 6.4 / 3.9%.
 - A6 numbers: 0% profile power; null medians 0.72–1.04; alternative median 3.80.
+
+**Second review of this plan (2026-11-29).** Another agent reviewed this plan. Its transcript lists edits to `jive_pathiv_extensions.R` and this file, but git shows no change beyond the user's commit `f1b0844`. Its six points, checked:
+- **Accepted:**
+  - the D5 vs Phase 3 contradiction on joint (α, β), now resolved by keeping a compact Table 6;
+  - stale table numbers (the empirical tables are Tables 5–6);
+  - recording √Û_0 under heterogeneity in G2;
+  - rewording the S12 comments instead of stripping them.
+- **Accepted in part:**
+  - **G1(iii) threshold split.** Adopted, but its premise was wrong. It said no V = 25 fixed-b test meets 10% under persistent or calendar shocks, yet Path-IV AR rejects only 2.7% / 6.0% there.
+  - **Buyout optics.** Added to D1. Its claim that null-score p-values for Ŭ do not reject β = 1 is unverified, since they have not been computed for Ŭ; this is now a G1 task. Its pretest alternative is Q6.
+  - **Supplement target.** Kept as soft. The claim that JBES has no supplement cap is unverified.
+
+**Gate G2 (run 2026-11-29).** Results are in Section 2, "G2 result". A first attempt to add the extra designs failed (a text anchor matched twice), so the script re-ran the four standard designs. That re-run reproduced identical numbers, which confirms the script is deterministic.
+
+**Score-set and G3 checks (run 2026-11-29).** Results are in Section 2, under "Score-set check" and "G3 check".
+
+**Gate G1 (run 2026-11-29).** Results and verdict are in Section 2, "G1 result". The run reproduced A1's draws exactly, so the oracle columns there are checked numbers, not re-quotes.
 
 **Not verified** (taken from the paper's own description):
 - That Design A′ satisfies (P).
