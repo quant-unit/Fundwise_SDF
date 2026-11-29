@@ -20,7 +20,7 @@
 | File | Role |
 |---|---|
 | `revision_plan.md` | **This tracker. Read "Read first" and Section 0A before anything else.** |
-| `jbes_revision_recipe.md` | Editorial guide for the Phase 3 rewrite: structure, length budget, and the abstract and introduction moves. It sits next to the benchmark JBES papers it cites. |
+| `jbes_revision_recipe.md` | Editorial guide for the Phase 3 rewrite: structure, length budget, and the abstract and introduction moves. The benchmark JBES papers it cites are in `similar_papers/`, and its links point there (repaired 2026-11-29 after the move). How it fits this plan: Section 1A, "Fit with the editorial recipe". |
 | `jbes_cover_letter.tex` / `.pdf` | The cover letter; update it in Phase 5. The `.tex` is the only source. |
 | `build_jbes_replication.sh`, `jbes_replication/`, `jbes_replication.zip` | The replication package; rebuild it in Phase 5. |
 | `archive/` | Superseded plans and records, kept for provenance; do not edit. Contents: `opus_55_revision_plan.md` (Neon's plan and log), `jbes_revision_plan.md`, `jbes_referee_revision_plan.md` (checklist for referee rounds 1–3, all items closed), `jbes_referee_response_decisions.md`, `jbes_fit_analysis.md` (JBES fit benchmark, 26 Nov), `jbes_cover_letter.md` (stale markdown copy of the letter), `hg1_decision_brief.md` (record of the Q11 decision), and the three referee-report PDFs. |
@@ -42,27 +42,40 @@
 | Inference | One-dimensional fixed-b Bartlett HAC only. Null-score tests for β = 0, β = 1 and lower bounds, at α = 0 and along the curve; the latter give the break-even α (Q10). First-step-corrected Wald intervals, labelled approximate. No QLR. | D4; 0A |
 | Storyline | Three pillars in one main section: (1) pair products; (2) optimal-horizon theory; (3) what is identified | 1A |
 | Pillar 3 | The precise combination r_⊥ = α + m_F·β, the trade-off curve β(α), and the α at which β = 1 | 1B |
-| Scope | Section 0A is binding: one in, one out; main text at most 40 pages; no gate language in the paper; detail goes to follow-up papers | 0A |
+| Scope | Section 0A is binding: one in, one out; main text near the 40-page cap, with **pleasant readability ahead of compression**; no gate language in the paper; detail goes to follow-up papers | 0A |
 | Cuts | QLR and the CHT framing, Europe, T4/T5, feasible plug-in rules and T1/T2, direction B, I6, I7, Path-CUE (Q3); the log-linear deflator is supplement robustness only (Q4) | 0A |
-| Title | Keep the current title (recommended; Q1 open) | Q1 |
+| Title | **Keep the current title** (decided 2026-11-29) | Q1 |
 
 **Done** (evidence in Section 2): G1, the score sets, G2, G3, R2-11, H-G1 with its addendum, A-G0 and P1.
 
-**Next steps, in order** (Section 7):
-1. **Commit** the uncommitted work listed in the header.
-2. **Pillar 3, the last open research piece.**
-   - A-G1: state Proposition A and prove it in the supplement. This is writing only.
-   - Fix the A-G2 pass criteria, then run A-G2 (6–8 cells).
-   - A-G3: Table 6, the trade-off figure, and the break-even α with its null-score CI (Q10).
-   - A-G4: how much of pillar 3 goes in the main section.
-3. **Phase 3: rewrite the text once,** along the outline in Section 1A and the editorial recipe, after pillar 3 is settled.
-4. **Phase 4: claim fixes:** R2-1 to R2-11 (including the R2-7 timing check) and S1 to S14.
-5. **Phase 5: clean rerun and packaging.**
-   - Rerun from a committed tree and regenerate the exhibits.
-   - Compile the blind PDFs (main text at most 40 pages) and run the leak scan.
-   - Update the cover letter, rebuild the replication archive, and do a fresh adversarial referee pass.
+**Next steps, in order** (Section 7). Everything up to step 7 happens **before the rewrite**, so that the text is written once, against final numbers.
+1. **Commit** the current state.
+2. **Proposition A (A-G1; theory, no computation).** State it as it will appear in Section 3.3: the precise combination r_⊥, the trade-off slope −1/F̄*, the correlation −1/√(1+CV²), the α ≡ 0 projection, and the break-even α. Write the proof for the supplement. This also fixes exactly which formulas A-G2 checks.
+3. **Fix the A-G2 pass criteria, then run A-G2** (8 cells: α0 ∈ {0, +0.5%/month} × {no shocks, 2c}, Buyout calendar, V = 25 and V = 100).
+   - Learn from H-G1: choose enough draws that the MC SE is well below the tolerance, or state the tolerance relative to the MC SE.
+   - Report the results as a validation exhibit, not as a gate in the paper.
+4. **A-G3: empirics for pillar 3** (independent of steps 2–3; can run in parallel).
+   - The joint Ŭ_{12.5} fit for each series, checking that VC's fit is interior.
+   - The curve β̂(α) with pointwise corrected-Wald bands.
+   - The break-even α with its null-score CI.
+   - r_⊥, Table 6, and the trade-off figure with the published CAPM points (Q10).
+5. **A-G4: decide how much of pillar 3 goes in the main section,** once A-G1 to A-G3 are in.
+6. **Smaller computations the text needs** (also independent):
+   - the duration match at the headline Ŭ_{12.5} estimate per series, for the Section 3 plug-in paragraph;
+   - the R2-7 timing check (does 1987's negative pair product follow the funds' timing around the crash?);
+   - R2-8: replace the hard-coded intervals in the Table 5 note (`main_exhibits_u.R:211`) with computed ones, or delete them;
+   - R2-10: add a note that the V = 100 functional-form rows use resampled paths (no new run).
+7. **Build the final exhibits from scripts,** so the rewrite cites final numbers.
+   - Main text: the three-panel Monte Carlo table, Table 5 (with the duration-match note), Table 6, the trade-off figure, and the Proposition 2 figure (Panels A–B).
+   - Supplement: the horizon-profile figure, the H-G1 direction-specificity numbers, the R2-11 schedule table with the H0*(θ0) column, and the published-estimates table with the S10 fixes.
+8. **Phase 3: rewrite the text once,** following the outline in Section 1A and the editorial recipe, with readability first and the length near 40 pages.
+9. **Phase 4: claim fixes:** R2-1 to R2-11 and S1 to S14, as text.
+10. **Phase 5: clean rerun and packaging.**
+    - Rerun from a committed tree.
+    - Compile the blind PDFs and run the leak scan.
+    - Update the cover letter, rebuild the replication archive, and do a fresh adversarial referee pass.
 
-**Open questions** (Section 8): only Q1 (title; keep recommended). Q10 was decided 2026-11-29.
+**Open questions** (Section 8): none. Q1 (keep the title), Q10, Q11 and Q12 were all decided on 2026-11-29.
 
 ---
 
@@ -120,7 +133,7 @@ A third, external review on 2026-11-29 found errors in the pillar-3 algebra and 
 
 ### Scope rules
 - **One in, one out.** No new estimator, inference object or exhibit without removing one.
-- **Page budget.** The main text stays ≤ 40 pages. Each pillar gets one theory statement, one main-text Monte Carlo exhibit and one main-text empirical exhibit.
+- **Page budget.** The main text stays ≤ 40 pages, and the authors expect to stay near 40. **Readability comes before compactness** (authors, 2026-11-29): do not compress prose until it reads oddly just to save a page. Each pillar gets one theory statement, one main-text Monte Carlo exhibit and one main-text empirical exhibit.
 - **No internal process language** in the manuscript (gates, "pre-registered", "post-hoc"). The paper reports the Monte Carlo fully, failures included: the β₀ = 1.5 bias, and Wald size under strong and calendar shocks. It justifies its choices by that evidence and by the comparison with U_{v,0}. It must not present simulation-driven choices as fixed in advance.
 - **Notation** (CV_w, r_⊥, F̄*, Ĥ0*) stays out of the abstract, the introduction and the conclusion.
 
@@ -129,7 +142,7 @@ A third, external review on 2026-11-29 found errors in the pillar-3 algebra and 
 | Pillar | Theory | Main-text Monte Carlo | Main-text empirics |
 |---|---|---|---|
 | 1. Pair products (U) | Theorems 1–2 | finite-pool bias (existing core table) | L2 vs U_{v,0} (Table 5) |
-| 2. Optimal-horizon theory (duration matching) | Proposition 2, reorganised as the theory of the optimal horizon, plus a transportability remark | fixed 12.5 vs the duration match at the true loading, across deal schedules and shock levels | Ŭ at 12.5 (Table 5); horizon-profile figure marking the data's duration match (11.0–14.2 years) |
+| 2. Optimal-horizon theory (duration matching) | Proposition 2, reorganised as the theory of the optimal horizon, plus a transportability remark | fixed 12.5 vs the duration match at the true loading, across deal schedules and shock levels (panel 2 of the Monte Carlo table) | Table 5's U_{v,0}-vs-Ŭ_{12.5} columns, plus the Section 3 plug-in paragraph. The horizon-profile figure goes to the supplement (Q12). |
 | 3. What is identified | Proposition A: r_⊥, the valley slope −1/F̄*, the correlation formula | curve recovery and band coverage (A-G2, 6–8 cells) | Table 6 (pillar-3 summary) and one trade-off figure with the published estimates overlaid |
 
 **Inference:** fixed-b Bartlett HAC, one-dimensional problems only.
@@ -408,7 +421,7 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 - **Cut** (Section 0A): T4 (MSE-optimal horizon; Proposition 2(iii) already covers it) and T5 (now the two-sentence P1 check).
 
 ### Streamlined paper outline
-1. **Introduction.** Three obstacles, three answers. One estimator family, one horizon rule, one way to read the result.
+1. **Introduction.** The public-versus-private valuation opening, a plain-language bridge to cash-flow pricing, then three questions with three answers (the recipe's framing). One estimator family, one horizon rule, one way to read the result.
 2. **Model and the finite-pool trap** (Theorem 1).
 3. **Estimating risk from pooled cash flows: the main section.**
    - 3.1 Pair products (Theorem 2).
@@ -445,12 +458,82 @@ Everything else goes to the supplement (D5).
   - the local slope dβ/dα at α = 0, per +1% a year;
   - the break-even α (where β̂(α) = 1) with its null-score CI.
 - **One figure:** the trade-off curves β(α) with pointwise corrected-Wald bands, marking the α ≡ 0 points and overlaying the published estimates. This merges E-A2 and E-A5.
-- **Kept:** the horizon-profile figure, marking the data's duration-match range (11.0–14.2 years).
-- **New, compact (pillar 2 Monte Carlo):** fixed 12.5 against H0*(θ0) across schedules (table in "Pillar 2 decided").
+- **To the supplement (Q12 (1), 2026-11-29):** the horizon-profile figure, marking the data's duration-match range (11.0–14.2 years). The Section 3 plug-in paragraph carries its message in the main text.
+- **Main-text float budget (Q12 (1)):**
+  1. one Monte Carlo table with three panels, one per question: finite-pool bias; fixed 12.5 vs H0*(θ0) across schedules; curve recovery and band coverage (A-G2);
+  2. Table 5;
+  3. Table 6;
+  4. the trade-off figure with the published points;
+  5. the Proposition 2 geometry figure (Panels A–B; Panel C to the supplement).
+  - Table 1 is folded into the text (Q12 (2)).
+- **Pillar 2 Monte Carlo:** fixed 12.5 against H0*(θ0) across schedules, as panel 2 of the three-panel Monte Carlo table (table in "Pillar 2 decided").
 - **To the supplement:** the old joint (α, β) table (seven horizons).
 
+### Fit with the editorial recipe (checked 2026-11-29)
+*Source: `jbes_revision_recipe.md`.*
+
+**Verdict: compatible.** The recipe's structure is this plan's storyline in reader-facing words. Six points line up, one target sharpens the scope guard, and three choices need a decision (Q12).
+
+**Where they agree:**
+
+| Recipe | Plan |
+|---|---|
+| Three questions, in the same order in methods, Monte Carlo and application: (1) what within-vintage pairing fixes; (2) when duration matching helps; (3) what short vintage panels say about market exposure and abnormal performance separately | Pillars 1–3, in the same order (outline above) |
+| Fixed 12.5 and a plug-in in **one** duration-matching subsection; one primary specification in the application; full horizon grids in the supplement | Q11: the headline at 12.5, and "Empirical plug-in duration matching" as a short paragraph in Section 3 |
+| Inference as a compact final methods subsection | 3.4: one-dimensional fixed-b HAC only |
+| One primary Monte Carlo exhibit per question, with question-based headings | "One compact exhibit per pillar" |
+| Limitations that change the reading stay beside the text | Buyout borderline; heterogeneity vs shared shocks; first-order residual of the duration match; calendar shocks |
+| Conclusion: two short paragraphs, at the level of interpretation | Short conclusion with no details (authors, 2026-11-29) |
+
+**Targets adopted from the recipe** (no conflict; they sharpen Section 0A):
+- **Length (revised by the authors, 2026-11-29):** the working length is **near the 40-page cap**, not the recipe's 30–34 pages. Pleasant readability matters more than saving a page, so the text is not compressed until it becomes stilted. The recipe's section budgets below are a guide to proportions, not targets.
+- **Section budgets (proportions, scaled to about 40 pages):**
+
+  | Section | Pages |
+  |---|---|
+  | Introduction | 4–5 |
+  | Model and methods | 12–14 (including Proposition A's statement) |
+  | Monte Carlo | 5–6 |
+  | Application | 6–7 |
+  | Conclusion | ½–1 |
+
+- **Abstract:** one paragraph of 120–150 words, in five moves. The current abstract is about 136 words by a rough count.
+- **Wording:** the introduction poses three *questions* (the recipe's framing) rather than "three obstacles".
+- **The two-fund example:** used once in full, with callbacks at the exhibits.
+- **The estimator and inference inventories:** merged into one account of how the main analysis is done.
+
+**Three choices for the authors (Q12):**
+1. **Main-text float budget.**
+   - The draft has about nine main-text floats: Table 1, the Proposition 2 figure, four Monte Carlo exhibits, the horizon-profile figure, and Tables 5 and 6. The plan's exhibit list would keep about nine.
+   - The recipe's rules ("give every exhibit a job"; "if two exhibits do the same job, keep the one that is easier to read"; full horizon profiles in the supplement) and the benchmark papers point to about **five or six**.
+   - Proposal:
+     - **(i)** one Monte Carlo table with three panels, one per question, replacing four Monte Carlo floats;
+     - **(ii)** Table 5 (α ≡ 0 estimators; its U_{v,0}-vs-Ŭ columns are pillar 2's empirical exhibit);
+     - **(iii)** Table 6 (pillar 3);
+     - **(iv)** the trade-off figure with the published points;
+     - **(v)** the Proposition 2 geometry figure (Panels A–B, with Panel C to the supplement).
+   - The Preqin horizon-profile figure moves to the supplement; the Section 3 plug-in paragraph carries its message.
+2. **Table 1 (the estimator-hierarchy table, `tab:criteria_comparison`).** **Decided 2026-11-29: fold it into the text,** as one account of how the main analysis is done.
+3. **How the conclusion ends.** **Decided 2026-11-29: end on cash-flow pricing itself, not on a private-equity question.**
+   - JBES is a methods journal, and the application is an illustration. The recipe's "next economic question" follows Massacci. Harding et al. instead close by revisiting the assumption that matters for their method, and that is the better model here.
+   - **Paragraph 1:** return to the valuation problem and say what the approach adds, in the order of the three questions.
+     - Pairing removes the finite-pool bias.
+     - Duration-matched compounding offsets shared-shock bias, and the right horizon is set by the cash flows' duration.
+     - Cohort cash flows identify one combination of market exposure and abnormal return precisely; the split comes only from variation in realized market paths across cohorts.
+   - **Paragraph 2:**
+     - State the scope: an illustration on North American Buyout and VC, and the same tools for any pooled or cohort-grouped cash flows (private credit, infrastructure, real assets, private companies).
+     - Give one plain future-research sentence (data-driven horizon selection, time-varying exposures).
+     - Close on the general lesson: remove the idiosyncratic noise you can, test for the shared shocks that remain, offset what pooling cannot diversify, and report what the cash flows identify.
+   - No PE-specific risk-versus-skill question, no numbers, no mechanisms.
+
+**What this changes in this plan once Q12 is decided:**
+- "Main exhibits" above (the horizon-profile figure and the Monte Carlo exhibits);
+- Section 0A's "one main-text empirical exhibit per pillar", which for pillar 2 becomes Table 5's U_{v,0}-vs-Ŭ comparison.
+- *Done 2026-11-29:* the Phase 3 items on Table 1 and the conclusion are updated (choices 2 and 3).
+- *Done 2026-11-29:* choice 1 is decided (five or six floats; the horizon profile goes to the supplement). "Main exhibits" above and Section 0A are updated.
+
 ### Title
-The current title, "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference", covers all three pillars. Identification now spans both the finite-pool result and the identification of risk. **Recommendation: keep it** (Q1).
+The current title, "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference", covers all three pillars. Identification now spans both the finite-pool result and the identification of risk. **Decided 2026-11-29: keep it** (Q1).
 
 ---
 
@@ -1191,7 +1274,8 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] Horizon rule: fixed 12.5 years, the data's duration match (Q11, 2026-11-29). Data-driven selection moves to the conclusion.
 - [x] Direction A adopted (Section 1B).
 - [x] Three-pillar storyline decided (Section 1A).
-- [ ] Q1 (keep the title; recommended) is still open.
+- [x] Q1 decided 2026-11-29: keep the title.
+- [x] Q12 decided 2026-11-29: five or six main-text floats with the horizon profile in the supplement; Table 1 folded into the text; the conclusion ends on cash-flow pricing.
 - [x] Q10 decided 2026-11-29: the break-even α via the β-score, no α grid, % a year, and the figure-range rule.
 
 **Phase 2: validation of the α ≡ 0 estimator.** ✅
@@ -1220,11 +1304,30 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] T1/T2: cut (no estimated horizon in the paper's procedure); moved to the conclusion as future research.
 - [x] T4 and T5: cut. T5 survives as the two-sentence P1 check.
 
+**Phase 2C: pre-rewrite computations and exhibits (added 2026-11-29; see "Read first", steps 6–7).**
+- [ ] The duration match at the headline Ŭ_{12.5} estimate, per series (for the Section 3 plug-in paragraph).
+- [ ] The R2-7 timing check: does vintage 1987's negative pair product follow the funds' timing around the October 1987 crash?
+- [ ] R2-8: replace the hard-coded intervals in the Table 5 note (`r_project/results/main_exhibits_u.R:211`) with computed ones, or delete them.
+- [ ] R2-10: note that the V = 100 functional-form rows use resampled paths (no new run).
+- [ ] Main-text exhibits from scripts:
+  - the three-panel Monte Carlo table (finite-pool bias; fixed 12.5 vs H0*(θ0); curve recovery and band coverage);
+  - Table 5 with the duration-match note;
+  - Table 6;
+  - the trade-off figure with the published CAPM points;
+  - the Proposition 2 figure, Panels A–B.
+- [ ] Supplement exhibits from scripts:
+  - the horizon-profile figure;
+  - the H-G1 direction-specificity numbers;
+  - the R2-11 schedule table with the H0*(θ0) column;
+  - the published-estimates table with the S10 fixes;
+  - the horse-race table with the raw-U columns (R2-3).
+
 **Phase 3: restructure the text along the streamlined outline (Section 1A).**
 - [ ] Section 3, the main section: 3.1 pair products, 3.2 the optimal horizon (Proposition 2 reorganised, transportability remark), 3.3 what is identified (scope set by A-G4), 3.4 inference.
 - [ ] Main exhibits per Section 1A: Table 5 (α ≡ 0 estimators), Table 6 (pillar-3 summary), one trade-off figure with published estimates, and the horizon-profile figure marking Ĥ.
-- [ ] Abstract, intro (`:140–176`), contributions and conclusion: three obstacles and three answers, one estimator family, one horizon rule, and honest VC and α statements.
-- [ ] Table 1 (hierarchy, `:428–452`): correct the Ŭ and inception-AR rows (R2-3, R2-4).
+- [ ] Abstract (one paragraph, 120–150 words), intro (`:140–176`) and contributions: three questions and three answers (the recipe's framing), one estimator family, one horizon rule, and honest VC and α statements.
+- [ ] Conclusion: two short paragraphs ending on cash-flow pricing itself, not on a PE question (Q12 (3); the structure is in Section 1A, "Fit with the editorial recipe").
+- [ ] Table 1 (hierarchy, `:428–452`): **fold it into the text** (Q12 (2)), as one account of the estimators. Carry over the corrected Ŭ and inception-AR statements (R2-3, R2-4).
 - [ ] Monte Carlo section: one compact exhibit per pillar; the rest goes to the supplement.
 - [ ] Present H = 12.5 as the data's duration match. Main-text Monte Carlo: fixed vs H0*(θ0) across schedules. Keep the "Empirical plug-in duration matching" paragraph short (`sdf_paper.tex:532–535`) and drop its α-root claim. Keep the conclusion short; its existing future-research sentence covers data-driven selection.
 
@@ -1235,7 +1338,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 **Phase 5: clean rerun and packaging.** Unchanged:
 - [ ] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts (see the 2026-11-27 audit note).
 - [ ] Regenerate `table_published_estimates.tex` (S10). Under A it becomes the literature map (E-A5).
-- [ ] Recompile `jbes_main_blind.pdf` (≤ 40 pages) and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references.
+- [ ] Recompile `jbes_main_blind.pdf` (≤ 40 pages; near 40 is fine, readability first) and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references.
 - [ ] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths.
 - [ ] Update `jbes_cover_letter.tex`: page counts, abstract words and contributions.
 - [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it.
@@ -1245,7 +1348,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 ## 8. Open questions for the authors
 
-- **Q1. Title.** **Recommendation since 2026-11-29: keep** "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference". It covers all three pillars, and identification spans both the finite-pool result and the identification of risk. Open until the authors confirm. *(Earlier, when A was to be the frame, the plan proposed renaming the paper to name what is identified.)*
+- **Q1. Title.** **Recommendation since 2026-11-29: keep** "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference". It covers all three pillars, and identification spans both the finite-pool result and the identification of risk. **Decided 2026-11-29 by the authors: keep it.** *(Earlier, when A was to be the frame, the plan proposed renaming the paper to name what is identified.)*
 - **Q2. Inference rule.** Resolved 2026-11-29: Option B (see D4 and Q7).
 - **Q3. Path-CUE.** *Settled by Section 0A: out of the main text.* At most one supplement line (S9). Original question: drop it, or keep one supplement line?
 - **Q4. Log-linear deflator.** *Settled by Section 0A: robustness only, in the supplement.* Original question: keep it as robustness only (recommended), or give it a main-text role?
@@ -1276,6 +1379,10 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
       - **Main text:** H must match the cash-flow duration in the direction of the loading (Proposition 2(i) and (iii)). For Preqin, every data-based duration match (11.0–14.2 years) corroborates H = 12.5, and Ŭ is flat across them. A fixed horizon carried to assets with different deal schedules over- or under-corrects.
       - **Supplement:** one table of (a), (b1), (e) and Path-IV across the designs (bias, RMSE, score size), showing the trade-off.
   - (iii) (b) as headline: not recommended (it fails beyond noise in `u_vc_shared`).
+- **Q12. Exhibit budget and conclusion ending (from the recipe check, Section 1A, "Fit with the editorial recipe").** Opened 2026-11-29; two of the three choices are decided.
+  - (1) **Decided 2026-11-29:** about five or six main-text floats: one three-panel Monte Carlo table, Table 5, Table 6, the trade-off figure and the Proposition 2 figure. **The Preqin horizon-profile figure moves to the supplement,** because the Section 3 plug-in paragraph makes its point.
+  - (2) **Decided:** fold Table 1 into the text.
+  - (3) **Decided:** the conclusion ends on cash-flow pricing itself (the general lesson and its reach to other non-traded assets), not on a PE-specific question.
 - **Q10. Which α values to report (E-A3).** **Decided 2026-11-29, before any pillar-3 estimate was computed:** no α grid. Instead, the break-even α and three summary quantities. An outside review was checked against the plan and the output files; its amendments are folded in below.
   - **Table 6, per series.** All rates are in **% a year** (12 × the monthly value), in Table 6 and in the figure alike.
     - r_⊥ = α + m_F·β, with its SE. This needs an *interior* joint (α, β) fit of two-step Ŭ_{12.5}. Check that VC's fit is interior: VC's U_{v,0} joint fit is at a bound. If it is not interior, report r_⊥ as not available and say why.
