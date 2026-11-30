@@ -1,11 +1,11 @@
 ######################
-### A-G3 trade-off figure (revision_plan.md, Section 1B; Q10 range rule; Q12 float budget).
+### A-G3 trade-off figure and break-even table (main Figure 2 and Table 3).
 ### Reads results/figures_bovc_us_g1/pillar3/pillar3_curves.csv and pillar3_summary.csv
 ### (written by results/pillar3_exhibits.R) and draws beta_hat(alpha) with pointwise 95%
 ### first-step-corrected fixed-b Wald bands for Buyout and Venture Capital, EW and FW, the
 ### alpha = 0 estimates (Table 5), the joint minima, a unit-loading reference line, and the
 ### published single-factor (CAPM-type) (alpha, beta) pairs.
-### x-range rule (Q10): per strategy, from min(published alpha, our joint alpha, -4%) to
+### x-range rule: per strategy, from min(published alpha, our joint alpha, -4%) to
 ### max(published alpha, our joint alpha, +4%) a year, rounded outward to the next 2%.
 ### Colours: #2F6DB5 (EW) and #C26A00 (FW), validated with the dataviz palette checker
 ### (all checks pass; CVD dE 23.0); EW solid, FW dashed as a second channel.
@@ -75,8 +75,8 @@ ggsave(file.path(p3.dir, "figure_tradeoff.pdf"), p, width = 7.2, height = 4.0, d
 if (length(args) >= 1L) ggsave(args[1], p, width = 7.2, height = 4.0, dpi = 160)
 message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 
-# ---- Draft Table 6 (Q10 spec; r_perp removed by Q13: its 2D sandwich SE under-covers under shared shocks,
-#      simulation/mc_ag3_rperp.R; the point estimate goes in the text only. rho removed by Q14: it is local,
+# ---- Break-even table, main Table 3 (r_perp is not in it: its 2D sandwich SE under-covers under shared shocks,
+#      simulation/mc_ag3_rperp.R; the point estimate goes in the text only. rho is not in it either: it is local,
 #      so it is given in the text as an illustration at alpha = 0; pillar3_summary.csv keeps it) ----
 # Break-even score sets: every series is one piece on the grid that is bounded below and open above, and
 # results/pillar3_scoreset_extent.R shows it stays open up to the alpha bound of Theta, so the table gives

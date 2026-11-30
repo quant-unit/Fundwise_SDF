@@ -906,8 +906,7 @@ plot_empirical_estimates <- function(
 # =============================================================================
 # Cross-fund pair-product (U_{v,H}) tables, Gate G2
 # =============================================================================
-# Decision of 18 November 2026 (revision plan, log entry "G2: the U_{v,H}
-# estimator"): the U_{v,H} minimizer over the admissible domain, equal vintage
+# Decision of 18 November 2026: the U_{v,H} minimizer over the admissible domain, equal vintage
 # weights (q_v = 1) as the main specification and fund-count weights
 # (q_v = n_v) as robustness, for EW and FW fund weighting alike; estimates on a
 # bound get a dagger and no SE or marker (D2). U results are full-sample fits

@@ -1,6 +1,5 @@
 # Robustness sample: the complete-history main sample without funds that stop
-# reporting early with a large terminal NAV (revision plan, Section B,
-# "Terminal NAV"; log entries "robustness runs: scope" and "robustness runs").
+# reporting early with a large terminal NAV.
 # Run from r_project/:  LANG=en_US.UTF-8 Rscript empirical/prep_nav_threshold.R [threshold]
 #
 # A fund is dropped if it stops reporting after age 5 (Age.Last > 5) and before

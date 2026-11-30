@@ -1,5 +1,5 @@
 ######################
-### Gate G3 check (revision_plan.md, Section 2): plug-in horizon vs fixed 12.5 years
+### Study G3: plug-in horizon vs fixed 12.5 years
 ### for two-step scale-normalized U. Per draw: first-step beta_hat_{U,0}, plug-in
 ### H0* = empirical.H0.star(beta_hat_{U,0}) (fallback 12.5 if no root; clipped to
 ### [5, 20] years), then two-step \breve{U} at the plug-in H, with the null-score

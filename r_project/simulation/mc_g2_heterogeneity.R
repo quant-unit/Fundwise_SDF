@@ -1,5 +1,5 @@
 ######################
-### Gate G2 (revision_plan.md, Section 2): shared shocks versus vintage heterogeneity
+### Study G2: shared shocks versus vintage heterogeneity
 ###
 ### Pure vintage heterogeneity with c_v = 0: each vintage's deals are priced
 ### exactly at their own beta_v. mc.draw() builds payoffs as

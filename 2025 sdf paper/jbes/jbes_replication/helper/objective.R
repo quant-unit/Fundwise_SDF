@@ -1,5 +1,5 @@
 ######################
-### Estimation objective building blocks (revision plan B2, B5)
+### Estimation objective building blocks
 ### Sourced by estim_model_optimized.R and helper/test_code_repairs.R
 ######################
 #

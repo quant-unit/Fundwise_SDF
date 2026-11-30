@@ -1,6 +1,6 @@
 ######################
-### Q13 (revision_plan.md, Section 8): Monte Carlo validation of the r_perp standard error.
-### Design and decision rule fixed in the plan on 2026-11-29 before this script was run.
+### Study A-G3: Monte Carlo validation of the r_perp standard error.
+### Design and decision rule fixed on 2026-11-29 before this script was run.
 ###
 ### Cells (6), 500 draws each, seeds 1-500, H = 12.5, reference (0, beta_hat_{U,0}):
 ###   the four V = 25 cells of A-G2 (Buyout calendar; alpha0 in {0, +0.5%/month} x {no shocks, 2c})
@@ -112,5 +112,5 @@ if (mode == "full") {
   write.csv(do.call(rbind, draws), file.path(out.dir, "AG3_rperp_draws.csv"), row.names = FALSE)
   pass <- S$R1.cover.rperp >= 90
   cat("\nR1 (coverage >= 90% in every cell):", paste(sprintf("%s %s", S$cell, ifelse(pass, "pass", "FAIL")), collapse = "; "), "\n")
-  cat("Q13 by the fixed rule:", if (all(pass)) "option (a), r_perp with its SE in Table 6" else "option (b), point estimate in the text only", "\nSaved AG3 outputs\n")
+  cat("Decision by the fixed rule:", if (all(pass)) "option (a), r_perp with its SE in the break-even table" else "option (b), point estimate in the text only", "\nSaved AG3 outputs\n")
 }

@@ -1,7 +1,7 @@
 ######################
-### Supplement exhibits for the streamlined JBES paper (revision_plan.md, step 7). Writes to
+### Supplement exhibits. Writes to
 ### results/figures_bovc_us_g1/jbes_supp/:
-###   table_supp_schedule.tex    deal-schedule mismatch (R2-11): U_{v,0}, \breve{U}_{v,12.5} at fixed 12.5 and at
+###   table_supp_schedule.tex    deal-schedule mismatch (R211): U_{v,0}, \breve{U}_{v,12.5} at fixed 12.5 and at
 ###                              the duration match H0*(theta0), and Path-IV with the paper's and the matched J-curve proxy;
 ###   table_supp_direction.tex   the horizon must be matched in the direction of the loading (Proposition 2(iii)):
 ###                              the alpha root against the beta root at the true loading, and the bias of
@@ -10,12 +10,12 @@
 ###   table_supp_g1_size.tex        feasible two-step \breve{U}_{v,12.5} vs oracle and U_{v,0}: bias, RMSE, Wald and null-score size (G1);
 ###   table_supp_g2_heterogeneity.tex  shared shocks vs vintage loading heterogeneity: direct test and estimator targets (G2);
 ###   table_supp_propA_check.tex    Proposition A first-order geometry vs sample criteria on Preqin (A1 + A-G3);
-###   table_supp_rperp.tex          Monte Carlo spread and 2D sandwich coverage of r_perp (AG3 / Q13).
+###   table_supp_rperp.tex          Monte Carlo spread and 2D sandwich coverage of r_perp (AG3).
 ### Sources: results/mc_extensions/{R211_jcurve_mismatch,HG1_horizon_variants_six,G1_feasible_unorm,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
 ###          results/figures_bovc_us_g1/{extensions/A1_propA_check,pillar3/pillar3_summary}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R
 ######################
-mc.dir <- "results/mc_extensions"; out.dir <- "results/figures_bovc_us_g1/jbes_supp"; dir.create(out.dir, showWarnings = FALSE)
+mc.dir <- "results/mc_extensions"; out.dir <- "results/figures_bovc_us_g1/jbes_supp"; dir.create(out.dir, recursive = TRUE, showWarnings = FALSE)
 GIT.STATE <- sprintf("%s%s", system("git rev-parse --short HEAD", intern = TRUE),
   if (length(system("git status --porcelain --untracked-files=no", intern = TRUE))) " (uncommitted changes)" else "")
 write.tex <- function(file, body) {
@@ -143,8 +143,12 @@ write.tex("table_supp_g2_heterogeneity.tex", c(
   "\\end{table}"))
 
 # ---- A1 + A-G3: Proposition A first-order geometry check on Preqin ----
-a1p <- read.csv("results/figures_bovc_us_g1/extensions/A1_propA_check.csv", stringsAsFactors = FALSE)
-p3s <- read.csv("results/figures_bovc_us_g1/pillar3/pillar3_summary.csv", stringsAsFactors = FALSE)
+pa.files <- c("results/figures_bovc_us_g1/extensions/A1_propA_check.csv", "results/figures_bovc_us_g1/pillar3/pillar3_summary.csv")
+if (!all(file.exists(pa.files))) {                   # replication archive without the licensed Preqin results
+  message("table_supp_propA_check.tex skipped: it needs the licensed Preqin results (README Section 4.3)")
+} else {
+a1p <- read.csv(pa.files[1], stringsAsFactors = FALSE)
+p3s <- read.csv(pa.files[2], stringsAsFactors = FALSE)
 TYS <- c(BO = "Buyout", VC = "Venture Capital")
 pa.rows <- character(0)
 for (ty in names(TYS)) for (w in c("EW", "FW")) {
@@ -171,6 +175,7 @@ write.tex("table_supp_propA_check.tex", c(
   pa.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
   "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Local slope is per $+1\\%$ a year of abnormal return; first-order predictions use Proposition~\\ref{prop:identification_geometry}'s vintage Jacobians $J_v$ with criterion-specific weights at $(0,\\hat\\beta(0))$. For two-step $\\breve{U}_{12.5}$, the first-order slope lies within $2\\%$--$13\\%$ of the estimated curve's local slope (and within $2\\%$--$11\\%$ of the first-order value), and the first-order break-even abnormal return lies within $0.21$ percentage points a year of the curve root. Raw compounding cuts $\\mathrm{CV}$ by $43\\%$--$48\\%$, whereas scale normalization keeps it close to $U_{v,0}$. Because discounting is nonlinear, $\\mathrm{CV}$ and first-order $\\rho = -\\operatorname{sign}(m_F)(1+\\mathrm{CV}^2)^{-1/2}$ depend on the evaluation point: Buyout and VC differ sharply at $\\alpha=0$ but look similar at the joint minima. The final entry in parentheses reports the point illustration $r_\\perp = \\hat\\alpha + \\hat m_F\\hat\\beta$ at the joint minimum (no SE; Table~\\ref{tab:supp_rperp}).}",
   "\\end{table}"))
+}
 
 # ---- AG3: Monte Carlo validation of r_perp (sampling spread and 2D sandwich under-coverage) ----
 ag3 <- read.csv(file.path(mc.dir, "AG3_rperp.csv"), stringsAsFactors = FALSE)

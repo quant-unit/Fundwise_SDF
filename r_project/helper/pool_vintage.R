@@ -1,6 +1,6 @@
 ######################
 ### Constant-composition vintage-year portfolio (VYP) pooling
-### Revision plan B4 (constant composition) and B6 (FW normalization)
+### Constant-composition vintage pools and fund-size (FW) normalization
 ######################
 #
 # Input: fund-level cash flows of ONE vintage (and one strategy) with columns

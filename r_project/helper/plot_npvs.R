@@ -1,6 +1,6 @@
 # plot net present value setting ####
 ## generic cash flow stream ----
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) setwd(dirname(rstudioapi::getActiveDocumentContext()$path))  # RStudio: script folder; Rscript: current folder
 library(latex2exp)
 
 # generate data

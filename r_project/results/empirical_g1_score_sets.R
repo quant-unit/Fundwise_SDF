@@ -1,6 +1,5 @@
 ######################
-### Null-score confidence sets for two-step scale-normalized U (revision_plan.md,
-### decision D4 / Q7): invert the null-evaluated fixed-b Bartlett HAC score test
+### Null-score confidence sets for two-step scale-normalized U: invert the null-evaluated fixed-b Bartlett HAC score test
 ### over a beta grid, with and without the first-step correction, and report the
 ### connected pieces of each 95% set (to detect far-away "islands").
 ### Run from r_project/:

@@ -9,7 +9,7 @@ library(here)
 source(here("helper/pool_vintage.R"))
 
 # 2026_c: constant-composition VYPs and commitment-normalized FW pools
-# (revision plan B4/B6). 2026_b holds the earlier reporter-mean pools.
+# (see helper/pool_vintage.R). 2026_b holds the earlier reporter-mean pools.
 data.prepared.folder <- here("empirical/data_prepared_2026_c")
 
 # Sample rule (main sample): a fund has a COMPLETE HISTORY if its last Preqin

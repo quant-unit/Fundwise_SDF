@@ -1,5 +1,4 @@
-# Step 4 Monte Carlo: production runs (revision plan, Section I, "Step 4:
-# scope and compute plan", order of work). Run from r_project/ with a clean,
+# Step 4 Monte Carlo: production runs. Run from r_project/ with a clean,
 # committed tree (every batch records commit and uncommitted changes):
 #   LANG=en_US.UTF-8 Rscript simulation/mc_production.R [design ...]
 # Without arguments: grid G, then the two cores, then the margins M1-M7, each

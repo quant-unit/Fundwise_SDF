@@ -1,7 +1,6 @@
 ######################
 ### Step 4 Monte Carlo: in-memory data generator
-### Revision plan, Section I, "Step 4: scope and compute plan" (decisions of
-### 18 November 2026); tests in helper/test_mc.R (T2)
+### Decisions of 18 November 2026; tests in helper/test_mc.R (T2)
 ######################
 #
 # One replication is drawn from a design and a seed and kept in memory; it is

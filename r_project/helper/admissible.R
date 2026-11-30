@@ -1,6 +1,6 @@
 ######################
 ### Admissible parameter domain (Assumption A7) and constrained fitting
-### Decision of 17 November 2026 (revision plan, State of evidence, section I, D2)
+### Decision of 17 November 2026
 ######################
 #
 # Theta: beta_MKT in brent.interval ([-1, 4], the single-factor bracket),

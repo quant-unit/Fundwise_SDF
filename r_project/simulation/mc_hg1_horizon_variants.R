@@ -1,21 +1,21 @@
 ######################
-### Gate H-G1 (revision_plan.md, Section 1A): choice of the plug-in horizon for
+### Study H-G1: choice of the plug-in horizon for
 ### two-step scale-normalized U.
 ###
-### Variants (Section 1A):
+### Variants:
 ###   (a) fixed 12.5 years;
-###   (b) beta-based root H0*(beta_hat_{U,0}) (the G3 / R2-11 plug-in);
+###   (b) beta-based root H0*(beta_hat_{U,0}) (the G3 / R211 plug-in);
 ###   (c) timing-only root of the alpha-duration bracket at theta_ref = (0, 1),
 ###       pooled over vintages: empirical.H0.star(ff, c(MKT = 1), param = "Alpha");
 ###   (d) per-vintage alpha roots: built only if (c) fails the bias criterion
-###       (run order fixed in the plan before this run).
+###       (run order fixed before this run).
 ### Exploratory, NOT pre-registered (added after (c) failed; label as post hoc):
 ###   (b1) one fixed-point step of (b): H1 = H0*(\breve{U} at H0*(beta_hat_{U,0})).
 ### Mode "full" runs (c); mode "d" runs (d) and (b1) and writes the combined table.
 ### (a) and (b) are read from the existing draws on the same
 ### seeds: G1_feasible_unorm_draws.csv (a, G1 designs), G3_plugin_H_draws.csv
-### (b, G1 designs) and R211_jcurve_mismatch_draws.csv (a and b, R2-11 designs).
-### Designs: the 10 (X) designs of G1/G3 and the 6 R2-11 schedule designs.
+### (b, G1 designs) and R211_jcurve_mismatch_draws.csv (a and b, R211 designs).
+### Designs: the 10 (X) designs of G1/G3 and the 6 R211 schedule designs.
 ### As in G3: H clipped to [5, 20] years, fallback 12.5 if no root; the second
 ### step keeps the two-step reference beta_hat_{U,0}; tests at the truth.
 ### Pass criteria (fixed before the run): |bias| <= 0.03 in every design; among
@@ -64,7 +64,7 @@ specs <- list(
   b15_shared2  = list(design = b15_shared2,              reps = 300L, het = FALSE, truth = 1.5, src = "G1"),
   m4p_shared2  = list(design = D$m4p_shared2$design,     reps = 300L, het = FALSE, truth = 1,   src = "G1"),
   cal_R3b_BO   = list(design = D$optH_R3b_iid_BO$design, reps = 250L, het = FALSE, truth = 1,   src = "G1"),
-  # R2-11 schedule-mismatch designs, source of (a) and (b) = R211 draws
+  # R211 schedule-mismatch designs, source of (a) and (b) = R211 draws
   core_BO_short     = list(design = sched(D$core_BO$design, 3, 8),      reps = 300L, het = FALSE, truth = 1, src = "R211"),
   core_BO_long      = list(design = sched(D$core_BO$design, 6, 14),     reps = 300L, het = FALSE, truth = 1, src = "R211"),
   core_VC_short     = list(design = sched(D$core_VC$design, 3, 8),      reps = 300L, het = FALSE, truth = 1, src = "R211"),
@@ -302,7 +302,7 @@ if (mode %in% c("d", "smoke_d")) {
   }
 }
 
-# ---- Mode "e" (added 2026-11-29 after an outside review; post hoc like (b1)) ----
+# ---- Mode "e" (added 2026-11-29; post hoc like (b1)) ----
 # (e) beta root at the fixed reference theta_ref = (0, 1): the beta-direction
 #     bracket (as in (b)) evaluated at beta = 1 instead of beta_hat_{U,0}, so the
 #     horizon depends only on cash-flow timing and the public path (no feedback).

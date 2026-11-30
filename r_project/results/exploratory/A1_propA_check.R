@@ -1,5 +1,5 @@
 ######################
-### Proposition A check (revision_plan.md, Section 1B, A-G1). Exploratory.
+### Proposition A (Proposition 3 in the paper) check. Exploratory.
 ###
 ### Proposition A is first-order: it builds the curvature of the population criterion from
 ### the vintage Jacobians J_v = d PV_v / d(alpha, beta). A0_ridge_check.R computes those

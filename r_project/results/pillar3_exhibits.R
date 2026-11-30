@@ -1,6 +1,6 @@
 ######################
-### A-G3 (revision_plan.md, Section 1B): pillar-3 empirics on Preqin, Table 6 and the
-### trade-off figure. Specification fixed by Q10 (Section 8) and A-G1/A-G2 (Section 1B).
+### A-G3: pillar-3 empirics on Preqin, the break-even table (main Table 3) and the
+### trade-off figure, with the specification of the A-G2 Monte Carlo (simulation/mc_ag2_pillar3.R).
 ###
 ### For each series (Buyout/VC x EW/FW), with two-step \breve{U}_{v,12.5}, reference
 ### theta_ref = (0, beta_hat_{U,0}) fixed across alpha, H = 12.5 years:

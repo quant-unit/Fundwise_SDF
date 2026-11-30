@@ -1,6 +1,5 @@
 ######################
-### Main-text exhibits for the streamlined JBES paper (revision_plan.md, Section 1A "Main exhibits",
-### Q12 float budget; step 7). Writes to results/figures_bovc_us_g1/jbes_main/:
+### Main-text exhibits. Writes to results/figures_bovc_us_g1/jbes_main/:
 ###   table_mc_three_panel.tex  one Monte Carlo table, one panel per question:
 ###     A: what within-vintage pairing fixes (L2 vs U_{v,0} vs two-step \breve{U}_{v,12.5});
 ###     B: the optimal horizon (fixed 12.5 vs the infeasible duration match H0*(theta0) across deal schedules);
@@ -16,7 +15,7 @@
 ######################
 suppressMessages({ source("simulation/mc_driver.R") })
 src.dir <- "results/figures_bovc_us_g1"; op.dir <- file.path(src.dir, "extensions"); mc.dir <- "results/mc_extensions"
-out.dir <- file.path(src.dir, "jbes_main"); dir.create(out.dir, showWarnings = FALSE)
+out.dir <- file.path(src.dir, "jbes_main"); dir.create(out.dir, recursive = TRUE, showWarnings = FALSE)
 GIT.STATE <- sprintf("%s%s", system("git rev-parse --short HEAD", intern = TRUE),
   if (length(system("git status --porcelain --untracked-files=no", intern = TRUE))) " (uncommitted changes)" else "")
 write.tex <- function(file, body) {
@@ -86,6 +85,11 @@ write.tex("table_mc_three_panel.tex", c(
   "\\end{table}"))
 
 # ============================ Table 5: the alpha = 0 estimators ============================
+emp.need <- c(file.path(src.dir, c("empirical_BO_US_MKT_data.csv", "empirical_VC_US_MKT_data.csv", "upair_BO_US_data.csv", "upair_VC_US_data.csv")),
+              file.path(op.dir, c("B1_unified_comparison.csv", "P1_plugin_H_empirical.csv", "G1_score_sets.csv")))
+if (!all(file.exists(emp.need))) {                   # replication archive without the licensed Preqin results
+  message("table5_alpha0.tex skipped: it needs the licensed Preqin results (README Section 4.3)"); cat("done\n"); quit(save = "no")
+}
 rd <- function(f) read.csv(file.path(src.dir, f), stringsAsFactors = FALSE); rdop <- function(f) read.csv(file.path(op.dir, f), stringsAsFactors = FALSE)
 l2 <- rbind(rd("empirical_BO_US_MKT_data.csv"), rd("empirical_VC_US_MKT_data.csv"))
 l2 <- l2[l2$method == "Asymptotic" & l2$Factor == "MKT" & l2$max.month == 0, ]

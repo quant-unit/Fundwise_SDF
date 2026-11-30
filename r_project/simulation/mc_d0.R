@@ -1,5 +1,4 @@
-# Step 4 Monte Carlo, design D0 (revision plan, Section I, "Step 4: scope and
-# compute plan"): size of the fixed-b t-test in a Gaussian location model on
+# Step 4 Monte Carlo, design D0: size of the fixed-b t-test in a Gaussian location model on
 # the actual vintage calendars, with gaps and finite V. Run from r_project/:
 #   LANG=en_US.UTF-8 Rscript simulation/mc_d0.R
 # x_v = mu + u_v at the vintage years of the calendar; u is an AR(1) series in

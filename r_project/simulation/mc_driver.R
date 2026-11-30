@@ -1,7 +1,6 @@
 ######################
 ### Step 4 Monte Carlo: driver
-### Revision plan, Section I, "Step 4: scope and compute plan"; tests in
-### helper/test_mc.R (T3: estimates equal the pipeline's; T4: restart)
+### Tests in helper/test_mc.R (T3: estimates equal the pipeline's; T4: restart)
 ######################
 #
 # One replication: draw (simulation/mc_generate.R), then every estimator,

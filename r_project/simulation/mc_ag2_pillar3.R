@@ -1,6 +1,6 @@
 ######################
-### Gate A-G2 (revision_plan.md, Section 1B): pillar 3 (Proposition A) in the Monte Carlo.
-### Specification and criteria were fixed in the plan on 2026-11-29, before this script was run.
+### Study A-G2: pillar 3 (Proposition A) in the Monte Carlo.
+### Specification and criteria were fixed on 2026-11-29, before this script was run.
 ###
 ### Cells (8): alpha0 in {0, +0.5%/month} x shared shock log-sd in {0, 0.306} x
 ###   V = 25: Buyout calendar (mc.data.shape("BO"), historical path; the alpha0 = 0 cells are
@@ -9,7 +9,7 @@
 ### beta0 = 1, sigma = 0.130, 15 deals, 5-year investment period, holdings up to 11.5 years.
 ### 500 draws per cell, seeds 1-500.
 ###
-### Estimator (Q10/Q11): first step beta_hat_{U,0} at alpha = 0; two-step \breve{U}_{v,12.5}
+### Estimator: first step beta_hat_{U,0} at alpha = 0; two-step \breve{U}_{v,12.5}
 ### with reference theta_ref = (0, beta_hat_{U,0}) fixed across alpha; profile over beta at
 ### fixed alpha. Tests: first-step-corrected fixed-b HAC Wald test, and the null-evaluated
 ### score test of beta = 1 at fixed alpha (same correction as mc_g1_feasible_unorm.R).
@@ -207,5 +207,5 @@ if (mode == "full") {
     if (abs(ev$B1.bias[i]) <= 0.03) "pass" else "FAIL", ev$B1.bias[i], if (ev$B2.rej.pct[i] <= 7.5) "pass" else "FAIL", ev$B2.rej.pct[i]))
   pass <- abs(ev$B1.bias) <= 0.03 & ev$B2.rej.pct <= 7.5
   ag4 <- if (all(pass)) "pillar 3 in the main text" else if (all(pass[ev$shared == 0])) "main text, with the shared-shock limitation stated" else "Proposition A as a remark; curve to the supplement"
-  cat("A-G4 implication (rule fixed in the plan):", ag4, "\nSaved AG2 outputs\n")
+  cat("Implication for the paper (rule fixed before the run):", ag4, "\nSaved AG2 outputs\n")
 }

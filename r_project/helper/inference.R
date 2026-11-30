@@ -1,5 +1,5 @@
 ######################
-### Asymptotic inference for the LMD estimators (revision plan B3)
+### Asymptotic inference for the LMD estimators
 ### Sourced by estim_model_optimized.R and helper/test_code_repairs.R
 ######################
 #

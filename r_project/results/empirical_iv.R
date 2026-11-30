@@ -1,6 +1,6 @@
 # Empirical IV moment comparison, identification-robust (Anderson-Rubin-style)
 # confidence sets, matched-vintage L2 support, and observed vs. predicted L2-U
-# gaps (revision plan, Section L; reconciled Nov 22 fixes).
+# gaps.
 # Run from r_project/:  LANG=en_US.UTF-8 Rscript results/empirical_iv.R
 #
 # IV: H = 0 mean pricing moment V^-1 sum_v PV_v(beta) = 0 (and H > 0 path

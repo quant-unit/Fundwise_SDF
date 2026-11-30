@@ -70,7 +70,7 @@ if (!"Alpha" %in% colnames(df.q5)) {
 }
 
 # ============================================================================
-# deal.multiplier() - payoff multiple of one deal (revision plan B1)
+# deal.multiplier() - payoff multiple of one deal
 # ============================================================================
 #
 # G: gross benchmark returns 1 + alpha + RF + beta' F on the fund's monthly rows

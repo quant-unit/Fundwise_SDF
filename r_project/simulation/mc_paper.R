@@ -1,5 +1,4 @@
-# Step 4 Monte Carlo: tables and figures for the paper (revision plan,
-# Section J, proposal of 19 November, signed off the same day).
+# Step 4 Monte Carlo: tables and figures for the paper.
 # Run from r_project/ after simulation/mc_report.R:
 #   LANG=en_US.UTF-8 Rscript simulation/mc_paper.R
 # Reads results/mc_step4/summary.csv (and summary.rds for provenance and target
@@ -11,7 +10,7 @@
 #                     table_AS2_se_study.tex, table_AS3_alpha_beta.tex,
 #                     table_AS4_grid.tex, table_AS5_hardening.tex (Nov 20
 #                     hardening designs B, A', A), figure_S3_growing_V.pdf
-#                     (growing V, the reply to R2-3.1)
+#                     (growing V)
 #   online appendix D: table_AD_dlp12.tex (the DLP12 comparison, S1-S10 under r5,
 #                     from results/mc_step4/appendix_d_summary.csv)
 #   exhibits_data.csv: every printed number with its source key (one row per

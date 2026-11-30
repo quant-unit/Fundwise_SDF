@@ -22,7 +22,7 @@
 
 # 1. Setup Data Paths and Parameters ------------------------------------------
 
-setwd(dirname(dirname(rstudioapi::getActiveDocumentContext()$path)))
+if (requireNamespace("rstudioapi", quietly = TRUE) && rstudioapi::isAvailable()) setwd(dirname(dirname(rstudioapi::getActiveDocumentContext()$path)))  # Rscript: run from r_project/ or the archive root
 print(getwd())
 
 # Set working directory to r_project

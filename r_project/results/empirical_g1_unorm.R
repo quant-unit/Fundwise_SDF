@@ -1,5 +1,5 @@
 ######################
-### Gate G1, empirical part (revision_plan.md, Section 2): two-step scale-normalized U
+### Study G1, empirical part: two-step scale-normalized U
 ### on Preqin, with SEs that account for the first step and null-score p-values.
 ### Reference theta_ref = beta_hat_{U,0} as in Table 5 (B2 "U.norm.refU0").
 ### Run from r_project/:

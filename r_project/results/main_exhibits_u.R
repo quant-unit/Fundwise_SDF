@@ -35,7 +35,7 @@ WTS    <- c(EW = "equally weighted", FW = "fund-size weighted")
 # ---- inputs -------------------------------------------------------------------------
 rd   <- function(f) read.csv(file.path(src.dir, f), stringsAsFactors = FALSE)
 rdop <- function(f) read.csv(file.path(op.dir, f), stringsAsFactors = FALSE)
-# R2-8 (2026-11-29): the Table 5 note's H = 0 score-set sentence, computed from the null-score sets
+# 2026-11-29: the Table 5 note's H = 0 score-set sentence, computed from the null-score sets
 # (results/empirical_g1_score_sets.R -> extensions/G1_score_sets.csv) instead of hard-coded numbers.
 score.set.sentence <- function() {
   ss <- rdop("G1_score_sets.csv"); ss <- ss[ss$H == 0, ]
@@ -224,7 +224,7 @@ write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\
     sprintf("Preqin North America, vintages $\\le 2010$ (%d Buyout; %d VC for L2/Path-IV/AR, %d with $n_v\\ge 2$ for $U_{v,H}$ and $\\breve{U}_{v,H}$), $\\alpha\\equiv 0$ (total excess-return discount-rate loading $\\approx\\beta+\\alpha/\\bar{F}$). ",
       nV(l2, "BO"), nV(l2, "VC"), nV(u, "VC")),
     "Panel~A compares raw $U_{v,H}$ ($q_v=1$, Bartlett $\\mathrm{SE}_{\\mathrm{HAC}}$ and lag-0 $\\mathrm{SE}_{\\mathrm{iid}}$; HC3 at $H=0$ is $0.159$/$0.147$ BO and $0.282$/$0.272$ VC), two-step scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$; Proposition~\\ref{prop:optimal_H}), and L2 (VYP). ",
-    score.set.sentence(),   # R2-8 (2026-11-29): computed from extensions/G1_score_sets.csv; replaces hard-coded intervals and t-statistics
+    score.set.sentence(),   # 2026-11-29: computed from extensions/G1_score_sets.csv; replaces hard-coded intervals and t-statistics
     "Panel~B reports matched-vintage L2$-U_{v,0}$ gaps with leave-one-vintage-out jackknife SEs (identical 25 BO / 23 VC vintages; full 27-vintage VC gaps are $0.432$/$0.546$), the direct one-sided test of $c_v=0$ via $\\widehat{U}_0(\\hat\\beta_{U,0})>0$ ($19/23$ VC vintages positive, $p=0.007$), the first-order static shared-shock bias bound $+2\\hat{c}\\bar{S}^{\\mathrm{div}}/\\hat{\\mathcal{H}}_0$, empirical plug-in $\\widehat{H}_0^\\ast(\\beta)$, optimal-proxy Path-IV ($z_v^{\\mathrm{J}}$, unique interior root in all four series), two-moment Path-CUE ($Z_v=(1,z_v^{\\mathrm{J}})$, $p_J$: fixed-$b$ overidentification $p$-value), $N_{\\mathrm{eff}}(U_{v,0})$, and Condition-(P) 95\\% fixed-$b$ AR sets ($z_v\\equiv 1$). ",
     "Extended tables: Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:iv_comparison}, \\ref{tab:horizon_decomp}, and~\\ref{tab:se_iid_hac}.}"),
   "\\end{table}"))

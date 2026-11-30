@@ -1,6 +1,5 @@
 ######################
 ### Step 4 Monte Carlo: analysis
-### Revision plan, Section I, "Step 4: scope and compute plan"
 ######################
 #
 # Criterion targets (mc.targets): theta_H^dagger of an estimator, model and

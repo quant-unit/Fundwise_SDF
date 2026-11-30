@@ -1,5 +1,5 @@
 ######################
-### Phase B Empirical Master Suite (Methodological Extensions Revision Plan: WS1-WS5)
+### Empirical extension suite (B1-B5)
 ### Computes all upgraded Preqin empirical diagnostics, tables, and figures:
 ###   B1: Unified single-factor estimator comparison (L2, U_{v,0}, U_{v,12.5},
 ###       \breve{U}_{v,12.5}, \breve{U}_{v,15}, PathIV, PathGMM2, PathCUE, AR, K)

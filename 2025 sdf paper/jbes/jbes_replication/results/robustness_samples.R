@@ -1,5 +1,4 @@
-# Sample robustness table (revision plan, log entry "robustness runs"; reply to
-# R2-4.1): North America Buyout and VC, EW and FW, on the main sample
+# Sample robustness table: North America Buyout and VC, EW and FW, on the main sample
 # (complete histories), all funds, and the complete histories without early
 # stoppers with terminal NAV above 20% of total value. Run from r_project/:
 #   LANG=en_US.UTF-8 Rscript results/robustness_samples.R

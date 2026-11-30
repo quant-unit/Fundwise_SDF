@@ -35,7 +35,7 @@ f1  <- function(x) if (is.na(x)) "--" else formatC(round(x, 1) + 0, format = "f"
 # ==============================================================================
 if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
   a1 <- read.csv(file.path(mc.dir, "A1_horse_race.csv"), stringsAsFactors = FALSE)
-  # R2-1/R2-3 (2026-11-29): the feasible two-step \breve{U}_{v,12.5} (reference beta_hat_{U,0}, as on the data)
+  # 2026-11-29: the feasible two-step \breve{U}_{v,12.5} (reference beta_hat_{U,0}, as on the data)
   # from the G1 draws (same seeds as A1) replaces the oracle Unorm.125 (reference = truth), and raw U_{v,12.5}
   # (A1 "U.125") is added; note numbers are computed, not hard-coded.
   g1d <- read.csv(file.path(mc.dir, "G1_feasible_unorm_draws.csv"), stringsAsFactors = FALSE)
@@ -239,7 +239,7 @@ if (file.exists(file.path(mc.dir, "A4_tier1_inference_size.csv"))) {
 if (file.exists(file.path(mc.dir, "A5_functional_form.csv")) && file.exists(file.path(emp.dir, "B5_loglin_and_bootstrap_audit.csv"))) {
   a5 <- read.csv(file.path(mc.dir, "A5_functional_form.csv"), stringsAsFactors = FALSE)
   b5 <- read.csv(file.path(emp.dir, "B5_loglin_and_bootstrap_audit.csv"), stringsAsFactors = FALSE)
-  # R2-10 (2026-11-29): the V = 100 rows are labelled as resampled paths, and the note explains the path regimes.
+  # 2026-11-29: the V = 100 rows are labelled as resampled paths, and the note explains the path regimes.
   d5lab <- c(
     BO_pow_raw_b15   = "Unadjusted power-law ($\\beta_0=1.5$, $V=25$)",
     BO_pow_raw_b20   = "Unadjusted power-law ($\\beta_0=2.0$, $V=25$)",

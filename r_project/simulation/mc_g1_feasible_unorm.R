@@ -1,5 +1,5 @@
 ######################
-### Gate G1 (revision_plan.md, Section 2): feasible two-step scale-normalized U
+### Study G1: feasible two-step scale-normalized U
 ###
 ### The A1 horse race (mc_extensions.R) fits \breve{U}_{v,H} with the reference
 ### set to the true beta (ref = c(MKT = 1) in designs with beta0 = 1): an oracle.

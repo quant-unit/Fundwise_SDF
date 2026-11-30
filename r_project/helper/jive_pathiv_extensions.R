@@ -1,5 +1,5 @@
 ######################
-### Substantive Econometric Upgrades (Methodological Extensions Revision Plan: WS1, WS2, WS3, WS5)
+### Econometric extensions
 ### Clean standalone module extending helper/objective.R, helper/fixedb.R, and
 ### simulation/mc_driver.R without altering existing checkpoint spec hashes.
 ######################

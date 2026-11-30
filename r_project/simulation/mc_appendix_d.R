@@ -1,6 +1,5 @@
 # Step 4: Online Appendix D (the DLP12 comparison, scenarios S1-S10, both
-# panels) under the r5 estimator (revision plan, log entries "S1--S10 of
-# Online Appendix D: scope" and "S1--S10 under r5").
+# panels) under the r5 estimator.
 # Run from r_project/ with a clean, committed tree:
 #   LANG=en_US.UTF-8 Rscript simulation/mc_appendix_d.R [scenario ...]
 #

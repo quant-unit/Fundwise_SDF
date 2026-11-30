@@ -1,13 +1,13 @@
 ######################
-### Streamlined storyline check (revision_plan.md, Section 1A). Exploratory.
+### Empirical plug-in horizon check. Exploratory.
 ### (1) Two-step U-norm at each series' own plug-in horizon H0* (computed once from the data at
 ###     beta_hat_{U,0}), with first-step-corrected HAC SE, null-score p-value for beta = 1 and the
 ###     QLR set, compared with H = 12.5.
 ###     H-G1 variants (2026-11-29): (b) the beta root at beta_hat_{U,0}; (b1) one fixed-point step,
-###     the beta root at the (b) estimate (post hoc, Section 1A); (c) the timing-only alpha root at
-###     theta_ref = (0, 1); (e) the beta root at the fixed reference (0, 1) (post hoc, after an outside
-###     review); the beta root at the headline \breve{U}_{12.5} estimate (the number the Section 3 plug-in paragraph
-###     quotes, Q11/Q12); and the fixed 12.5 years.
+###     the beta root at the (b) estimate (post hoc); (c) the timing-only alpha root at
+###     theta_ref = (0, 1); (e) the beta root at the fixed reference (0, 1) (post hoc);
+###     the beta root at the headline \breve{U}_{12.5} estimate (the number the Section 3 plug-in paragraph
+###     quotes); and the fixed 12.5 years.
 ### (2) Is the plug-in horizon stable along the alpha-beta ridge? H0* for beta evaluated at
 ###     (alpha = 0, beta_hat_{U,0}) and at the joint (alpha_hat, beta_hat) on the ridge.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/exploratory/P1_plugin_H_empirical.R

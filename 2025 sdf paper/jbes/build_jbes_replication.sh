@@ -23,8 +23,9 @@ while IFS= read -r -d '' f; do
 done < <(find "$pkg" -type f ! -name '.DS_Store' -print0)
 echo "files refreshed from r_project/: $refreshed"
 
-# Identifying strings: author names, affiliations, e-mail domains, local paths, prior review
-pattern='tausch|bohnert|assetmetrix|quant-unit|hm\.edu|web\.de|gmail|christausch|/Users/|icloud|fundwise|jfec|jfinecon|referee|opus55|original submission'
+# Identifying strings: author names, affiliations, e-mail domains, local paths, prior review,
+# and pointers to the internal revision plan or review-round labels (R2-x)
+pattern='tausch|bohnert|assetmetrix|quant-unit|hm\.edu|web\.de|gmail|christausch|/Users/|icloud|fundwise|jfec|jfinecon|referee|opus55|original submission|revision_plan|revision plan|R2-[0-9]|outside review'
 if grep -rIniE "$pattern" "$pkg"; then
   echo "ERROR: identifying strings found in $pkg (see above)" >&2; exit 1
 fi

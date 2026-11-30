@@ -1,5 +1,5 @@
 ######################
-### R2-11 (revision_plan.md, Section 3): Path-IV under a J-curve mismatch
+### Study R211: Path-IV under a J-curve mismatch
 ###
 ### Path-IV's instrument z_v^J is built from a fixed reference J-curve
 ### (build.path.instruments: inv.years = 5, hold.max = 11.5), which is exactly the

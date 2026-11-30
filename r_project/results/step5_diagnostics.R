@@ -1,12 +1,12 @@
-# Step 5 empirical diagnostic exhibits (revision plan, Section 2.5 checklist):
+# Empirical diagnostic exhibits:
 #   1. Vintage-level residual figure: PV_v(beta_hat_U0) with within-vintage +/- 1.96 SE bars
 #   2. Fix-A vs Scale-Jacobian decomposition exhibit (T4 FOC terms + Fix-A counterfactual)
 #   3. (alpha, beta) identification diagnostics: 2D L2 & U contours (H=0, 15),
 #      NPV-gradient collinearity Corr(d_alpha PV_v, d_beta PV_v), Hessian cross-term
 #      [H]_{alpha,beta}, Bartlett sampling correlation Corr(alpha_hat, beta_hat),
-#      and Merton (1980) drift-uncertainty benchmark (R2-2c)
+#      and Merton (1980) drift-uncertainty benchmark
 #   4. Four-year overlapping vintage-block bootstrap intervals (U_{v,H} and L2, H=0, 15)
-#   5. Vintage-level terminal NAV shares (R2-4.1)
+#   5. Vintage-level terminal NAV shares
 # Run from r_project/:  LANG=en_US.UTF-8 Rscript results/step5_diagnostics.R
 suppressPackageStartupMessages(library(ggplot2))
 source("simulation/mc_driver.R")
@@ -458,7 +458,7 @@ writeLines(c(hdr(),
 cat("4. wrote 4-year block bootstrap table & CSV\n")
 
 # ==============================================================================
-# 5. Vintage-level booked terminal NAV shares (R2-4.1)
+# 5. Vintage-level booked terminal NAV shares
 # Computed from the fund-level files: sum of each fund's own last reported NAV
 # (which prep_preqin.R books as final cash flow) divided by cumulative
 # distributions plus booked terminal NAV, weighted EW (equal) or FW (by Size).

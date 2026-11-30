@@ -1,5 +1,5 @@
 ######################
-### Phase A Monte Carlo Verification Suite (Methodological Extensions Revision Plan: Gate A)
+### Monte Carlo extension suite (A1-A6)
 ### Runs Suites A1..A6 in parallel and writes CSV summaries to results/mc_extensions/.
 ### Run from r_project/:
 ###   LANG=en_US.UTF-8 Rscript simulation/mc_extensions.R [suite] [workers]

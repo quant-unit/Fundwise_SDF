@@ -1,6 +1,6 @@
 ######################
 ### Fixed-b inference for the Bartlett (Newey-West) sandwich
-### Decision of 17 November 2026 (revision plan, execution log):
+### Decision of 17 November 2026:
 ###   truncation S = ceil(1.3 * sqrt(V)) (Lazarus, Lewis, Stock and Watson 2018,
 ###   JBES 36(4)), V = number of vintages in the sample, b = S / V, and
 ###   Kiefer-Vogelsang (2005, Econometric Theory 21) fixed-b critical values.
