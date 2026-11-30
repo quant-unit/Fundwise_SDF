@@ -94,38 +94,52 @@ def compute_T_eff_mechanisms(I_max=5.0, h_min=0.25, h_max=11.5, g=0.133, sigma_m
     """
     Compute exact covariance-weighted payoff duration T_eff and zero-bias H_0*
     under the core deal-timing calibration a ~ U[0, I_max], h ~ U[h_min, h_max].
+
+    The expectation over deal timing is a midpoint rule on an n_a x n_h grid (90 x 100; values
+    agree with 60 x 68 and 120 x 135 grids to within 0.0004 yr), and the cross-deal covariances
+    use exact formulas: overlap length for i.i.d. calendar shocks and the double integral of the
+    continuous AR(1) kernel exp(-lam |s - t|) over the two holding windows. (Until 2026-11-30 the
+    function used a 21 x 25 endpoint grid and quarterly time steps, which overstated the calendar
+    and idiosyncratic durations by about 0.11 yr.)
     """
-    a_c = np.linspace(0.0, I_max, 21)
-    h_c = np.linspace(h_min, h_max, 25)
+    n_a, n_h, chunk = 90, 100, 1500
+    a_c = (np.arange(n_a) + 0.5) * I_max / n_a
+    h_c = h_min + (np.arange(n_h) + 0.5) * (h_max - h_min) / n_h
     Ac, Hc = np.meshgrid(a_c, h_c, indexing="ij")
     ac, hc, bc = Ac.ravel(), Hc.ravel(), (Ac + Hc).ravel()
 
     r_disc = np.log(1.0 + g)
     pv_w = np.exp(-r_disc * ac)  # D_{0,a}(theta_0)
 
-    # 1. Static vintage shock W_v (rank-1 across all deals in vintage v)
-    W_static = np.outer(pv_w, pv_w)
-    T_static = float(np.sum(W_static * bc[None, :]) / np.sum(W_static))
+    # 1. Static vintage shock W_v (rank-1 across all deals in vintage v): T_eff = E_w[b]
+    T_static = float(np.sum(pv_w * bc) / np.sum(pv_w))
 
     # 2. Idiosyncratic Brownian/multiplicative deal shocks (L2, diagonal, Var propto h)
     w_idio = (pv_w ** 2) * hc
     T_idio = float(np.sum(w_idio * bc) / np.sum(w_idio))
 
-    # 3. Overlapping calendar-time i.i.d. PE shock e_u
-    overlap = np.maximum(0.0, np.minimum(bc[:, None], bc[None, :]) - np.maximum(ac[:, None], ac[None, :]))
-    W_cal_iid = np.outer(pv_w, pv_w) * overlap
-    T_cal_iid = float(np.sum(W_cal_iid * bc[None, :]) / np.sum(W_cal_iid))
+    # 3.-4. Overlapping calendar-time PE shock e_u: i.i.d. (overlap length) and AR(1) with
+    # annual correlation 0.5 and 0.8 (exact double integral via Phi'' = exp(-lam |x|))
+    def phi(x, lam):
+        ax = np.abs(x)
+        return (np.exp(-lam * ax) + lam * ax - 1.0) / lam ** 2
 
-    # 4. Overlapping calendar-time AR(1) PE shock e_u (annual corr 0.5 and 0.8)
-    dt = 0.25
-    t_steps = np.arange(0.0, I_max + h_max + dt, dt)
-    M = ((t_steps[None, :] > ac[:, None]) & (t_steps[None, :] <= bc[:, None])).astype(float) * dt
-    T_cal_ar = {}
-    for rho_yr in [0.5, 0.8]:
-        lam = -np.log(rho_yr)
-        K_time = np.exp(-lam * np.abs(t_steps[:, None] - t_steps[None, :]))
-        Sigma_ar = np.outer(pv_w, pv_w) * (M @ K_time @ M.T)
-        T_cal_ar[rho_yr] = float(np.sum(Sigma_ar * bc[None, :]) / np.sum(Sigma_ar))
+    def t_eff_cross(lam):
+        num = den = 0.0
+        for s in range(0, len(ac), chunk):
+            a1, b1, w1 = ac[s:s + chunk, None], bc[s:s + chunk, None], pv_w[s:s + chunk, None]
+            if lam is None:
+                C = np.maximum(0.0, np.minimum(b1, bc[None, :]) - np.maximum(a1, ac[None, :]))
+            else:
+                C = (phi(b1 - ac[None, :], lam) - phi(b1 - bc[None, :], lam)
+                     - phi(a1 - ac[None, :], lam) + phi(a1 - bc[None, :], lam))
+            W = w1 * pv_w[None, :] * C
+            num += float(np.sum(W * bc[None, :]))
+            den += float(np.sum(W))
+        return num / den
+
+    T_cal_iid = t_eff_cross(None)
+    T_cal_ar = {rho_yr: t_eff_cross(-np.log(rho_yr)) for rho_yr in [0.5, 0.8]}
 
     rows = [
         ("Static vintage shock ($W_v$)", T_static),
