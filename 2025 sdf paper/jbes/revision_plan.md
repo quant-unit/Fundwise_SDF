@@ -62,7 +62,7 @@
 | Scope | Section 0A is binding: one in, one out; one-dimensional inference; no gate language in the paper; detail goes to follow-up papers | 0A |
 | Writing | **Readability before compression.** Drafts may run past 40 pages; the trim to the cap is the final step and cuts or moves content, never squeezes prose | 0B |
 | Cuts | QLR and the CHT framing, Europe, T4/T5, feasible plug-in rules and T1/T2, direction B, I6, I7, Path-CUE (Q3); the log-linear deflator is supplement robustness only (Q4) | 0A |
-| Title | **Keep the current title** | Q1 |
+| Title | **Shortened on 2026-11-30 to "Cash-Flow Pricing of Non-Traded Assets"** (for generality; supersedes Q1) | 1A, Title |
 
 **Done before the rewrite** (all on 2026-11-29; results in Sections 1B and 2, full detail in the record):
 - the validation runs for the α ≡ 0 estimator: G1, the score sets, G2, G3, R2-11, H-G1 with its addendum, and the P1 check;
@@ -309,7 +309,7 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 **Manuscript changes this implies (for Phases 3–4):**
 - The paragraph "Empirical plug-in duration matching" (`sdf_paper.tex:532–535`) stays, kept short, as described above, without the α-root claim.
 - Remove "plug-in horizon" language from the abstract and introduction.
-- The title's "Horizon Selection" still fits: it is the theory of the optimal horizon.
+- *(Superseded 2026-11-30: the title is now "Cash-Flow Pricing of Non-Traded Assets"; see Title in Section 1A.)* The old subtitle's "Horizon Selection" had been kept on the reading that it is the theory of the optimal horizon.
 - The replication package needs only the H0\*(θ0) column: mode `e` of `mc_hg1_horizon_variants.R`, or a slim exhibit script.
 
 ### Streamlined paper outline
@@ -434,7 +434,10 @@ Table 1 (the estimator hierarchy) is folded into the text (Q12). The horizon-pro
 **Text errors already found** (Phase 4): `sdf_paper.tex:719` repeats the old hard-coded intervals and wrongly says the score tests never reject β = 1.
 
 ### Title
-The current title, "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference", covers all three pillars. Identification now spans both the finite-pool result and the identification of risk. **Decided 2026-11-29: keep it** (Q1).
+The title was "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference", kept on 2026-11-29 (Q1). **Changed 2026-11-30 (authors): shortened to "Cash-Flow Pricing of Non-Traded Assets".**
+- Reasons: generality; the subtitle promised horizon *selection*, which the conclusion leaves to future work; the abstract's first sentence now defines cash-flow pricing, so the short title stands on its own.
+- Cost accepted: the title no longer signals an econometrics paper. The abstract, the keywords and the JEL C codes carry that.
+- Renamed in the main text, both supplements, both title pages, the cover letter and the replication README. Not yet checked: whether another paper already uses this title.
 
 ---
 
@@ -1018,9 +1021,9 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 **Phase 5: clean rerun and packaging.**
 - [x] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts; the 2026-11-27 audit found that skipping it leaves the exhibits on stale numbers.
 - [x] Regenerate `table_published_estimates.tex` (S10). Under A it becomes the literature map (E-A5).
-- [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references. *(2026-11-30, after the supplement trim and split: main 42 pp., core Online Supplement 50 pp. (Appendices A–D), Supplementary Results 40 pp. (`jbes_supplementary_results_blind.pdf`), 0 undefined references. The core meets the 65 target; the Supplementary Results hold interpretation, robustness and auxiliary exhibits (`appendix_audit.md` §8).)*
-- [ ] **Trim to the cap only now,** if the main text is over 40 pages *(supplement trimmed 2026-11-30: L + T1–T4, 95 → 70 pp., then split into the core Online Supplement (50 pp.) and the Supplementary Results (39 pp.); the main text is still 42 pp. with references from p. 40, open)*: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
-- [x] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths. *(2026-11-30: clean; the only hit is the third-person citation Tausch and Pietz (2024). Repeat after the trim.)*
+- [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references. *(2026-11-30, after the supplement trim and split: main 42 pp., core Online Supplement 50 pp. (Appendices A–D), Supplementary Results 40 pp. (`jbes_supplementary_results_blind.pdf`), 0 undefined references. The core meets the 65 target; the Supplementary Results hold interpretation, robustness and auxiliary exhibits (`appendix_audit.md` §8). Rebuilt the same day after the abstract and introduction rewrite and the title change: main 43 pp. (end matter p. 40, references from p. 41), core 49 pp., Supplementary Results 40 pp.; 0 undefined references, 0 overfull boxes; metadata blanked.)*
+- [ ] **Trim to the cap only now,** if the main text is over 40 pages *(supplement trimmed 2026-11-30: L + T1–T4, 95 → 70 pp., then split into the core Online Supplement (50 pp.) and the Supplementary Results (39 pp.); the main text is still 42 pp. with references from p. 40, open; 43 pp. with references from p. 41 after the 2026-11-30 introduction rewrite)*: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
+- [x] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths. *(2026-11-30: clean; the only hit is the third-person citation Tausch and Pietz (2024). Repeat after the trim. Repeated after the introduction rewrite and title change (2026-11-30): same result.)*
 - [ ] Update `jbes_cover_letter.tex`: page counts, abstract words and contributions. *(After the split the package has four PDFs: main, `jbes_supplement_blind.pdf` (core, 50 pp.), `jbes_supplementary_results_blind.pdf` (40 pp.), title page; the letter still lists 85 pp. and one supplement.)*
 - [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it. *(Rebuilt and leak-scanned 2026-11-30 after the clean rerun, the supplement trim and the split; `archive_exhibits.pdf` retired; repeat after any main-text trim.)*
 - [ ] Do a fresh adversarial referee pass on the compiled PDFs.
@@ -1031,7 +1034,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 | Question | Decision |
 |---|---|
-| Q1 Title | Keep "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference". It covers all three pillars; identification spans both the finite-pool result and the identification of risk. |
+| Q1 Title | Kept the long title on 2026-11-29. **Changed 2026-11-30 to "Cash-Flow Pricing of Non-Traded Assets"** (Title in Section 1A). |
 | Q2 Inference rule | Null-score tests (option B); see D4, Q7 and Q8. |
 | Q3 Path-CUE | Out of the main text; at most one supplement line (S9). |
 | Q4 Log-linear deflator | Robustness in the supplement only. |
