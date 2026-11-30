@@ -146,7 +146,7 @@ if (file.exists(file.path(mc.dir, "A2_scale_norm_kurtosis.csv"))) {
     "\\midrule",
     lines,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Resampled 1967--2021 monthly $q^5$ factor paths ($n_v=20$ funds per vintage, $\\beta_0=1$, $c_v=0$). LN: calibrated lognormal deals ($\\sigma=0.130$/mo); LightSym: light symmetric ablation ($1+\\mathcal{N}(0,0.5^2)$) isolating Channel~2 (stochastic compounding $A_{v,15}^2$). Dividing each vintage's horizon error by $A_{v,15}(\\theta_{\\mathrm{ref}})$ cancels the $A_{v,15}^8$ fourth-moment explosion: $\\breve{U}_{v,15}$ doubles median $N_{\\mathrm{eff}}$, halves score kurtosis relative to raw $U_{v,15}$, lowers estimation SD, and eliminates the $H=15$ Wald over-rejection.}",
+    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Resampled 1967--2021 monthly $q^5$ factor paths ($n_v=20$ funds per vintage, $\\beta_0=1$, $c_v=0$). LN: calibrated lognormal deals ($\\sigma=0.130$/mo); LightSym: light symmetric ablation ($1+\\mathcal{N}(0,0.5^2)$) isolating stochastic benchmark compounding $A_{v,15}^2$. Dividing each vintage's horizon error by $A_{v,15}(\\theta_{\\mathrm{ref}})$ cancels the $A_{v,15}^8$ factor in the fourth moment of the scores: $\\breve{U}_{v,15}$ raises the median $N_{\\mathrm{eff}}$ and lowers the median score kurtosis relative to raw $U_{v,15}$, and it lowers the Wald$_{\\mathrm{HAC}}$ rejection rate in the lognormal designs, though not to 5\\% at $V=400$.}",
     "\\end{table}"
   ))
 }

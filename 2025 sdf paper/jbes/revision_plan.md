@@ -1018,11 +1018,11 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 **Phase 5: clean rerun and packaging.**
 - [x] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts; the 2026-11-27 audit found that skipping it leaves the exhibits on stale numbers.
 - [x] Regenerate `table_published_estimates.tex` (S10). Under A it becomes the literature map (E-A5).
-- [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references.
-- [ ] **Trim to the cap only now,** if the main text is over 40 pages: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
+- [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references. *(2026-11-30, after the supplement trim: main 42 pp., supplement 70 pp., 0 undefined references. The supplement is 5 pp. above the 65 target; the authors chose the trim without 11 pt (`appendix_audit.md` §9).)*
+- [ ] **Trim to the cap only now,** if the main text is over 40 pages *(supplement trimmed 2026-11-30: L + T1–T4, 95 → 70 pp., auxiliary exhibits moved to `archive_exhibits.pdf` in the archive; the main text is still 42 pp. with references from p. 40, open)*: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
 - [x] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths. *(2026-11-30: clean; the only hit is the third-person citation Tausch and Pietz (2024). Repeat after the trim.)*
 - [ ] Update `jbes_cover_letter.tex`: page counts, abstract words and contributions.
-- [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it. *(Rebuilt and leak-scanned 2026-11-30 after the clean rerun; repeat after the trim.)*
+- [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it. *(Rebuilt and leak-scanned 2026-11-30 after the clean rerun and again after the supplement trim, now with `archive_exhibits.pdf`; repeat after any main-text trim.)*
 - [ ] Do a fresh adversarial referee pass on the compiled PDFs.
 
 ---

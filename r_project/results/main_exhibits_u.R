@@ -226,7 +226,7 @@ write.tex("table_E1_beta_jbes.tex", c("\\begin{table}[htbp]", "\\centering", "\\
     "Panel~A compares raw $U_{v,H}$ ($q_v=1$, Bartlett $\\mathrm{SE}_{\\mathrm{HAC}}$ and lag-0 $\\mathrm{SE}_{\\mathrm{iid}}$; HC3 at $H=0$ is $0.159$/$0.147$ BO and $0.282$/$0.272$ VC), two-step scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$; Proposition~\\ref{prop:optimal_H}), and L2 (VYP). ",
     score.set.sentence(),   # 2026-11-29: computed from extensions/G1_score_sets.csv; replaces hard-coded intervals and t-statistics
     "Panel~B reports matched-vintage L2$-U_{v,0}$ gaps with leave-one-vintage-out jackknife SEs (identical 25 BO / 23 VC vintages; full 27-vintage VC gaps are $0.432$/$0.546$), the direct one-sided test of $c_v=0$ via $\\widehat{U}_0(\\hat\\beta_{U,0})>0$ ($19/23$ VC vintages positive, $p=0.007$), the first-order static shared-shock bias bound $+2\\hat{c}\\bar{S}^{\\mathrm{div}}/\\hat{\\mathcal{H}}_0$, empirical plug-in $\\widehat{H}_0^\\ast(\\beta)$, optimal-proxy Path-IV ($z_v^{\\mathrm{J}}$, unique interior root in all four series), two-moment Path-CUE ($Z_v=(1,z_v^{\\mathrm{J}})$, $p_J$: fixed-$b$ overidentification $p$-value), $N_{\\mathrm{eff}}(U_{v,0})$, and Condition-(P) 95\\% fixed-$b$ AR sets ($z_v\\equiv 1$). ",
-    "Extended tables: Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:iv_comparison}, \\ref{tab:horizon_decomp}, and~\\ref{tab:se_iid_hac}.}"),
+    "Extended tables: Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:horizon_decomp}, and~\\ref{tab:se_iid_hac}; IV comparison: replication archive.}"),
   "\\end{table}"))
 
 # ---- Table E2 (JBES Main): Joint (alpha, beta) + Well-Identified Ridge + 2D Path-IV AR Test ----
@@ -419,7 +419,7 @@ write.tex("figure_E1_beta_profiles.tex", c("\\begin{figure}[htbp]", "\\centering
     sprintf("Purple shaded band: pointwise 95\\%% fixed-$b$ Bartlett CI around raw $U_{v,H}$ ($\\pm%.3f$ SE Buyout; $\\pm%.3f$ SE VC). ",
       crit.BO, crit.VC),
     "Two-step scale-normalized $\\breve{U}_{v,H}$ ($\\theta_{\\mathrm{ref}}=\\hat\\beta_{U,0}$, navy triangles) removes the cross-vintage $A_{v,H}^2$ reweighting artifact---eliminating the 5-year Venture Capital hump and the 30-year Buyout upward drift---and is flat across the duration-match range (dotted orange line: linear Path-IV). ",
-    "Values: main-text Table~\\ref{tab:u_l2_beta} and Online Supplement Tables~\\ref{tab:u_l2_beta_all}, \\ref{tab:horizon_decomp}, and~\\ref{tab:iv_comparison}.}"),
+    "Values: main-text Table~\\ref{tab:u_l2_beta}, Online Supplement Tables~\\ref{tab:u_l2_beta_all} and~\\ref{tab:horizon_decomp}, and replication archive Table~\\ref{R-tab:iv_comparison}.}"),
   "\\end{figure}"))
 
 cr <- do.call(rbind, lapply(cells, function(x) { for (k in c("type", "weighting", "estimator", "sample", "H")) if (!k %in% names(x)) x[[k]] <- NA; x[, c("exhibit", "type", "weighting", "estimator", "sample", "H", "column", "value", "printed", "source")] }))
