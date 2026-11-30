@@ -230,9 +230,9 @@ write.tex("table_FF_beta.tex", c("\\begin{table}[htbp]", "\\centering", "\\footn
   "\\cmidrule(lr){2-4} \\cmidrule(lr){5-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-8} \\cmidrule(lr){9-11} \\cmidrule(lr){12-12} \\cmidrule(lr){13-14} \\cmidrule(lr){15-15}",
   "Horizon & $\\hat\\beta$ & SE & $p_1$ & $\\hat\\beta$ & $\\hat\\beta$ & SE & $\\hat\\beta$ & $\\hat\\beta$ & SE & $p_1$ & $\\hat\\beta$ & $\\hat\\beta$ & SE & $\\hat\\beta$ \\\\", "\\midrule",
   beta.lines, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} FF: Fama--French market factor and risk-free rate; $q^5$: the estimates of Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_beta_all}. ",
+  paste0("{\\scriptsize\\textit{Notes:} FF: Fama--French market factor and risk-free rate (Table~\\ref{tab:ff_factor_corr}); $q^5$: the estimates of Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_beta_all}. ",
     NOTE.SAMPLE, "Markers on FF $U_{v,H}$: two-sided fixed-$b$ $p$-values of a test of $\\beta=0$, $^{*}$\\,$p<0.05$, $^{**}$\\,$p<0.01$, $^{***}$\\,$p<0.001$; $p_1$: two-sided fixed-$b$ $p$-value of $\\beta=1$. ",
-    NOTE.BOUND, "All 12 horizons: replication archive, Figure~\\ref{R-fig:ff_beta_profiles}.}"),
+    NOTE.BOUND, "All 12 horizons: Figure~\\ref{fig:ff_beta_profiles}.}"),
   "\\end{table}"))
 
 # ---- 5) Figure: single-factor beta across horizons, FF5 vs q5 -----------------------------

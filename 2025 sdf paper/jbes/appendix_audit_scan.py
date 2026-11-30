@@ -4,7 +4,7 @@ Prints: (1) the section inventory with line ranges and counts of formal results 
 (2) the main-text <-> supplement cross-reference map and unreferenced supplement labels,
 (3) sweeps for stale terms and leftovers, (4) counts of numbers in supplement prose,
 (5) main-text sentences that cite the supplement and state numbers.
-Needs compiled sdf_paper.aux and sdf_paper_appendix.aux (compile both documents first); reads archive_exhibits.aux when present.
+Needs compiled sdf_paper.aux and sdf_paper_appendix.aux (compile both documents first); reads sdf_paper_supplementary_results.aux when present.
 Usage (from anywhere):  python3 "2025 sdf paper/jbes/appendix_audit_scan.py"
 """
 import collections, os, re, sys
@@ -90,10 +90,13 @@ def main():
           ", ".join(f"{k}({v})" for k, v in sorted(to_main.items(), key=lambda x: -x[1])))
     unref = sorted(l for l in supp_def if l not in rs and l not in rm and not l.startswith("sec:"))
     print("  supplement labels never referenced: " + ", ".join(f"{l} [{sl.get(l, ('?',))[0]}]" for l in unref))
-    # R-x labels: auxiliary exhibits printed in the replication archive (archive_exhibits.tex, xr prefix R-)
-    arch = {"R-" + k: v for k, v in aux_labels("archive_exhibits.aux").items()} if os.path.exists(os.path.join(TEX, "archive_exhibits.aux")) else {}
-    to_arch = {k: v for k, v in rs.items() if k in arch}
-    print(f"  supplement -> replication archive: {len(to_arch)} labels, {sum(to_arch.values())} citations")
+    # S.x labels: the companion Supplementary Results (sdf_paper_supplementary_results.tex, xr without prefix)
+    arch = aux_labels("sdf_paper_supplementary_results.aux") if os.path.exists(os.path.join(TEX, "sdf_paper_supplementary_results.aux")) else {}
+    to_arch = {k: v for k, v in rs.items() if k in arch and k not in supp_def}
+    print(f"  supplement -> Supplementary Results: {len(to_arch)} labels, {sum(to_arch.values())} citations: " +
+          ", ".join(f"{k}({v})" for k, v in sorted(to_arch.items())))
+    main_to_s = {k: v for k, v in rm.items() if k in arch and k not in supp_def and k not in main_def}
+    print(f"  main -> Supplementary Results: {len(main_to_s)} labels, {sum(main_to_s.values())} citations")
     undefined = sorted(set(rs) - supp_def - main_def - set(arch))
     print("  supplement refs with no definition: " + (", ".join(undefined) or "none"))
 
