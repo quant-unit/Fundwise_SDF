@@ -41,7 +41,7 @@
 \ifBlindMode
   \pdfinfo{
     /Author ()
-    /Title (Cash-Flow Pricing of Non-Traded Assets)
+    /Title (Cash-Flow Pricing of Pooled, Non-Traded Assets)
     /Subject ()
     /Keywords ()
     /Creator ()
@@ -66,7 +66,7 @@
 \fi
 
 \begin{center}
-  {\Large\bfseries Cash-Flow Pricing of Non-Traded Assets\par}
+  {\Large\bfseries Cash-Flow Pricing of Pooled, Non-Traded Assets\par}
 \end{center}
 \vspace{0.5em}
 
@@ -101,15 +101,15 @@
 % =============================================================================
 \begin{abstract}
 \singlespacing
-\noindent Cash-flow pricing estimates the risk of non-traded assets from their irregular, cohort-pooled cash flows, setting the benchmark against which these assets are judged.
+\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their irregular, cohort-pooled cash flows at a benchmark return built from traded factors.
 The standard method minimizes squared cohort net present values, but higher discount rates shrink noisy payoffs, biasing estimates whenever cohorts are small or share shocks.
 Multiplying pricing errors of different units within a cohort, rather than squaring their average, removes this bias with as few as two units and yields a direct test for shared shocks.
 When shared shocks remain, compounding to a horizon matched to the cash flows' duration offsets their first-order bias.
-Because cohort cash flows weakly separate market risk from abnormal returns, we report the full trade-off with robust inference, validated in simulations.
+Because cohort cash flows weakly separate the two, we report the full trade-off with robust inference, validated in simulations.
 In private equity, buyout's market loading exceeds one unless abnormal returns are meaningfully positive, whereas venture capital estimates are far less certain.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Benchmark deflator; Horizon selection; Jackknife IV; Non-traded cash flows; Private equity; U-statistics.
+\noindent\textbf{Keywords:} Benchmark deflator; Duration matching; Fixed-$b$ inference; Non-traded cash flows; Private equity; U-statistics.
 
 \noindent\textbf{JEL classification:} C14, C23, C58, G12, G24.
 
@@ -127,16 +127,15 @@ In private equity, buyout's market loading exceeds one unless abnormal returns a
 
 A vast share of global wealth is held outside public markets, in assets that lack reliable periodic prices and rely at best on stale appraisals \citep{BGK19,JLRS20,brown2023nowcasting}, and often on no intermediate valuation at all.
 For many of these holdings, investors instead observe irregular cash flows: when they contribute capital and when they receive distributions.
-Cash-flow pricing values such streams directly: it discounts every payment back to inception at a risk-adjusted rate, and an asset is fairly priced when its discounted inflows and outflows balance in expectation.
-Because no returns are observed, it is the natural way to measure how much market risk a non-traded asset carries and how much abnormal return it earns, and that measurement sets the benchmark against which the asset's performance is judged.
-In private equity, for example, the widely used public market equivalent \citep{KS05,HJK14} implicitly assumes a market loading of exactly one, so whether funds beat public markets after adjusting for risk depends on how much market risk they actually carry.
-Published estimates of that loading, however, differ widely across studies \citep{DLP12,ACGP18,boyer2023discount}.
+Cash-flow pricing values such streams directly via the benchmark-deflator approach of \citet{DLP12}.
+The benchmark deflator discounts each payment back to inception at the realized return of a benchmark made of traded risk factors plus an abnormal return.
+The factor loading and the abnormal return are then estimated as the values at which discounted inflows and outflows balance on average.
+Because cash-flow pricing needs no interim prices, it measures how much market risk a non-traded asset carries and how much abnormal return it earns from the cash flows alone.
 
 Across the non-traded economy, cash flows are naturally pooled at two levels.
 First, many non-traded claims are \emph{natively pooled} entities whose cash flows aggregate staggered underlying projects---including private companies \citep{MV02}, closed-end private capital funds managing over \$13 trillion \citep{McKinsey2024}, illiquid CLO equity tranches \citep{cordell2023clo}, and claim pools \citep{BGS12}.
 Second, even when cash flows are observed for individual assets---such as commercial real estate \citep{lee2019new}, unlisted infrastructure, whole loans, or human-capital contracts \citep{kroencke2013return}---high idiosyncratic dispersion leads researchers to group units into origination cohorts, commonly called vintages in private markets.
-One strand of the literature calibrates an economy-wide pricing kernel from traded public assets alone and applies it to private cash flows after the fact \citep{KN16,KN24}.
-The workhorse benchmark-deflator approach of \citet{DLP12} instead discounts at a benchmark return built from the risk-free rate, traded risk factors and an abnormal return, so that market loadings and abnormal returns are estimated from the cohort cash flows themselves.
+The benchmark deflator is estimated from these pooled cash flows themselves, unlike approaches that calibrate an economy-wide pricing kernel on traded public assets alone and apply it to private cash flows after the fact \citep{KN16,KN24}.
 
 Estimating risk exposures directly from irregular cash flows, however, creates an econometric trap absent in linear return regressions for traded assets.
 To fit the benchmark parameters, the standard approach minimizes squared cohort net present values discounted to cohort inception.
@@ -174,7 +173,7 @@ We make this intuition quantitative (Proposition~\ref{prop:identification_geomet
 A single ratio, how much realized market paths differ across cohorts relative to their average, measures how well the two can be separated.
 Scale normalization preserves this separation, whereas raw compounding erodes it.
 Because joint estimates of both parameters are fragile in short, skewed, overlapping panels, and their two-dimensional confidence regions under-cover, we instead report the full \emph{trade-off curve}: the best-fitting market loading at each abnormal return.
-Two points on the curve carry the economics: the loading at zero abnormal return, and the \emph{break-even abnormal return} at which the loading crosses one, the loading that the public market equivalent assumes.
+Two points on the curve carry the economics: the loading at zero abnormal return, and the \emph{break-even abnormal return} at which the loading crosses one, so that the asset is exactly as exposed to the market as the market index itself.
 This turns inference into a sequence of one-dimensional problems.
 For these we develop fixed-bandwidth inference that allows for dependence between cohorts overlapping in calendar time (Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar}; \citealp{KV05,LLSW18}), using score tests for hypotheses and break-even bounds and approximate Wald intervals to report widths.
 
@@ -189,7 +188,8 @@ In Buyout, the direct specification test finds no evidence of shared shocks or c
 In Venture Capital, by contrast, the direct test strongly rejects, pointing to pronounced shared cohort shocks or differences in loadings across cohorts.
 Here the bias matters: at zero abnormal return, the standard squared-loss estimator reports more market risk than any of the pair-product, duration-matched, or linear path-instrument estimators.
 Statistical uncertainty remains wide, and the cash flows cannot rule out a unit market loading across a broad range of abnormal returns.
-Overlaying published single-factor estimates on our trade-off curves shows that differences in abnormal-return assumptions explain part of the disagreement across studies, while differences in sample period and data vendor shift the level of the curve.
+Published market loadings for private equity differ widely across methods and data sets \citep{DLP12,ACGP18,boyer2023discount}, as the survey of \citet{korteweg2023risk} documents.
+Overlaying these estimates on our trade-off curves shows that differences in abnormal-return assumptions explain part of this disagreement, while differences in sample period and data vendor shift the level of the curve.
 
 The remainder of the article is organized as follows.
 Section~\ref{sec:model_id} introduces the pooled cash-flow pricing model and formalizes the finite-pool variance trap.

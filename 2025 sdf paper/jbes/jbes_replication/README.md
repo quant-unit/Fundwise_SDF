@@ -1,6 +1,6 @@
-# Replication Archive: Cash-Flow Pricing of Non-Traded Assets
+# Replication Archive: Cash-Flow Pricing of Pooled, Non-Traded Assets
 
-This anonymized archive accompanies the manuscript *"Cash-Flow Pricing of Non-Traded Assets"* and its Online Supplementary Material. Exhibit numbers with a letter (Table C.4) refer to the Online Supplementary Material ("Supplement"), numbers with the prefix S (Table S.3) to the companion Supplementary Results. Run every command from the root of the archive (`jbes_replication/`); the empty file `.here` marks that root for the `here` package. Section 5 maps every table and figure to the script that produces it.
+This anonymized archive accompanies the manuscript *"Cash-Flow Pricing of Pooled, Non-Traded Assets"* and its Online Supplementary Material. Exhibit numbers with a letter (Table C.4) refer to the Online Supplementary Material ("Supplement"), numbers with the prefix S (Table S.3) to the companion Supplementary Results. Run every command from the root of the archive (`jbes_replication/`); the empty file `.here` marks that root for the `here` package. Section 5 maps every table and figure to the script that produces it.
 
 Runtimes below were measured on the machine that produced the paper (macOS, 12 cores, R 4.3.1), except where marked.
 

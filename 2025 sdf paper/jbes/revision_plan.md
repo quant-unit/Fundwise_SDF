@@ -62,7 +62,7 @@
 | Scope | Section 0A is binding: one in, one out; one-dimensional inference; no gate language in the paper; detail goes to follow-up papers | 0A |
 | Writing | **Readability before compression.** Drafts may run past 40 pages; the trim to the cap is the final step and cuts or moves content, never squeezes prose | 0B |
 | Cuts | QLR and the CHT framing, Europe, T4/T5, feasible plug-in rules and T1/T2, direction B, I6, I7, Path-CUE (Q3); the log-linear deflator is supplement robustness only (Q4) | 0A |
-| Title | **Shortened on 2026-11-30 to "Cash-Flow Pricing of Non-Traded Assets"** (for generality; supersedes Q1) | 1A, Title |
+| Title | **"Cash-Flow Pricing of Pooled, Non-Traded Assets"** (2026-11-30: shortened for generality, then "Pooled" added; supersedes Q1) | 1A, Title |
 
 **Done before the rewrite** (all on 2026-11-29; results in Sections 1B and 2, full detail in the record):
 - the validation runs for the α ≡ 0 estimator: G1, the score sets, G2, G3, R2-11, H-G1 with its addendum, and the P1 check;
@@ -309,7 +309,7 @@ Pricing a non-traded asset from pooled cash flows meets three obstacles in turn:
 **Manuscript changes this implies (for Phases 3–4):**
 - The paragraph "Empirical plug-in duration matching" (`sdf_paper.tex:532–535`) stays, kept short, as described above, without the α-root claim.
 - Remove "plug-in horizon" language from the abstract and introduction.
-- *(Superseded 2026-11-30: the title is now "Cash-Flow Pricing of Non-Traded Assets"; see Title in Section 1A.)* The old subtitle's "Horizon Selection" had been kept on the reading that it is the theory of the optimal horizon.
+- *(Superseded 2026-11-30: the title is now "Cash-Flow Pricing of Pooled, Non-Traded Assets"; see Title in Section 1A.)* The old subtitle's "Horizon Selection" had been kept on the reading that it is the theory of the optimal horizon.
 - The replication package needs only the H0\*(θ0) column: mode `e` of `mc_hg1_horizon_variants.R`, or a slim exhibit script.
 
 ### Streamlined paper outline
@@ -438,6 +438,8 @@ The title was "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identificatio
 - Reasons: generality; the subtitle promised horizon *selection*, which the conclusion leaves to future work; the abstract's first sentence now defines cash-flow pricing, so the short title stands on its own.
 - Cost accepted: the title no longer signals an econometrics paper. The abstract, the keywords and the JEL C codes carry that.
 - Renamed in the main text, both supplements, both title pages, the cover letter and the replication README. Not yet checked: whether another paper already uses this title.
+- **Changed again 2026-11-30 (authors): "Cash-Flow Pricing of Pooled, Non-Traded Assets".** "Pooled" names the feature behind every result (the finite-pool bias, within-cohort pairing, what pooled cash flows identify) and matches the scope; it reads correctly for both levels of pooling in the introduction.
+- Keywords changed the same day: "Horizon selection" became "Duration matching" (the paper defers data-driven selection) and "Jackknife IV" became "Fixed-$b$ inference" ("U-statistics" already covers the estimator). Set: Benchmark deflator; Duration matching; Fixed-$b$ inference; Non-traded cash flows; Private equity; U-statistics.
 
 ---
 
@@ -1034,7 +1036,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 | Question | Decision |
 |---|---|
-| Q1 Title | Kept the long title on 2026-11-29. **Changed 2026-11-30 to "Cash-Flow Pricing of Non-Traded Assets"** (Title in Section 1A). |
+| Q1 Title | Kept the long title on 2026-11-29. **Changed 2026-11-30 to "Cash-Flow Pricing of Pooled, Non-Traded Assets"** (Title in Section 1A). |
 | Q2 Inference rule | Null-score tests (option B); see D4, Q7 and Q8. |
 | Q3 Path-CUE | Out of the main text; at most one supplement line (S9). |
 | Q4 Log-linear deflator | Robustness in the supplement only. |

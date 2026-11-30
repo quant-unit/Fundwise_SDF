@@ -3,8 +3,9 @@
 ### Reads results/figures_bovc_us_g1/pillar3/pillar3_curves.csv and pillar3_summary.csv
 ### (written by results/pillar3_exhibits.R) and draws beta_hat(alpha) with pointwise 95%
 ### first-step-corrected fixed-b Wald bands for Buyout and Venture Capital, EW and FW, the
-### alpha = 0 estimates (Table 5), the joint minima, a unit-loading reference line, and the
-### published single-factor (CAPM-type) (alpha, beta) pairs.
+### joint minima, a unit-loading reference line, a zero-abnormal-return reference line (where the
+### curves give the Table 5 loadings; no separate markers, so alpha = 0 is not shown as a preferred
+### estimate), and the published single-factor (CAPM-type) (alpha, beta) pairs. One-row legend.
 ### x-range rule: per strategy, from min(published alpha, our joint alpha, -4%) to
 ### max(published alpha, our joint alpha, +4%) a year, rounded outward to the next 2%.
 ### Colours: #2F6DB5 (EW) and #C26A00 (FW), validated with the dataviz palette checker
@@ -37,8 +38,7 @@ rng <- do.call(rbind, lapply(names(TYPES), function(ty) {
 print(rng)
 C <- merge(C, rng, by = "type"); C <- C[C$alpha.pctyr >= C$xlo - 1e-9 & C$alpha.pctyr <= C$xhi + 1e-9 & is.finite(C$beta), ]
 C$type.lab <- factor(TYPES[C$type], levels = TYPES); C$w.lab <- factor(WLAB[C$weighting], levels = WLAB)
-pts <- rbind(data.frame(type = S$type, weighting = S$weighting, alpha = 0, beta = S$beta.at0, kind = "Zero abnormal return"),
-             data.frame(type = S$type, weighting = S$weighting, alpha = S$joint.alpha.pctyr, beta = S$joint.beta, kind = "Joint minimum"))
+pts <- data.frame(type = S$type, weighting = S$weighting, alpha = S$joint.alpha.pctyr, beta = S$joint.beta, kind = "Joint minimum")
 pts$type.lab <- factor(TYPES[pts$type], levels = TYPES); pts$w.lab <- factor(WLAB[pts$weighting], levels = WLAB)
 pub$type.lab <- factor(TYPES[pub$type], levels = TYPES)
 blank <- do.call(rbind, lapply(seq_len(nrow(rng)), function(i) data.frame(type.lab = factor(TYPES[rng$type[i]], levels = TYPES), alpha.pctyr = c(rng$xlo[i], rng$xhi[i]))))
@@ -49,30 +49,32 @@ theme_paper <- theme_minimal(base_size = 10, base_family = "serif") +
         plot.background = element_rect(fill = "white", color = NA),
         strip.text = element_text(face = "bold", size = 9), strip.background = element_rect(fill = "grey95", color = "grey40", linewidth = 0.5),
         axis.title = element_text(face = "bold", size = 9), axis.text = element_text(size = 8, color = "grey20"),
-        axis.ticks = element_line(color = "grey40", linewidth = 0.3), legend.position = "bottom", legend.box = "vertical",
-        legend.title = element_blank(), legend.text = element_text(size = 8), legend.spacing.y = unit(0, "pt"))
+        axis.ticks = element_line(color = "grey40", linewidth = 0.3), legend.position = "bottom", legend.box = "horizontal",
+        legend.title = element_blank(), legend.text = element_text(size = 8), legend.spacing.y = unit(0, "pt"),
+        legend.spacing.x = unit(4, "pt"), legend.margin = margin(0, 0, 0, 0), legend.box.margin = margin(-4, 0, 0, 0),
+        legend.box.spacing = unit(4, "pt"))
 
 p <- ggplot(C, aes(alpha.pctyr, beta)) +
   geom_blank(data = blank, aes(x = alpha.pctyr), inherit.aes = FALSE) +
   geom_hline(yintercept = 1, colour = "grey45", linewidth = 0.4, linetype = "dotted") +
-  geom_vline(xintercept = 0, colour = "grey75", linewidth = 0.3) +
+  geom_vline(xintercept = 0, colour = "grey55", linewidth = 0.4) +
   geom_ribbon(aes(ymin = lo, ymax = hi, fill = w.lab), alpha = 0.12, colour = NA, show.legend = FALSE) +
   geom_line(aes(colour = w.lab, linetype = w.lab), linewidth = 0.75) +
   geom_point(data = pts, aes(alpha, beta, colour = w.lab, shape = kind), size = 2.2, stroke = 0.9, fill = "white") +
-  geom_point(data = pub, aes(alpha, beta), shape = 17, size = 2.1, colour = "grey15", inherit.aes = FALSE) +
+  geom_point(data = pub, aes(alpha, beta, shape = "Published estimate"), size = 2.1, colour = "grey15", inherit.aes = FALSE) +
   geom_text(data = pub, aes(alpha, beta, label = study), family = "serif", size = 2.7, colour = "grey15",
             hjust = -0.18, vjust = -0.45, inherit.aes = FALSE) +
   facet_wrap(~ type.lab, scales = "free", nrow = 1) +
   scale_colour_manual(values = setNames(COLS, WLAB)) + scale_fill_manual(values = setNames(COLS, WLAB)) +
   scale_linetype_manual(values = setNames(c("solid", "dashed"), WLAB)) +
-  scale_shape_manual(values = c("Zero abnormal return" = 16, "Joint minimum" = 21)) +
+  scale_shape_manual(values = c("Joint minimum" = 21, "Published estimate" = 17)) +
   scale_x_continuous(breaks = function(l) seq(2 * ceiling(l[1] / 2), 2 * floor(l[2] / 2), by = 2), expand = expansion(mult = 0.02)) +
   labs(x = "Abnormal return (% a year)", y = "Market loading") +
   guides(colour = guide_legend(order = 1, override.aes = list(shape = NA)), linetype = guide_legend(order = 1),
-         shape = guide_legend(order = 2, override.aes = list(colour = "grey25"))) +
-  theme_paper + theme(legend.key.width = unit(1.2, "cm"))
-ggsave(file.path(p3.dir, "figure_tradeoff.pdf"), p, width = 7.2, height = 4.0, device = "pdf")
-if (length(args) >= 1L) ggsave(args[1], p, width = 7.2, height = 4.0, dpi = 160)
+         shape = guide_legend(order = 2, override.aes = list(colour = "grey15", fill = "white", size = 2.2))) +
+  theme_paper + theme(legend.key.width = unit(1.0, "cm"))
+ggsave(file.path(p3.dir, "figure_tradeoff.pdf"), p, width = 7.2, height = 3.7, device = "pdf")
+if (length(args) >= 1L) ggsave(args[1], p, width = 7.2, height = 3.7, dpi = 160)
 message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 
 # ---- Break-even table, main Table 3 (r_perp is not in it: its 2D sandwich SE under-covers under shared shocks,
@@ -138,7 +140,7 @@ writeLines(c(HDR, "\\begin{figure}[htbp]", "\\centering",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Each curve gives the loading that fits best at each abnormal return (two-step $\\breve U_{v,12.5}$, profiled over the loading; Proposition~\\ref{prop:identification_geometry}). ",
          "Shaded bands are pointwise 95\\% first-step-corrected fixed-$b$ Wald bands and are approximate; the null-score sets in Table~\\ref{tab:pillar3} carry the inference. ",
          "At zero abnormal return both Buyout bands still cover one although the score test rejects a unit loading (Table~\\ref{tab:u_l2_beta}). ",
-         "Filled dots mark zero abnormal return (Table~\\ref{tab:u_l2_beta}); open dots the two-parameter joint minimum. ",
+         "The vertical line marks zero abnormal return, where the curves give the loadings of Table~\\ref{tab:u_l2_beta}; open dots mark the two-parameter joint minimum. ",
          "Triangles mark published single-factor estimates at their own abnormal return: \\citet{DLP12}, \\citet{ACGP18} and \\citet{boyer2023discount} (secondary-market transactions); ",
          "differences in sample and data vendor shift the level of the curve, not only the position on it. ",
          "Under shared shocks, fixing the horizon at 12.5 years introduces a small duration-mismatch bias far from zero abnormal return. ",
