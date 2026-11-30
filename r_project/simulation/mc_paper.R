@@ -101,6 +101,7 @@ s1 <- c(s1, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} 1{,}000 common-draw replications per core design (Section~\\ref{sec:mc_design}), minimized over $\\Theta$ \\eqref{eq:admissible_domain}. ",
     "Rej.\\,\\%: 5\\% fixed-$b$ Bartlett rejection of $\\beta_{\\mathrm{MKT}}=1$ \\eqref{eq:shac_H} among interior draws ($\\ge 999/1{,}000$ for L2 VYP and $U_{v,H}$). ",
     "For $U_{v,H}$ ($n_v\\ge 2$), $q_v=1$ weights eligible vintages equally (main) and $q_v=n_v$ weights by fund count; brackets flag $q_v=n_v$ over-rejection. ",
+    "These draws are separate from the 300-replication horse race behind main-text Table~\\ref{tab:mc_three_panel}, Panel~A, so the same estimators differ between the two tables by Monte Carlo error. ",
     sprintf("MCSE: %s (bias), %.2f--%.2f pp (rejection).}",
       mcse.range(core.mkt$mcse.bias), min(core.obs.mcse, na.rm = TRUE), max(core.obs.mcse, na.rm = TRUE))),
   "\\end{table}")

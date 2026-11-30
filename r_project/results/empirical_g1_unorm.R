@@ -3,15 +3,21 @@
 ### on Preqin, with SEs that account for the first step and null-score p-values.
 ### Reference theta_ref = beta_hat_{U,0} as in Table 5 (B2 "U.norm.refU0").
 ### Run from r_project/:
-###   LANG=en_US.UTF-8 Rscript results/empirical_g1_unorm.R
-### Output: results/figures_bovc_us_g1/extensions/G1_empirical_unorm.csv
+###   LANG=en_US.UTF-8 Rscript results/empirical_g1_unorm.R [factors]
+### factors: "q5" (default; the paper's headline) or "ff5" (Fama-French factor file, Appendix G;
+### the single-factor model uses its MKT and RF columns)
+### Output: results/figures_bovc_us_g1/extensions/G1_empirical_unorm.csv (q5)
+###         results/figures_bovc_us_g1/extensions/G1_empirical_unorm_ff5.csv (ff5)
 ######################
 suppressMessages({
   source("simulation/mc_driver.R")
   source("helper/jive_pathiv_extensions.R")
 })
 out.dir <- "results/figures_bovc_us_g1/extensions"
-pub <- mc.public.factors()
+factors <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[1] else "q5"
+stopifnot(factors %in% c("q5", "ff5"))
+pub <- if (factors == "ff5") mc.public.factors("empirical/data_prepared_2026/ff5_factors.csv") else mc.public.factors()
+out.file <- if (factors == "ff5") "G1_empirical_unorm_ff5.csv" else "G1_empirical_unorm.csv"
 fc  <- unique(c("RF", setdiff(colnames(pub), "Date")))
 
 # Same loader as results/empirical_extensions.R
@@ -90,5 +96,5 @@ for (i in seq_len(nrow(cells))) {
   }
 }
 out <- do.call(rbind, rows)
-write.csv(out, file.path(out.dir, "G1_empirical_unorm.csv"), row.names = FALSE)
-cat("Saved G1_empirical_unorm.csv\n")
+write.csv(out, file.path(out.dir, out.file), row.names = FALSE)
+cat("Saved", out.file, "\n")
