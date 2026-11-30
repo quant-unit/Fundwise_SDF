@@ -78,8 +78,26 @@ message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 # ---- Draft Table 6 (Q10 spec; r_perp removed by Q13: its 2D sandwich SE under-covers under shared shocks,
 #      simulation/mc_ag3_rperp.R; the point estimate goes in the text only. rho removed by Q14: it is local,
 #      so it is given in the text as an illustration at alpha = 0; pillar3_summary.csv keeps it) ----
-fmt.set <- function(s) { s <- gsub("<-15", "{-}15{-}", s); s <- gsub(">9", "9{+}", s); gsub("\\[", "[", s) }
+# Break-even score sets: every series is one piece on the grid that is bounded below and open above, and
+# results/pillar3_scoreset_extent.R shows it stays open up to the alpha bound of Theta, so the table gives
+# the lower end as "\ge lo"; anything else falls back to the interval with grid-edge markers.
+X <- read.csv(file.path(p3.dir, "pillar3_scoreset_extent.csv"))
+C0 <- read.csv(file.path(p3.dir, "pillar3_curves.csv"))
+stopifnot(all(X$hi.all.accept), all(X$bfull.all.accept), all(S$be.set.pieces == 1), all(grepl(", >9]$", S$be.set.full)))
+fmt.set <- function(s) {
+  if (grepl("^\\[-?[0-9.]+, >9\\]$", s)) return(sub("^\\[(-?[0-9.]+), >9\\]$", "\\\\ge \\1", s))
+  s <- gsub("<-15", "{-}15{-}", s); gsub(">9", "9{+}", s)
+}
 f2 <- function(x, d = 2) formatC(x, format = "f", digits = d)
+f1 <- function(x) sub("\\.0$", "", formatC(x, format = "f", digits = 1))   # one decimal, whole numbers without ".0"
+wald.cross <- function(ty, w) {                    # first alpha above the break-even where the Wald band's upper end drops below one
+  z <- C0[C0$type == ty & C0$weighting == w & is.finite(C0$hi), ]; z <- z[order(z$alpha.pctyr), ]
+  j <- which(z$alpha.pctyr > 0 & z$hi < 1)[1]
+  z$alpha.pctyr[j - 1] + (z$hi[j - 1] - 1) / (z$hi[j - 1] - z$hi[j]) * (z$alpha.pctyr[j] - z$alpha.pctyr[j - 1])
+}
+lo.extra <- X[X$lo.n.accept > 0, ]
+note.lo <- if (nrow(lo.extra)) paste0("Below the grid, ", paste(sprintf("the %s %s set gains a second piece from $%s\\%%$ to $%s\\%%$ a year",
+  TYPES[lo.extra$type], lo.extra$weighting, f1(lo.extra$lo.accept.min), f1(lo.extra$lo.accept.max)), collapse = "; "), ". ") else ""
 row <- function(i) {
   r <- S[i, ]
   sprintf("%s & %s & %s & $%s$ & %s & $%s$ & $(%s, %s)$ \\\\",
@@ -98,8 +116,15 @@ tex <- c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$ with reference $(0, \\hat\\beta_{U,0})$, profiled over the loading at each abnormal return $\\alpha$ (Proposition~\\ref{prop:identification_geometry}). ",
          "Loading at zero abnormal return equals Table~\\ref{tab:u_l2_beta}. The local slope is $d\\hat\\beta/d\\alpha$ at $\\alpha = 0$. ",
-         "The break-even abnormal return solves $\\hat\\beta(\\alpha) = 1$; its score set collects the $\\alpha$ at which the first-step-corrected fixed-$b$ null-score test does not reject a unit loading ",
-         "(one connected piece in all four series; 9+ means the set extends past the $+9\\%$ grid limit). ",
+         "The break-even abnormal return solves $\\hat\\beta(\\alpha) = 1$; its score set collects the $\\alpha$ at which the first-step-corrected fixed-$b$ null-score test does not reject a unit loading. ",
+         sprintf("On our grid from $%s\\%%$ to $+%s\\%%$ a year, each set is one connected piece, bounded below and open above, and the table gives its lower end. ",
+                 f1(min(C0$alpha.pctyr)), f1(max(C0$alpha.pctyr))),
+         sprintf("Beyond the grid, the test still does not reject a unit loading at any abnormal return up to the $%s\\%%$ a year bound of $\\Theta$ (largest $|t| = %s$ against critical values of $%s$ to $%s$), ",
+                 f1(max(X$hi.alpha.to)), f2(max(X$hi.max.abs.t)), f2(min(X$crit)), f2(max(X$crit))),
+         "because the null-score statistic levels off far from the curve (Section~\\ref{sec:asymptotic_framework}); ",
+         sprintf("by contrast, the approximate Buyout Wald bands in Figure~\\ref{fig:tradeoff} exclude one above $%s\\%%$ (EW) and $%s\\%%$ (FW) a year. ",
+                 f1(wald.cross("BO", "EW")), f1(wald.cross("BO", "FW"))),
+         note.lo,
          "The joint minimum is the two-parameter fit; it lies on the curve.}"),
   "\\end{table}")
 writeLines(c(HDR, tex), file.path(p3.dir, "table_pillar3.tex"))

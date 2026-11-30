@@ -200,4 +200,39 @@ write.tex("table_supp_rperp.tex", c(
   ag3.rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
   "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Joint two-parameter $\\breve{U}_{v,12.5}$ fits with reference $(0,\\hat\\beta_{U,0})$, true $\\beta_0=1$. Across all six cells, the sampling spread of $\\hat r_\\perp - r_{\\perp,0}$ is $0.57$--$0.74$ times that of $\\hat\\alpha$, confirming Proposition~\\ref{prop:identification_geometry}(b). However, the 2D first-step-corrected fixed-$b$ sandwich interval under-covers under shared shocks ($79.0\\%$--$87.6\\%$ for nominal $95\\%$), so the main paper treats $r_\\perp$ as an illustration without a standard error and relies on one-dimensional score inference for the break-even abnormal return.}",
   "\\end{table}"))
+
+# ---- AG2b: break-even score sets off the truth (beta0 = 1.25, so alpha_be != alpha0) ----
+ag2b <- read.csv(file.path(mc.dir, "AG2b_breakeven_offtruth.csv"), stringsAsFactors = FALSE)
+ag2bd <- read.csv(file.path(mc.dir, "AG2b_breakeven_offtruth_draws.csv"), stringsAsFactors = FALSE)
+stopifnot(all(ag2b$check.twin.ok), max(ag2b$check.twin.b0) < 1e-6, max(ag2b$check.twin.curve) < 1e-6, all(ag2b$n.used == ag2b$n))
+ag2b.lab <- c(V25_b125_noshock = "$V=25$, no shock", V25_b125_2c = "$V=25$, shared $2c$",
+              V100_b125_noshock = "$V=100$, no shock", V100_b125_2c = "$V=100$, shared $2c$")
+ag2b.rows <- vapply(seq_len(nrow(ag2b)), function(i) {
+  r <- ag2b[i, ]; d <- ag2bd[ag2bd$cell == r$cell & ag2bd$horizon == r$horizon, ]
+  h <- if (r$horizon == "H125") "$12.5$" else sprintf("$H_0^\\ast = %s$", f1(r$H.oracle.med))
+  sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s \\\\", ag2b.lab[[r$cell]], h, f2(1200 * stats::median(d$target)),
+          f1(r$cover.score.pct), f1(r$err.set.above.pct), f1(r$err.set.below.pct), f1(r$cover.wald.pct), fs3(r$beta0.bias),
+          f1(r$power.beta1.at0.pct))
+}, "")
+v100 <- ag2bd[grepl("^V100", ag2bd$cell) & ag2bd$horizon == "H125", ]
+write.tex("table_supp_breakeven_offtruth.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{Break-even score sets away from the truth: Monte Carlo at $\\beta_0 = 1.25$ (500 replications)}",
+  "\\label{tab:supp_breakeven_offtruth}",
+  "\\begin{tabular}{@{}ll c ccc c c c@{}}", "\\toprule",
+  " & & True & \\multicolumn{3}{c}{Score set for $\\alpha_{\\mathrm{be}}$ (\\%)} & Wald & Bias & Reject $\\beta=1$ \\\\",
+  "\\cmidrule(lr){4-6}",
+  "Design & $H$ & $\\alpha_{\\mathrm{be}}$ (\\%/yr) & Covers & Above & Below & covers (\\%) & $\\hat\\beta(0)$ & at $\\alpha=0$ (\\%) \\\\", "\\midrule",
+  ag2b.rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve{U}_{v,H}$ with reference $(0,\\hat\\beta_{U,0})$ and true $\\theta_0 = (0, 1.25)$; ",
+         "designs and seeds otherwise as Panel~C of Table~\\ref{tab:mc_three_panel}. Because $\\beta_0 \\neq 1$, the break-even abnormal return differs from $\\alpha_0$, ",
+         "so the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ runs at a point on the curve away from $\\theta_0$, where each vintage's score has a nonzero path-conditional mean. ",
+         "In each replication, $\\alpha_{\\mathrm{be}}$ is the root of the trade-off curve of a noise-free twin with the same factor path and deal schedule ($\\sigma = 0$, no shared shock), ",
+         sprintf("the path-conditional population target; the column gives its median (with $V = 100$, resampled paths move it between $%s\\%%$ and $%s\\%%$ a year). ",
+                 f1(1200 * min(v100$target)), f1(1200 * max(v100$target))),
+         "Covers: the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject at $5\\%$. Above (below): the break-even score set lies wholly above (below) $\\alpha_{\\mathrm{be}}$; ",
+         "a set above the target would overstate a lower bound such as Buyout's in Table~\\ref{tab:pillar3}. Wald covers: the corrected Wald test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject. ",
+         "The last column is the rejection rate of the null-score test of a unit loading at zero abnormal return. ",
+         sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
+  "\\end{table}"))
 cat("done\n")
