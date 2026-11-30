@@ -17,7 +17,7 @@ g2 <- function(ty, w, H = 12.5) { r <- b2[b2$type == ty & b2$weighting == w & b2
 
 Fbar <- 0.7934 # 1985-2021 monthly mean excess market return (%/mo)
 GIT.STATE <- sprintf("%s%s", system("git rev-parse --short HEAD", intern = TRUE),
-  if (length(system("git status --porcelain --untracked-files=no", intern = TRUE))) " (uncommitted changes)" else "")
+  if (length(system("git status --porcelain --untracked-files=no -- '*.R' '*.py' config", intern = TRUE))) " (uncommitted changes)" else "")
 
 bo.ew <- g1("BO", "EW"); bo.fw <- g1("BO", "FW")
 vc.ew <- g1("VC", "EW"); vc.fw <- g1("VC", "FW")
