@@ -964,7 +964,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] **S7.** Table 5 Panel A has no SE for Ŭ. Replaced by `jbes_main/table5_alpha0.tex` with first-step-corrected two-step fixed-$b$ SEs, approximate 95% intervals, and null-score p-values.
 - [x] **S8.** The supplement proof of the heterogeneity remark (~l.252) says normalization "freezes the weights … across all horizons". Qualified in `sdf_paper_online_appendices.tex` to hold only to first order around $\theta_{\mathrm{ref}} = \theta^\dagger$, noting the Scale-Jacobian acts on $\mu_v(\theta^\dagger)^2$.
 - [x] **S9.** Path-CUE appears in Table 5 and the intro as an equal estimator, although its RMSE is 1.5–7× Path-IV's. Dropped from main text; kept only in the supplement horse-race table and one parenthetical in `table_published_estimates.tex`.
-- [ ] **S10.** Provenance.
+- [x] **S10.** Provenance. *(Done 2026-11-30: stamp check limited to code and config in 877d4c1; all 13 exhibit generators rerun from that clean commit; 59 exhibit files restamped `at commit 877d4c1`, no content change; only the legacy, unused `main_u/table_E1_beta.tex` and `table_E2_alpha_beta.tex` keep an old stamp.)*
   - Every regenerated exhibit is stamped "(uncommitted changes)" pending Phase 5 commit and clean rerun.
   - `table_published_estimates.tex` ACGP18 row and note fixes applied in `table_published_estimates.R` and regenerated; final clean-commit rerun in Phase 5.
 - [x] **S11.** Internal path `r_project/simulation/mc_generate.R` (in `mc_paper.R` → `table_AS6_optimal_H_regimes.tex`) and four script/csv paths in `sdf_paper_online_appendices.tex` replaced with "replication archive". Verified clean in compiled PDF scan.
@@ -1016,13 +1016,13 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] S1–S9, S11–S13 completed and verified (S10 clean-commit regeneration and S14 page-trim decision deferred to Phase 5).
 
 **Phase 5: clean rerun and packaging.**
-- [ ] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts; the 2026-11-27 audit found that skipping it leaves the exhibits on stale numbers.
-- [ ] Regenerate `table_published_estimates.tex` (S10). Under A it becomes the literature map (E-A5).
+- [x] Commit the code, then rerun every changed script from the clean commit, so that no exhibit carries an "(uncommitted changes)" stamp. In the empirical pipeline, run `results/analyze_empirical_results.R` between estimation and the exhibit scripts; the 2026-11-27 audit found that skipping it leaves the exhibits on stale numbers.
+- [x] Regenerate `table_published_estimates.tex` (S10). Under A it becomes the literature map (E-A5).
 - [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references.
 - [ ] **Trim to the cap only now,** if the main text is over 40 pages: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
-- [ ] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths.
+- [x] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths. *(2026-11-30: clean; the only hit is the third-person citation Tausch and Pietz (2024). Repeat after the trim.)*
 - [ ] Update `jbes_cover_letter.tex`: page counts, abstract words and contributions.
-- [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it.
+- [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it. *(Rebuilt and leak-scanned 2026-11-30 after the clean rerun; repeat after the trim.)*
 - [ ] Do a fresh adversarial referee pass on the compiled PDFs.
 
 ---

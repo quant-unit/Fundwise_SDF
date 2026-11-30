@@ -10,7 +10,7 @@ dir.create(out.dir, showWarnings = FALSE, recursive = TRUE)
 
 H.SHOW <- c(0, 60, 120, 180, 240, 360)
 GIT.STATE <- sprintf("%s%s", system("git rev-parse --short HEAD", intern = TRUE),
-  if (length(system("git status --porcelain --untracked-files=no", intern = TRUE))) " (uncommitted changes)" else "")
+  if (length(system("git status --porcelain --untracked-files=no -- '*.R' '*.py' config", intern = TRUE))) " (uncommitted changes)" else "")
 f3 <- function(x) if (is.na(x)) "--" else formatC(round(x, 3) + 0, format = "f", digits = 3)
 f2 <- function(x) if (is.na(x)) "--" else formatC(round(x, 2) + 0, format = "f", digits = 2)
 
