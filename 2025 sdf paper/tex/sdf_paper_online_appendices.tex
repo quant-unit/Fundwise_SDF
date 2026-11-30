@@ -9,15 +9,14 @@
 
 \section*{Online Supplementary Material to ``Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference''}
 
-This Online Supplementary Material collects all mathematical proofs, the functional-form analysis of the benchmark deflator, primitive increasing-domain and one-dimensional fixed-$b$ asymptotic derivations, and the Monte Carlo and empirical exhibits that the main paper cites:
+This Online Supplementary Material collects all mathematical proofs, primitive increasing-domain and one-dimensional fixed-$b$ asymptotic derivations, and the Monte Carlo and empirical exhibits that the main paper cites:
 \begin{itemize}
-  \item Appendix~\ref{sec:appendix_notation} summarizes the notation.
-  \item Appendix~\ref{sec:appendix_sdf_functional_form} derives the second-order functional-form wedge between arithmetic and log-linear/power-law deflators \eqref{eq:loglin_deflator}.
+  \item Appendix~\ref{sec:appendix_notation} summarizes the notation and defines the log-linear deflator \eqref{eq:loglin_deflator}.
   \item Appendix~\ref{sec:appendix_theory} proves Lemma~\ref{lem:deal_level_timing}, Proposition~\ref{theo:inception_value}, Theorems~\ref{thm:finite_pool}--\ref{thm:u_pair} (including finite-sample cross-cohort sign opposition in Remark~\ref{rem:cross_cohort_sign}, direct joint specification testing, and cohort heterogeneity targets), three supplementary lemmas (large-$\alpha$ attenuation versus coercivity with Figure~\ref{fig:exploding_alpha}, infill consistency, and multiple roots of the mean pricing moment), Proposition~\ref{prop:optimal_H} (duration matching, scale-normalized compounding $\breve{U}_{v,H}$, cross-vintage dependence, and finite-$V$ MSE expansion) with lookup tables and Figure~\ref{fig:prop2_panelC}, and Proposition~\ref{prop:identification_geometry} (identification geometry and Remark~\ref{rem:geometry_caveats}).
   \item Appendix~\ref{sec:proofs_asymptotics_H} states primitive DGP Assumptions~A1--A5, proves Lemma~\ref{lem:mixing_moment_inheritance}, Proposition~\ref{prop:consistency_clt} (conditional-on-path and unconditional 1D mixing CLTs), and Corollary~\ref{cor:fixed_b_ar} (one-dimensional fixed-$b$ Bartlett Wald, null-evaluated score, and AR asymptotics), shows how scale normalization reduces compounding kurtosis (Table~\ref{tab:mc_unorm_kurtosis}), and collects the extended Monte Carlo exhibits (core finite-pool Table~\ref{tab:mc_core}, unified horse race Table~\ref{tab:mc_horse_race}, feasible two-step size Table~\ref{tab:supp_g1_size}, vintage loading heterogeneity Table~\ref{tab:supp_g2_heterogeneity}, deal-schedule mismatch Table~\ref{tab:supp_schedule}, duration-match direction Table~\ref{tab:supp_direction}, $r_\perp$ and 2D sandwich Table~\ref{tab:supp_rperp}, break-even sets away from the truth Table~\ref{tab:supp_breakeven_offtruth}, direct test Table~\ref{tab:mc_direct_cv}, functional-form misspecification Table~\ref{tab:functional_form}, and standard-error methods Table~\ref{tab:mc_se_study}).
   \item Appendix~\ref{sec:appendix_empirical_extra} documents Preqin sample filtering and fund-size imputation and collects the horizon-profile figure (Figure~\ref{fig:u_beta_profiles}), the Proposition~\ref{prop:identification_geometry} sample check (Table~\ref{tab:supp_propA_check}), the Fix-$A$ and $\breve{U}_{v,H}$ horizon decompositions (Table~\ref{tab:horizon_decomp}), and vintage-level heterogeneity and implied Hessian weights (Table~\ref{tab:vintage_weights}).
 \end{itemize}
-A companion document, the Supplementary Results, collects material that the main text cites without resting a proof or a headline number on it: when the benchmark deflator prices PE cash flows and how it compares with public-market kernels, the large-$V$ studentization diagnosis, auxiliary Monte Carlo exhibits, the \citet{DLP12} comparison, calendar-lag versus index-lag weighting, empirical robustness checks and extended diagnostics, and Fama--French factor robustness. Its sections, tables, and figures carry the prefix S.
+A companion document, the Supplementary Results, collects material that the main text cites without resting a proof or a headline number on it: when the benchmark deflator prices PE cash flows, how it compares with public-market kernels, and how arithmetic and log-linear deflators differ, the large-$V$ studentization diagnosis, auxiliary Monte Carlo exhibits, the \citet{DLP12} comparison, calendar-lag versus index-lag weighting, empirical robustness checks and extended diagnostics, and Fama--French factor robustness. Its sections, tables, and figures carry the prefix S.
 
 % ==============================================================================
 \section{Notation Guide}
@@ -25,6 +24,14 @@ A companion document, the Supplementary Results, collects material that the main
 % ==============================================================================
 
 Table~\ref{tab:notation_asset_pricing} summarizes the notation for the deal-level accounting decomposition, pooled cash flows, and benchmark deflator. Table~\ref{tab:notation_estimator} summarizes the notation for the squared-loss (L2), cross-fund pair-product ($U_{v,H}$), and benchmark-path IV criteria, along with the increasing-domain fixed-$b$ SHAC asymptotic framework.
+
+\paragraph{Log-linear deflator.}
+The functional-form checks (Table~\ref{tab:functional_form}) replace the monthly-rebalanced arithmetic benchmark $G_u(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ by the strictly positive log-linear (power-law) deflator
+\begin{equation}
+\label{eq:loglin_deflator}
+G_u^{\mathrm{log}}(\theta) := (1 + r_{f,u})\exp\!\left(\alpha + \sum_{k=1}^{p_F} \beta_k \log\!\left(1 + \frac{F_{k,u}}{1 + r_{f,u}}\right)\right),
+\end{equation}
+which for a single factor at $\alpha = 0$ equals $(1+r_{f,u})^{1-\beta}(1+R_{m,u})^\beta$. Supplementary Results Section~\ref{sec:appendix_sdf_functional_form} derives the second-order convexity wedge between the two benchmarks.
 
 \begin{table}[htbp]
 	\centering
@@ -86,11 +93,6 @@ Table~\ref{tab:notation_asset_pricing} summarizes the notation for the deal-leve
 	\caption{Key notation for the L2, $U_{v,H}$, and IV estimators and fixed-$b$ SHAC inference.}
 	\label{tab:notation_estimator}
 \end{table}
-
-% ==============================================================================
-% Appendix B: functional form of the benchmark deflator (the SDF interpretation is Supplementary Results S.1)
-% ==============================================================================
-\input{sdf_paper_appendix_sdf.tex}
 
 % ==============================================================================
 \section{Proofs of Lemma~\ref{lem:deal_level_timing}, Propositions~\ref{theo:inception_value}--\ref{prop:identification_geometry}, Theorems~\ref{thm:finite_pool}--\ref{thm:u_pair}, and Supplementary Lemmas}

@@ -1,6 +1,6 @@
 # Replication Archive: Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference
 
-This anonymized archive accompanies the manuscript *"Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference"* and its Online Supplementary Material. Exhibit numbers with a letter (Table D.4) refer to the Online Supplementary Material ("Supplement"), numbers with the prefix S (Table S.3) to the companion Supplementary Results. Run every command from the root of the archive (`jbes_replication/`); the empty file `.here` marks that root for the `here` package. Section 5 maps every table and figure to the script that produces it.
+This anonymized archive accompanies the manuscript *"Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference"* and its Online Supplementary Material. Exhibit numbers with a letter (Table C.4) refer to the Online Supplementary Material ("Supplement"), numbers with the prefix S (Table S.3) to the companion Supplementary Results. Run every command from the root of the archive (`jbes_replication/`); the empty file `.here` marks that root for the `here` package. Section 5 maps every table and figure to the script that produces it.
 
 Runtimes below were measured on the machine that produced the paper (macOS, 12 cores, R 4.3.1), except where marked.
 
@@ -11,7 +11,7 @@ Runtimes below were measured on the machine that produced the paper (macOS, 12 c
 - **R 4.3.1** (2023-06-16) with base/recommended packages `parallel`, `stats`, `tools`, `utils`, `grid`.
 - **CRAN packages used by the Monte Carlo study and the synthetic verification:** `here` 1.0.1, `yaml` 2.3.8, `data.table` 1.14.8, `ggplot2` 3.5.2.
 - **Additionally used by the empirical (licensed-data) pipeline:** `dplyr` 1.1.4, `tidyr` 1.3.1, `scales` 1.4.0, `patchwork` 1.3.1, `readxl` 1.4.3, `xtable` 1.8.4, `optimx` 2022.4.30, `foreach` 1.5.2, `doParallel` 1.0.17. (`rstudioapi` is called only when a script is sourced interactively inside RStudio.)
-- **Optional, for figures:** `latex2exp` (CRAN) for `helper/plot_npvs.R` (Supplement Figure C.1); a LaTeX installation with `pgfplots` for `simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex` and `figure_optimal_H_theory_C.tex` (Figure 1 and Supplement Figure C.3); Python 3.9+ with `numpy`, `scipy`, `matplotlib` for `simulation/optimal_H_theory/verify_optimal_H_regimes.py` (Supplement Tables C.2–C.3 and the Figure 1 Panel B data).
+- **Optional, for figures:** `latex2exp` (CRAN) for `helper/plot_npvs.R` (Supplement Figure B.1); a LaTeX installation with `pgfplots` for `simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex` and `figure_optimal_H_theory_C.tex` (Figure 1 and Supplement Figure B.3); Python 3.9+ with `numpy`, `scipy`, `matplotlib` for `simulation/optimal_H_theory/verify_optimal_H_regimes.py` (Supplement Tables B.2–B.3 and the Figure 1 Panel B data).
 
 ---
 
@@ -25,7 +25,7 @@ Runtimes below were measured on the machine that produced the paper (macOS, 12 c
 3. **Precomputed simulation outputs, included** (simulated data only):
    - `results/mc_step4/`: `summary.csv`, `inference_checks.csv`, `v400_studentization_diagnostic.csv`, `v400_error_moments.csv`, `appendix_d_summary.csv`, `horizon_invariance_mc.csv`.
    - `results/mc_extensions/`: `A1_horse_race.csv`, `A2_scale_norm_kurtosis.csv`, `A3_direct_cv_test.csv`, `A4_tier1_inference_size.csv`, `A5_functional_form.csv`, `A6_alpha0_profile_ar.csv`; `G1_feasible_unorm.csv` and `G1_feasible_unorm_draws.csv`; `G2_heterogeneity.csv` and `G2_heterogeneity_extra.csv`; `R211_jcurve_mismatch.csv`; `HG1_horizon_variants_six.csv`; `AG2_pillar3.csv` and `AG2_pillar3_draws.csv`; `AG2b_breakeven_offtruth.csv` and `AG2b_breakeven_offtruth_draws.csv`; `AG3_rperp.csv` and `AG3_rperp_draws.csv`; `remark_c3_draw.csv`. The intermediate per-draw files of the G3, R211 and HG1 runs are not included; Section 4.1, step 8, regenerates them in order.
-   - `simulation/data_out_mc/summary.rds`, `d0/d0.rds`, `se_study/se_study.rds`; `simulation/optimal_H_theory/data/` (Figure 1 and Supplement Figure C.3 data).
+   - `simulation/data_out_mc/summary.rds`, `d0/d0.rds`, `se_study/se_study.rds`; `simulation/optimal_H_theory/data/` (Figure 1 and Supplement Figure B.3 data).
 
 ---
 
@@ -38,11 +38,11 @@ Each exhibit script below rebuilds its tables from the included simulation outpu
 | `LANG=en_US.UTF-8 Rscript run_synthetic_verification.R` | Builds synthetic Buyout and VC panels with the paper's vintage counts on the historical $q^5$ path. Checks the exact horizon rescaling identity (Theorem 1(a)), the $U_{v,H}$ identity (the $O(n_v)$ formula against the direct sum over distinct fund pairs, EW and FW), and the fixed-$b$ critical values 2.790 / 2.867 / 2.722. Then runs the single-factor and $(\alpha,\beta)$ estimation, Bartlett fixed-$b$ inference, $N_{\mathrm{eff}}$, and the centered AR set end to end. Writes `output/synthetic_verification_summary.csv` (deterministic). | ~11 s |
 | `LANG=en_US.UTF-8 Rscript helper/test_jive_pathiv_extensions.R` | Unit tests for scale-normalized $\breve{U}_{v,H}$, optimal-proxy Path-IV / Path-CUE / Kleibergen $K$, 2D Path-IV AR, direct one-sided $c_v = 0$ test and empirical plug-in $\widehat{H}_0^\ast$, Tier-1 HC3 / null-evaluated score tests, and log-linear discounting (`helper/jive_pathiv_extensions.R`). | ~3 s |
 | `LANG=en_US.UTF-8 Rscript results/jbes_main_exhibits.R` | Main Table 1 (the three-panel Monte Carlo table). Main Table 2 needs the licensed results and is skipped. Writes `results/figures_bovc_us_g1/jbes_main/`. | ~3 s |
-| `LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R` | Supplement Tables D.6–D.11 and the wrapper of Supplement Figure C.3. Supplement Table E.1 needs the licensed results and is skipped. Writes `results/figures_bovc_us_g1/jbes_supp/`. | <1 s |
-| `LANG=en_US.UTF-8 Rscript results/make_upgraded_exhibits.R` | Supplement Tables D.2, D.3 and D.5 and Supplementary Results Table S.3. Its other tables (Supplement D.12, E.2, E.3; Supplementary Results S.13) need the licensed results and are skipped. Writes `results/figures_bovc_us_g1/exhibits_v2/`. | <1 s |
-| `LANG=en_US.UTF-8 Rscript simulation/mc_paper.R` | Supplement Tables C.4, D.4 and D.13, Supplementary Results Tables S.4–S.11 and Figure S.1, and the Panel C data of Supplement Figure C.3. Writes `results/mc_step4/paper/` and `simulation/optimal_H_theory/data/panelC_mc_regimes.csv`. | ~2 s |
+| `LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R` | Supplement Tables C.6–C.11 and the wrapper of Supplement Figure B.3. Supplement Table D.1 needs the licensed results and is skipped. Writes `results/figures_bovc_us_g1/jbes_supp/`. | <1 s |
+| `LANG=en_US.UTF-8 Rscript results/make_upgraded_exhibits.R` | Supplement Tables C.2, C.3 and C.5 and Supplementary Results Table S.3. Its other tables (Supplement C.12, D.2, D.3; Supplementary Results S.13) need the licensed results and are skipped. Writes `results/figures_bovc_us_g1/exhibits_v2/`. | <1 s |
+| `LANG=en_US.UTF-8 Rscript simulation/mc_paper.R` | Supplement Tables B.4, C.4 and C.13, Supplementary Results Tables S.4–S.11 and Figure S.1, and the Panel C data of Supplement Figure B.3. Writes `results/mc_step4/paper/` and `simulation/optimal_H_theory/data/panelC_mc_regimes.csv`. | ~2 s |
 | `LANG=en_US.UTF-8 Rscript simulation/mc_v400_table.R` | Supplementary Results Table S.2 from `results/mc_step4/v400_studentization_diagnostic.csv`. | <2 s |
-| `LANG=en_US.UTF-8 Rscript results/fixedb_kv05_comparison.R` | Compares the fixed-$b$ critical values with the cubic approximation of Kiefer and Vogelsang (2005, Table 1) (Supplement Appendix D footnote). With the licensed empirical results present, it also lists the $U_{v,H}$ tests whose 5% decision would change. | ~5 s |
+| `LANG=en_US.UTF-8 Rscript results/fixedb_kv05_comparison.R` | Compares the fixed-$b$ critical values with the cubic approximation of Kiefer and Vogelsang (2005, Table 1) (Supplement Appendix C footnote). With the licensed empirical results present, it also lists the $U_{v,H}$ tests whose 5% decision would change. | ~5 s |
 
 ---
 
@@ -57,25 +57,25 @@ Run in this order. Steps 8–9 write to `results/mc_extensions/`; their scripts 
 3. `simulation/mc_d0.R` and `simulation/mc_se_study.R` (~9 min): the Gaussian size benchmark (D0) and the SE study. `simulation/mc_inference_checks.R` (~2 min): the AR replay and the $V=400$ tail check.
 4. `simulation/mc_v400_diagnostic.R` (~19 min; Supplementary Results Table S.2) and `simulation/mc_v400_error_moments.R` (moments of $\hat\beta-1$ in the growing-$V$ designs; reads the stored batches).
 5. `simulation/mc_paper.R` and `simulation/mc_v400_table.R`: the exhibits listed in Section 3.
-6. `simulation/mc_horizon_invariance.R` (~9 min): size and power of the specification tests of `helper/horizon_invariance.R` (horizon-invariance test and two-moment test) on nine Monte Carlo designs with common random numbers. Writes `results/mc_step4/horizon_invariance_mc.csv`; Panel C of Supplement Table D.1.
-7. `simulation/mc_extensions.R` (~20 min): six extension suites, `A1_horse_race.csv` through `A6_alpha0_profile_ar.csv`: the unified horse race (Supplement Table D.5 and main Table 1, Panel A), scale-normalized $\breve{U}_{v,15}$ kurtosis (Supplement Table D.3), the direct $c_v=0$ test and bias bound (Supplement Table D.2), non-shared-shock inference (Supplementary Results Table S.3), functional-form robustness (Supplement Table D.12, Panel A), and 2D Path-IV profile-AR power (A6, not an exhibit of the current paper).
-8. **Feasible two-step $\breve{U}_{v,12.5}$ and the horizon** (main Table 1, Panels A–B; Supplement Tables D.6–D.9):
+6. `simulation/mc_horizon_invariance.R` (~9 min): size and power of the specification tests of `helper/horizon_invariance.R` (horizon-invariance test and two-moment test) on nine Monte Carlo designs with common random numbers. Writes `results/mc_step4/horizon_invariance_mc.csv`; Panel C of Supplement Table C.1.
+7. `simulation/mc_extensions.R` (~20 min): six extension suites, `A1_horse_race.csv` through `A6_alpha0_profile_ar.csv`: the unified horse race (Supplement Table C.5 and main Table 1, Panel A), scale-normalized $\breve{U}_{v,15}$ kurtosis (Supplement Table C.3), the direct $c_v=0$ test and bias bound (Supplement Table C.2), non-shared-shock inference (Supplementary Results Table S.3), functional-form robustness (Supplement Table C.12, Panel A), and 2D Path-IV profile-AR power (A6, not an exhibit of the current paper).
+8. **Feasible two-step $\breve{U}_{v,12.5}$ and the horizon** (main Table 1, Panels A–B; Supplement Tables C.6–C.9):
    1. `simulation/mc_g1_feasible_unorm.R` (~5 min): bias, RMSE, Wald and null-score size of the feasible two-step estimator against the oracle and $U_{v,0}$ across twelve designs.
    2. `simulation/mc_g3_plugin_H.R` (a few minutes; reads the G1 draws): the plug-in horizon at the inception estimate.
    3. `simulation/mc_r211_jcurve_mismatch.R` (~2 min): deal schedules that differ from the calibration.
    4. `simulation/mc_hg1_horizon_variants.R` three times, in the modes `full` (~4 min), `d` (~6 min) and `e` (~4 min); reads the G1, G3 and R211 draws and writes `HG1_horizon_variants_six.csv`.
    5. `simulation/mc_g2_heterogeneity.R` in the modes `full` (~2 min) and `extra` (~1 min): shared shocks against vintage loading heterogeneity.
-9. **The trade-off curve** (main Table 1, Panel C; Supplement Tables D.10–D.11):
+9. **The trade-off curve** (main Table 1, Panel C; Supplement Tables C.10–C.11):
    1. `simulation/mc_ag2_pillar3.R` (~55 min): the curve, local slope and break-even score sets at $\beta_0 = 1$ across eight designs. The search-edge shares in Section 4.4 of the paper come from `AG2_pillar3_draws.csv`.
    2. `simulation/mc_ag2b_breakeven_offtruth.R` (~26 min): break-even score sets away from the truth, at $\beta_0 = 1.25$. In each replication, the true break-even abnormal return is the root of the trade-off curve of a noise-free twin drawn with the same seed (same factor path and deal schedule).
    3. `simulation/mc_ag3_rperp.R` (~11 min): sampling spread of $r_\perp$ and coverage of the two-dimensional sandwich interval.
 10. `results/jbes_main_exhibits.R`, `results/jbes_supp_exhibits.R` and `results/make_upgraded_exhibits.R`: the Monte Carlo exhibits of Section 3.
 
-**Figure 1 and Supplement Figure C.3 (Proposition 2).** Run `python3 simulation/optimal_H_theory/verify_optimal_H_regimes.py` (prints the lookup values of Supplement Tables C.2–C.3 and writes the Panel B data; not re-timed). Run `simulation/mc_paper.R` **after** it: the Python script also writes a Python-simulated Panel C file, and `mc_paper.R` overwrites it with the R Monte Carlo numbers cited in Supplement Figure C.3 and Table C.4. Then compile `simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex` (Figure 1) and `figure_optimal_H_theory_C.tex` (the graphic of Supplement Figure C.3) with `pdflatex`. `Rscript simulation/optimal_H_theory/discrete_vs_continuous_H0.R` (seconds, base R) compares the continuous-time roots of Supplement Table C.2 with the roots on the estimator's monthly horizon grid (at most 0.42 months apart).
+**Figure 1 and Supplement Figure B.3 (Proposition 2).** Run `python3 simulation/optimal_H_theory/verify_optimal_H_regimes.py` (prints the lookup values of Supplement Tables B.2–B.3 and writes the Panel B data; not re-timed). Run `simulation/mc_paper.R` **after** it: the Python script also writes a Python-simulated Panel C file, and `mc_paper.R` overwrites it with the R Monte Carlo numbers cited in Supplement Figure B.3 and Table B.4. Then compile `simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex` (Figure 1) and `figure_optimal_H_theory_C.tex` (the graphic of Supplement Figure B.3) with `pdflatex`. `Rscript simulation/optimal_H_theory/discrete_vs_continuous_H0.R` (seconds, base R) compares the continuous-time roots of Supplement Table B.2 with the roots on the estimator's monthly horizon grid (at most 0.42 months apart).
 
-**Supplement Remark C.3.** `simulation/mc_remark_c3_draw.R` (a few seconds) evaluates the within-vintage and cross-vintage criteria on the first replication of design `optH_cross_R1_BO` at $\beta = 3.99$ and writes `results/mc_extensions/remark_c3_draw.csv`.
+**Supplement Remark B.3.** `simulation/mc_remark_c3_draw.R` (a few seconds) evaluates the within-vintage and cross-vintage criteria on the first replication of design `optH_cross_R1_BO` at $\beta = 3.99$ and writes `results/mc_extensions/remark_c3_draw.csv`.
 
-**Supplement Figures C.1 and C.2.** `Rscript helper/plot_npvs.R` writes `npvs2.eps` and `npvs3.eps` (Figure C.1) to the working folder. `simulation/plot_degenerate_alpha.R` (Figure C.2, written to `simulation/degenerate_alpha_grid.pdf`) reads the simulated sample of the scenario `base_case_vyp`: generate it first with `source("run_simulation_study.R"); run_simulation_study(scenario_ids = "base_case_vyp", generate_data = TRUE)` (Section 4.2). Neither figure is re-timed.
+**Supplement Figures B.1 and B.2.** `Rscript helper/plot_npvs.R` writes `npvs2.eps` and `npvs3.eps` (Figure B.1) to the working folder. `simulation/plot_degenerate_alpha.R` (Figure B.2, written to `simulation/degenerate_alpha_grid.pdf`) reads the simulated sample of the scenario `base_case_vyp`: generate it first with `source("run_simulation_study.R"); run_simulation_study(scenario_ids = "base_case_vyp", generate_data = TRUE)` (Section 4.2). Neither figure is re-timed.
 
 ### 4.2 Comparison to Driessen, Lin, and Phalippou (2012) (Supplementary Results Table S.11)
 
@@ -90,14 +90,14 @@ Run in this order:
 3. `results/analyze_empirical_results.R` (~1 min): runs `results/analyze_result.R` on every cache folder and writes the inference and cross-validation summaries that the later steps read. A folder without current results is reported and skipped. For the Fama–French results, run it a second time as `Rscript results/analyze_empirical_results.R --prefix=ff5_factors_preqin_ results/data_out_2026-emp-c-ff5`.
 4. `results/export_g1_g2_tables.R`: writes the L2 and $U_{v,H}$ data files in `results/figures_bovc_us_g1/` and, through `results/plot_empirical_estimates.R`, Supplementary Results Figures S.3–S.5. It skips the $L_1$ tables, which are not exhibits of the paper, if the `*_l1` scenarios have no current results.
 5. `results/empirical_extensions.R` (~2 min): the extended empirical diagnostics in `results/figures_bovc_us_g1/extensions/` (direct $c_v=0$ test, static bias bounds, empirical plug-in $\widehat{H}_0^\ast$, optimal-proxy Path-IV and Path-CUE, scale-normalized $\breve{U}_{v,H}$ profiles, vintage-level $\hat\beta_v$ and weight decomposition, lag-0 vs. HAC SE decomposition, 2D Path-IV AR surfaces, log-linear deflator estimates, and the Buyout FW bootstrap boundary audit).
-6. `results/empirical_iv.R` (IV roots, matched-vintage jackknife SEs, AR sets; Supplementary Results Table S.14), `results/vc_alpha_diagnostic.R`, and `results/calendar_vs_index_shac.R` (~1 min) with `results/calendar_vs_index_unorm.R` (~1 min; the two-step $\breve{U}_{v,12.5}$ tests): Supplementary Results Section S.5. `results/horizon_invariance_test.R` (~30 s) and `results/horizon_invariance_tables.R` (Supplement Table D.1).
-7. `results/empirical_g1_score_sets.R` (~50 s): the null-score sets of the zero-abnormal-return estimators (main Table 2). `results/exploratory/P1_plugin_H_empirical.R` (~40 s): the empirical duration match of Section 3.2 and the horizon rules that main Table 2 and Supplement Figure E.1 read (`results/pillar3_exhibits.R` also checks against it). It loads function definitions from `results/empirical_g1_unorm.R`. Run on its own, that script writes `G1_empirical_unorm.csv` (the $q^5$ two-step values that Supplementary Results Section S.7 compares against); run as `Rscript results/empirical_g1_unorm.R ff5`, it writes `G1_empirical_unorm_ff5.csv` (the two-step headline with Fama–French factors, Section S.7). Both scripts write to `results/figures_bovc_us_g1/extensions/`.
-8. `results/main_exhibits_u.R`: Supplement Figure E.1 and Supplementary Results Tables S.12, S.15 and S.16.
-9. `results/make_upgraded_exhibits.R`: with the empirical results present, also Supplement Table D.12 (whose Panel B is empirical), Supplement Tables E.2 and E.3, and Supplementary Results Table S.13. (`results/plot_ar2d_figure.R` draws a two-dimensional AR figure that is not an exhibit of the current paper.)
+6. `results/empirical_iv.R` (IV roots, matched-vintage jackknife SEs, AR sets; Supplementary Results Table S.14), `results/vc_alpha_diagnostic.R`, and `results/calendar_vs_index_shac.R` (~1 min) with `results/calendar_vs_index_unorm.R` (~1 min; the two-step $\breve{U}_{v,12.5}$ tests): Supplementary Results Section S.5. `results/horizon_invariance_test.R` (~30 s) and `results/horizon_invariance_tables.R` (Supplement Table C.1).
+7. `results/empirical_g1_score_sets.R` (~50 s): the null-score sets of the zero-abnormal-return estimators (main Table 2). `results/exploratory/P1_plugin_H_empirical.R` (~40 s): the empirical duration match of Section 3.2 and the horizon rules that main Table 2 and Supplement Figure D.1 read (`results/pillar3_exhibits.R` also checks against it). It loads function definitions from `results/empirical_g1_unorm.R`. Run on its own, that script writes `G1_empirical_unorm.csv` (the $q^5$ two-step values that Supplementary Results Section S.7 compares against); run as `Rscript results/empirical_g1_unorm.R ff5`, it writes `G1_empirical_unorm_ff5.csv` (the two-step headline with Fama–French factors, Section S.7). Both scripts write to `results/figures_bovc_us_g1/extensions/`.
+8. `results/main_exhibits_u.R`: Supplement Figure D.1 and Supplementary Results Tables S.12, S.15 and S.16.
+9. `results/make_upgraded_exhibits.R`: with the empirical results present, also Supplement Table C.12 (whose Panel B is empirical), Supplement Tables D.2 and D.3, and Supplementary Results Table S.13. (`results/plot_ar2d_figure.R` draws a two-dimensional AR figure that is not an exhibit of the current paper.)
 10. `results/step5_diagnostics.R`, `results/fw_imputation_sensitivity.R`, `results/robustness_samples.R`, `results/appendix_e_cv_folds.R`, and `results/table_published_estimates.R`: Supplementary Results Tables S.17–S.24 and Figure S.2.
 11. `results/ff5_exhibits.R` (after steps 3 and 4): Supplementary Results Section S.7 (Tables S.25–S.28, Figures S.6–S.8), the empirical estimates with Fama–French factors (scenarios `ff5_*` and `u_ff5_*`) next to the $q^5$ estimates. Writes `results/figures_bovc_us_ff5/`.
 12. **The trade-off curve.** `results/pillar3_exhibits.R` (~1 min): the curve $\hat\beta(\alpha)$ with pointwise Wald bands, the break-even abnormal return and its null-score set, the joint fit, and the Proposition 3 diagnostics; writes `results/figures_bovc_us_g1/pillar3/pillar3_summary.csv` and `pillar3_curves.csv`. `results/pillar3_scoreset_extent.R` (~10 s): the null-score test of a unit loading beyond the abnormal-return grid, up to the $\pm 24\%$ a year bounds of $\Theta$, and the full-loading score statistic at zero abnormal return (the figures in the notes to main Table 3 and behind Section 3.4's statement that the score statistic levels off). `results/exploratory/A1_propA_check.R` (~1 min): the first-order geometry of Proposition 3 against the sample criteria. Then `results/pillar3_figure.R` (seconds): main Table 3 and Figure 2. The scripts in `results/exploratory/` load the sample with `results/exploratory/common_load.R`.
-13. `results/jbes_main_exhibits.R` (main Tables 1–2) and `results/jbes_supp_exhibits.R` (Supplement Table E.1 with the Monte Carlo tables of Section 3).
+13. `results/jbes_main_exhibits.R` (main Tables 1–2) and `results/jbes_supp_exhibits.R` (Supplement Table D.1 with the Monte Carlo tables of Section 3).
 
 Without a license, `run_synthetic_verification.R` and `helper/test_jive_pathiv_extensions.R` exercise the estimation, horizon-selection, Path-IV/CUE, and inference code on synthetic panels (Section 3).
 
@@ -105,7 +105,7 @@ Without a license, `run_synthetic_verification.R` and `helper/test_jive_pathiv_e
 
 ## 5. Exhibit map
 
-Supplement Tables A.1, A.2 and C.1 and Supplementary Results Table S.1 are written in the manuscript source and contain no computed results.
+Supplement Tables A.1, A.2 and B.1 and Supplementary Results Table S.1 are written in the manuscript source and contain no computed results.
 
 | Exhibit | Script | Section |
 | :--- | :--- | :---: |
@@ -113,15 +113,15 @@ Supplement Tables A.1, A.2 and C.1 and Supplementary Results Table S.1 are writt
 | Main Table 2 | `results/jbes_main_exhibits.R` | 4.3 |
 | Main Table 3, Figure 2 | `results/pillar3_figure.R` | 4.3 |
 | Main Figure 1 | `simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex` | 4.1 |
-| Supplement Figure C.1 | `helper/plot_npvs.R` | 4.1 |
-| Supplement Figure C.2 | `simulation/plot_degenerate_alpha.R` | 4.1 |
-| Supplement Tables C.2–C.3 | `simulation/optimal_H_theory/verify_optimal_H_regimes.py` | 4.1 |
-| Supplement Figure C.3 | `figure_optimal_H_theory_C.tex`, wrapper from `results/jbes_supp_exhibits.R` | 4.1 |
-| Supplement Tables C.4, D.4, D.13 | `simulation/mc_paper.R` | 3, 4.1 |
-| Supplement Table D.1 | `results/horizon_invariance_tables.R` | 4.3 |
-| Supplement Tables D.2, D.3, D.5, D.12, E.2, E.3 | `results/make_upgraded_exhibits.R` | 3, 4.3 |
-| Supplement Tables D.6–D.11, E.1 | `results/jbes_supp_exhibits.R` | 3, 4.3 |
-| Supplement Figure E.1 | `results/main_exhibits_u.R` | 4.3 |
+| Supplement Figure B.1 | `helper/plot_npvs.R` | 4.1 |
+| Supplement Figure B.2 | `simulation/plot_degenerate_alpha.R` | 4.1 |
+| Supplement Tables B.2–B.3 | `simulation/optimal_H_theory/verify_optimal_H_regimes.py` | 4.1 |
+| Supplement Figure B.3 | `figure_optimal_H_theory_C.tex`, wrapper from `results/jbes_supp_exhibits.R` | 4.1 |
+| Supplement Tables B.4, C.4, C.13 | `simulation/mc_paper.R` | 3, 4.1 |
+| Supplement Table C.1 | `results/horizon_invariance_tables.R` | 4.3 |
+| Supplement Tables C.2, C.3, C.5, C.12, D.2, D.3 | `results/make_upgraded_exhibits.R` | 3, 4.3 |
+| Supplement Tables C.6–C.11, D.1 | `results/jbes_supp_exhibits.R` | 3, 4.3 |
+| Supplement Figure D.1 | `results/main_exhibits_u.R` | 4.3 |
 | Supplementary Results Table S.2 | `simulation/mc_v400_table.R` | 3 |
 | Supplementary Results Tables S.3, S.13 | `results/make_upgraded_exhibits.R` | 3, 4.3 |
 | Supplementary Results Tables S.4–S.11; Figure S.1 | `simulation/mc_paper.R` | 3, 4.2 |
@@ -144,8 +144,8 @@ jbes_replication/
 ├── README.md, .here
 ├── run_synthetic_verification.R        # quick end-to-end check (Section 3)
 ├── run_empirical_study.R               # empirical estimation driver (licensed data)
-├── run_simulation_study.R              # simulated samples for Supplementary Results Table S.11 and Supplement Figure C.2
-├── estim_model_optimized.R             # estimation engine of the empirical and E.1 pipelines
+├── run_simulation_study.R              # simulated samples for Supplementary Results Table S.11 and Supplement Figure B.2
+├── estim_model_optimized.R             # estimation engine of the empirical and D.1 pipelines
 ├── config/                             # mc_designs.yaml (Monte Carlo designs), empirical_scenarios.yaml, simulation_scenarios.yaml
 ├── helper/                             # estimators, Path-IV/CUE & scale-normalized extensions, Bartlett sandwich, fixed-b tables
 ├── empirical/                          # public q5 and Fama–French factors, aggregate funnel counts, preparation scripts

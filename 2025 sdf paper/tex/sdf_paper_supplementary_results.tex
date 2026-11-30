@@ -51,10 +51,10 @@
 to ``Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identification, Horizon Selection, and Inference''
 \end{center}
 
-\noindent This document collects material that the main paper and its Online Supplementary Material cite without resting a proof or a headline number on it. The Online Supplementary Material contains all proofs and the Monte Carlo and empirical evidence behind the main text's results. Numbers with the prefix S refer to this document, numbers with a letter (Table~D.1, Appendix~E) to the Online Supplementary Material, and plain numbers to the main paper. Section~5 of the replication archive's \texttt{README.md} lists the script that produces each exhibit.
+\noindent This document collects material that the main paper and its Online Supplementary Material cite without resting a proof or a headline number on it. The Online Supplementary Material contains all proofs and the Monte Carlo and empirical evidence behind the main text's results. Numbers with the prefix S refer to this document, numbers with a letter (Table~C.1, Appendix~D) to the Online Supplementary Material, and plain numbers to the main paper. Section~5 of the replication archive's \texttt{README.md} lists the script that produces each exhibit.
 
 \begin{itemize}
-  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator is an asset-class-specific SDF and compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}).
+  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator is an asset-class-specific SDF, compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}), and derives the convexity wedge between arithmetic and log-linear deflators (Section~\ref{sec:appendix_sdf_functional_form}).
   \item Section~\ref{sec:v400} diagnoses the large-$V$ studentization distortion of the Wald test, and Section~\ref{sec:mc_aux} collects auxiliary Monte Carlo exhibits.
   \item Section~\ref{sec:dlp_results_comparison} compares our benchmark-deflator estimator with \citet{DLP12} in simulation.
   \item Section~\ref{sec:calendar_vs_index} compares calendar-lag and index-lag Bartlett weighting.
@@ -159,6 +159,28 @@ This $m^{\mathrm{aff}}$ is the $L^2$ projection of any square-integrable kernel 
 \caption{\textbf{Taxonomy of semiparametric cash-flow discounting frameworks for private equity.}}
 \label{tab:comparison}
 \end{table}
+
+\subsection{Functional-form dependence: arithmetic versus power-law / log-linear deflators}
+\label{sec:appendix_sdf_functional_form}
+
+Condition~(X) requires $\mathbb{E}[PV_i(\theta_0)\mid\mathcal{G}_v] = 0$ under a specific compounding formula for $G_u(\theta)$. To assess functional-form dependence and eliminate the arithmetic gross-return positivity floor $\underline{G} > 0$, we compare the monthly-rebalanced arithmetic benchmark $G_u^{\mathrm{arith}}(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ against the strictly positive \emph{log-linear (power-law) deflator} $G_u^{\mathrm{log}}(\theta)$ of Online Supplement equation~\eqref{eq:loglin_deflator}, which for a single factor at $\alpha = 0$ simplifies to $(1+r_{f,u})^{1-\beta}(1+R_{m,u})^\beta$. A second-order Taylor expansion in the discounted excess return $x_u := F_u/(1+r_{f,u})$ gives
+\begin{align*}
+\log G_u^{\mathrm{arith}}(\beta) - \log G_u^{\mathrm{log}}(\beta)
+&= \log(1 + \beta x_u) - \beta\log(1 + x_u) \\
+&= -\frac{1}{2}\beta(\beta - 1)\,x_u^2 + O(|x_u|^3).
+\end{align*}
+Summing over a holding window $\{a+1,\dots,b\}$ of length $k = b - a$ months, the ratio of an unadjusted power-law payoff to an arithmetic monthly-rebalanced benchmark equals
+\[
+\frac{\prod_{u=a+1}^b G_u^{\mathrm{log}}(\beta)}{\prod_{u=a+1}^b G_u^{\mathrm{arith}}(\beta)}
+\approx \exp\!\left(\frac{1}{2}\beta(\beta - 1)\sum_{u=a+1}^b x_u^2\right).
+\]
+On 1985--2021 monthly U.S.\ $q^5$ market returns over 7-year ($84$-month) rolling windows, this ratio averages $1.020$ at $\beta = 1.2$, $1.065$ at $\beta = 1.5$, and $1.187$ (SD $0.062$) at $\beta = 2.0$.
+Two structural cases must therefore be distinguished:
+\begin{enumerate}
+  \item \emph{Unadjusted power-law claims:} If payoffs scale directly with $(1+r_f)^{1-\beta}(1+R_m)^\beta Z$ without a convexity adjustment, the realized-variance wedge enters $\mathbb{E}[PV_i^{\mathrm{arith}}(\beta_0)\mid\mathcal{F}^{\mathrm{pub}}]$ systematically, biasing arithmetic estimators upward ($+0.185$ for $U_{v,0}$ and $+0.403$ for Path-IV at $\beta_0 = 2.0$; Table~\ref{tab:functional_form}, Panel~A), whereas the log-linear deflator~\eqref{eq:loglin_deflator} recovers $\beta_0$ with zero bias and has no gross-return positivity floor $\underline{G}$.
+  \item \emph{No-arbitrage It\^o-adjusted power claims:} In continuous time, a traded claim paying $(S_T/S_0)^\beta$ under geometric Brownian motion with volatility $\sigma_m$ has fair drift incorporating the It\^o adjustment $-\frac{1}{2}\beta(\beta-1)\sigma_m^2 T$. This mean It\^o drift cancels the mean convexity wedge to second order, leaving only stochastic realized-variance fluctuations $\frac{1}{2}\beta(\beta-1)(\sum x_u^2 - \bar\sigma^2 k)$---where arithmetic $U_{v,0}$ and Path-IV show minimal bias ($-0.013$ to $-0.036$ at $\beta_0 = 2.0$ across $V=25$ and $V=100$; Table~\ref{tab:functional_form}, Panel~A), whereas the unadjusted log-linear deflator omits the It\^o term and is biased by $-0.270$.
+\end{enumerate}
+Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Panel~B) show both deflators agree closely while the log-linear specification avoids the October~1987 $\underline{G} = 0.08$ boundary entirely, though buy-and-hold levered equity payoffs bias both monthly-rebalanced deflators negatively (Table~\ref{tab:functional_form}, Panel~A).
 
 \clearpage
 % ------------------------------------------------------------------------------

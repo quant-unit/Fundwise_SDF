@@ -14,7 +14,8 @@ os.chdir(TEX)
 
 
 def read(p):
-    return open(p, encoding="utf-8").read()
+    # sdf_paper_appendix_sdf.tex was removed on 2026-11-30 (its derivation moved to the Supplementary Results)
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
 
 
 def supplement_lines():
