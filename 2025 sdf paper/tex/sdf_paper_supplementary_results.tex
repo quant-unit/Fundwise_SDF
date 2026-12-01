@@ -64,6 +64,7 @@ These Additional Results collect optional background, extended derivations, and 
   \item Section~\ref{sec:calendar_vs_index} compares calendar-lag and index-lag Bartlett weighting.
   \item Section~\ref{sec:s_empirical} collects empirical robustness checks and extended diagnostics.
   \item Section~\ref{sec:appendix_ff} repeats the empirical estimates with Fama--French factors.
+  \item Section~\ref{sec:s_recent_lit} situates our framework alongside recent private-market valuation studies (including investor-specific SDFs, strip valuation, secondary-market indices, and newer private asset classes) and related econometric methods.
 \end{itemize}
 The Online Supplementary Material contains all proofs and the Monte Carlo and empirical evidence behind the main text's results. Numbers with the prefix S refer to this document, numbers with a letter (Table~C.1, Appendix~D) to the Online Supplementary Material, and plain numbers to the main paper. Section~5 of the replication archive's \texttt{README.md} lists the script that produces each exhibit.
 
@@ -455,6 +456,104 @@ The second loadings carry large standard errors, so we read them, as under $q^5$
 \paragraph{Scope.}
 The section covers the point estimates and Wald inference of Tables~\ref{tab:u_l2_beta_all} and~\ref{tab:u_l2_alpha_beta_all} and the two-factor models, together with the two-step headline $\breve{U}_{v,12.5}$ and its null-score tests (main Table~\ref{tab:u_l2_beta}); the AR sets, IV root diagnostics, $N_{\mathrm{eff}}$, bootstrap intervals, horizon-invariance tests, and alternative samples are not recomputed with Fama--French factors.
 Given how closely the market and risk-free series agree, we expect those diagnostics to move as little as the single-factor estimates, but we have not checked this.
+
+\clearpage
+% ------------------------------------------------------------------------------
+\section{Relation to Recent Private-Market and Econometric Literature}
+\label{sec:s_recent_lit}
+
+Section~\ref{sec:appendix_sdf_public} and Table~\ref{tab:comparison} contrast the structural identifying restrictions of cash-flow-estimated benchmark deflators \citep{DLP12} with public-calibrated SDFs \citep{KN16,KN24}.
+This section broadens that comparison to recent empirical asset-pricing studies of non-traded assets and related econometric contributions, highlighting both the questions each strand is designed to answer and where our pairing, duration-matching, trade-off-curve, and fixed-$b$ inference tools complement them.
+Table~\ref{tab:recent_lit_comparison} summarizes the main connections.
+
+\subsection{Investor-specific and externally calibrated SDFs}
+\label{sec:s_lit_sdf}
+
+A major strand of recent research evaluates private cash flows using pricing kernels identified \emph{outside} the private cash-flow panel---either from public asset returns \citep{KN16,GN18,KN24} or, most recently, from an investor's own portfolio returns \citep{korteweg2024private}.
+These approaches and ours answer complementary questions.
+
+\paragraph{Investor-specific SDFs \citep{korteweg2024private}.}
+\citet{korteweg2024private} evaluate U.S.\ public pension plans' Preqin Buyout, Venture Capital, and Real Estate investments (1995--2013 vintages) using an investor-specific SDF built from each plan's realized portfolio wealth, calibrated via a CRSP market Euler equation to obtain the Generalized Investor Portfolio Equivalent (GIPE) and its implied annualized $\alpha(\mathrm{GIPE})$.
+Their framework addresses two economic questions that a common cash-flow benchmark deflator does not target: how heterogeneous or portfolio-constrained investors value \emph{unspanned} private risks at the margin, and whether apparent outperformance reflects genuine non-replicable skill versus relaxed portfolio constraints (diagnosed via self-financing mimicking funds).
+
+At the same time, comparing their framework and empirical results with ours illuminates three substantive connections:
+\begin{enumerate}
+  \item \emph{Cross-validation along our Preqin trade-off curves.}
+  On a closely overlapping North American Preqin universe, \citet{korteweg2024private} estimate positive risk-adjusted Buyout performance ($\mathrm{GIPE} = +0.109$, $\alpha(\mathrm{GIPE}) = +0.45\%$ a year across all funds and $+3.58\%$ across committed funds) together with substantially larger risk compensation under GIPE than under unlevered IPE ($\mathrm{IRR} - \alpha = 12.7\%$ versus $7.5\%$).
+  These figures sit squarely on our Buyout trade-off curve (main Figure~\ref{fig:tradeoff} and Table~\ref{tab:pillar3}), where $\hat\beta > 1$ unless $\alpha$ is at least $0.4\%$--$0.8\%$ a year and the point curve crosses $\beta = 1$ at $2.3\%$--$3.2\%$ a year.
+  In Venture Capital, they find negative risk-adjusted performance ($\mathrm{GIPE} = -0.131$, $\alpha(\mathrm{GIPE}) = -5.87\%$ a year) accompanied by heavy cross-fund skewness and sharp dot-com vintage swings.
+  Along our Venture Capital trade-off curve (slope roughly $-0.10$ per percentage point of annual $\alpha$), evaluating the loading near $\alpha \approx -5.9\%$ shifts $\hat\beta$ upward by about $0.6$ relative to $\alpha = 0$, illustrating how differences in implicit abnormal return move studies systematically along Proposition~\ref{prop:identification_geometry}'s ridge.
+
+  \item \emph{Complementary econometric identification, tail stability, and overlapping-vintage inference.}
+  \citet{korteweg2024private} cleanly separate risk compensation ($\mathrm{IRR} - \alpha$) from $\alpha$ because they import the SDF externally from each plan's observed portfolio returns and calibrate risk aversion on public equities rather than identifying factor loadings from private cash flows.
+  When risk exposures are instead estimated from the cash flows themselves, Proposition~\ref{prop:identification_geometry} shows that cross-vintage dispersion in realized market paths limits separation and makes the full trade-off curve the natural empirical object.
+  Two diagnostic patterns in their study also echo our methodological findings.
+  First, they document that \citet{KN16} GPME exhibits roughly four times larger standard errors and much wider vintage-to-vintage dispersion than GIPE because exponential public-market discounting magnifies extreme market regimes; an analogous tail-reweighting effect arises in raw forward compounding $U_{v,H}$ (through $A_{v,H}^2$ weights and $A_{v,H}^8$ score kurtosis; Section~\ref{sec:kurtosis_app}), which our scale-normalized criterion $\breve{U}_{v,H}$ eliminates.
+  Second, with $11$--$12$ year effective fund lives across $19$ vintages (1995--2013), their main tables rely on standard double-clustered normal standard errors by plan and vintage year, which allow within-vintage correlation but treat overlapping adjacent vintages as independent and use large-sample normal critical values.
+  Our calendar-distance fixed-$b$ Bartlett framework (main Section~\ref{sec:asymptotic_framework}) directly addresses both calendar-time overlap across cohorts and small-$V$ critical-value distortion, providing a complementary inference tool for short private-market panels.
+
+  \item \emph{Shared theoretical underpinnings for finite pools, benchmark estimation, and leverage.}
+  Three theoretical observations in \citet{korteweg2024private} reinforce the economic setting of our paper.
+  First, citing \citet{gredil2023diversifying} (who document that most institutional LPs invest in only one or two PE funds per year) and noting that unspanned PE-specific shocks survive pooling, they highlight why asymptotic arbitrage and large-cohort diversification rarely hold in practice---echoing our central finding that large cohorts are neither necessary nor sufficient for consistent cash-flow pricing (main Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}).
+  Second, building on \citet{garleanu2024finance}, they give a concise Jensen's-inequality argument showing that the standard Kaplan--Schoar PME exceeds one in expectation even when all assets are fairly priced whenever investors hold multiple positive-supply assets; this underscores why imposing a fixed public-equity benchmark ($\beta \equiv 1$) is not neutral and motivates estimating benchmark exposures directly.
+  Third, their remark that continuous constant-leverage rebalancing implies power-law gross returns aligns directly with our Section~\ref{sec:appendix_sdf_functional_form} distinction between continuously or monthly rebalanced deflators (log-linear and arithmetic) and static buy-and-hold levered payoffs.
+\end{enumerate}
+
+\paragraph{Strip valuation and public-SDF anchored deflators \citep{GN18,KN24}.}
+\citet{GN18} value PE cash flows by replicating them with linear combinations of public equity, bond, and gain/dividend strips priced by a rich public term-structure SDF, thereby avoiding nonlinear discount-rate estimation and long-horizon realized-SDF instability \citep{Martin12}.
+\citet{KN24} bridge public-SDF valuation and benchmark deflation under lognormal return structure, using a fund-level benchmark beta to strip realized market-path noise while anchoring abnormal performance to a public-calibrated SDF.
+Compared with these two frameworks, our pair-product and scale-normalized duration-matching estimators require neither a multi-asset public strip pricing model nor parametric distributional assumptions on fund payoffs, relying solely on observed cash flows and traded factor returns.
+In turn, when the research question calls for economy-wide dollar valuations across multiple asset classes or horizon-specific strip exposures rather than benchmark-deflator loadings, \citet{GN18} and \citet{KN24} are naturally suited to that objective.
+
+\subsection{Latent-return, transaction-based, and broader non-traded cash-flow studies}
+\label{sec:s_lit_nonpe}
+
+\paragraph{Latent-return filters, secondary markets, and NAV nowcasting \citep{ACGP18,boyer2023discount,brown2023nowcasting}.}
+A second literature recovers private-market risk exposures by pairing cash flows with Bayesian latent-return filtering \citep{ACGP18}, secondary-market transaction prices \citep{boyer2023discount}, or state-space NAV nowcasting models \citep{brown2023nowcasting}.
+These methods extract high-frequency return dynamics and interim mark-to-market information that cash-flow-only estimators do not produce; \citet{boyer2023discount}, for example, directly measure discount-rate risk from secondary transactions (estimating Buyout market loadings of $1.76$--$1.79$).
+Our framework complements this work in settings where secondary-market quotes are sparse or unavailable and interim appraisals are unreliable or absent: it remains nonparametric in the latent return path and requires only cash inflows and outflows.
+Furthermore, overlaying published estimates onto our trade-off curves (main Figure~\ref{fig:tradeoff} and Table~\ref{tab:published_estimates}) helps diagnose disagreement across studies: same-vendor \citet{ACGP18} sit inside our fund-size-weighted Buyout band and both Venture Capital bands once their abnormal-return estimate is accounted for, whereas \citet{boyer2023discount} lie above them due to sample-period, transaction-index, and selection differences.
+
+\paragraph{Expanding cash-flow pricing to newer private asset classes \citep{andonov2021institutional,cordell2023clo,jeffers2024risk,erel2024risk}.}
+Recent studies increasingly apply cash-flow benchmarking (PME, GPME, factor SDFs, and cash-flow deflators) beyond traditional buyout and venture capital---to infrastructure funds \citep{andonov2021institutional}, CLO tranches \citep{cordell2023clo}, impact investing funds \citep{jeffers2024risk}, and private debt funds \citep{erel2024risk}.
+Many of these newer private markets feature smaller origination cohorts (small $n_v$), shorter vintage histories (small $V$), and pronounced macro or credit-cycle cohort shocks---precisely the finite-sample regime in which squared-loss bias (Theorem~\ref{thm:finite_pool}), unmodeled shared shocks, and conventional normal standard errors are most severe.
+Because within-cohort pairing requires as few as $n_v \ge 2$ units per cohort, delivers a direct shared-shock test ($\widehat{U}_0 > 0$), and pairs naturally with duration-matched compounding and one-dimensional fixed-$b$ score tests, our methodology offers lightweight, distribution-free diagnostics that can be applied directly alongside the asset-specific models developed in these studies.
+
+\subsection{Connections to recent econometric methods}
+\label{sec:s_lit_econometrics}
+
+Methodologically, our paper adapts four developments from recent econometrics to the nonlinear discounting setting of cash-flow pricing:
+\begin{itemize}
+  \item \emph{Leave-one-out / cross-product debiasing \citep{KSS20,MS22}:} Leave-out quadratic forms remove own-observation variance bias in linear variance components and many-weak-instrument regressions. Theorem~\ref{thm:u_pair} extends this cross-product logic to nonlinear discounting, where own-unit variance shrinks with the discount rate and induces a first-order slope tilt, and shows that the minimized pair-product criterion doubles as a direct test for remaining within-cohort dependence.
+  \item \emph{Weak identification and CU-GMM caution \citep{gospodinov2017,kaji2021}:} \citet{gospodinov2017} show that continuously updated GMM inference and specification tests degrade severely under reduced-rank or near-collinear asset-pricing moments, consistent with the finite-sample RMSE inflation we observe for Path-CUE (Online Supplement Table~\ref{tab:supp_schedule}). \citet{kaji2021} formalizes weak identification in semiparametric models through a sharply identified underlying regular parameter versus weakly regular coordinates; Proposition~\ref{prop:identification_geometry} instantiates this exact geometry for cohort cash flows, separating the well-identified combination $r_\perp = \alpha + m_F\beta$ from the weakly identified $(\alpha,\beta)$ split.
+  \item \emph{Honest test inversion under weak identification \citep{noack2024}:} Replacing fragile delta-method or Wald intervals with Anderson--Rubin-style test inversion yields confidence sets that remain valid under weak identification and can stay open on one side when the data rule out only one direction. Our null-evaluated fixed-$b$ score inversion (main Section~\ref{sec:asymptotic_framework} and Corollary~\ref{cor:fixed_b_ar}) applies the same principle to short, skewed, overlapping cohort panels.
+  \item \emph{Fixed-$b$ HAR inference and anchored tuning \citep{LLSW18,gupta2023,armstrong2018}:} \citet{LLSW18} and \citet{gupta2023} motivate fixed-bandwidth HAR random scaling from the poor finite-sample behavior of consistent LRV estimators in dependent time series, matching our calendar-distance Bartlett design. Meanwhile, \citet{armstrong2018} demonstrate that over centrosymmetric classes, data-driven tuning rules cannot uniformly improve inference over fixed structurally anchored rules without risking coverage distortion---providing formal context for treating $\widehat{H}_0^\ast$ as a diagnostic check while fixing $H = 12.5$ years for short-panel inference (main Section~\ref{sec:optimal_H_theory}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Study / Strand & Core Method & Primary Strength & Complementary Link to Our Paper \\
+\midrule
+\citet{korteweg2024private} & Investor-specific SDF (IPE / GIPE) from pension plan returns + mimicking funds & Prices unspanned risks for constrained investors; separates access, governance, and style constraints & Preqin BO/VC estimates align with our trade-off curves; highlights GPME tail dispersion and where calendar-overlap fixed-$b$ inference complements vintage-clustered normal SEs \\
+\addlinespace[2pt]
+\citet{GN18}; \citet{KN24} & Public strip replication; public-SDF anchored $\beta$-deflation & Economy-wide SDF dollar valuation; avoids realized-SDF collapse across horizons & Our estimator requires no strip model or lognormal payoff distribution while retaining pathwise market-noise cancellation \\
+\addlinespace[2pt]
+\citet{ACGP18}; \citet{boyer2023discount}; \citet{brown2023nowcasting} & Bayesian latent returns; secondary-market index; NAV nowcasting & Recovers interim return series, discount-rate risk, and timely mark-to-market valuations & Our framework needs only cash flows (no secondary quotes or appraisal models); trade-off curves help separate $\alpha$-assumption gaps from vendor/sample shifts \\
+\addlinespace[2pt]
+\citet{andonov2021institutional}; \citet{cordell2023clo}; \citet{jeffers2024risk}; \citet{erel2024risk} & Cash-flow benchmarking in infrastructure, CLOs, impact, and private debt & Extends empirical asset pricing across major non-traded capital markets & Newer markets have small cohorts ($n_v$) and short histories ($V$); pairing ($n_v\ge 2$), $\widehat{U}_0$ tests, duration matching, and fixed-$b$ score tests drop in cleanly \\
+\addlinespace[2pt]
+\citet{gospodinov2017}; \citet{armstrong2018}; \citet{KSS20}; \citet{kaji2021}; \citet{gupta2023}; \citet{noack2024} & Leave-out debiasing, weak-ID geometry, AR inversion, fixed-$b$ HAR, anchored tuning & General finite-sample and weak-identification theory across cross-sections and time series & Provides formal grounding for pair-product nonlinear debiasing, $r_\perp$ vs.\ $(\alpha,\beta)$ ridge reporting, honest one-sided score sets, and anchored $H = \bar{D}$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Summary of complementary relationships between our cash-flow pricing framework and recent private-market and econometric literature. Each external strand addresses questions beyond a single-factor cash-flow benchmark deflator (such as investor-specific marginal utility, interim return dynamics, or public-SDF term-structure valuation), whereas our framework focuses on finite-cohort debiasing, shared-shock diagnostics, identification geometry, and short-panel overlapping-cohort inference from cash flows alone.}
+\caption{\textbf{Complementary links to recent private-market and econometric literature.}}
+\label{tab:recent_lit_comparison}
+\end{table}
 
 \clearpage
 \bibliographystyle{apalike}
