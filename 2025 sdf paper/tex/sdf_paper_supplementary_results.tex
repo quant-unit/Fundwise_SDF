@@ -32,7 +32,7 @@
 
 \pdfinfo{
   /Author ()
-  /Title (Supplementary Results: Cash-Flow Pricing of Pooled, Non-Traded Assets)
+  /Title (Supplementary Results: Cash-Flow Pricing of Non-Traded Assets)
   /Subject ()
   /Keywords ()
   /Creator ()
@@ -42,6 +42,7 @@
 \renewcommand{\thesection}{S.\arabic{section}}
 \renewcommand{\thetable}{S.\arabic{table}}
 \renewcommand{\thefigure}{S.\arabic{figure}}
+\newtheorem{proposition}{Proposition}[section]
 
 \begin{document}
 \singlespacing
@@ -51,11 +52,12 @@
 {SUPPLEMENTARY MATERIAL}
 }
 
-\section*{\raggedright\hyphenpenalty=10000 Supplementary Results to ``Cash-Flow Pricing of Pooled, Non-Traded Assets''}
+\section*{\raggedright\hyphenpenalty=10000 Supplementary Results to ``Cash-Flow Pricing of Non-Traded Assets''}
 
 These Supplementary Results collect material that the main paper and its Online Supplementary Material cite without resting a proof or a headline number on it:
 \begin{itemize}
   \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator is an asset-class-specific SDF, compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}), and derives the convexity wedge between arithmetic and log-linear deflators (Section~\ref{sec:appendix_sdf_functional_form}).
+  \item Section~\ref{sec:s_unpooled} starts from a single unit: it compares squared-loss, geometric, linear, and pair-product criteria on one-payoff units, relates them to estimators of multi-period returns, and separates what pooling adds.
   \item Section~\ref{sec:v400} diagnoses the large-$V$ studentization distortion of the Wald test, and Section~\ref{sec:mc_aux} collects auxiliary Monte Carlo exhibits.
   \item Section~\ref{sec:dlp_results_comparison} compares our benchmark-deflator estimator with \citet{DLP12} in simulation.
   \item Section~\ref{sec:calendar_vs_index} compares calendar-lag and index-lag Bartlett weighting.
@@ -101,7 +103,7 @@ For example, a one-period investment of one pays $R_0N$, where $R_0>0$, $N\ge0$,
 \[
  \mathbb E[(zN-1)^2]=(z-1)^2+z^2\sigma_N^2.
 \]
-Its minimizer is $z=1/(1+\sigma_N^2)$, corresponding to a higher fitted discount rate $R^\dagger=(1+\sigma_N^2)R_0>R_0$ and a nonzero mean pricing error $-\sigma_N^2/(1+\sigma_N^2)$. Thus, the family contains a PE-specific SDF, yet squared loss fails to recover it. Averaging $n$ independent copies replaces $\sigma_N^2$ by $\sigma_N^2/n$, isolating the role of diversifiable cash-flow noise in the gap between pricing and the squared-loss target.
+Its minimizer is $z=1/(1+\sigma_N^2)$, corresponding to a higher fitted discount rate $R^\dagger=(1+\sigma_N^2)R_0>R_0$ and a nonzero mean pricing error $-\sigma_N^2/(1+\sigma_N^2)$. Thus, the family contains a PE-specific SDF, yet squared loss fails to recover it. Averaging $n$ independent copies replaces $\sigma_N^2$ by $\sigma_N^2/n$, isolating the role of diversifiable cash-flow noise in the gap between pricing and the squared-loss target. Section~\ref{sec:s_unpooled} extends this example to multi-period payoffs and compares squared loss with geometric, linear, and pair-product criteria.
 
 Under the conditions for extremum consistency, $\hat\theta_H$ converges in probability to the population criterion target $\theta_H^\dagger$. By continuity on the positive-return domain, the fitted deflator converges on each fixed horizon to $\Psi(\theta_H^\dagger)$. This limit carries the PE-specific SDF interpretation only if it satisfies \eqref{eq:appendix_sdf_pe_pricing}. Under bounded within-vintage pooling ($n_v<\infty$), $\theta_H^\dagger$ generally differs from $\theta_0$ and need not price the PE claims. Recovery of $\theta_0$---and hence of a PE-specific SDF---holds under diffuse within-vintage infill ($\sum_i \omega_{v,i}^2 \to 0$; Online Supplement Lemma~\ref{lem:infill}) when common vintage shocks vanish, under bounded $n_v\ge 2$ via $U_{v,H}$ or scale-normalized $\breve{U}_{v,H}$ under Theorem~\ref{thm:u_pair}(a) ($c_v = 0$), or under arbitrary $c_v$ via J-curve proxy linear Path-IV (Section~\ref{sec:path_iv_hierarchy}) when Condition~(X) holds.
 
@@ -183,6 +185,88 @@ Two structural cases must therefore be distinguished:
   \item \emph{No-arbitrage It\^o-adjusted power claims:} In continuous time, a traded claim paying $(S_T/S_0)^\beta$ under geometric Brownian motion with volatility $\sigma_m$ has fair drift incorporating the It\^o adjustment $-\frac{1}{2}\beta(\beta-1)\sigma_m^2 T$. This mean It\^o drift cancels the mean convexity wedge to second order, leaving only stochastic realized-variance fluctuations $\frac{1}{2}\beta(\beta-1)(\sum x_u^2 - \bar\sigma^2 k)$---where arithmetic $U_{v,0}$ and Path-IV show minimal bias ($-0.013$ to $-0.036$ at $\beta_0 = 2.0$ across $V=25$ and $V=100$; Table~\ref{tab:functional_form}, Panel~A), whereas the unadjusted log-linear deflator omits the It\^o term and is biased by $-0.270$.
 \end{enumerate}
 Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Panel~B) show both deflators agree closely while the log-linear specification avoids the October~1987 $\underline{G} = 0.08$ boundary entirely, though buy-and-hold levered equity payoffs bias both monthly-rebalanced deflators negatively (Table~\ref{tab:functional_form}, Panel~A).
+
+\clearpage
+% ------------------------------------------------------------------------------
+\section{The Unpooled Baseline and Multi-Period Returns}
+\label{sec:s_unpooled}
+
+The main text studies cohorts of units. This section starts one step earlier, with a single unit, to separate what squared-loss cash-flow pricing implies for any non-traded asset from what pooling adds. A unit with one investment and one payoff is a multi-period return, so the single-unit case also connects cash-flow pricing to estimators of multi-period returns. Main Section~\ref{sec:fundwise_lmd_estimator} summarizes the results; this section gives the derivations. The numbers come from \texttt{simulation/one\_unit\_baseline.R} in the replication archive.
+
+\subsection{One unit, one payoff}
+\label{sec:s_unpooled_closed_form}
+
+For a unit acquired at an $\mathcal F_u$-stopping time $a$ with outlay $I_a>0$ and a single payoff $D$ at $b>a$, the inception restriction \eqref{eq:appendix_sdf_pe_pricing} reads
+\begin{equation}
+\tag{\thesection.1}
+\label{eq:s_multiperiod}
+ \mathbb E\!\left[\Psi_{a,b}(\theta_0)\,R_{a,b}\,\middle|\,\mathcal F_a\right]=1,
+ \qquad R_{a,b}:=D/I_a .
+\end{equation}
+This is a pricing restriction on a multi-period gross return, with the compounded benchmark return $\prod_{u=a+1}^{b}G_u(\theta_0)$ in the denominator. A unit with several interim cash flows has no single return, and the restriction keeps the net-present-value form of main Proposition~\ref{theo:inception_value}. The single-payoff case is the special case in which every criterion has a closed form.
+
+To obtain closed forms, fix a constant benchmark gross return $R_0=e^{r_0}$ per year and a holding period of $T$ years, and let the unit pay $R_0^T N$ per unit invested, where $N\ge 0$ is independent of the public path with $\mathbb E[N]=1$ and $\operatorname{Var}(N)=\sigma_N^2>0$. A candidate constant log discount rate $x$ per year gives the discount ratio $z(x):=e^{-(x-r_0)T}$ and the pricing error $PV(x)=z(x)N-1$. When the unit's idiosyncratic log value follows a random walk with yearly variance $s^2$, the multiplier $N$ is lognormal with $\operatorname{Var}(\log N)=s^2T$, so that $1+\sigma_N^2=e^{s^2T}$ and $\mathbb E[\log N]=-s^2T/2$.
+
+\begin{proposition}[Four criteria on one-payoff units]
+\label{prop:s_one_unit}
+In this setting, write $x^\dagger$ for the population target of each criterion.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{Squared net present value.} For an equal-weighted pool of $n\ge 1$ units with independent multipliers and pool multiplier $\bar N$, the criterion is $\mathbb E[(z\bar N-1)^2]=(z-1)^2+z^2\sigma_N^2/n$, and
+  \[
+   x^\dagger-r_0=\frac{1}{T}\log\!\Bigl(1+\frac{\sigma_N^2}{n}\Bigr)>0 .
+  \]
+  For a single lognormal unit, $x^\dagger-r_0=s^2$ at every holding period $T$.
+  \item[\textbf{(b)}] \emph{Geometric mean return.} The mean log return per year, which is the expected continuously compounded internal rate of return of the payoff, targets $x_g$ with $x_g-r_0=\mathbb E[\log N]/T$. For a lognormal unit, $x_g-r_0=-s^2/2$.
+  \item[\textbf{(c)}] \emph{Linear pricing moment.} The moment $\mathbb E[z(x)\bar N-1]=0$ has the unique root $x=r_0$ for every $n\ge 1$.
+  \item[\textbf{(d)}] \emph{Pair product.} For two units with independent multipliers on the same path, $\mathbb E[(zN_1-1)(zN_2-1)]=(z-1)^2$, which is minimized at $x=r_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The pool multiplier $\bar N$ has mean one and variance $\sigma_N^2/n$, so the criterion is a quadratic in $z>0$ with minimum at $z=(1+\sigma_N^2/n)^{-1}$; taking logs gives the display. With $n=1$ and $1+\sigma_N^2=e^{s^2T}$, $\log(1+\sigma_N^2)/T=s^2$. (b) The log return per year equals $r_0+\log N/T$. (c) $\mathbb E[z\bar N]=z$, which equals one only at $z=1$. (d) Independence gives $\mathbb E[N_1N_2]=1$, so the expectation equals $z^2-2z+1$.
+\end{proof}
+
+Proposition~\ref{prop:s_one_unit} places the finite-pool variance trap of main Theorem~\ref{thm:finite_pool} next to a familiar effect. Squared loss over-discounts a single unit by the full yearly variance of its idiosyncratic log value, and the geometric mean return under-discounts it by half that variance. The trap is therefore the squared-loss mirror image of the gap between arithmetic and geometric multi-period returns: twice as large and of the opposite sign. Because idiosyncratic log variance accumulates over the holding period, the single-unit bias per year does not shrink with $T$.
+
+The magnitudes are large at realistic noise levels. The Monte Carlo of main Section~\ref{sec:simulation_study} calibrates deal-level payoff shocks to a log volatility of $0.130$ per month for Buyout and $0.154$ for Venture Capital, that is $s=0.45$ and $s=0.53$ per year. At these values, squared loss on a single deal overstates the yearly log discount rate by $20.3$ and $28.5$ percentage points, and the geometric mean understates it by $10.1$ and $14.2$ points. Pooling independent deals held for $T=10$ years lowers the squared-loss bias to $8.4$ and $14.5$ points with five deals and to $2.9$ and $5.9$ points with twenty. Dilution is slow because $\log(1+\sigma_N^2/n)$ falls like $1/n$ only once $n$ exceeds $\sigma_N^2$, which here equals $6.6$ and $16.2$. The linear moment and the pair product are unbiased at every pool size. A simulation check in the same script agrees with each closed form to within $0.7$ percentage points.
+
+The same ordering appears at fund level, where each fund already pools 15 deals. In the core Monte Carlo designs, squared loss on individual funds overstates the market loading by $0.249$ at inception in both the Buyout and the Venture Capital shape, squared loss on vintage portfolios by $0.075$ and $0.177$, and the inception pair-product estimator is within $0.02$ of the truth (Online Supplement Table~\ref{tab:mc_core}).
+
+\subsection{Relation to estimators of multi-period returns}
+\label{sec:s_unpooled_literature}
+
+Several literatures estimate risk and return from the multi-period returns of individual assets. Repeat-sales indices regress log price relatives on time dummies \citep{BMN63}, so the estimated index is a geometric average of asset returns \citep{Goetzmann92,GP02}, the analogue of part~(b). \citet{Shiller91} proposes arithmetic repeat-sales estimators that use instrumental variables, the analogue of the linear moment in part~(c). In venture capital, \citet{Cochrane05} and \citet{KS10} estimate lognormal models of round-to-round returns and convert log intercepts into arithmetic ones with a variance correction. In \citet{KS10} the correction adds half the idiosyncratic variance and the term $\tfrac12\beta(\beta-1)\sigma_m^2$, which is the convexity wedge of Section~\ref{sec:appendix_sdf_functional_form}.
+
+The cash-flow restriction \eqref{eq:s_multiperiod} prices the arithmetic payoff directly and so needs no variance correction. Squared loss brings a variance term back in, with the opposite sign. Pair products and linear moments remove it without estimating the variance or how it scales with the holding period.
+
+The central difficulty in \citet{Cochrane05} and \citet{KS10} is selection: valuations are observed only at financing or exit events, which are more likely after good performance. Complete birth-to-liquidation cash flows of closed-end funds avoid this problem. Panels of individual assets that record only completed exits would need such a correction, which is outside the scope of this paper.
+
+\subsection{Interim cash flows and the horizon}
+\label{sec:s_unpooled_horizon}
+
+With several interim cash flows, a single unit's squared loss follows main Theorem~\ref{thm:finite_pool}(c) with $h_v=1$. The noise term $c_v+h_v(\sigma_v^2-c_v)$ then equals $\sigma_v^2$: in a single unit, own noise and shared shocks enter as one variance. Duration matching (main Proposition~\ref{prop:optimal_H}) applies to this squared loss with $\sigma_{\mathrm{eff},v}^2=\sigma_v^2$, and with the effective duration of the unit's own payoff noise.
+
+For the single payoff of Section~\ref{sec:s_unpooled_closed_form}, the duration match is exact. Compounded to horizon $H$ on the monthly valuation grid, the criterion is $Q_H(x)=A_H(x)^2[(z-1)^2+z^2\sigma_N^2]$ with $A_H(x)$ the average of $e^{x\tau}$ over the valuation dates $\tau$, and its derivative at $x=r_0$ is
+\[
+ Q_H'(r_0)=2\sigma_N^2A_H(r_0)^2\bigl[\bar\tau_H(r_0)-T\bigr],
+\]
+where $\bar\tau_H(r_0)$ is the average valuation date weighted by $e^{r_0\tau}$. The derivative vanishes at the root of $\bar\tau_H(r_0)=T$ whatever the noise variance. With $T=10$ years and an $8\%$ benchmark return, this root is $16.55$ years on the monthly grid ($16.57$ years in continuous time; Online Supplement Table~\ref{tab:H_star_lookup}), and the script confirms that the exact minimizer of $Q_H$ equals $r_0$ there at every noise level.
+
+Duration matching alone can therefore remove the bias of an unpooled unit. But the horizon must then offset all of the unit's own noise, so the bias moves quickly when the horizon is mis-set. Near the root, one year of horizon error shifts the fitted yearly log discount rate by $0.07$ and $0.31$ percentage points at $s=0.10$ and $s=0.20$, but by $1.9$ and $2.5$ points at the deal-level volatilities of the Buyout and Venture Capital calibrations. The core Monte Carlo shows the same pattern at fund level: squared loss on individual funds overstates the market loading by $0.047$ to $0.067$ at 15 years and understates it by $0.041$ to $0.144$ at 20 years (Online Supplement Table~\ref{tab:mc_core}). Pairing first removes own noise exactly, and the horizon is then left to offset only the shared shocks: in the score of main Proposition~\ref{prop:optimal_H}(i), the variance that scales a horizon error falls from the unit's full variance to $c_v$. This is the order of main Section~\ref{sec:horizon_inference}.
+
+\subsection{What pooling adds}
+\label{sec:s_unpooled_pooling}
+
+Starting from a single unit, the contributions of pooling can be named one by one.
+\begin{enumerate}
+  \item \emph{Dilution.} In squared loss, the noise term $c_v+h_v(\sigma_v^2-c_v)$ of main Theorem~\ref{thm:finite_pool}(c) falls with the Herfindahl index $h_v$, from $\sigma_v^2$ for a single unit toward $c_v$. Large pools ($h_v\to 0$) remove the own-noise part (\citealp{DLP12}; Online Supplement Lemma~\ref{lem:infill}) but never $c_v$. Proposition~\ref{prop:s_one_unit}(a) shows how slowly this happens when payoffs are skewed.
+  \item \emph{Pairs.} Two units exposed to the same realized factor path from a common origin remove own noise exactly (main Theorem~\ref{thm:u_pair}(a)). The pair-product criterion is built from each unit's own pricing error, and the cohort only decides which units may be paired. The estimator therefore needs unit-level cash flows rather than cohort aggregates. Pairing units whose factor paths differ fails (main Theorem~\ref{thm:u_pair}(c)).
+  \item \emph{Testability.} In a single unit, own noise and shared shocks enter as one variance and cannot be told apart from the unit's cash flows. With two or more units per cohort, the fitted inception level of the pair-product criterion estimates the shared-shock covariance and yields the direct specification test of main Theorem~\ref{thm:u_pair}(b).
+  \item \emph{What pooling leaves unchanged.} Pooling does not remove shared shocks, and it does not change how well the abnormal return and the market loading can be separated. In main Proposition~\ref{prop:identification_geometry}, the ridge slopes $\bar F_v$ and the dispersion ratio $\mathrm{CV}$ depend, for exchangeable units, on each cohort's market path and cash-flow timing, not on the number of units in it. More units per cohort measure each cohort's pricing level more precisely; only more cohorts with different market paths sharpen the split.
+  \item \emph{Tools that need no pool.} Linear moments with public-path instruments and the Anderson--Rubin moment work with a single unit per cohort (main Section~\ref{sec:path_iv_hierarchy}; Online Supplement Assumption~\ref{ass:asymptotics_H}(A2)), at the cost of higher variance. Duration matching works for a single unit as well, as shown above.
+\end{enumerate}
+
+Three questions about unpooled data remain for future work: panels of individual assets that record only completed exits, where selection on performance must be modeled as in \citet{Cochrane05} and \citet{KS10}; how wide an origination window a cohort should span when units start at different dates, which trades more pairs against less aligned factor paths; and designs that combine cash flows with occasional transaction prices, as in repeat-sales indices.
 
 \clearpage
 % ------------------------------------------------------------------------------

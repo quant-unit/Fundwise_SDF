@@ -41,7 +41,7 @@
 \ifBlindMode
   \pdfinfo{
     /Author ()
-    /Title (Cash-Flow Pricing of Pooled, Non-Traded Assets)
+    /Title (Cash-Flow Pricing of Non-Traded Assets)
     /Subject ()
     /Keywords ()
     /Creator ()
@@ -66,7 +66,7 @@
 \fi
 
 \begin{center}
-  {\Large\bfseries Cash-Flow Pricing of Pooled, Non-Traded Assets\par}
+  {\Large\bfseries Cash-Flow Pricing of Non-Traded Assets\par}
 \end{center}
 \vspace{0.5em}
 
@@ -101,8 +101,8 @@
 % =============================================================================
 \begin{abstract}
 \singlespacing
-\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their cohort-pooled cash flows at a benchmark return built from traded factors.
-The standard method minimizes squared cohort net present values, but higher discount rates shrink noisy payoffs, biasing estimates whenever cohorts are small or share shocks.
+\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their cash flows at a benchmark return built from traded factors.
+The standard method minimizes squared net present values, but higher discount rates shrink noisy payoffs, biasing estimates for single assets and whenever cohorts are small or share shocks.
 Multiplying pricing errors of different units within a cohort, rather than squaring their average, removes this bias with as few as two units and yields a direct test for shared shocks.
 When shared shocks remain, compounding to a horizon matched to the cash flows' duration offsets their first-order bias.
 Because cohort cash flows weakly separate market risk from abnormal returns, we report the full trade-off with robust inference, validated in simulations.
@@ -132,16 +132,19 @@ Cash-flow pricing estimates the market loading and the abnormal return by discou
 We show that large cohorts are neither necessary nor sufficient for consistency.
 Pairing assets within each cohort removes the bias from asset-specific noise with as few as two assets per cohort, whereas no cohort size removes the bias from shocks shared within a cohort (Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}).
 
-Across the non-traded economy, cash flows are naturally pooled at two levels.
+Non-traded cash flows are usually pooled, for two reasons.
 First, many non-traded claims are \emph{natively pooled} entities whose cash flows aggregate staggered underlying projects---including private companies \citep{MV02}, closed-end private capital funds managing over \$13 trillion \citep{McKinsey2024}, illiquid CLO equity tranches \citep{cordell2023clo}, and claim pools \citep{BGS12}.
 Second, even when cash flows are observed for individual assets---such as commercial real estate \citep{lee2019new}, unlisted infrastructure, whole loans, or human-capital contracts \citep{kroencke2013return}---high idiosyncratic dispersion leads researchers to group units into origination cohorts, commonly called vintages in private markets.
-The benchmark deflator is estimated from these pooled cash flows themselves, unlike approaches that calibrate an economy-wide pricing kernel on traded public assets alone and apply it to private cash flows after the fact \citep{KN16,KN24}.
+Pooling is thus the natural setting for cash-flow pricing, but it is not part of its definition.
+A single asset with one investment and one payoff is simply a multi-period return, and we start from this single-asset case to separate what pooling contributes from what cash-flow pricing implies for any non-traded asset.
+Either way, the benchmark deflator is estimated from the cash flows themselves, unlike approaches that calibrate an economy-wide pricing kernel on traded public assets alone and apply it to private cash flows after the fact \citep{KN16,KN24}.
 
 Estimating risk exposures directly from irregular cash flows, however, creates an econometric trap absent in linear return regressions for traded assets.
 The standard cash-flow estimator minimizes squared cohort net present values at inception, and there the benchmark parameters also set the discount rate, which changes the scale of the discounted payoffs.
 Even in a cohort of two units with independent shocks, squaring the average pricing error retains variation from each unit's own payoffs.
 A higher discount rate shrinks that variation and so appears to fit better, pulling the estimate toward too high a discount rate, a pattern \citet{DLP12} observe in simulations.
 We call this the \emph{finite-pool variance trap}.
+It is strongest for a single asset, where it is the mirror image of the familiar gap between arithmetic and geometric multi-period returns: twice as large and of the opposite sign.
 
 This article fills three gaps in the cash-flow pricing literature by answering the following questions.
 First, how can we eliminate idiosyncratic finite-pool bias without requiring large cohorts?
@@ -190,7 +193,7 @@ Published market loadings for private equity differ widely across methods and da
 Overlaying these estimates on our trade-off curves shows that differences in abnormal-return assumptions explain part of this disagreement, while differences in sample period and data vendor shift the level of the curve.
 
 The remainder of the article is organized as follows.
-Section~\ref{sec:model_id} introduces the pooled cash-flow pricing model and formalizes the finite-pool variance trap.
+Section~\ref{sec:model_id} introduces the cash-flow pricing model, starts from a single asset, and formalizes the finite-pool variance trap.
 Section~\ref{sec:horizon_inference} develops our framework around the three questions---within-cohort pair products, optimal-horizon duration matching, and identification geometry---followed by one-dimensional fixed-bandwidth inference.
 Section~\ref{sec:simulation_study} reports the Monte Carlo evidence, Section~\ref{sec:empirical_results_bovc} presents the private equity application, and Section~\ref{sec:conclusion} concludes; formal proofs, notation tables, and extended diagnostics appear in the Online Supplement.
 Throughout Sections~\ref{sec:model_id}--\ref{sec:empirical_results_bovc}, we refer to observed cohort units as ``funds'' and underlying cash-flow generators as ``deals,'' though all results apply to any pooled or cohort-grouped non-traded cash flows.
@@ -271,23 +274,46 @@ We distinguish two pricing restrictions on the selected, per-commitment weighted
   \item \emph{Condition~(X) (Strict factor-path exogeneity):} $\mathbb{E}[PV_i(\theta_0) \mid \mathcal{G}_v] = 0$, where $\mathcal{G}_v := (\mathcal{F}^{\mathrm{pub}}, \mathcal{W}_v)$ collects the public factor path, origin $t_v^0$, eligibility ($n_v \ge 2$), and fund sizes $\{s_{v,i}\}$. For deals paying $I_a(\prod_{u=a+1}^b G_u(\theta_0))N$, $\mathbb{E}[N \mid \mathcal{G}_v, a, I_a] = 1$ suffices for~(X), which fails if payoff shocks covary with realized factor paths (Design~A$'$ in Section~\ref{sec:simulation_study}).
 \end{itemize}
 
-\paragraph{One vintage, two funds.}
-To see the finite-pool mechanism in miniature, consider two equally weighted funds investing $1$ at $t=0$ and paying $G_1(\theta_0)\cdots G_T(\theta_0)N_i$ at $t=T$, where $N_1, N_2 \ge 0$ are independent shocks independent of $\mathcal{F}^{\mathrm{pub}}$ with $\mathbb{E}[N_i]=1$ and $\operatorname{Var}(N_i)=\sigma_N^2 > 0$.
-Over $K = |\mathcal{T}_H|$ valuation dates, $\bar\epsilon_{i,H}(\theta) = A_H(\theta)PV_i(\theta)$ with $A_H(\theta) = K^{-1}\sum_{\tau=0}^{K-1}\Psi_\tau(\theta)^{-1}$ and $PV_i(\theta) = (\Psi_T(\theta)/\Psi_T(\theta_0))N_i - 1$.
-Conditional on $\mathcal{F}^{\mathrm{pub}}$, the squared VYP average satisfies
+\paragraph{One fund, then two.}
+To see the finite-pool mechanism in miniature, start with a single fund that invests $1$ at $t=0$ and pays $G_1(\theta_0)\cdots G_T(\theta_0)N$ at $t=T$, where $N \ge 0$ is a shock independent of $\mathcal{F}^{\mathrm{pub}}$ with $\mathbb{E}[N]=1$ and $\operatorname{Var}(N)=\sigma_N^2 > 0$.
+A fund with a single payoff is simply a multi-period return, so the example also covers individual non-traded assets.
+Over $K = |\mathcal{T}_H|$ valuation dates, $\bar\epsilon_{H}(\theta) = A_H(\theta)PV(\theta)$ with $A_H(\theta) = K^{-1}\sum_{\tau=0}^{K-1}\Psi_\tau(\theta)^{-1}$ and $PV(\theta) = (\Psi_T(\theta)/\Psi_T(\theta_0))N - 1$.
+Now pool $n$ such funds with equal weights and independent shocks $N_1, \dots, N_n$.
+Conditional on $\mathcal{F}^{\mathrm{pub}}$, the squared pool average satisfies
 \[
 \mathbb{E}\!\left[\bar\epsilon_{v,H}(\theta)^2 \,\middle|\, \mathcal{F}^{\mathrm{pub}}\right]
-= A_H(\theta)^2\!\left[\left(\frac{\Psi_T(\theta)}{\Psi_T(\theta_0)} - 1\right)^2 + \frac{\sigma_N^2}{2}\left(\frac{\Psi_T(\theta)}{\Psi_T(\theta_0)}\right)^2\right],
+= A_H(\theta)^2\!\left[\left(\frac{\Psi_T(\theta)}{\Psi_T(\theta_0)} - 1\right)^2 + \frac{\sigma_N^2}{n}\left(\frac{\Psi_T(\theta)}{\Psi_T(\theta_0)}\right)^2\right],
 \]
-which at $H=0$ and constant gross return $R_0$ shifts the minimizer to $R^\dagger = R_0(1 + \sigma_N^2/n)^{1/T}$ for an $n$-fund pool---a population distortion that persists as $V \to \infty$ at fixed $n$.
+which at $H=0$ and constant gross return $R_0$ shifts the minimizer to $R^\dagger = R_0(1 + \sigma_N^2/n)^{1/T}$, a population distortion that persists as $V \to \infty$ at fixed $n$.
+
+The distortion is largest for a single fund.
+If the fund's idiosyncratic log value follows a random walk with yearly variance $s^2$, so that $1 + \sigma_N^2 = e^{s^2 T}$, squared loss overstates the yearly log discount rate by exactly $s^2$, whatever the holding period.
+The geometric mean return of the same payoff understates it by $s^2/2$, and the linear pricing moment $\mathbb{E}[PV(\theta)] = 0$ recovers it exactly (Supplementary Results Proposition~\ref{prop:s_one_unit}).
+The finite-pool variance trap is thus the squared-loss mirror image of the familiar gap between arithmetic and geometric multi-period returns: twice as large and of the opposite sign.
+Pooling dilutes it, but slowly when payoffs are skewed.
+At the deal-level volatility of our Buyout calibration (Section~\ref{sec:simulation_study}), squared loss on a single deal held for ten years overstates the discount rate by about 20 percentage points a year, and on a pool of 20 independent deals still by about 3 points.
+
 Differentiating at $\theta_0$ yields
 \begin{equation}
 \label{eq:one_deal_gradient}
 \left.\nabla_\theta\,\mathbb{E}\!\left[\bar\epsilon_{v,H}(\theta)^2 \,\middle|\, \mathcal{F}^{\mathrm{pub}}\right]\right|_{\theta=\theta_0}
-= \sigma_N^2\,A_H(\theta_0)^2\!\left[\nabla_\theta \log \Psi_T(\theta_0) + \nabla_\theta \log A_H(\theta_0)\right],
+= \frac{2\sigma_N^2}{n}\,A_H(\theta_0)^2\!\left[\nabla_\theta \log \Psi_T(\theta_0) + \nabla_\theta \log A_H(\theta_0)\right],
 \end{equation}
 showing an upward tilt at $H=0$ ($\nabla_\theta\log A_0 = 0$) that reverses once $H$ becomes large enough for $\nabla_\theta\log A_H(\theta_0)$ to exceed $-\nabla_\theta\log\Psi_T(\theta_0)$.
-Replacing the squared average with the distinct-fund product $\bar\epsilon_{1,H}(\theta)\bar\epsilon_{2,H}(\theta)$ yields $\mathbb{E}[\bar\epsilon_{1,H}\bar\epsilon_{2,H}\mid\mathcal{F}^{\mathrm{pub}}] = A_H(\theta)^2(\Psi_T(\theta)/\Psi_T(\theta_0)-1)^2$, removing the $\sigma_N^2$ term at every $H \ge 0$ with $n = 2$.
+Replacing the squared average of two funds with the product of their errors yields $\mathbb{E}[\bar\epsilon_{1,H}\bar\epsilon_{2,H}\mid\mathcal{F}^{\mathrm{pub}}] = A_H(\theta)^2(\Psi_T(\theta)/\Psi_T(\theta_0)-1)^2$, removing the $\sigma_N^2$ term at every $H \ge 0$ with $n = 2$.
+
+\paragraph{What pooling does.}
+Starting from a single fund separates what pooling contributes from what cash-flow pricing implies anyway.
+First, pooling dilutes each fund's own noise in squared loss, the route taken by \citet{DLP12}; Theorem~\ref{thm:finite_pool}(c) below shows that it cannot dilute shocks shared within a cohort.
+Second, pooling makes pairs possible: two funds exposed to the same realized factor path are enough to remove own noise exactly (Theorem~\ref{thm:u_pair}(a)).
+The pair-product criterion is built from each fund's own pricing error, and the cohort only decides which funds may be paired.
+Third, pairs turn shared shocks into a separate, testable object.
+In a single fund, own noise and shared shocks enter as one variance, whereas two or more funds per cohort yield a direct specification test (Theorem~\ref{thm:u_pair}(b)).
+What pooling does not supply is the separation of market exposure from abnormal return, which comes only from differences in realized market paths across cohorts (Proposition~\ref{prop:identification_geometry}).
+Two of our tools need no pool at all.
+Linear moments with public-path instruments work for any pool size (Section~\ref{sec:path_iv_hierarchy}).
+Duration matching also offsets the own-noise bias of a single fund, but the bias then moves quickly with the horizon, because the horizon has to offset all of that noise; this is why we pair first and compound second.
+Supplementary Results Section~\ref{sec:s_unpooled} gives the derivations and relates the single-fund case to estimators of multi-period returns.
 
 Our first theorem formalizes the finite-pool variance trap and horizon factorization for squared loss (proofs in Online Supplement Appendix~\ref{sec:appendix_theory}).
 
@@ -346,7 +372,7 @@ Section~\ref{sec:asymptotic_framework} then develops one-dimensional fixed-$b$ i
 \subsection{What within-vintage pairing fixes}
 \label{sec:pair_products}
 
-Return to the two-fund example of Section~\ref{sec:fundwise_lmd_estimator}.
+Return to the example of Section~\ref{sec:fundwise_lmd_estimator} with two funds.
 Squared cohort error is biased because squaring the average of two funds creates own-fund squares, and the variance of those own-fund payoffs depends on the discount parameters.
 If instead we multiply the pricing error of one fund by the pricing error of a distinct fund from the same vintage, every own-fund square disappears identically.
 Because both funds lived through the same realized public factor path, their systematic pricing errors move together when the candidate parameter is wrong, whereas their independent fund-level surprises average out in expectation.
@@ -658,7 +684,7 @@ Table~\ref{tab:mc_three_panel} summarizes the main evidence for our three questi
 \label{sec:mc_core}
 
 Panel~A of Table~\ref{tab:mc_three_panel} documents the finite-pool variance trap and its removal.
-As in the two-fund example of Section~\ref{sec:fundwise_lmd_estimator}, pooling funds into vintage portfolios reduces individual-fund bias (which reaches $+0.249$ without pooling; Online Supplement Table~\ref{tab:mc_core}) but leaves squared vintage-pool loss biased upward by $+0.077$ (Buyout) and $+0.198$ (Venture Capital).
+As in the example of Section~\ref{sec:fundwise_lmd_estimator}, pooling funds into vintage portfolios reduces individual-fund bias (which reaches $+0.249$ without pooling; Online Supplement Table~\ref{tab:mc_core}) but leaves squared vintage-pool loss biased upward by $+0.077$ (Buyout) and $+0.198$ (Venture Capital).
 Within-cohort pair products $U_{v,0}$ remove this idiosyncratic bias ($-0.003$ and $-0.014$) and cut Venture Capital root mean squared error nearly by two-thirds, from $0.327$ to $0.114$, while two-step $\breve{U}_{v,12.5}$ stays unbiased and trims error slightly further ($0.080$ and $0.107$).
 
 Once shared cohort shocks enter, $U_{v,0}$ retains a sizeable upward bias ($+0.137$ on Buyout shared shocks and $+0.249$ on strong Venture Capital shocks), confirming Theorem~\ref{thm:u_pair}(b).

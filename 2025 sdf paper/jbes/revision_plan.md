@@ -62,7 +62,7 @@
 | Scope | Section 0A is binding: one in, one out; one-dimensional inference; no gate language in the paper; detail goes to follow-up papers | 0A |
 | Writing | **Readability before compression.** Drafts may run past 40 pages; the trim to the cap is the final step and cuts or moves content, never squeezes prose | 0B |
 | Cuts | QLR and the CHT framing, Europe, T4/T5, feasible plug-in rules and T1/T2, direction B, I6, I7, Path-CUE (Q3); the log-linear deflator is supplement robustness only (Q4) | 0A |
-| Title | **"Cash-Flow Pricing of Pooled, Non-Traded Assets"** (2026-11-30: shortened for generality, then "Pooled" added; supersedes Q1) | 1A, Title |
+| Title | **"Cash-Flow Pricing of Non-Traded Assets"** (2026-12-01: "Pooled" dropped again, single-asset baseline added; supersedes Q1 and the 2026-11-30 versions) | 1A, Title |
 
 **Done before the rewrite** (all on 2026-11-29; results in Sections 1B and 2, full detail in the record):
 - the validation runs for the α ≡ 0 estimator: G1, the score sets, G2, G3, R2-11, H-G1 with its addendum, and the P1 check;
@@ -439,6 +439,10 @@ The title was "Cash-Flow Pricing of Non-Traded Assets: Finite-Pool Identificatio
 - Cost accepted: the title no longer signals an econometrics paper. The abstract, the keywords and the JEL C codes carry that.
 - Renamed in the main text, both supplements, both title pages, the cover letter and the replication README. Not yet checked: whether another paper already uses this title.
 - **Changed again 2026-11-30 (authors): "Cash-Flow Pricing of Pooled, Non-Traded Assets".** "Pooled" names the feature behind every result (the finite-pool bias, within-cohort pairing, what pooled cash flows identify) and matches the scope; it reads correctly for both levels of pooling in the introduction.
+- **Changed again 2026-12-01 (authors): back to "Cash-Flow Pricing of Non-Traded Assets", with a single-asset baseline.** The variance trap is a property of squared-loss cash-flow pricing and is largest for one asset (a one-payoff asset is a multi-period return); pooling is the remedy the paper studies, not its scope. In econometrics "pooled" also suggests pooled regression.
+  - Content added with it (drafts): main §2.2 "One fund, then two" and "What pooling does"; Supplementary Results S.2 "The Unpooled Baseline and Multi-Period Returns" (Proposition S.2.1; later S sections shift by one); numbers from `r_project/simulation/one_unit_baseline.R`.
+  - Abstract sentences 1–2 (150 words), the introduction's pooling paragraph, one sentence in the trap paragraph and the roadmap were rewritten to match. Renamed in the main text, both supplements, both title pages, the cover letter and the replication README.
+  - Still open: whether another paper already uses this title; rebuilding the blind PDFs and the replication zip (Phase 5).
 - Keywords changed the same day: "Horizon selection" became "Duration matching" (the paper defers data-driven selection) and "Jackknife IV" became "Fixed-$b$ inference" ("U-statistics" already covers the estimator). Set: Benchmark deflator; Duration matching; Fixed-$b$ inference; Non-traded cash flows; Private equity; U-statistics.
 
 ---
@@ -1036,7 +1040,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 
 | Question | Decision |
 |---|---|
-| Q1 Title | Kept the long title on 2026-11-29. **Changed 2026-11-30 to "Cash-Flow Pricing of Pooled, Non-Traded Assets"** (Title in Section 1A). |
+| Q1 Title | Kept the long title on 2026-11-29. Changed 2026-11-30 to "Cash-Flow Pricing of Pooled, Non-Traded Assets". **Changed 2026-12-01 to "Cash-Flow Pricing of Non-Traded Assets"** (Title in Section 1A). |
 | Q2 Inference rule | Null-score tests (option B); see D4, Q7 and Q8. |
 | Q3 Path-CUE | Out of the main text; at most one supplement line (S9). |
 | Q4 Log-linear deflator | Robustness in the supplement only. |
