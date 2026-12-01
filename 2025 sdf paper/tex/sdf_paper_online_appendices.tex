@@ -178,6 +178,7 @@ Under inception pricing condition~(P), $\mathbb{E}[PV_v(\theta_0)\mid\mathcal{F}
 \[
 \mathbb{E}[z_v PV_v(\theta_0)] = \mathbb{E}\!\left[z_v \,\mathbb{E}[PV_v(\theta_0)\mid\mathcal{F}_{t_v^0}]\right] = 0.
 \]
+Note that pre-inception discounting ($\tau < t_v^0$, i.e., $H < 0$) cannot offset the upward variance tilt of squared loss or shared-shock pair products: $\Psi_{t_v^0}(\theta)/\Psi_\tau(\theta) = \prod_{u=\tau+1}^{t_v^0} G_u(\theta)^{-1}$ decreases as the discount rate rises, so its log-gradient has the same sign as backward discounting and reinforces rather than cancels the inception tilt (while adding no independent variation across $\tau$).
 When $\tau > t_v^0$, the compounding weight $R^b_{t_v^0,\tau}(\theta_0) = \Psi_{t_v^0}(\theta_0)/\Psi_\tau(\theta_0)$ depends on public factor realizations after $t_v^0$ and is generally not $\mathcal{F}_{t_v^0}$-measurable. Under~(P) alone, taking expectations yields the compounding-horizon wedge of Lemma~\ref{lem:deal_level_timing}(3):
 \[
 \mathbb{E}\!\left[\bar\epsilon_{v,H}(\theta_0)\,\middle|\,\mathcal{F}_{t_v^0}\right]
@@ -1100,6 +1101,11 @@ Under buy-and-hold levered equity---closest to static leverage in private equity
 The empirical panel uses the Preqin cash-flow export as of April~14, 2022, restricted to North American USD-denominated Buyout (BO) and Venture Capital (VC) funds to match the U.S.\ $q^5$ factors (\url{http://global-q.org/factors.html}; \citealp{HXZ15,hou2021augmented}).
 To prevent survivor and reporting-horizon distortions, a fund enters the baseline complete-history sample only if its last Preqin record lies more than five years after January~1 of its vintage year, or if it is still reporting at the export end (last record within 12 months of March~31, 2022); 218 of 1{,}033 North American Buyout and VC funds with vintages up to 2010 stop reporting earlier (predominantly a vendor reporting artifact) and are excluded rather than having an early stale NAV booked as a liquidating cash flow.
 In the seasoned baseline ($V \le 2010$), this yields 383 Buyout funds across 25 vintages (1985--2010; 1989 absent, all 25 vintages with $n_v \ge 2$) and 432 Venture Capital funds across 27 vintages (1982--2010; 1983--1984 absent; four singleton vintages 1982, 1988, 1989, and 1991 with $n_v=1$, leaving 23 eligible vintages for $U_{v,H}$).
+
+\paragraph{Quarterly cash-flow alignment and seasoned terminal NAVs.}
+Preqin's \texttt{Value} records report cumulative net cash flows and reported NAVs per USD~10M commitment at quarter-end dates (all $43{,}330$ Buyout and VC fund-quarter records in $V \le 2010$ fall on March, June, September, or December month-ends).
+We construct per-commitment net quarterly cash flows by differencing cumulative net cash flows across consecutive quarter-ends, book the final reported NAV as a terminal distribution on the fund's last record date, and embed each fund's series onto the monthly U.S.\ $q^5$ return calendar with zero flows in intra-quarter months so monthly benchmark returns compound between quarter-end cash-flow dates.
+Because interim reported NAVs of young, unseasoned funds are smoothed and subject to appraisal bias \citep{BGK19,JLRS20,brown2023nowcasting}, we restrict the main empirical analysis to seasoned vintages $V \le 2010$ (at least 11 years old by the export end): $34.2\%$ of Buyout funds ($131/383$) and $34.3\%$ of Venture Capital funds ($148/432$) are fully liquidated ($\mathrm{NAV} = 0$), and aggregate terminal NAV accounts for only $9.6\%$ of total value (cumulative distributions plus terminal NAV) in Buyout and $15.7\%$ in Venture Capital.
 
 \paragraph{Fund-size imputation.}
 In the baseline $V \le 2010$ panel, fund size is missing for 10 of 383 Buyout funds (2.6\%) and 15 of 432 VC funds (3.5\%), heavily concentrated in early small vintages (1985--1995 in BO; 1982--1994 in VC).

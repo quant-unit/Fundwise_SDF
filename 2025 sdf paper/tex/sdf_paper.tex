@@ -110,8 +110,8 @@
 % =============================================================================
 \begin{abstract}
 \normalsize
-\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their cash flows at a benchmark return built from traded factors.
-The standard method minimizes squared net present values, but higher discount rates shrink noisy payoffs, biasing estimates for single assets and whenever cohorts are small or share shocks.
+\noindent Cash-flow pricing with a benchmark deflator estimates the market risk and abnormal return of non-traded assets by discounting their payments at a return built from traded factors.
+The standard estimator minimizes squared net present values, but higher discount rates shrink noisy payoffs, biasing estimates for single assets and whenever cohorts are small or share shocks.
 Multiplying pricing errors of different units within a cohort, rather than squaring their average, removes this bias with as few as two units and yields a direct test for shared shocks.
 When shared shocks remain, compounding to a horizon matched to the cash flows' duration offsets their first-order bias.
 Because cohort cash flows weakly separate market risk from abnormal returns, we report the full trade-off with robust inference, validated in simulations.
@@ -136,7 +136,7 @@ In private equity, buyout's market loading exceeds one unless abnormal returns a
 
 Many assets held outside public markets lack reliable interim prices.
 For many of these non-traded assets, investors observe only the amounts and timing of cash inflows and outflows.
-Cash-flow pricing estimates the market loading and the abnormal return by discounting these payments using a benchmark deflator built from traded returns.
+Cash-flow pricing with a benchmark deflator estimates the market loading and the abnormal return by discounting these payments using a return built from traded factors.
 \citet{DLP12} establish consistency for their squared-loss estimator as the number of assets per cohort grows.
 We show that large cohorts are neither necessary nor sufficient for consistency.
 Pairing assets within each cohort removes the bias from asset-specific noise with as few as two assets per cohort, whereas no cohort size removes the bias from shocks shared within a cohort (Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}).
@@ -146,7 +146,7 @@ First, many non-traded claims are \emph{natively pooled} entities whose cash flo
 Second, even when cash flows are observed for individual assets---such as commercial real estate \citep{lee2019new}, unlisted infrastructure, whole loans, or human-capital contracts \citep{kroencke2013return}---high idiosyncratic dispersion leads researchers to group units into origination cohorts, commonly called vintages in private markets.
 Pooling is thus the natural setting for cash-flow pricing, but it is not part of its definition.
 A single asset with one investment and one payoff is simply a multi-period return, and we start from this single-asset case to separate what pooling contributes from what cash-flow pricing implies for any non-traded asset.
-Either way, the benchmark deflator is estimated from the cash flows themselves, unlike approaches that calibrate an economy-wide pricing kernel on traded public assets alone and apply it to private cash flows after the fact \citep{KN16,KN24}.
+Either way, the benchmark deflator is estimated from the cash flows themselves, unlike approaches that identify the pricing kernel from traded public assets alone---applying it directly to private cash flows \citep{KN16,GSW20}, valuing cash-flow-replicated public strips \citep{GN18}, or combining it with distributional structure on fund payoffs \citep{KN24}.
 
 Estimating risk exposures directly from irregular cash flows, however, creates an econometric trap absent in linear return regressions for traded assets.
 The standard cash-flow estimator minimizes squared cohort net present values at inception, and there the benchmark parameters also set the discount rate, which changes the scale of the discounted payoffs.
@@ -217,7 +217,7 @@ Non-traded funds aggregate staggered underlying projects; we use this deal struc
 \label{ass:deal_level_dgp}
 For each fund $i$, there exist $J_i$ underlying deals (with bounded or integrable adapted participation indicators $\mathbf{1}_{\{j \le J_i\}}$ measurable with respect to $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$) such that:
 \begin{enumerate}
-  \item Deal $j$ is acquired at an $\mathcal{F}_t$-stopping time $t_{i,j}^{\mathrm{Inv}} \in \{0,1,\dots,T-1\}$ with a single negative $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$-measurable outlay $\mathrm{Inv}_{i,j} < 0$.
+  \item Deal $j$ is acquired at an $\mathcal{F}_t$-stopping time $t_{i,j}^{\mathrm{Inv}} \in \{0,1,\dots,T-1\}$ with a single negative $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$-measurable outlay $\mathrm{Inv}_{i,j} < 0$ (follow-on capital calls simply enter as additional deals).
   \item Deal $j$ generates a finite stream of positive divestments $(\mathrm{Div}_{i,j,k})_{k=1}^{K_{i,j}}$ with $\mathrm{Div}_{i,j,k} > 0$ and $t_{i,j,k}^{\mathrm{Div}} > t_{i,j}^{\mathrm{Inv}}$.
   \item Observed fund cash flows equal $CF_{i,t} = \sum_{j=1}^{J_i} cf_{i,j,t}$ for all $i,t$, with $CF_{i,t} = 0$ for $t < t_i^0$.
 \end{enumerate}
@@ -234,8 +234,11 @@ satisfies the conditional zero-moment restriction
 \label{eq:deal_pricing}
 \mathbb{E}\!\left[\delta_{i,j} \,\middle|\, \mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}\right] = 0 \qquad \forall\, i,j.
 \end{equation}
-In the baseline reciprocal arithmetic specification of \citet{DLP12}, $M_u(\theta) = G_u(\theta)^{-1} = (1 + r_{f,u} + \alpha + \beta^\top F_u)^{-1}$, where $\beta$ is the factor loading of the fitted cash-flow benchmark and $\Psi_t(\theta)$ acts as an asset-class-specific pricing kernel on claims satisfying \eqref{eq:deal_pricing} without imposing public-market pricing moments \citep{HR87,KN16,GSW20,GN18,KN24}.
+In the baseline reciprocal arithmetic specification of \citet{DLP12}, $M_u(\theta) = G_u(\theta)^{-1} = (1 + r_{f,u} + \alpha + \beta^\top F_u)^{-1}$, where $\beta$ is the factor loading of the fitted cash-flow benchmark, $\alpha$ is a constant per-period return wedge over $1 + r_{f,u} + \beta^\top F_u$ (rather than an ex-post SDF dollar readout), and $\Psi_t(\theta)$ is a reciprocal benchmark deflator fitted solely to the non-traded cash flows---not an economy-wide SDF calibrated to traded public assets \citep{HR87,KN16,GSW20,GN18,KN24}.
 Distinct loadings $\beta_0$ across asset classes nevertheless remain compatible with a single economy-wide public SDF $M_u^\ast$. If $M_u^\ast$ prices the traded benchmark $R_u^0 = 1 + r_{f,u} + \beta_0^\top F_u$ each period, the product $\prod_u M_u^\ast R_u^0$ is a martingale, so by optional stopping $M_u^\ast$ also prices every deal that pays the compounded benchmark times conditionally mean-one idiosyncratic noise.
+Equation~\eqref{eq:deal_pricing} takes multi-period deal pricing at acquisition as primitive; translating serially correlated per-period pricing errors into multi-period NPVs introduces a separate within-deal compounding term already at inception \citep{GSW20}, distinct from our post-inception horizon compounding $H > 0$.
+Because deflating by the benchmark return cancels the realized market path at $\theta_0$, the estimator avoids the realized-SDF disaster collapse of \citet{Martin12} that motivates strip pricing in \citet{GN18} and $\beta$-deflation in \citet{KN24}.
+Multiplicative idiosyncratic or unspanned payoff volatility can still leave long-horizon deflated payoffs heavily right-skewed \citep{Martin12}; our framework addresses this through bounded-lifetime, increasing-$V$ asymptotics, scale normalization (which prevents raw forward compounding from amplifying long-horizon tails), and null-evaluated fixed-$b$ score inference.
 Because each deal's acquisition date satisfies $t_{i,j}^{\mathrm{Inv}} \ge t_i^0$, discounting back to any date $\tau \le t_i^0$ preserves zero conditional expectation by iterated expectations, whereas discounting to later dates or compounding forward introduces covariance between future factor realizations and deal payoffs (Online Supplement Lemma~\ref{lem:deal_level_timing}).
 Aggregating across a fund's deals yields the pooled fund-level inception restriction (proof in Online Supplement Appendix~\ref{sec:proof_timing}).
 
@@ -549,6 +552,7 @@ Let $Q(\theta) := \mathbb{E}[q_v C_v(\theta)]$ for $C_v \in \{U_{v,0}, \breve U_
 \end{proposition}
 
 Proposition~\ref{prop:identification_geometry} shows that pooled cash flows pin down one combined benchmark, $r_\perp = \alpha + m_F\beta$, while separating $\alpha$ from $\beta$ solely through cross-vintage dispersion in $\bar F_v$, summarized by $\mathrm{CV}$.
+While weak precision on $\alpha$ alone echoes the classic mean-estimation limit of \citet{Merton80}, Proposition~\ref{prop:identification_geometry} shows that pooled cash flows still pin down $r_\perp$ sharply and isolate $\mathrm{CV}$ as the exact ratio governing the $\alpha$--$\beta$ split.
 Because unconstrained two-parameter splits are fragile in 25-vintage panels, we report the full \emph{trade-off curve} $\hat\beta(\alpha)$---the best-fitting loading at each fixed $\alpha$.
 Two scalar anchor points summarize it: the zero-abnormal-return loading $\hat\beta(0)$ (locally $\beta_0 + \alpha_0/\bar F^\ast$) and the \emph{break-even abnormal return} $\hat\alpha_{\mathrm{be}}$ where the curve crosses one.
 At each fixed $\alpha$, estimating $\beta$ is a scalar problem handled by the one-dimensional inference of Section~\ref{sec:asymptotic_framework}; overlaying published studies on the curve separates differences in abnormal-return assumptions from differences in data (Section~\ref{sec:empirical_alpha_bovc}).
@@ -685,7 +689,7 @@ Arithmetic and log-linear deflators each match their monthly-rebalanced power-la
 \subsection{Data}
 \label{sec:empirical_data}
 
-We apply the framework to North American USD-denominated Buyout and Venture Capital funds from Preqin (April~14, 2022 export), matched to monthly U.S.\ $q^5$ factors \citep{HXZ15,hou2021augmented}.
+We apply the framework to quarterly net cash flows of North American USD-denominated Buyout and Venture Capital funds from Preqin (April~14, 2022 export), embedded on the monthly U.S.\ $q^5$ factor calendar \citep{HXZ15,hou2021augmented}.
 The seasoned sample covers vintages up to 2010 and keeps funds with complete histories, booking the final reported net asset value as a terminal distribution (Online Supplement Appendix~\ref{sec:appendix_data_engineering}).
 It contains $383$ Buyout funds in $25$ vintages and $432$ Venture Capital funds in $27$ vintages, $23$ of which hold at least two funds.
 We report equal-weighted cohorts, which describe the average fund, and fund-size-weighted cohorts, which describe the average dollar, with equal vintage weights and the duration-matched horizon $H = 12.5$ years throughout.
