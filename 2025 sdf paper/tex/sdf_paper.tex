@@ -24,6 +24,14 @@
 \usepackage{xr-hyper}
 
 % Build toggles: JBES double-spaced blind submission is the default.
+% Float placement: let a page carry up to 85% floats with text, so exhibits do not sit alone on
+% half-empty float pages (fonts and spacing unchanged).
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{totalnumber}{4}
+
 \newif\ifJBESMode
 \JBESModetrue
 \newif\ifBlindMode
@@ -511,7 +519,7 @@ Section~\ref{sec:mc_horizon} quantifies each of these finite-sample effects.
   \caption{Duration-matching geometry of the optimal horizon (Proposition~\ref{prop:optimal_H})}
   \label{fig:optimal_H_theory}
   \par\vspace{2pt}
-  \parbox{\linewidth}{\scriptsize\textit{Notes:} \emph{Panel~A:} Population criterion $\mathbb{E}[U_{v,H}(\theta)]$ under shared shocks; compounding to $H = H_0^\ast$ removes the slope at $\theta_0$ while leaving the harmless level shift intact. \emph{Panel~B:} Continuous-time optimal horizon $H_0^\ast$ versus effective payoff duration $T_{\mathrm{eff}}$ under flat returns ($2T_{\mathrm{eff}}$), constant drift ($g = 13.3\%$), and lognormal returns ($\sigma_m = 15.4\%$), marking the calibrated static-shock root ($12.68$ years) and overlapping calendar-shock roots ($14.63$--$14.82$ years; Online Supplement Table~\ref{tab:T_eff_mechanisms}). Finite-sample error across dependence regimes appears in Online Supplement Figure~\ref{fig:prop2_panelC}.}
+  \parbox{\linewidth}{\footnotesize\textit{Notes:} \emph{Panel~A:} population criterion under shared shocks; compounding to $H = H_0^\ast$ removes the slope at $\theta_0$ and leaves a harmless level shift. \emph{Panel~B:} zero-score horizon $H_0^\ast$ against the effective payoff duration under flat returns, constant drift ($g = 13.3\%$), and lognormal returns ($\sigma_m = 15.4\%$); markers show the calibrated roots (Online Supplement Table~\ref{tab:T_eff_mechanisms}).}
 \end{figure}
 
 \paragraph{Empirical plug-in duration matching.}
@@ -746,7 +754,7 @@ We keep both this functional-form caveat and our finite-sample rules in view as 
 \label{sec:empirical_results_bovc}
 %% =============================================================================
 
-\subsection{Data and weighting}
+\subsection{Data}
 \label{sec:empirical_data}
 
 We apply the framework to North American USD-denominated Buyout and Venture Capital funds from Preqin (April~14, 2022 export), matched to monthly U.S.\ $q^5$ factors \citep{HXZ15,hou2021augmented}.
@@ -754,32 +762,29 @@ The seasoned sample covers vintages up to 2010 and keeps funds with complete his
 It contains $383$ Buyout funds in $25$ vintages and $432$ Venture Capital funds in $27$ vintages, $23$ of which hold at least two funds.
 We report equal-weighted cohorts, which describe the average fund, and fund-size-weighted cohorts, which describe the average dollar, with equal vintage weights and the duration-matched horizon $H = 12.5$ years throughout.
 
-\subsection{Market loadings at zero abnormal return: pairing and duration matching}
-\label{sec:empirical_single_bovc}
+\subsection{Results}
 
+\paragraph{Pairing and shared shocks.}
+\label{sec:empirical_single_bovc}
 Table~\ref{tab:u_l2_beta} reports single-factor estimates with the abnormal return fixed at zero, so each estimate measures a total excess-return loading (Proposition~\ref{prop:identification_geometry}(d)).
 Comparing squared loss with $U_{v,0}$ isolates the finite-pool bias of our first question; comparing $U_{v,0}$ with $\breve{U}_{v,12.5}$ and Path-IV, together with the direct specification test, addresses the shared shocks of our second question.
 
 \input{../../r_project/results/figures_bovc_us_g1/jbes_main/table5_alpha0.tex}
 
-\paragraph{Buyout.}
-The direct test finds no evidence of shared shocks or vintage heterogeneity ($p = 0.253$ equal-weighted and $0.311$ fund-size-weighted), and the four estimators agree within about one standard error, between $1.15$ and $1.35$.
+In Buyout, the direct test finds no evidence of shared shocks or vintage heterogeneity ($p = 0.253$ equal-weighted and $0.311$ fund-size-weighted), and the four estimators agree within about one standard error, between $1.15$ and $1.35$.
 For the two-step $\breve{U}_{v,12.5}$, the null-evaluated score test rejects a unit loading at the $5\%$ level ($p = 0.023$ and $0.015$), while the approximate Wald intervals just cover one.
-We take the score test as the stronger evidence, because it evaluates the variance under the null and stayed conservative in our simulations; Section~\ref{sec:empirical_alpha_bovc} turns this finding into a break-even statement.
+We take the score test as the stronger evidence, because it evaluates the variance under the null and stayed conservative in our simulations; the trade-off curve below turns this finding into a break-even statement.
 
-\paragraph{Venture Capital.}
-Removing own-fund squares lowers the inception estimate sharply, by $0.43$ with equal weights and $0.55$ with fund-size weights.
+In Venture Capital, removing own-fund squares lowers the inception estimate sharply, by $0.43$ with equal weights and $0.55$ with fund-size weights.
 Unlike in Buyout, the direct test rejects strongly ($p = 0.007$ in both series).
 Because the data cannot distinguish shared cohort shocks from loadings that vary across vintages, we report the estimators as a range, from $1.07$ for Path-IV to $1.74$ for $U_{v,0}$, rather than select one point inside it; Online Supplement Section~\ref{sec:appendix_empirical_exhibits} discusses how each mechanism reads this range.
 Uncertainty is wide: the null-score tests reject a zero loading ($p = 0.024$ and $0.013$) but come nowhere near rejecting a unit loading ($p = 0.419$ and $0.292$).
 
-\subsection{What pooled cash flows identify: the trade-off curve and literature map}
+\paragraph{What the cash flows identify.}
 \label{sec:empirical_alpha_bovc}
-
 Table~\ref{tab:pillar3} and Figure~\ref{fig:tradeoff} answer our third question.
 They trace the trade-off curve of the two-step $\breve{U}_{v,12.5}$, which gives the best-fitting loading at each abnormal return, and the break-even abnormal return at which this loading equals one.
 
-\paragraph{Break-even abnormal returns.}
 For Buyout, each additional percentage point of annual abnormal return lowers the best-fitting loading by about $0.10$, and the curve crosses one at $2.3\%$ a year with equal weights and $3.2\%$ with fund-size weights.
 Inverting the null-score test of a unit loading gives break-even sets that start at $0.4\%$ and $0.8\%$ a year: Buyout's market loading exceeds one unless its abnormal return is at least that large.
 For Venture Capital the slope is similar, but the break-even sets start at $-3.5\%$ and $-3.7\%$ a year, so the cash flows cannot rule out a unit loading at any abnormal return above about $-3.5\%$ a year.
@@ -789,13 +794,11 @@ All four joint minima lie far along the ridge, with high abnormal returns and lo
 
 \input{../../r_project/results/figures_bovc_us_g1/pillar3/figure_tradeoff.tex}
 
-\paragraph{Published estimates.}
 Placing published single-factor estimates on Figure~\ref{fig:tradeoff} shows that the ridge explains only part of the disagreement across studies.
 Abnormal-return assumptions move estimates along the curve, whereas sample period, data vendor, and measurement shift its level: same-vendor \citet{ACGP18} lie inside our fund-size-weighted Buyout band and both Venture Capital bands, whereas \citet{DLP12} and \citet{boyer2023discount} lie outside them.
 
-\subsection{Robustness and synthesis}
+\paragraph{Robustness.}
 \label{sec:empirical_robustness}
-
 Replacing the arithmetic benchmark with the strictly positive log-linear deflator~\eqref{eq:loglin_deflator} leaves the headline two-step estimates close to the baseline: they move by less than $0.03$ in Buyout and fall by $0.05$ to $0.09$ in Venture Capital (Online Supplement Table~\ref{tab:functional_form}, Panel~B).
 The main functional-form caveat remains the buy-and-hold levered payoffs of Section~\ref{sec:mc_hardening}, which bias both monthly-rebalanced deflators downward.
 Further checks of fund-size imputation, terminal net asset values, sample screens, and Fama--French factors leave these conclusions unchanged; they are available from the authors on request.

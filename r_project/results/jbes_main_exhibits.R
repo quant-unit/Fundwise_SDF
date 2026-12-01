@@ -75,14 +75,21 @@ write.tex("table_mc_three_panel.tex", c(
   "\\multicolumn{5}{@{}l}{\\textit{Panel C: What is identified --- the trade-off curve at the true abnormal return (true loading 1)}} \\\\", "\\addlinespace[2pt]",
   "Design & Bias of $\\hat\\beta(\\alpha_0)$ & RMSE & Band coverage (\\%) & Break-even coverage (\\%) \\\\", "\\midrule", pc, "\\bottomrule", "\\end{tabular}",
   "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Simulated funds on the historical factor path (Buyout calendar: 25 vintages, 1985--2010) unless stated; ",
-         "$V=100$ uses 100 consecutive vintages of 15 funds on factor paths resampled from 1967--2021. 300 replications in Panels A--B (250 for the strong-shock designs), 500 in Panel C. ",
-         "Panel A: L2 is the squared vintage-pool criterion; $\\breve U_{v,12.5}$ is the two-step scale-normalized pair-product criterion. ",
-         "Panel B: $H_0^\\ast(\\theta_0)$ is the duration-matched horizon at the true loading, computed from each draw's cash-flow timing (median reported; infeasible, it isolates the theory). ",
-         "Panel C: $\\hat\\beta(\\alpha_0)$ is the curve at the true abnormal return; band coverage is that of the pointwise first-step-corrected fixed-$b$ Wald band, and break-even coverage that of the null-score set for the break-even abnormal return, which equals $\\alpha_0$ when the loading is one. ",
-         sprintf("$^{\\ddagger}$Evaluated at $H_0^\\ast(\\theta_0)$ because a 6\\%% abnormal return shortens the duration match to about %s years; at the fixed 12.5 years the bias is %s ($V=25$) and %s ($V=100$).}",
-                 paste(vapply(ev$H.used.med[ev$horizon == "Horacle"], f1, ""), collapse = " and "), fs3(t12$B1.bias[t12$V == 25]), fs3(t12$B1.bias[t12$V == 100]))),
+  paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Simulated funds on the historical factor path (Buyout calendar, 25 vintages) unless stated; ",
+         "$V=100$ uses 100 vintages of 15 funds on resampled factor paths. 300 replications in Panels A--B (250 for the strong-shock designs), 500 in Panel C. ",
+         "Panel B reports the median infeasible duration match $H_0^\\ast(\\theta_0)$ at the true loading; Panel C reports the coverage of the pointwise Wald band and of the break-even score set. ",
+         sprintf("$^{\\ddagger}$At $H_0^\\ast(\\theta_0)$; at the fixed 12.5 years the bias is %s ($V=25$) and %s ($V=100$).}",
+                 fs3(t12$B1.bias[t12$V == 25]), fs3(t12$B1.bias[t12$V == 100]))),
   "\\end{table}"))
+# Details moved out of the short note (2026-12-01); the Online Supplement inputs this file.
+write.tex("table_mc_three_panel_details.tex", c(
+  paste0("\\paragraph{Notes on main Table~\\ref{tab:mc_three_panel}.} ",
+         "The $V=25$ designs use the Buyout vintage calendar 1985--2010 on the historical factor path; the $V=100$ designs use 100 consecutive vintages of 15 funds on factor paths resampled from 1967--2021. ",
+         "In Panel A, L2 is the squared vintage-pool criterion and $\\breve U_{v,12.5}$ the two-step scale-normalized pair-product criterion. ",
+         "In Panel B, $H_0^\\ast(\\theta_0)$ is the duration-matched horizon at the true loading, computed from each draw's cash-flow timing; it is infeasible and isolates the theory. ",
+         "In Panel C, $\\hat\\beta(\\alpha_0)$ is the trade-off curve at the true abnormal return; band coverage is that of the pointwise first-step-corrected fixed-$b$ Wald band, and break-even coverage that of the null-score set for the break-even abnormal return, which equals $\\alpha_0$ when the loading is one. ",
+         sprintf("The rows marked $\\ddagger$ are evaluated at $H_0^\\ast(\\theta_0)$ because a 6\\%% abnormal return shortens the duration match to about %s years.",
+                 paste(vapply(ev$H.used.med[ev$horizon == "Horacle"], f1, ""), collapse = " and ")))))
 
 # ============================ Table 5: the alpha = 0 estimators ============================
 emp.need <- c(file.path(src.dir, c("empirical_BO_US_MKT_data.csv", "empirical_VC_US_MKT_data.csv", "upair_BO_US_data.csv", "upair_VC_US_data.csv")),
@@ -118,13 +125,20 @@ write.tex("table5_alpha0.tex", c(
   " & & L2 & $U_{v,0}$ & \\multicolumn{3}{c}{$\\breve U_{v,12.5}$} & Path-IV & Direct test \\\\", "\\cmidrule(lr){5-7}",
   "Strategy & Wt. & (SE) & (SE) & Estimate (SE) & 95\\% interval & Score $p$, $\\beta=1$ & (SE) & $\\sqrt{\\widehat U_0}$ ($p$) \\\\", "\\midrule",
   t5, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Preqin North America, vintages up to 2010, abnormal return fixed at zero (a total excess-return loading, locally $\\beta + \\alpha/\\bar F^\\ast$; Proposition~\\ref{prop:identification_geometry}). ",
-         "L2 is the squared vintage-pool criterion; $U_{v,0}$ the inception pair-product criterion; $\\breve U_{v,12.5}$ the two-step scale-normalized criterion at 12.5 years with reference $\\hat\\beta_{U,0}$; Path-IV uses the J-curve proxy instrument. ",
-         "Standard errors use the fixed-$b$ Bartlett HAC estimator; for $\\breve U_{v,12.5}$ they account for the first step, and the interval uses the fixed-$b$ critical value (approximate under shared shocks). ",
-         "The score $p$-value is the null-evaluated fixed-$b$ test of a unit loading, the paper's inference rule; its full 95\\% score sets, on a grid from $-1$ to the feasibility bound $3.99$, are ",
-         paste(sprintf("%s (%s %s)", sets, rep(c("Buyout", "VC"), each = 2), rep(c("EW", "FW"), 2)), collapse = ", "), ". ",
-         "The direct test is the one-sided fixed-$b$ joint specification test that the within-vintage pair products have mean zero (no shared shocks or vintage heterogeneity). ",
-         "The data's own duration match at the $\\breve U_{v,12.5}$ estimate is ", paste(sprintf("%s years", dur), collapse = ", "),
-         " (Buyout EW, FW; VC EW, FW), and $\\breve U_{v,H}$ moves by at most 0.02 across these horizons.}"),
+  paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Preqin North America, vintages up to 2010; abnormal return fixed at zero. ",
+         "L2 is squared vintage-pool loss, $U_{v,0}$ inception pair products, $\\breve U_{v,12.5}$ the two-step scale-normalized estimator at 12.5 years, and Path-IV the linear path-instrument estimator (Section~\\ref{sec:horizon_inference}). ",
+         "Standard errors, intervals, and the score test of a unit loading use fixed-$b$ inference (Section~\\ref{sec:asymptotic_framework}); the direct test is that of Theorem~\\ref{thm:u_pair}(b). ",
+         "EW: equal-weighted; FW: fund-size-weighted.}"),
   "\\end{table}"))
+# Details moved out of the short note (2026-12-01); the Online Supplement inputs this file.
+write.tex("table5_alpha0_details.tex", c(
+  paste0("\\paragraph{Notes on main Table~\\ref{tab:u_l2_beta}.} ",
+         "Each estimate is a total excess-return loading, locally $\\beta + \\alpha/\\bar F^\\ast$ (main Proposition~\\ref{prop:identification_geometry}(d)). ",
+         "The two-step $\\breve U_{v,12.5}$ uses the reference $\\hat\\beta_{U,0}$; its standard errors account for the first step, and its interval uses the fixed-$b$ critical value, which is approximate under shared shocks. ",
+         "Path-IV uses the J-curve proxy instrument, and all standard errors use the fixed-$b$ Bartlett estimator. ",
+         "The full 95\\% null-score sets for the loading, on a grid from $-1$ to the feasibility bound $3.99$, are ",
+         paste(sprintf("%s (%s %s)", sets, rep(c("Buyout", "VC"), each = 2), rep(c("EW", "FW"), 2)), collapse = ", "), ". ",
+         "The direct test is the one-sided fixed-$b$ test that the within-vintage pair products have mean zero, that is, no shared shocks and no vintage heterogeneity. ",
+         "The data's own duration match at the two-step estimate is ", paste(sprintf("%s years", dur), collapse = ", "),
+         " (Buyout EW and FW; VC EW and FW), and $\\breve U_{v,H}$ moves by at most 0.02 across these horizons.")))
 cat("done\n")
