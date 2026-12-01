@@ -101,12 +101,12 @@
 % =============================================================================
 \begin{abstract}
 \singlespacing
-\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their irregular, cohort-pooled cash flows at a benchmark return built from traded factors.
+\noindent Cash-flow pricing estimates the market risk and abnormal return of non-traded assets by discounting their cohort-pooled cash flows at a benchmark return built from traded factors.
 The standard method minimizes squared cohort net present values, but higher discount rates shrink noisy payoffs, biasing estimates whenever cohorts are small or share shocks.
 Multiplying pricing errors of different units within a cohort, rather than squaring their average, removes this bias with as few as two units and yields a direct test for shared shocks.
 When shared shocks remain, compounding to a horizon matched to the cash flows' duration offsets their first-order bias.
-Because cohort cash flows weakly separate the two, we report the full trade-off with robust inference, validated in simulations.
-In private equity, buyout's market loading exceeds one unless abnormal returns are meaningfully positive, whereas venture capital estimates are far less certain.
+Because cohort cash flows weakly separate market risk from abnormal returns, we report the full trade-off with robust inference, validated in simulations.
+In private equity, buyout's market loading exceeds one unless abnormal returns are meaningfully positive, whereas venture capital's estimated loading falls with pairing and remains imprecise.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Benchmark deflator; Duration matching; Fixed-$b$ inference; Non-traded cash flows; Private equity; U-statistics.
@@ -125,12 +125,12 @@ In private equity, buyout's market loading exceeds one unless abnormal returns a
 \label{sec:introduction}
 %% =============================================================================
 
-A vast share of global wealth is held outside public markets, in assets that lack reliable periodic prices and rely at best on stale appraisals \citep{BGK19,JLRS20,brown2023nowcasting}, and often on no intermediate valuation at all.
-For many of these holdings, investors instead observe irregular cash flows: when they contribute capital and when they receive distributions.
-Cash-flow pricing values such streams directly via the benchmark-deflator approach of \citet{DLP12}.
-The benchmark deflator discounts each payment back to inception at the realized return of a benchmark made of traded risk factors plus an abnormal return.
-The factor loading and the abnormal return are then estimated as the values at which discounted inflows and outflows balance on average.
-Because cash-flow pricing needs no interim prices, it measures how much market risk a non-traded asset carries and how much abnormal return it earns from the cash flows alone.
+Many assets held outside public markets lack reliable interim prices.
+For many of these non-traded assets, investors observe only the amounts and timing of cash inflows and outflows.
+Cash-flow pricing estimates the market loading and the abnormal return by discounting these payments using a benchmark deflator built from traded returns.
+\citet{DLP12} establish consistency for their squared-loss estimator as the number of assets per cohort grows.
+We show that large cohorts are neither necessary nor sufficient for consistency.
+Pairing assets within each cohort removes the bias from asset-specific noise with as few as two assets per cohort, whereas no cohort size removes the bias from shocks shared within a cohort (Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}).
 
 Across the non-traded economy, cash flows are naturally pooled at two levels.
 First, many non-traded claims are \emph{natively pooled} entities whose cash flows aggregate staggered underlying projects---including private companies \citep{MV02}, closed-end private capital funds managing over \$13 trillion \citep{McKinsey2024}, illiquid CLO equity tranches \citep{cordell2023clo}, and claim pools \citep{BGS12}.
@@ -138,23 +138,21 @@ Second, even when cash flows are observed for individual assets---such as commer
 The benchmark deflator is estimated from these pooled cash flows themselves, unlike approaches that calibrate an economy-wide pricing kernel on traded public assets alone and apply it to private cash flows after the fact \citep{KN16,KN24}.
 
 Estimating risk exposures directly from irregular cash flows, however, creates an econometric trap absent in linear return regressions for traded assets.
-To fit the benchmark parameters, the standard approach minimizes squared cohort net present values discounted to cohort inception.
-Because discounting divides future cash flows by a parameter-dependent return factor, raising the discount rate mechanically compresses the dispersion of discounted payoffs.
-Even with two noisy units in a single cohort, squaring the cohort's average pricing error retains own-unit variance terms that shrink as the discount rate rises, pulling the fitted discount rate upward.
-Minimizing squared pooled net present values therefore creates a \emph{finite-pool variance trap}: evaluating individual assets produces the severest distortion, finite cohorts retain a non-vanishing bias that adding more cohorts cannot remove (Theorem~\ref{thm:finite_pool}), and even very large cohorts remain biased whenever units share common economic shocks.
-\citet{DLP12} establish consistency as cohort size grows without bound and note in simulations that very high idiosyncratic volatility induces a small-sample bias, because higher discount rates shrink net present values.
-We show that this bias is structural rather than a small-sample effect, and that even without shared shocks it disappears only when every cohort is both large and diffusely weighted (Online Supplement Lemma~\ref{lem:infill}).
+The standard cash-flow estimator minimizes squared cohort net present values at inception, and there the benchmark parameters also set the discount rate, which changes the scale of the discounted payoffs.
+Even in a cohort of two units with independent shocks, squaring the average pricing error retains variation from each unit's own payoffs.
+A higher discount rate shrinks that variation and so appears to fit better, pulling the estimate toward too high a discount rate, a pattern \citet{DLP12} observe in simulations.
+We call this the \emph{finite-pool variance trap}.
 
 This article fills three gaps in the cash-flow pricing literature by answering the following questions.
 First, how can we eliminate idiosyncratic finite-pool bias without requiring large cohorts?
 Second, when units in a cohort share common economic shocks that survive diversification, how can we offset the remaining bias without distorting the estimator?
-Third, once these biases are removed, what can short panels of overlapping cohorts separately identify about the market loading and the abnormal return, and how can we conduct valid inference?
+Third, after addressing these sources of bias, how well can short panels of overlapping cohorts distinguish the market loading from the abnormal return, and how can we test what they do identify?
 
-First, to break the idiosyncratic variance trap without large cohorts---and without observing the underlying projects inside a fund or firm---we exploit a structural feature shared by all cohort cash-flow panels: every unit originating in the same cohort experiences the same realized public factor path.
+First, to break the finite-pool variance trap without large cohorts---and without observing the underlying projects inside a fund or firm---we exploit a structural feature shared by all cohort cash-flow panels: every unit originating in the same cohort experiences the same realized public factor path.
 Instead of squaring each cohort's average pricing error, we multiply the pricing errors of \emph{different} units in the same cohort and average these pair products.
 The square contains each unit's own noise, which shrinks as the discount rate rises.
 The expected product of two different units' errors contains no own noise, only the pricing error they have in common, so the pull toward higher discount rates disappears.
-Econometrically, the criterion is an order-2 U-statistic: it carries the leave-one-out logic of jackknife instrumental variables and many-instrument estimators, which drop each observation's own square \citep{HP94,AIK99,CSHNW12,CJN18,KSS20,MS22}, over to discounting that depends nonlinearly on the parameters.
+Econometrically, the criterion is an order-2 U-statistic: it extends the leave-one-out logic of jackknife instrumental variables and many-instrument estimators, which drop each observation's own square \citep{HP94,AIK99,CSHNW12,CJN18,KSS20,MS22}, to discounting that depends nonlinearly on the parameters.
 It removes the idiosyncratic bias at any valuation horizon with as few as two units per cohort (Theorem~\ref{thm:u_pair}).
 Units in the same cohort may still share unobserved cohort or calendar-time shocks---such as a venture boom, a real-estate cycle, or a credit downturn---that survive within-cohort pairing even in large pools, and attempting to cancel them by pairing across distant cohorts destroys identification.
 Pairing, however, also delivers a direct test: without shared shocks or differences in parameters across cohorts, the average pair product at inception is zero, so its fitted level tests both at once and bounds the remaining first-order bias, conservatively in our simulations.
