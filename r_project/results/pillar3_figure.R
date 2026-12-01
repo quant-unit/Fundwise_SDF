@@ -73,8 +73,11 @@ p <- ggplot(C, aes(alpha.pctyr, beta)) +
   guides(colour = guide_legend(order = 1, override.aes = list(shape = NA)), linetype = guide_legend(order = 1),
          shape = guide_legend(order = 2, override.aes = list(colour = "grey15", fill = "white", size = 2.2))) +
   theme_paper + theme(legend.key.width = unit(1.0, "cm"))
-ggsave(file.path(p3.dir, "figure_tradeoff.pdf"), p, width = 7.2, height = 3.7, device = "pdf")
-if (length(args) >= 1L) ggsave(args[1], p, width = 7.2, height = 3.7, dpi = 160)
+# Height 2.9 in (was 3.7 until 2026-12-01): flatter panels save about 0.7 in of main-text space at
+# unchanged font size (the width, and hence the scaling in the paper, is unchanged).
+FIG.W <- 7.2; FIG.H <- 2.9
+ggsave(file.path(p3.dir, "figure_tradeoff.pdf"), p, width = FIG.W, height = FIG.H, device = "pdf")
+if (length(args) >= 1L) ggsave(args[1], p, width = FIG.W, height = FIG.H, dpi = 160)
 message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 
 # ---- Break-even table, main Table 3 (r_perp is not in it: its 2D sandwich SE under-covers under shared shocks,
