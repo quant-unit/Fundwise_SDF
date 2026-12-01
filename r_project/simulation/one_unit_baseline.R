@@ -1,4 +1,4 @@
-# Single-unit (unpooled) baseline: Supplementary Results Section S.2 and the example in
+# Single-unit (unpooled) baseline: Online Supplement Section B.8 (Proposition B.1), the example in
 # main Section 2.2.
 #
 # One unit invests 1 at t = 0 and receives a single payoff R0^T * N at t = T years. The benchmark
