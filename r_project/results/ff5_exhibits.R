@@ -148,7 +148,7 @@ write.tex <- function(file, body) { writeLines(c(header(), body), file.path(out.
 hlab <- function(m) paste(format(m / 12), "yr")
 nV <- function(d, ty) { v <- unique(d$hac.V[d$Type == ty]); stopifnot(length(v) == 1); v }
 
-NOTE.SAMPLE <- sprintf(paste0("Same sample, estimators, admissible domain and inference as Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_alpha_beta_all} ",
+NOTE.SAMPLE <- sprintf(paste0("Same sample, raw $U_{v,H}$ and L2 estimators, and admissible domain as Tables~\\ref{tab:u_l2_beta_all} and~\\ref{tab:u_l2_alpha_beta_all} ",
   "(North America, vintages up to 2010; Buyout %d vintages; VC %d, of which the %d with at least two funds enter $U_{v,H}$; $U_{v,H}$ with $q_v=1$; ",
   "L2 on vintage portfolios; Bartlett sandwich SE over vintage years, $S=\\lceil1.3\\sqrt V\\rceil$, fixed-$b$ $p$-values), with the Fama--French ",
   "market factor and risk-free rate in place of the $q^5$ ones. "), nV(ff.l2, "BO"), nV(ff.l2, "VC"), nV(ff.u, "VC"))
@@ -224,14 +224,14 @@ write.tex("table_FF_beta.tex", c("\\begin{table}[htbp]", "\\centering", "\\footn
   "\\begin{tabular}{l rrrr rrr rrrr rrr}", "\\toprule",
   " & \\multicolumn{7}{c}{Equally weighted funds (EW)} & \\multicolumn{7}{c}{Fund-size weighted funds (FW)} \\\\",
   "\\cmidrule(lr){2-8} \\cmidrule(lr){9-15}",
-  " & \\multicolumn{4}{c}{$U_{v,H}$ (main)} & \\multicolumn{3}{c}{L2} & \\multicolumn{4}{c}{$U_{v,H}$ (main)} & \\multicolumn{3}{c}{L2} \\\\",
+  " & \\multicolumn{4}{c}{Raw $U_{v,H}$} & \\multicolumn{3}{c}{L2} & \\multicolumn{4}{c}{Raw $U_{v,H}$} & \\multicolumn{3}{c}{L2} \\\\",
   "\\cmidrule(lr){2-5} \\cmidrule(lr){6-8} \\cmidrule(lr){9-12} \\cmidrule(lr){13-15}",
   " & \\multicolumn{3}{c}{FF} & $q^5$ & \\multicolumn{2}{c}{FF} & $q^5$ & \\multicolumn{3}{c}{FF} & $q^5$ & \\multicolumn{2}{c}{FF} & $q^5$ \\\\",
   "\\cmidrule(lr){2-4} \\cmidrule(lr){5-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-8} \\cmidrule(lr){9-11} \\cmidrule(lr){12-12} \\cmidrule(lr){13-14} \\cmidrule(lr){15-15}",
   "Horizon & $\\hat\\beta$ & SE & $p_1$ & $\\hat\\beta$ & $\\hat\\beta$ & SE & $\\hat\\beta$ & $\\hat\\beta$ & SE & $p_1$ & $\\hat\\beta$ & $\\hat\\beta$ & SE & $\\hat\\beta$ \\\\", "\\midrule",
   beta.lines, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("{\\scriptsize\\textit{Notes:} FF: Fama--French market factor and risk-free rate (Table~\\ref{tab:ff_factor_corr}); $q^5$: the estimates of Tables~\\ref{tab:u_l2_beta} and~\\ref{tab:u_l2_beta_all}. ",
-    NOTE.SAMPLE, "Markers on FF $U_{v,H}$: two-sided fixed-$b$ $p$-values of a test of $\\beta=0$, $^{*}$\\,$p<0.05$, $^{**}$\\,$p<0.01$, $^{***}$\\,$p<0.001$; $p_1$: two-sided fixed-$b$ $p$-value of $\\beta=1$. ",
+  paste0("{\\scriptsize\\textit{Notes:} FF: Fama--French market factor and risk-free rate (Table~\\ref{tab:ff_factor_corr}); $q^5$: the estimates of Table~\\ref{tab:u_l2_beta_all} (and main Table~\\ref{tab:u_l2_beta} at $H=0$). ",
+    NOTE.SAMPLE, "Markers and $p_1$ on FF raw $U_{v,H}$ are plug-in fixed-$b$ Wald comparisons against $q^5$ ($^{*}$\\,$p<0.05$, $^{**}$\\,$p<0.01$, $^{***}$\\,$p<0.001$ for $\\beta=0$; $p_1$ for $\\beta=1$; the headline two-step $\\breve{U}_{v,12.5}$ null-score checks appear in the text of Section~\\ref{sec:appendix_ff}). ",
     NOTE.BOUND, "All 12 horizons: Figure~\\ref{fig:ff_beta_profiles}.}"),
   "\\end{table}"))
 
@@ -310,7 +310,7 @@ write.tex("table_FF_alpha_beta.tex", c("\\begin{table}[htbp]", "\\centering", "\
   "\\caption{The $(\\alpha,\\beta)$ model with Fama--French factors: $U_{v,H}$ and L2, compared with $q^5$}", "\\label{tab:ff_alpha_beta}",
   "\\resizebox{\\linewidth}{!}{%",
   "\\begin{tabular}{l rrrr rrrr}", "\\toprule",
-  " & \\multicolumn{4}{c}{$U_{v,H}$ (main)} & \\multicolumn{4}{c}{L2} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
+  " & \\multicolumn{4}{c}{Raw $U_{v,H}$} & \\multicolumn{4}{c}{L2} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
   " & \\multicolumn{2}{c}{FF} & \\multicolumn{2}{c}{$q^5$} & \\multicolumn{2}{c}{FF} & \\multicolumn{2}{c}{$q^5$} \\\\",
   "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-9}",
   "Horizon & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) & $\\hat\\beta$ & $\\hat\\alpha$ & $\\hat\\beta$ (SE) & $\\hat\\alpha$ (SE) & $\\hat\\beta$ & $\\hat\\alpha$ \\\\", "\\midrule",
@@ -356,7 +356,7 @@ write.tex("table_FF_two_factor.tex", c("\\begin{table}[htbp]", "\\centering", "\
   "\\caption{Two-factor models with Fama--French factors: market and second-factor loadings at $H=0$ and $H=15$ years}", "\\label{tab:ff_two_factor}", "\\renewcommand{\\arraystretch}{0.9}",
   # natural width (scaling up to \\linewidth made the 46-row table taller than the page)
   "\\begin{tabular}{l rrrr rrrr}", "\\toprule",
-  " & \\multicolumn{4}{c}{$U_{v,H}$ (main)} & \\multicolumn{4}{c}{L2} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
+  " & \\multicolumn{4}{c}{Raw $U_{v,H}$} & \\multicolumn{4}{c}{L2} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
   " & \\multicolumn{2}{c}{$H=0$} & \\multicolumn{2}{c}{$H=15$ yr} & \\multicolumn{2}{c}{$H=0$} & \\multicolumn{2}{c}{$H=15$ yr} \\\\",
   "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7} \\cmidrule(lr){8-9}",
   "Model & $\\hat\\beta_{MKT}$ & $\\hat\\beta_{2}$ & $\\hat\\beta_{MKT}$ & $\\hat\\beta_{2}$ & $\\hat\\beta_{MKT}$ & $\\hat\\beta_{2}$ & $\\hat\\beta_{MKT}$ & $\\hat\\beta_{2}$ \\\\", "\\midrule",

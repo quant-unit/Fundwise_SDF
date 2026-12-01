@@ -1,6 +1,7 @@
 \documentclass[12pt]{article}
-% Supplementary Results (prefix S): material the main text and the Online Supplementary Material
-% cite without resting a proof or headline number on it. Cross-references to the main paper and the
+% Additional Results (prefix S): standalone optional background, derivations, and extended
+% robustness checks accompanying "Cash-Flow Pricing of Non-Traded Assets" (not cited in the
+% main paper or Online Supplementary Material). Cross-references to the main paper and the
 % Online Supplement resolve through xr; compile after sdf_paper_appendix.tex and sdf_paper.tex.
 
 \usepackage{amssymb}
@@ -32,7 +33,7 @@
 
 \pdfinfo{
   /Author ()
-  /Title (Supplementary Results: Cash-Flow Pricing of Non-Traded Assets)
+  /Title (Additional Results: Cash-Flow Pricing of Non-Traded Assets)
   /Subject ()
   /Keywords ()
   /Creator ()
@@ -49,15 +50,15 @@
 
 {
 \noindent\large
-{SUPPLEMENTARY MATERIAL}
+{ADDITIONAL RESULTS}
 }
 
-\section*{\raggedright\hyphenpenalty=10000 Supplementary Results to ``Cash-Flow Pricing of Non-Traded Assets''}
+\section*{\raggedright\hyphenpenalty=10000 Additional Results to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Supplementary Results collect material that the main paper and its Online Supplementary Material cite without resting a proof or a headline number on it:
+These Additional Results collect optional background, extended derivations, and robustness checks accompanying ``Cash-Flow Pricing of Non-Traded Assets'' (not cited in the main paper or the Online Supplementary Material):
 \begin{itemize}
-  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator is an asset-class-specific SDF, relates it to no-arbitrage pricing with unpriced hedging error and to moment-based SDF estimation (Section~\ref{sec:appendix_sdf_foundations}), compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}), and derives the convexity wedge between arithmetic and log-linear deflators (Section~\ref{sec:appendix_sdf_functional_form}).
-  \item Section~\ref{sec:s_unpooled} starts from a single unit: it compares squared-loss, geometric, linear, and pair-product criteria on one-payoff units, relates them to estimators of multi-period returns, and separates what pooling adds.
+  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator (an SDF restricted to the specified PE claim space in incomplete markets), relates it to no-arbitrage pricing with unpriced hedging error and to moment-based SDF estimation (Section~\ref{sec:appendix_sdf_foundations}), compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}), and derives the convexity wedge between arithmetic and log-linear deflators (Section~\ref{sec:appendix_sdf_functional_form}).
+  \item Section~\ref{sec:s_unpooled} expands the single-asset baseline of main Section~\ref{sec:fundwise_lmd_estimator} and Online Supplement Subsection~\ref{sec:one_unit_app}: it connects squared-loss, geometric, linear, and pair-product criteria on one-payoff units to estimators of multi-period returns, examines single-unit duration matching, and separates what pooling adds.
   \item Section~\ref{sec:v400} diagnoses the large-$V$ studentization distortion of the Wald test, and Section~\ref{sec:mc_aux} collects auxiliary Monte Carlo exhibits.
   \item Section~\ref{sec:dlp_results_comparison} compares our benchmark-deflator estimator with \citet{DLP12} in simulation.
   \item Section~\ref{sec:calendar_vs_index} compares calendar-lag and index-lag Bartlett weighting.
@@ -123,7 +124,7 @@ Under the conditions for extremum consistency, $\hat\theta_H$ converges in proba
 \subsection{Comparison with public-market pricing}
 \label{sec:appendix_sdf_public}
 
-In the empirical design of \citet{KN16}---as well as related public-kernel and strip-valuation approaches such as \citet{GSW20} and \citet{GN18}---traded public-equity and T-bill moments calibrate an economy-wide SDF (assigning zero weight to PE cash flows during parameter estimation), which is then applied ex post to evaluate PE cash flows. Our fit instead uses PE cash flows alone to estimate the factor loadings $\beta$ and return shift $\alpha$ of an asset-class-specific reciprocal benchmark deflator. In particular, $\hat\alpha_H$ is a fitted per-period shift in the benchmark return, whereas the abnormal performance measure (GPME) in an exercise with a public SDF is an ex-post pricing error computed after calibration, whose intercept is pinned by the risk-free rate and whose risk-price loadings $\gamma$ are not PE factor betas. \citet{KN24} explicitly emphasize that a reciprocal benchmark return $1/R_u^b$ is an asset-specific deflator rather than an economy-wide SDF, and bridge the two approaches under lognormal return structure and constant risk-free rates by choosing a benchmark beta that removes realized-market-path noise proportional to $(\beta - \gamma)(r^m - \mathbb E[r^m])$ while anchoring abnormal performance to a public-calibrated SDF. Because public-calibrated SDF procedures (\citealp{KN16}) and cash-flow-identified benchmark deflators (\citealp{DLP12} and this paper) estimate non-equivalent population objects from disjoint identifying moments, a direct Monte Carlo horse-race pitting \citet{KN16} against \citet{DLP12} or $U_{v,H}$ for $\beta$ is not an apples-to-apples comparison.
+In the empirical design of \citet{KN16} and \citet{GSW20}, traded public-equity and T-bill moments calibrate an economy-wide SDF (assigning zero weight to PE cash flows during parameter estimation), which is then applied ex post to evaluate PE cash flows (note also that \citealp{GSW20} study how serially correlated per-period pricing errors introduce a separate within-deal compounding term already at inception, distinct from post-inception horizon compounding $H>0$). In the strip-valuation framework of \citet{GN18}, a public SDF prices traded dividend, gain, and bond strips while PE cash flows are used to estimate linear strip exposures for cash-flow-replicated public portfolios. Our fit instead uses PE cash flows alone to estimate the factor loadings $\beta$ and constant per-period return wedge $\alpha$ of a reciprocal benchmark deflator---not an economy-wide SDF calibrated to traded public assets. In particular, $\hat\alpha_H$ is a fitted per-period shift in the benchmark return, whereas the abnormal performance measure (GPME) in an exercise with a public SDF is an ex-post pricing error computed after calibration, whose intercept is pinned by the risk-free rate and whose risk-price loadings $\gamma$ are not PE factor betas. \citet{KN24} explicitly emphasize that a reciprocal benchmark return $1/R_u^b$ is an asset-specific deflator rather than an economy-wide SDF, and bridge the two approaches under lognormal return structure and constant risk-free rates by choosing a benchmark beta that removes realized-market-path noise proportional to $(\beta - \gamma)(r^m - \mathbb E[r^m])$ while anchoring abnormal performance to a public-calibrated SDF. Because deflating by the benchmark return cancels the realized market path at $\theta_0$, benchmark-deflator estimation also avoids the long-horizon realized-SDF disaster collapse of \citet{Martin12} that motivates strip pricing in \citet{GN18} and $\beta$-deflation in \citet{KN24}, while multiplicative idiosyncratic volatility can still leave long-horizon deflated payoffs skewed (Section~\ref{sec:v400}). Because public-calibrated SDF procedures (\citealp{KN16}) and cash-flow-identified benchmark deflators (\citealp{DLP12} and this paper) estimate non-equivalent population objects from disjoint identifying moments, a direct Monte Carlo horse-race pitting \citet{KN16} against \citet{DLP12} or $U_{v,H}$ for $\beta$ is not an apples-to-apples comparison.
 
 Consider a single period with known risk-free gross return $R_f>0$, market gross return $R_M$, and $F=R_M-R_f$. If the positive reciprocal kernel $M=1/(R_f+\alpha+\beta F)$ prices both public assets---meaning $\mathbb E[MR_f]=1$ and $\mathbb E[MR_M]=1$---subtracting their pricing equations gives $\mathbb E[MF]=0$. Taking expectations in $M(R_f+\alpha+\beta F)=1$ then gives $\alpha=0$ and
 \[
@@ -205,7 +206,7 @@ Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Pan
 \section{The Unpooled Baseline and Multi-Period Returns}
 \label{sec:s_unpooled}
 
-The main text studies cohorts of units. This section starts one step earlier, with a single unit, to separate what squared-loss cash-flow pricing implies for any non-traded asset from what pooling adds. A unit with one investment and one payoff is a multi-period return, so the single-unit case also connects cash-flow pricing to estimators of multi-period returns. Main Section~\ref{sec:fundwise_lmd_estimator} summarizes the results; this section gives the derivations. The numbers come from \texttt{simulation/one\_unit\_baseline.R} in the replication archive.
+The main text studies cohorts of units. This section starts one step earlier, with a single unit, to separate what squared-loss cash-flow pricing implies for any non-traded asset from what pooling adds. A unit with one investment and one payoff is a multi-period return, so the single-unit case also connects cash-flow pricing to estimators of multi-period returns. Main Section~\ref{sec:fundwise_lmd_estimator} summarizes the single-asset benchmark and Online Supplement Subsection~\ref{sec:one_unit_app} proves the core proposition (Proposition~\ref{prop:one_unit}); this section expands that baseline with the multi-period return literature (Subsection~\ref{sec:s_unpooled_literature}), the sensitivity of single-unit duration matching (Subsection~\ref{sec:s_unpooled_horizon}), and a synthesis of what pooling adds (Subsection~\ref{sec:s_unpooled_pooling}). The numbers come from \texttt{simulation/one\_unit\_baseline.R} in the replication archive.
 
 \subsection{One unit, one payoff}
 \label{sec:s_unpooled_closed_form}
@@ -223,7 +224,7 @@ To obtain closed forms, fix a constant benchmark gross return $R_0=e^{r_0}$ per 
 
 \begin{proposition}[Four criteria on one-payoff units]
 \label{prop:s_one_unit}
-In this setting, write $x^\dagger$ for the population target of each criterion.
+In this setting (restating Online Supplement Proposition~\ref{prop:one_unit}(a)--(d)), write $x^\dagger$ for the population target of each criterion.
 \begin{enumerate}
   \item[\textbf{(a)}] \emph{Squared net present value.} For an equal-weighted pool of $n\ge 1$ units with independent multipliers and pool multiplier $\bar N$, the criterion is $\mathbb E[(z\bar N-1)^2]=(z-1)^2+z^2\sigma_N^2/n$, and
   \[
@@ -260,7 +261,7 @@ The central difficulty in \citet{Cochrane05} and \citet{KS10} is selection: valu
 
 With several interim cash flows, a single unit's squared loss follows main Theorem~\ref{thm:finite_pool}(c) with $h_v=1$. The noise term $c_v+h_v(\sigma_v^2-c_v)$ then equals $\sigma_v^2$: in a single unit, own noise and shared shocks enter as one variance. Duration matching (main Proposition~\ref{prop:optimal_H}) applies to this squared loss with $\sigma_{\mathrm{eff},v}^2=\sigma_v^2$, and with the effective duration of the unit's own payoff noise.
 
-For the single payoff of Section~\ref{sec:s_unpooled_closed_form}, the duration match is exact. Compounded to horizon $H$ on the monthly valuation grid, the criterion is $Q_H(x)=A_H(x)^2[(z-1)^2+z^2\sigma_N^2]$ with $A_H(x)$ the average of $e^{x\tau}$ over the valuation dates $\tau$, and its derivative at $x=r_0$ is
+For the single payoff of Section~\ref{sec:s_unpooled_closed_form}, the duration match is exact (Online Supplement Proposition~\ref{prop:one_unit}(e)). Compounded to horizon $H$ on the monthly valuation grid, the criterion is $Q_H(x)=A_H(x)^2[(z-1)^2+z^2\sigma_N^2]$ with $A_H(x)$ the average of $e^{x\tau}$ over the valuation dates $\tau$, and its derivative at $x=r_0$ is
 \[
  Q_H'(r_0)=2\sigma_N^2A_H(r_0)^2\bigl[\bar\tau_H(r_0)-T\bigr],
 \]
@@ -292,7 +293,7 @@ This section diagnoses the Wald over-rejection of raw $U_{v,H}$ at large $V$ tha
 In Table~\ref{tab:mc_size_additions}, equal-vintage $U_{v,H}$ ($q_v=1$) on i.i.d.\ resampled factor paths still rejects $\beta_0 = 1$ in $6.8\%$--$10.8\%$ of draws at $V = 400$ with low median $N_{\mathrm{eff}} = 13\text{--}27$ and a pronounced left-tail excess (left/right counts $22/12$ to $38/16$), whereas replacing the random sandwich SE with the Monte Carlo SD removes the excess.
 Table~\ref{tab:mc_v400_studentization} (500 replications per design) resolves this puzzle cleanly through mechanism ablations at $V=400$ (Panel~A) and increasing-domain scaling through $V=1{,}600$ (Panel~B):
 \begin{enumerate}
-  \item \emph{Consistent with asymptotic validity, but convergence is slow because score kurtosis is large.} At $H = 0$, $U_{v,0}$ rejection declines to nominal $4.4\%$ ($n_v=20$, $\mathrm{SE}/\mathrm{SD}=1.00$, $N_{\mathrm{eff}}=69.4$) and $5.0\%$ ($n_v=5$, $\mathrm{SE}/\mathrm{SD}=0.96$, $N_{\mathrm{eff}}=27.5$) by $V = 1{,}600$, while the estimator SD shrinks at close to the $V^{-1/2}$ rate ($0.0668 \to 0.0289 \to 0.0146 \to 0.0105 \to 0.0067$ across $V = 25, 100, 400, 800, 1{,}600$ at $n_v=20$, i.e.\ $\mathrm{SD}\cdot\sqrt{V} = 0.33, 0.29, 0.29, 0.30, 0.27$), and the kurtosis of $\hat\beta - 1$ is already $2.97$--$3.47$ at $V=400$, against $4.6$--$85.6$ at $V \le 100$ (\texttt{results/mc\_step4/v400\_error\_moments.csv}). With 500 replications per cell the Monte Carlo SE of a 5\% rejection rate is about 1 point, so single-cell differences of 2--3 points are only marginally significant.
+  \item \emph{Consistent with asymptotic validity, but convergence is slow because score kurtosis is large.} At $H = 0$, $U_{v,0}$ rejection declines to nominal $4.4\%$ ($n_v=20$, $\mathrm{SE}/\mathrm{SD}=1.00$, $N_{\mathrm{eff}}=69.4$) and $5.0\%$ ($n_v=5$, $\mathrm{SE}/\mathrm{SD}=0.96$, $N_{\mathrm{eff}}=27.5$) by $V = 1{,}600$, while the estimator SD shrinks at close to the $V^{-1/2}$ rate ($0.0668 \to 0.0289 \to 0.0146 \to 0.0105 \to 0.0067$ across $V = 25, 100, 400, 800, 1{,}600$ at $n_v=20$, i.e.\ $\mathrm{SD}\cdot\sqrt{V} = 0.33, 0.29, 0.29, 0.30, 0.27$), and the kurtosis of $\hat\beta - 1$ is already $2.97$--$3.47$ at $V=400$, against $4.6$--$85.6$ at $V \le 100$ (replication archive). With 500 replications per cell the Monte Carlo SE of a 5\% rejection rate is about 1 point, so single-cell differences of 2--3 points are only marginally significant.
   \item \emph{Channel~1 ($H=0$ left-tail excess): compounded lognormal deal skewness.} In the calibrated deal model ($\sigma = 0.130$/mo over up to $138$ months, log-variance $k s^2 \le 2.31$), rare right-skewed payoff multiples generate strongly left-skewed vintage scores $g_v(\beta_0)$ (median skewness $-1.81$ at $n_v=20$ and $-3.19$ at $n_v=5$; the largest-magnitude score is negative in $87\%$--$90\%$ of draws). Because $\hat\beta - \beta_0 \approx -\mathcal{H}^{-1}\bar g(\beta_0)$ with $\mathcal{H}>0$, negative score outliers push $\hat\beta$ upward while inflating $\hat\Psi$, inducing $\mathrm{Corr}(\hat\beta-\beta_0, \widehat{\mathrm{SE}}) = +0.28$ ($n_v=20$) to $+0.47$ ($n_v=5$) and shrinking $\widehat{\mathrm{SE}}$ in the left tail. Replacing resampled historical returns with i.i.d.\ Gaussian returns leaves $N_{\mathrm{eff}}$ ($28.1$ vs.\ $27.2$) and skewness ($-1.84$ vs.\ $-1.81$) unchanged---ruling out non-Gaussian equity crashes---whereas replacing lognormal deal shocks with symmetric shocks (an ablation outside Assumption~\ref{ass:deal_level_dgp}: $22\%$ of the variance-matched symmetric payoffs are negative, $37\%$ for deals held at least 11 years; Table~\ref{tab:mc_v400_studentization}), lowering $\sigma$ to $0.05$, or shortening deal lives to $2/2$~years immediately eliminates $\mathrm{Corr}(\hat\beta-\beta_0, \widehat{\mathrm{SE}})$, doubles $N_{\mathrm{eff}}$ to $45$--$52$, and brings $H=0$ rejection to $3.2\%$--$6.0\%$.
   \item \emph{Channel~2 (extra $H=15$ distortion): stochastic benchmark compounding $A_{v,H}^2$.} Even under symmetric light-tailed deal shocks, extending the horizon from $H=0$ to $H=15$~yr cuts $N_{\mathrm{eff}}$ from $50.4$ to $19.2$, raises score kurtosis from $7.9$ to $21.3$ (because $s_{v,15}^4$ scales with $A_{v,15}^8$; cf.\ \citealp{Martin12}), lowers $\mathrm{SE}/\mathrm{SD}$ from $1.00$ to $0.88$, and lifts Wald rejection from $3.2\%$ to $9.0\%$ (symmetric $21/24$). Lowering monthly market volatility to $5\%$/yr eliminates this $H=15$ distortion completely ($N_{\mathrm{eff}} = 81.4$, kurtosis $4.9$, $\mathrm{SE}/\mathrm{SD}=0.97$, rejection $4.0\%$).
   \item \emph{Practical diagnostic and null-evaluated score check.} Evaluating the centered fixed-$b$ score statistic at the null $\beta_0$ (column \texttt{Score\,\%}, avoiding plug-in leverage shrinkage and Hessian estimation noise) eliminates the $H=15$ over-rejection already at $V=400$ ($4.8\%$ at $n_v=20$, $3.6\%$ at $n_v=5$) and remains calibrated at $V=1{,}600$ ($4.2\%$--$5.4\%$), although at $H=0$ it still rejects $6.0\%$--$7.8\%$ at $V=400$--$800$. This is why the main text uses null-evaluated score tests for all formal inference and labels Wald intervals approximate. Effective vintage counts are also low in our empirical $H=0$ Preqin panels ($N_{\mathrm{eff}} = 5.3$ BO EW, $8.9$ BO FW, $4.5$ VC EW, and $4.9$ VC FW for $U_{v,0}$, consistently higher than L2's $5.1, 8.4, 2.9, 1.9$), where the identification-robust AR moment set \eqref{eq:ar_set} provides a further check.
@@ -409,7 +410,7 @@ To provide a descriptive out-of-sample L2 stability check alongside fixed-$b$ in
 \label{sec:appendix_ff}
 
 The empirical application uses the U.S.\ $q^5$ factors. This section repeats its estimates with the Fama--French factors: the market excess return, SMB, HML, RMW, and CMA of the five-factor model \citep{fama2015five} and the momentum factor of the six-factor model \citep{fama2018choosing}, taken from the Kenneth R.\ French Data Library (2$\times$3 sorts; files built from the 202609 CRSP database).
-Only the factor file changes: sample, vintage pools, estimators ($U_{v,H}$ with $q_v=1$ and L2 on vintage portfolios, EW and FW), horizons, admissible domain, and fixed-$b$ inference are those of Section~\ref{sec:empirical_results_bovc}, and the model set mirrors the $q^5$ one (MKT alone, MKT with $\alpha$, and MKT with each of SMB, HML, RMW, CMA, or MOM).
+Only the factor file changes: sample, vintage pools, estimators ($U_{v,H}$ with $q_v=1$ and L2 on vintage portfolios, EW and FW), horizons, admissible domain, and fixed-$b$ inference are those of main Section~\ref{sec:empirical_results_bovc} and Section~\ref{sec:s_empirical}, and the model set mirrors the $q^5$ one (MKT alone, MKT with $\alpha$, and MKT with each of SMB, HML, RMW, CMA, or MOM).
 
 \paragraph{The two factor sets.}
 Table~\ref{tab:ff_factor_corr} compares the factors over the 469 months spanned by the Buyout and VC cash flows.
@@ -440,7 +441,7 @@ The Buyout identification ridge is unchanged: freeing $\alpha$ moves inception $
 
 \paragraph{Two-factor models.}
 Table~\ref{tab:ff_two_factor} reports the market and second-factor loadings at $H=0$ and $H=15$~yr, and Figures~\ref{fig:ff_two_factor_BO}--\ref{fig:ff_two_factor_VC} show the L2 profiles across all horizons.
-The pattern of the $q^5$ two-factor models (Section~\ref{sec:empirical_robustness}) recurs.
+The pattern of the $q^5$ two-factor models (Section~\ref{sec:s_empirical} and Figures~\ref{fig:empirical_BO_q_factors}--\ref{fig:empirical_VC_q_factors}) recurs.
 In Buyout, interior $U_{v,0}$ market loadings lie in $[0.866, 1.230]$ ($q^5$: $[0.931, 1.099]$), the FW MKT+SMB fit hits the gross-return floor at $H=0$ as the FW MKT+ME fit does under $q^5$, and every interior second loading is positive at inception and smaller at 15 years.
 In VC, the HML, RMW, CMA, and MOM loadings are positive at inception ($0.271$ to $2.871$) and lie between $-0.791$ and $0.242$ at 15 years, while the SMB loading is negative at both horizons; all VC second loadings of L2 are negative at 15 years.
 The second loadings carry large standard errors, so we read them, as under $q^5$, as evidence of horizon instability rather than as estimated factor exposures.
@@ -452,7 +453,7 @@ The second loadings carry large standard errors, so we read them, as under $q^5$
 \input{../../r_project/results/figures_bovc_us_ff5/figure_FF_two_factor_VC.tex}
 
 \paragraph{Scope.}
-The section covers the point estimates and Wald inference of Tables~\ref{tab:u_l2_beta} and~\ref{tab:u_l2_alpha_beta_all} and the two-factor models, and the two-step headline $\breve{U}_{v,12.5}$ with its null-score tests; the AR sets, IV root diagnostics, $N_{\mathrm{eff}}$, bootstrap intervals, horizon-invariance tests, and alternative samples are not recomputed with Fama--French factors.
+The section covers the point estimates and Wald inference of Tables~\ref{tab:u_l2_beta_all} and~\ref{tab:u_l2_alpha_beta_all} and the two-factor models, together with the two-step headline $\breve{U}_{v,12.5}$ and its null-score tests (main Table~\ref{tab:u_l2_beta}); the AR sets, IV root diagnostics, $N_{\mathrm{eff}}$, bootstrap intervals, horizon-invariance tests, and alternative samples are not recomputed with Fama--French factors.
 Given how closely the market and risk-free series agree, we expect those diagnostics to move as little as the single-factor estimates, but we have not checked this.
 
 \clearpage

@@ -1,8 +1,8 @@
 # JBES revision plan (working version)
 
-*Branch:* `revision-2026`. *Last updated:* 2026-11-29, when the plan was slimmed to this working version.
+*Branch:* `revision-2026`. *Last updated:* 2026-12-01, after reaching the 35-page JBES target, referee-proofing, auditing both supplementary documents, renaming the optional companion to *Additional Results*, and rebuilding the submission package.
 
-*What this file is.* The working plan for the rest of the revision. It records what is decided, what the text must say, and what is left to do (Phases 3–5). It is written for the authors and for any model that picks up the work.
+*What this file is.* The working plan and status ledger for the JBES submission. It records what is decided, what the text says, and the final packaging checklist (Phase 5).
 
 *Where the full record is.* `archive/revision_plan_record_2026-11-29.md` is a frozen copy of this file as it stood before slimming. It holds every gate's design, the pass criteria fixed before each run, the full result tables, the round-1 history, the verification log, the discussion behind Q1–Q14 and the list of new ideas.
 - Section numbers here match the record's wherever a section was kept.
@@ -10,45 +10,46 @@
 - Sections 2 and 8 here are short summaries of the record's.
 - "The record" below always means that file.
 
-*Commits so far, all pushed:*
+*Commits through `9cdc8ae`, all pushed:*
 - Neon's revision: `cb580dc`, `74fc852`, `ef3eca0`;
-- this plan and gates G1–G3: `f1b0844`, `bd2b89b`;
-- R2-11, direction A and the storyline: `98e40ea`;
-- the third-review fixes and the scope guard: `35c7c68`;
-- H-G1: `5ea71d6`;
-- Q11/Q12 decisions, the (e) run and the folder clean-up: `8b9dafb`, `ed95cfd` (by the authors).
+- plan, gates G1–G3, R2-11, direction A, third-review fixes, H-G1, Q11/Q12: `f1b0844`, `bd2b89b`, `98e40ea`, `35c7c68`, `5ea71d6`, `8b9dafb`, `ed95cfd`;
+- Phase 3–4 rewrite, clean-commit exhibit regeneration, supplement audit/split, title & single-asset baseline: `877d4c1` through `d37c570`;
+- Section 5 compression and exhibit-note streamlining: `d8a853d`, `8460238`;
+- Section 4 compression (moving extended MC commentary to Online Supplement C.6): `c8d1d80`;
+- Sections 2.2 & 3.1–3.4 streamlining, Intro MC+empirical merge, Remark B.5 → B.13, plug-in duration numbers → D.2, null-score unboundedness → C.4 (reaching 35 pages exact): `2cc5d9d`;
+- Referee-proofing pass (benchmark-deflator framing, `GN18`/`GSW20`/`Martin12`/`Merton80`, Preqin quarterly timing, seasoned NAV stats & `BGK19`/`JLRS20`/`brown2023nowcasting`, pre-inception $H<0$ note, follow-on deals): `9cdc8ae`.
 
-*Uncommitted at this update (2026-11-29):*
-- the Proposition A draft and its check (`tex/drafts/`, `A1_propA_check.R`);
-- A-G2, A-G3 and the r_⊥ validation (`mc_ag2_pillar3.R`, `pillar3_exhibits.R`, `pillar3_figure.R`, `mc_ag3_rperp.R` and their outputs);
-- step 6 (P1 headline rule, R2-8, R2-10);
-- the step-7 exhibit build (`jbes_main_exhibits.R`, `jbes_supp_exhibits.R`, the Proposition 2 figure split, regenerated `exhibits_v2/`, `main_u/` and `step5/` files);
-- this slimmed plan, the archived record and `handover_prompt.md`;
-- the move of `jbes_revision_recipe.md` into `archive/` (made by the authors on 2026-11-29), with its links repointed for the new location.
-
-*Not ours:* `2025 sdf paper/tex/subproject_rules.md` shows as deleted in the working tree (noticed 2026-11-29). It was read but not modified in this session, so ask the authors before committing or restoring it.
-
-*The paper text is unchanged since `ef3eca0`.*
+*Current uncommitted updates (2026-12-01):*
+- Archived `appendix_audit.md` and `appendix_audit_scan.py` into `jbes/archive/` (by the authors).
+- Full scan and fixes across both the **Online Supplementary Material** (`sdf_paper_appendix.pdf`, 56 pp.) and the renamed **Additional Results** (`sdf_paper_supplementary_results.pdf`, 45 pp.), with all exhibit-note fixes synced into their R generator scripts; verified zero mentions of Additional/Supplementary Results in Main (`sdf_paper.pdf`, 35 pp.) and Online Supplement.
+- Rewritten concise 1-page JBES cover letter + 1-page ASA data-exemption request (`jbes_cover_letter.tex`/`.pdf`), updated `jbes_replication/README.md`, rebuilt blind PDFs (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`) and `jbes_replication.zip`, and updated this plan.
 
 *Document map (`2025 sdf paper/jbes/`):*
 
 | File | Role |
 |---|---|
-| `revision_plan.md` | **This plan. Read "Read first", Section 0A and Section 0B before anything else.** |
+| `revision_plan.md` | **This plan and status ledger.** |
 | `archive/revision_plan_record_2026-11-29.md` | The full record up to the slimming (see above). Do not edit it. |
-| `handover_prompt.md` | The brief for a model taking over the rewrite. |
-| `archive/jbes_revision_recipe.md` | Editorial guide for the Phase 3 rewrite: structure, length budget, and the abstract and introduction moves. Moved into `archive/` on 2026-11-29; its targets are summarised in Section 1A, "Fit with the editorial recipe". Its links were repointed for the archive location on 2026-11-29; the benchmark JBES papers it cites are in `jbes/similar_papers/`. |
-| `jbes_cover_letter.tex` / `.pdf` | The cover letter; update it in Phase 5. The `.tex` is the only source. |
-| `build_jbes_replication.sh`, `jbes_replication/`, `jbes_replication.zip` | The replication package; rebuild it in Phase 5. |
-| `archive/` (other files) | Superseded plans and records, kept for provenance; do not edit. `opus_55_revision_plan.md` (Neon's plan and log), `jbes_revision_plan.md`, `jbes_referee_revision_plan.md` (referee rounds 1–3, all items closed), `jbes_referee_response_decisions.md`, `jbes_fit_analysis.md`, `jbes_cover_letter.md` (stale copy of the letter), `hg1_decision_brief.md` (record of the Q11 decision), and the three referee-report PDFs. |
+| `archive/handover_prompt.md`, `archive/appendix_audit.md`, `archive/appendix_audit_scan.py` | Archived rewrite brief and earlier Online Supplement audit tools. |
+| `archive/jbes_revision_recipe.md` | Editorial guide for the Phase 3 rewrite: structure, length budget, and the abstract and introduction moves. |
+| `jbes_cover_letter.tex` / `.pdf` | The 1-page JBES cover letter plus 1-page ASA data-exemption request and package summary. |
+| `build_jbes_replication.sh`, `jbes_replication/`, `jbes_replication.zip` | The anonymized JBES replication package. |
+| `archive/` (other files) | Superseded plans and records, kept for provenance; do not edit. |
 
-*Table numbers:* follow the compiled main text at `ef3eca0`, where Table 5 (`tab:u_l2_beta`) is the single-factor table, Table 6 (`tab:u_l2_alpha_beta`) the old joint α–β table and Table 3 the Monte Carlo horse race. **In this plan, "Table 6" means the new pillar-3 table** (`pillar3/table_pillar3.tex`, label `tab:pillar3`), which replaces the old joint table.
-*Line numbers:* `sdf_paper.tex:NNN` refers to `2025 sdf paper/tex/sdf_paper.tex` at `ef3eca0`. "Supplement" means `2025 sdf paper/tex/sdf_paper_online_appendices.tex` at `ef3eca0`, compiled through `sdf_paper_appendix.tex`.
+*Table numbers:* in the compiled 35-page main text (`sdf_paper.pdf`), the three main tables are **Table 1** (`tab:mc_three_panel`), **Table 2** (`tab:u_l2_beta`), and **Table 3** (`tab:pillar3`), and the two figures are **Figure 1** (`fig:optimal_H_theory`) and **Figure 2** (`fig:tradeoff`). Earlier sections of this plan retain their original working shorthand ("Table 5" = `tab:u_l2_beta`, "Table 6" = `tab:pillar3`, "Proposition A" = Proposition 3).
 
 ---
 
-## Read first: current state (2026-11-29)
-*This block summarises what is decided and what comes next. Where later text conflicts with this block, Section 0A or Section 0B, those three win.*
+## Read first: current state (2026-12-01)
+*This block summarises what is decided and where the submission package stands. Where older text below conflicts with this block, Section 0A or Section 0B, those three win.*
+
+**Submission package status (ready for final author read-through and portal upload):**
+- **Main manuscript** (`jbes_main_blind.pdf`, from `sdf_paper.tex`): **35 pages exact** (12 pt double-spaced, Conclusion p. 30, End Matter p. 31, References pp. 32–35; 151-word abstract, 2 figures, 3 tables), 0 errors, 0 undefined references, blind metadata & leak scan clean.
+- **Online Supplementary Material** (`jbes_supplement_blind.pdf`, from `sdf_paper_appendix.tex` + `sdf_paper_online_appendices.tex`): **56 pages** (Appendices A–D; target ≤ 65), 0 errors, 0 undefined references, 0 overfull boxes, zero mentions of Additional/Supplementary Results, blind metadata & leak scan clean.
+- **Title page** (`jbes_titlepage.pdf`): 1 page, non-blind.
+- **Cover letter** (`jbes_cover_letter.pdf`): 1-page concise JBES pitch + 1-page ASA data-exemption request and 4-file package summary.
+- **Replication archive** (`jbes_replication.zip`): rebuilt via `build_jbes_replication.sh` with all synced R generators and updated `README.md`; leak scan clean.
+- **Optional companion (not part of the JBES submission):** *Additional Results to "Cash-Flow Pricing of Non-Traded Assets"* (`sdf_paper_supplementary_results.pdf`, 45 pp., 0 errors, 0 warnings, 0 overfull boxes; not cited anywhere in Main or Online Supplement).
 
 **Locked decisions**
 
@@ -60,25 +61,16 @@
 | Storyline | Three pillars in one main section: (1) pair products; (2) optimal-horizon theory; (3) what is identified | 1A |
 | Pillar 3 | The precise combination r_⊥ = α + m_F·β, the trade-off curve β(α), and the α at which β = 1 | 1B |
 | Scope | Section 0A is binding: one in, one out; one-dimensional inference; no gate language in the paper; detail goes to follow-up papers | 0A |
-| Writing | **Readability before compression.** Final goal 35 pages (JBES instructions; authors, 2026-12-01). Drafts may run past it; the trim is the final step and cuts or moves content, never squeezes prose | 0B |
+| Writing | **Readability before compression.** Final goal 35 pages (JBES instructions; achieved 2026-12-01). | 0B |
 | Cuts | QLR and the CHT framing, Europe, T4/T5, feasible plug-in rules and T1/T2, direction B, I6, I7, Path-CUE (Q3); the log-linear deflator is supplement robustness only (Q4) | 0A |
 | Title | **"Cash-Flow Pricing of Non-Traded Assets"** (2026-12-01: "Pooled" dropped again, single-asset baseline added; supersedes Q1 and the 2026-11-30 versions) | 1A, Title |
 
-**Done before the rewrite** (all on 2026-11-29; results in Sections 1B and 2, full detail in the record):
-- the validation runs for the α ≡ 0 estimator: G1, the score sets, G2, G3, R2-11, H-G1 with its addendum, and the P1 check;
-- Proposition A, drafted, proved and checked (`tex/drafts/prop_A_draft.tex`);
-- the pillar-3 Monte Carlo (A-G2: all binding checks pass, so pillar 3 is in the main text) and the pillar-3 empirics (A-G3: Table 6 and the trade-off figure);
-- the r_⊥ SE validation, which failed under shared shocks, so r_⊥ is a point illustration in the text (Q13); ρ dropped from Table 6 (Q14);
-- the smaller computations: the headline duration match (11.0–12.8 years), the R2-7 timing check, and the R2-8 and R2-10 generator fixes;
-- every main-text and supplement exhibit, built from scripts (Section 7, "Exhibit build").
+**Completed (Phases 1–5):**
+- All validation runs (G1, score sets, G2, G3, R2-11, H-G1, P1, A-G0 to A-G4, r_⊥ check), Phase 3–4 full rewrite and claim fixes (R2-1 to R2-11, S1–S14), clean-commit exhibit regeneration, 35-page trim, referee-proofing (`9cdc8ae`), full audit & fixes of both Online Supplement and renamed *Additional Results*, concise 1-page cover letter + data-exemption request, blind PDFs, and replication zip.
 
-**Next steps, in order**
-1. **Commit** the current state. Leave the `subproject_rules.md` deletion out unless the authors say otherwise.
-2. **The authors review the Proposition A draft.** This can run alongside step 3. The rewrite may use the draft as it stands, but any change to its statement goes back to the authors.
-3. **A fresh look at this plan** before the rewrite starts (`handover_prompt.md` asks for one): anything inconsistent, missing or likely to read badly, reported to the authors before large edits.
-4. **Phase 3: rewrite the text once,** following the outline in Section 1A, the editorial recipe and the writing guidance in Section 0B. Make the Phase 4 claim fixes in each passage while it is being rewritten.
-5. **Phase 4: sweep** the R2-1 to R2-11 and S1 to S14 items (Sections 3 and 4) that the rewrite did not already cover.
-6. **Phase 5: clean rerun and packaging** (Section 7): rerun from a committed tree, compile the blind PDFs, trim to the page cap if needed (Section 0B), run the leak scan, update the cover letter, rebuild the replication archive, and do a fresh adversarial referee pass.
+**Remaining:**
+1. Final author read-through of the four JBES submission files (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`, `jbes_titlepage.pdf`, `jbes_cover_letter.pdf`, and `jbes_replication.zip`).
+2. Commit and push the final updates on `revision-2026`, then upload to the JBES portal.
 
 **Open questions:** none. Q1–Q14 are all decided (Section 8).
 
@@ -981,7 +973,7 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
 - [x] **S11.** Internal path `r_project/simulation/mc_generate.R` (in `mc_paper.R` → `table_AS6_optimal_H_regimes.tex`) and four script/csv paths in `sdf_paper_online_appendices.tex` replaced with "replication archive". Verified clean in compiled PDF scan.
 - [x] **S12.** LaTeX comments mentioning "REFEREE REPORTS" in `sdf_paper.tex` reworded neutrally to "STYLE RULES".
 - [x] **S13.** Use this file as the single revision tracker.
-- [ ] **S14.** Length: after the readability streamlining and moving Lemma 1 plus secondary remarks/displays (Remarks `rem:heterogeneity_target`, `rem:fixed_beta_vs_breakeven`, `eq:path_iv_proxy`, `eq:ar_set`, Corollary 1(ii)) to the Online Supplement, the main text is **41 pages total** (**38.5 pages through Conclusion**, 2.5 pp. References) and the supplement is **92 pages**. Ready for author read-through and Phase 5 packaging decision.
+- [x] **S14.** Length: after the Section 5 (`d8a853d`, `8460238`), Section 4 (`c8d1d80`), and Sections 2–3 (`2cc5d9d`) streamlining passes and the referee-proofing edits (`9cdc8ae`), the double-spaced 12-pt main manuscript is **35 pages exact** (Conclusion p. 30, End Matter p. 31, References pp. 32–35; 151-word abstract, 2 figures, 3 tables), meeting the JBES 35-page target. The Online Supplementary Material (`sdf_paper_appendix.pdf`, Appendices A–D) is **56 pages** (target ≤ 65), and the optional standalone **Additional Results** (`sdf_paper_supplementary_results.pdf`, not part of the JBES submission) is **45 pages**.
 
 ---
 
@@ -1037,12 +1029,17 @@ Each entry gives the claim and its location, the evidence (all re-derivable from
   - Float parameters were relaxed in the main preamble (topfraction 0.85, textfraction 0.12, floatpagefraction 0.8), so no exhibit sits alone on a float page.
   - Result: Section 5 is about 3.4 pages and the main text 41 pp.; the Online Supplement is 53 pp.
 - **2026-12-01 (authors): Section 5 cut from about 6.3 to about 3.7 pages** (text about 1,500 → 790 words; Tables 2–3 and Figure 2 kept; main text 45 → 42 pp.). The Venture Capital mechanism discussion, the identification geometry on Preqin and the detailed published-estimate comparisons moved to Online Supplement D.2 (retitled "Further empirical results"; Online Supplement now 52 pp.). The Buyout score-versus-Wald explanation, the open-upper-end remark (already in Table 3's notes), the duration-mismatch remark (already in Figure 2's notes) and the second synthesis sentence were cut. Table 3 and Figure 2 now follow the break-even paragraph, which removes a float gap. Benchmarks: Massacci (2025, JBES) has about 600–700 words of empirical text; Xia and Zhang (arXiv 2304.06585) about 650.
-- [ ] Recompile `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (target ≤ 65 pages), with zero undefined references. *(2026-11-30, after the supplement trim and split: main 42 pp., core Online Supplement 50 pp. (Appendices A–D), Supplementary Results 40 pp. (`jbes_supplementary_results_blind.pdf`), 0 undefined references. The core meets the 65 target; the Supplementary Results hold interpretation, robustness and auxiliary exhibits (`appendix_audit.md` §8). Rebuilt the same day after the abstract and introduction rewrite and the title change: main 43 pp. (end matter p. 40, references from p. 41), core 49 pp., Supplementary Results 40 pp.; 0 undefined references, 0 overfull boxes; metadata blanked. Rebuilt 2026-12-01 after the single-asset baseline and the title switch: main 43 pp. (conclusion p. 41, references from p. 42), core 49 pp., Supplementary Results 44 pp. (new S.2); 0 undefined references, 0 overfull boxes; metadata blanked; page text identical to the sources.)*
-- [ ] **Trim to the 35-page goal only now** (JBES instructions; authors, 2026-12-01; this item said 40 pages before), if the main text is over it *(supplement trimmed 2026-11-30: L + T1–T4, 95 → 70 pp., then split into the core Online Supplement (50 pp.) and the Supplementary Results (39 pp.); the main text is still 42 pp. with references from p. 40, open; 43 pp. with references from p. 41 after the 2026-11-30 introduction rewrite)*: move or cut content as Section 0B describes, never compress prose. List the candidates for the authors if the choice is not obvious.
-- [x] Run a blind PDF text scan for: author names, the affiliation, `original submission`, `repaired`, `Step 4`, `Step 5`, `pipeline r`, `referee`, `r_project/`, and local paths. *(2026-11-30: clean; the only hit is the third-person citation Tausch and Pietz (2024). Repeat after the trim. Repeated after the introduction rewrite and title change (2026-11-30): same result. Repeated 2026-12-01 after the title switch: same result, 3 hits in the main PDF, all Tausch and Pietz (2024).)*
-- [x] Update `jbes_cover_letter.tex`: page counts, abstract words and contributions. *(Done 2026-12-01: title and date; four contributions rewritten to the current paper (pair products with the single-asset baseline, optimal-horizon theory, identification and one-dimensional inference, simulations and application with the Buyout break-even of about 2–3% a year); the track sentence no longer names Andrew Patton, who is not among the joint editors addressed (Fan, Kolesár, Xiu, checked on the Taylor & Francis journal page); data-exemption paragraph updated (no Path-CUE or two-tier inference); five-file package: main 43 pp. with 2 figures, 3 tables and a 150-word abstract, core 49 pp., Supplementary Results 44 pp., title page, zip. Earlier note: after the split the package has four PDFs: main, `jbes_supplement_blind.pdf` (core, 50 pp.), `jbes_supplementary_results_blind.pdf` (40 pp.), title page; the letter still lists 85 pp. and one supplement.)*
-- [ ] Rebuild the archive with `2025 sdf paper/jbes/build_jbes_replication.sh`, including the new scripts, and leak-scan it. *(Rebuilt and leak-scanned 2026-11-30 after the clean rerun, the supplement trim and the split; `archive_exhibits.pdf` retired; repeat after any main-text trim. Rebuilt 2026-12-01: 0 files refreshed, leak scan clean, 147 files; the new `simulation/one_unit_baseline.R` runs from the unpacked zip and reproduces the repository output.)*
-- [ ] Do a fresh adversarial referee pass on the compiled PDFs.
+- **2026-12-01 (authors), Section 4, Sections 2–3, referee-proofing, and supplement audit (`c8d1d80`, `2cc5d9d`, `9cdc8ae`, plus post-`9cdc8ae` audit):**
+  - Section 4 compressed (5 → 3.2 pp., 757 prose words in 2 subsections + 4 `\paragraph{}` blocks); extended numerical commentary moved to Online Supplement C.6 (`sec:appendix_mc_exhibits`).
+  - Sections 2.2 and 3.1–3.4 streamlined while keeping every theorem, proposition, corollary, and key equation; `Remark~\ref{rem:geometry_caveats}` moved to Appendix B.13, Preqin plug-in duration numbers (`11.14`, `11.01`, `12.82`, `12.31`) moved to Appendix D.2, null-score unboundedness moved to Appendix C.4, and Introduction MC + empirical paragraphs merged. Main text hits **35 pages exact**.
+  - Referee-proofing (`9cdc8ae`): reframed Abstract/Intro/Section 2.1 around a reciprocal benchmark deflator (not an economy-wide SDF), accurately distinguished `KN16`/`GSW20` vs. `GN18` vs. `KN24`, added `Martin12` (Section 2.1) and `Merton80` (Section 3.3), documented Preqin quarterly `Value` alignment (all 43,330 records on quarter-ends) and seasoned terminal NAV shares (`34.2%`/`34.3%` zero-NAV, `9.6%`/`15.7%` aggregate share, citing `BGK19,JLRS20,brown2023nowcasting`) in Appendix D.1, noted follow-on deals in Assumption 1(1), and explained why pre-inception $H<0$ reinforces the upward tilt in Appendix B.3.
+  - Renamed *"Supplementary Results"* to **"Additional Results to 'Cash-Flow Pricing of Non-Traded Assets'"** (`ADDITIONAL RESULTS` kicker, not cited anywhere in Main or Online Supplement). Audited both supplementary documents and all 53 `\input` exhibit files, fixing stale pointers, `GN18`/`GSW20` framing in S.1.4, S.2 vs. B.8 alignment, duration-match rounding (`11.0`–`14.1` yr), Table C.2 bias-bound range (`40%–62%`), Table D.1 CV-cut range (`41%–49%`), Table D.3 local-weight qualifier, Figure B.3 wording, internal leaks (`r5 domain`, `(B7/B8)`, `v_{V25_n5}`, proprietary CSV filenames), and FF5 column/note alignment (synced into R generators).
+- [x] Recompile `jbes_main_blind.pdf` (35 pp.) and `jbes_supplement_blind.pdf` (56 pp., target ≤ 65), metadata-stripped, with zero errors and zero undefined references. (Optional standalone `sdf_paper_supplementary_results.pdf` = 45 pp., titled *Additional Results*, zero overfull boxes; excluded from the JBES submission.)
+- [x] **Trim to the 35-page goal** (JBES instructions; achieved 2026-12-01 at 35 pages exact, double-spaced 12 pt including Abstract, Figures, Tables, End Matter, and References).
+- [x] Run a blind PDF text scan across `jbes_main_blind.pdf` and `jbes_supplement_blind.pdf` (author names, affiliations, internal/process strings, local paths, and strict zero-citation isolation of Additional/Supplementary Results). Clean (only third-person citation `Tausch and Pietz (2024)`).
+- [x] Update `jbes_cover_letter.tex` / `.pdf`: concise 1-page cover letter (no mention of "econometrics", general business & finance relevance, JBES fit) + 1-page ASA data-exemption request and 4-file package summary (35 pp. main / 151-word abstract, 56 pp. Online Supplement, 1 pp. title page, `jbes_replication.zip`).
+- [x] Rebuild `jbes_replication.zip` via `build_jbes_replication.sh` (refreshing the synced R generator scripts, updating `README.md` to *Additional Results* and fixing `Section 4.4` → `Supplement Section C.6`, and passing the leak scan).
+- [ ] Optional final author read-through and git commit before uploading to the JBES portal.
 
 ---
 
@@ -1133,7 +1130,8 @@ Source: B2.
 | Purpose | Path (repo-relative) |
 |---|---|
 | Main text | `2025 sdf paper/tex/sdf_paper.tex` |
-| Supplement | `2025 sdf paper/tex/sdf_paper_appendix.tex` (standalone driver) inputs `sdf_paper_online_appendices.tex`, which inputs `sdf_paper_appendix_sdf.tex` |
+| Online Supplement | `2025 sdf paper/tex/sdf_paper_appendix.tex` (standalone driver) inputs `sdf_paper_online_appendices.tex` |
+| Additional Results (optional, not submitted) | `2025 sdf paper/tex/sdf_paper_supplementary_results.tex` (standalone companion, prefix `S.`) |
 | MC extensions (horse race, kurtosis, direct test, inference, functional form, α AR) | `r_project/simulation/mc_extensions.R` → `r_project/results/mc_extensions/A1`–`A6*.csv` |
 | Helpers (Ŭ fit, Path-IV, score sets) | `r_project/helper/jive_pathiv_extensions.R` (`fit.u.norm` l.351, `invert.u.score.set` l.612) |
 | Empirical extensions | `r_project/results/empirical_extensions.R` → `r_project/results/figures_bovc_us_g1/extensions/B1`–`B5*.csv` |
@@ -1162,4 +1160,4 @@ Source: B2.
 | Shared loader for exploratory scripts | `r_project/results/exploratory/common_load.R` |
 | Run logs (gitignored) | `results/mc_extensions/*.log` |
 | Full record of this plan up to the slimming | `2025 sdf paper/jbes/archive/revision_plan_record_2026-11-29.md` |
-| Handover brief for the rewrite | `2025 sdf paper/jbes/handover_prompt.md` |
+| Handover brief for the rewrite (archived) | `2025 sdf paper/jbes/archive/handover_prompt.md` |
