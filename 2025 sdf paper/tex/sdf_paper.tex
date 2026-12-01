@@ -134,8 +134,9 @@ In private equity, buyout's market loading exceeds one unless abnormal returns a
 \label{sec:introduction}
 %% =============================================================================
 
-Many assets held outside public markets lack reliable interim prices.
-For many of these non-traded assets, investors observe only the amounts and timing of cash inflows and outflows.
+Measuring systematic risk and abnormal returns lies at the core of empirical asset pricing, informing portfolio allocation, performance evaluation, and the cost of capital.
+Yet standard return-based methods require reliable interim prices, which are missing for the vast share of economic wealth held outside public markets.
+For these non-traded assets, investors observe only the amounts and timing of cash inflows and outflows.
 Cash-flow pricing with a benchmark deflator estimates the market loading and the abnormal return by discounting these payments using a return built from traded factors.
 \citet{DLP12} establish consistency for their squared-loss estimator as the number of assets per cohort grows.
 We show that large cohorts are neither necessary nor sufficient for consistency.
@@ -182,7 +183,8 @@ Within any cohort, every unit faces the same realized market path, so a higher a
 We make this intuition quantitative (Proposition~\ref{prop:identification_geometry}): pooled cash flows pin down one combination of abnormal return and market loading more sharply than the abnormal return alone.
 A single ratio, how much realized market paths differ across cohorts relative to their average, measures how well the two can be separated.
 Scale normalization preserves this separation, whereas raw compounding erodes it.
-Because joint estimates of both parameters are fragile in short, skewed, overlapping panels, and their two-dimensional confidence regions under-cover, we instead report the full \emph{trade-off curve}: the best-fitting market loading at each abnormal return.
+Because weak separation is a feature of short, overlapping cohort panels rather than of a particular estimator, joint estimates are inherently fragile and two-dimensional confidence regions under-cover.
+The natural empirical object is instead the full \emph{trade-off curve}: the best-fitting market loading at each abnormal return.
 Two points on the curve carry the economics: the loading at zero abnormal return, and the \emph{break-even abnormal return} at which the loading crosses one, so that the asset is exactly as exposed to the market as the market index itself.
 This turns inference into a sequence of one-dimensional problems.
 For these we develop fixed-bandwidth inference that allows for dependence between cohorts overlapping in calendar time (Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar}; \citealp{KV05,LLSW18}), using score tests for hypotheses and break-even bounds and approximate Wald intervals to report widths.
@@ -499,7 +501,7 @@ A fixed horizon therefore over-corrects shorter deal schedules or higher loading
 \paragraph{Empirical plug-in duration matching.}
 Under a static cohort shock, vintage $v$'s effective sensitivity reduces to the discounted distribution-weighted sensitivity $\widehat{S}_v^{\mathrm{div}}(\theta)$, so solving $V^{-1}\sum_v (\bar{S}_{v,H}^{\mathrm{comp}}(\theta) - \widehat{S}_v^{\mathrm{div}}(\theta)) = 0$ in the loading direction yields an empirical duration match $\widehat{H}_0^\ast$.
 On our Preqin Buyout and Venture Capital panels, $\widehat{H}_0^\ast$ spans $11.0$ to $14.1$ years across candidate loadings, and $\breve{U}_{v,H}$ is virtually flat over $10$--$15$ years (Online Supplement Section~\ref{sec:appendix_empirical_exhibits} and Figure~\ref{fig:u_beta_profiles}).
-We therefore use $\widehat{H}_0^\ast$ as a data check, fixing $H = 12.5$ years for our headline estimator and leaving fully data-driven horizon selection to future work.
+Because choosing $H$ endogenously from the data would introduce selection distortion into short-panel inference, we use $\widehat{H}_0^\ast$ as a diagnostic check, fix the structurally anchored horizon at $H = 12.5$ years, and leave valid post-selection horizon choice to future work.
 
 \paragraph{Linear benchmarks: J-curve proxy Path-IV and inception moments.}
 \label{sec:path_iv_hierarchy}
@@ -553,7 +555,7 @@ Let $Q(\theta) := \mathbb{E}[q_v C_v(\theta)]$ for $C_v \in \{U_{v,0}, \breve U_
 
 Proposition~\ref{prop:identification_geometry} shows that pooled cash flows pin down one combined benchmark, $r_\perp = \alpha + m_F\beta$, while separating $\alpha$ from $\beta$ solely through cross-vintage dispersion in $\bar F_v$, summarized by $\mathrm{CV}$.
 While weak precision on $\alpha$ alone echoes the classic mean-estimation limit of \citet{Merton80}, Proposition~\ref{prop:identification_geometry} shows that pooled cash flows still pin down $r_\perp$ sharply and isolate $\mathrm{CV}$ as the exact ratio governing the $\alpha$--$\beta$ split.
-Because unconstrained two-parameter splits are fragile in 25-vintage panels, we report the full \emph{trade-off curve} $\hat\beta(\alpha)$---the best-fitting loading at each fixed $\alpha$.
+Because this identification limit is a property of short cohort panels rather than of a particular estimator, the natural empirical object is the full \emph{trade-off curve} $\hat\beta(\alpha)$, the best-fitting loading at each fixed $\alpha$.
 Two scalar anchor points summarize it: the zero-abnormal-return loading $\hat\beta(0)$ (locally $\beta_0 + \alpha_0/\bar F^\ast$) and the \emph{break-even abnormal return} $\hat\alpha_{\mathrm{be}}$ where the curve crosses one.
 At each fixed $\alpha$, estimating $\beta$ is a scalar problem handled by the one-dimensional inference of Section~\ref{sec:asymptotic_framework}; overlaying published studies on the curve separates differences in abnormal-return assumptions from differences in data (Section~\ref{sec:empirical_alpha_bovc}).
 
@@ -606,7 +608,7 @@ First, \emph{null-evaluated fixed-$b$ score tests} carry all formal hypotheses a
 To test $H_0\!: \beta = \beta_{\mathrm{null}}$ at fixed $\alpha$, we evaluate both $\bar{c}_H$ and $\hat\Lambda_H$ directly at $\beta_{\mathrm{null}}$ and compare $\sqrt{V}\,\bar{c}_H(\beta_{\mathrm{null}};\,\alpha)/\sqrt{\hat\Lambda_H(\beta_{\mathrm{null}};\,\alpha;\,b)}$ against the fixed-$b$ critical value $c^{\mathrm{fb}}(b)$.
 Evaluating at the null avoids plug-in leverage shrinkage and Hessian noise, keeping size controlled under skewness and strong shocks (Section~\ref{sec:simulation_study}).
 Inverting this scalar test of $\beta = 1$ across $\alpha$ yields a one-dimensional confidence set for $\alpha_{\mathrm{be}}$ without a two-dimensional sandwich matrix.
-Because null-score statistics can level off far from the curve, full score sets are often open on one side, so we use them for specific hypotheses and one-sided bounds (Online Supplement Appendix~\ref{sec:llsw_bandwidth_app} and Remark~\ref{rem:per_vintage_centering}).
+As in Anderson--Rubin inversion, full score sets can stay open on one side when cohorts pull apart far from the curve and rule out only one direction; rather than forcing a narrow interval, we use them for specific hypotheses and one-sided bounds (Online Supplement Appendix~\ref{sec:llsw_bandwidth_app} and Remark~\ref{rem:per_vintage_centering}).
 
 Second, \emph{first-step-corrected Wald intervals} $\hat\beta(\alpha) \pm c^{\mathrm{fb}}(b)\,\widehat{\mathrm{SE}}_{\mathrm{HAC}}(\alpha)$, with\\ $\widehat{\mathrm{SE}}_{\mathrm{HAC}}(\alpha) = \sqrt{\hat\Lambda_H(\hat\beta(\alpha);\,\alpha;\,b)/(V\hat{\mathcal{H}}_H(\alpha)^2)}$, report symmetric widths and pointwise 95\% bands along the curve.
 Because plug-in Wald tests over-reject under strong shocks in short panels (Section~\ref{sec:mc_hardening}), we label these intervals and bands \emph{approximate}.
