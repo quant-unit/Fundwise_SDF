@@ -505,6 +505,13 @@ At the same time, comparing their framework and empirical results with ours illu
 Compared with these two frameworks, our pair-product and scale-normalized duration-matching estimators require neither a multi-asset public strip pricing model nor parametric distributional assumptions on fund payoffs, relying solely on observed cash flows and traded factor returns.
 In turn, when the research question calls for economy-wide dollar valuations across multiple asset classes or horizon-specific strip exposures rather than benchmark-deflator loadings, \citet{GN18} and \citet{KN24} are naturally suited to that objective.
 
+\paragraph{Public-equity price-level tests and direct cash-flow discounting \citep{cho2024putting}.}
+A revealing public-market counterpart is \citet{cho2024putting}, who estimate long-horizon abnormal prices ($\delta$, the percentage gap between market price and present value over a 15-year horizon) for public stock portfolios using a \citet{KN16}-style log-linear CAPM SDF.
+They diagnose two severe pitfalls of direct cash-flow discounting in their setting: discounting gross cash flows with a constant-parameter log-linear SDF produces a nearly 50\% abnormal-price bias even on a 15-year Treasury-bill rollover strategy (their Table~I), and overlapping 15-year cash-flow windows induce strong serial correlation that destabilizes standard errors (their equation~(14) and Figure~2D).
+In public equities, \citet{cho2024putting} resolve both issues by using observed monthly stock prices to telescope discounted dividends into a calendar-time sum of single-month excess returns, while forming diversified characteristic portfolios to suppress idiosyncratic noise.
+Because interim prices do not exist for non-traded assets, that return-telescoping shortcut is unavailable, and cash-flow pricing must address those mechanisms directly in cash-flow space: embedding the realized risk-free rate and factor path inside our benchmark deflator $G_u(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ eliminates interest-rate compounding bias identically (pricing a Treasury-bill rollover to zero at $\alpha = 0$, $\beta = 0$) while stripping realized market-path volatility (the same variance-reduction logic noted in their market-benchmarking discussion); within-cohort pairing removes idiosyncratic noise without requiring large portfolios; and calendar-distance fixed-$b$ Bartlett inference directly accommodates the overlapping-horizon dependence they highlight.
+Their rule of thumb that rejecting zero 15-year present-value mispricing requires $\delta$ to be 10--12 times larger than an annualized return $\alpha$ also gives intuitive perspective on the wide confidence sets and modest power inherent to short private-market cash-flow panels.
+
 \subsection{Latent-return, transaction-based, and broader non-traded cash-flow studies}
 \label{sec:s_lit_nonpe}
 
@@ -541,6 +548,8 @@ Study / Strand & Core Method & Primary Strength & Complementary Link to Our Pape
 \citet{korteweg2024private} & Investor-specific SDF (IPE / GIPE) from pension plan returns + mimicking funds & Prices unspanned risks for constrained investors; separates access, governance, and style constraints & Preqin BO/VC estimates align with our trade-off curves; highlights GPME tail dispersion and where calendar-overlap fixed-$b$ inference complements vintage-clustered normal SEs \\
 \addlinespace[2pt]
 \citet{GN18}; \citet{KN24} & Public strip replication; public-SDF anchored $\beta$-deflation & Economy-wide SDF dollar valuation; avoids realized-SDF collapse across horizons & Our estimator requires no strip model or lognormal payoff distribution while retaining pathwise market-noise cancellation \\
+\addlinespace[2pt]
+\citet{cho2024putting} & Calendar-time excess-return estimator of 15-yr abnormal price $\delta$ for public stocks & Avoids cash-flow overlap and T-bill rate bias via observed monthly prices; clarifies 10--12$\times$ PV power scale & Shows why non-traded cash flows (lacking interim prices) need realized-rate benchmark deflation, within-cohort pairing, and fixed-$b$ overlap inference \\
 \addlinespace[2pt]
 \citet{ACGP18}; \citet{boyer2023discount}; \citet{brown2023nowcasting} & Bayesian latent returns; secondary-market index; NAV nowcasting & Recovers interim return series, discount-rate risk, and timely mark-to-market valuations & Our framework needs only cash flows (no secondary quotes or appraisal models); trade-off curves help separate $\alpha$-assumption gaps from vendor/sample shifts \\
 \addlinespace[2pt]
