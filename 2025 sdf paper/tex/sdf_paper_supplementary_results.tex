@@ -55,154 +55,17 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Results to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Additional Results collect optional background, extended derivations, and robustness checks accompanying ``Cash-Flow Pricing of Non-Traded Assets'' (not cited in the main paper or the Online Supplementary Material):
+These Additional Results collect extended quantitative derivations, Monte Carlo diagnostics, and empirical robustness checks accompanying ``Cash-Flow Pricing of Non-Traded Assets'' (not cited in the main paper or the Online Supplementary Material; the asset-pricing foundations, SDF and functional-form optimality theory, and literature positioning appear in the separate companion \emph{Additional Remarks}, \texttt{sdf\_paper\_additional\_remarks.pdf}):
 \begin{itemize}
-  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator (an SDF restricted to the specified PE claim space in incomplete markets), relates it to no-arbitrage pricing with unpriced hedging error and to moment-based SDF estimation (Section~\ref{sec:appendix_sdf_foundations}), compares it with public-calibrated pricing kernels (Table~\ref{tab:comparison}), and derives the convexity wedge between arithmetic and log-linear deflators (Section~\ref{sec:appendix_sdf_functional_form}).
   \item Section~\ref{sec:s_unpooled} expands the single-asset baseline of main Section~\ref{sec:fundwise_lmd_estimator} and Online Supplement Subsection~\ref{sec:one_unit_app}: it connects squared-loss, geometric, linear, and pair-product criteria on one-payoff units to estimators of multi-period returns, examines single-unit duration matching, and separates what pooling adds.
   \item Section~\ref{sec:v400} diagnoses the large-$V$ studentization distortion of the Wald test, and Section~\ref{sec:mc_aux} collects auxiliary Monte Carlo exhibits.
   \item Section~\ref{sec:dlp_results_comparison} compares our benchmark-deflator estimator with \citet{DLP12} in simulation.
   \item Section~\ref{sec:calendar_vs_index} compares calendar-lag and index-lag Bartlett weighting.
   \item Section~\ref{sec:s_empirical} collects empirical robustness checks and extended diagnostics.
   \item Section~\ref{sec:appendix_ff} repeats the empirical estimates with Fama--French factors.
-  \item Section~\ref{sec:s_recent_lit} situates our framework alongside recent private-market valuation studies (including investor-specific SDFs, strip valuation, secondary-market indices, and newer private asset classes) and related econometric methods.
 \end{itemize}
 The Online Supplementary Material contains all proofs and the Monte Carlo and empirical evidence behind the main text's results. Numbers with the prefix S refer to this document, numbers with a letter (Table~C.1, Appendix~D) to the Online Supplementary Material, and plain numbers to the main paper. Section~5 of the replication archive's \texttt{README.md} lists the script that produces each exhibit.
 
-% ------------------------------------------------------------------------------
-\section{When the Benchmark Deflator Prices PE Cash Flows}
-\label{sec:appendix_sdf}
-
-\subsection{Pricing at inception}
-
-We fit a reciprocal benchmark deflator to pooled private-equity (PE) cash flows. The deflator is a stochastic discount factor (SDF) for a specified set of claims if the same positive process reproduces each claim's acquisition price in conditional expectation. The statistical question is whether the estimator recovers such a process.
-
-Following \citet{DLP12}, write the gross benchmark return, its one-period deflator, and its cumulative deflator as
-\begin{align*}
- G_u(\theta)&=1+r_{f,u}+\alpha+\beta^\top F_u,\qquad
- M_u(\theta)=G_u(\theta)^{-1},\\
- \Psi_t(\theta)&=\prod_{u=1}^t M_u(\theta),\qquad
- \Psi_{a,t}(\theta)=\Psi_t(\theta)/\Psi_a(\theta),\qquad \Psi_0(\theta)=1 .
-\end{align*}
-Here $F_u$ contains the public excess-return factors, $\beta$ gives their benchmark loadings, and $\alpha$ is a per-period return shift relative to the same benchmark with $\alpha=0$. We require $G_u(\theta)>0$ almost surely at the relevant dates and integrability of the pricing products. A positive floor on realized benchmark returns ensures positivity on the observed paths. The population assumption applies to the support of the return process.
-
-For a PE claim acquired at an $\mathcal F_u$-stopping time $a$ for a positive $\mathcal F_a$-measurable outlay $I_a$, with subsequent net payments $C_t$, the pricing restriction is
-\begin{equation}
-\tag{\thesection.1}
-\label{eq:appendix_sdf_pe_pricing}
- I_a=\mathbb E\!\left[\sum_{t>a}\Psi_{a,t}(\theta_0)C_t
-                   \,\middle|\,\mathcal F_a\right].
-\end{equation}
-Including the initial outlay as a negative cash flow gives the conditional zero-NPV restriction. A positive adapted deflator satisfying \eqref{eq:appendix_sdf_pe_pricing} for every claim in the specified set is a \emph{PE-specific SDF} for that set. For example, a deal acquired at a finite $\mathcal F_u$-stopping time $a$ that pays $I_a\bigl(\prod_{u=a+1}^b G_u(\theta_0)\bigr)N$ at an almost surely finite $\mathcal F_u$-stopping time $b>a$ satisfies \eqref{eq:appendix_sdf_pe_pricing} if $\mathbb E[N\mid\mathcal F_a]=1$, because discounting cancels the benchmark growth pathwise along $\{a+1,\dots,b\}$ and leaves $I_aN$. Even when $a$ and $b$ are random $\mathcal F_u$-stopping times, $\mathbb E[N\mid\mathcal F_a]=1$ at the actual exit date suffices for inception pricing \eqref{eq:appendix_sdf_pe_pricing}, whereas preserving zero mean under horizon weighting in Subsection~\ref{sec:appendix_sdf_squared_loss} requires mean one conditional on the factor-and-window environment as well. The deal-level restrictions in Section~\ref{sec:asset_pricing_pooled} give one route to the fund-level restriction.
-
-The same process must price all claims covered by the model at their stated acquisition dates. Pricing observed interim transactions, public assets, or both Buyout and Venture Capital with a common kernel would extend the set of restrictions. Market incompleteness allows multiple pricing kernels for a given payoff span \citep{HR87}; adding payoff prices narrows that set, but does not make a failure to price an included claim admissible.
-
-\subsection{Unpriced noise and moment-based estimation}
-\label{sec:appendix_sdf_foundations}
-
-Two questions lie between the pricing restriction \eqref{eq:appendix_sdf_pe_pricing} and an estimator: why a deflator built from public returns can price a non-traded claim at all, and how a restriction of this form becomes a criterion.
-
-\citet{Jarrow23} answers the first question with a no-arbitrage argument. He splits a non-traded payoff into its traded part, the conditional expectation given the paths of the traded assets, and a hedging error. If the traded assets span every payoff that depends only on their own paths, and the hedging error is unpriced, the claim's unique arbitrage-free price is the price of its traded part. Unpriced hedging error in turn follows from diversifiability across a large cross-section of such claims. His private-equity example is the deal above: a traded payoff times a mean-one lognormal multiplier. In our notation, the traded part of that deal is $I_a\prod_{u=a+1}^b G_u(\theta_0)$ when $\mathbb E[N\mid\mathcal F^{\mathrm{pub}},\mathcal F_a]=1$. With $\alpha_0=0$ it is a position in the traded benchmark and costs $I_a$, as Subsection~\ref{sec:appendix_sdf_public} shows for a public SDF. Condition~(X) is the statistical side of the same split: given the public path, each fund's deflated payoff has mean zero, so the deflator removes the traded part exactly and the hedging error averages to zero. Jarrow's assumption is what makes that traded part the price. The orthogonality condition $\mathbb E[e(Y-Y^F)]=0$ of Subsection~\ref{sec:appendix_sdf_public} is the linear-projection version of his condition.
-
-Two differences matter for this paper. Jarrow takes the conditional law of the payoff as known and derives its price; we estimate the loading and the abnormal return of the traded part from cash flows, without assuming that the traded assets complete the market. And diversification makes idiosyncratic noise unpriced but not harmless for estimation: in finite pools, squared loss still moves toward too high a discount rate (main Theorem~\ref{thm:finite_pool}).
-
-For the second question, \citet{HR10} summarize the standard route. A parametric SDF that satisfies a conditional pricing restriction yields unconditional moments once payoffs and prices are scaled by instruments taken from the conditioning information. These moments are estimated by GMM \citep{HS82}, or, when the SDF family may be misspecified, by the distance of \citet{HJ97}, whose weighting matrix does not depend on the parameters. Our restriction has this form: the deflator plays the role of the SDF, a fund's net cash flows are a payoff stream whose price at inception is zero, and $PV_v(\theta)$ is the pricing error.
-
-Both routes square a sample average of pricing errors. Each cohort's own noise therefore enters with weight $1/V$ and vanishes as the number of cohorts grows. With the single moment $z_v\equiv 1$, however, the squared average identifies only one direction of $\theta$ (main Theorem~\ref{thm:u_pair}(c)). Public-path instruments restore full rank, which is our linear Path-IV estimator (main Section~\ref{sec:path_iv_hierarchy}). Squared loss does something different: it averages the squares of cohort pricing errors, so each cohort's own noise enters with weight one and the population target moves. This is the finite-pool variance trap in the language of moment-based estimation. Pair products sit between the two. Like GMM, they drop each fund's own noise; like squared loss, they keep a separate curvature contribution $A_{v,H}(\theta_0)^2J_vJ_v^\top$ from every cohort (main Theorem~\ref{thm:u_pair}(a)), so the cohorts' different market paths identify $\theta$ without instruments.
-
-\subsection{What squared loss and bias-corrected criteria recover}
-\label{sec:appendix_sdf_squared_loss}
-
-For a vintage pool with common origin $t_v^0$, the horizon-averaged error equals $A_{v,H}(\theta)PV_v(\theta)$, where $PV_v$ is the inception NPV and $A_{v,H}$ averages $\Psi_{t_v^0}/\Psi_\tau$ over the revaluation dates. If the inception NPV at $\theta_0$ has mean zero conditional on the information set $\mathcal C_v$ determining the weight $A_{v,H}$, the weighted error also has mean zero, provided it is integrable. Squared loss, however, also depends on the conditional variance of that error, which generally varies with $\theta$ even at $H=0$.
-
-For example, a one-period investment of one pays $R_0N$, where $R_0>0$, $N\ge0$, $\mathbb E[N]=1$, and $\operatorname{Var}(N)=\sigma_N^2>0$. The constant deflator $1/R_0$ prices the claim. With $z=R_0/R$, the inception squared loss for a candidate deflator $1/R$ is
-\[
- \mathbb E[(zN-1)^2]=(z-1)^2+z^2\sigma_N^2.
-\]
-Its minimizer is $z=1/(1+\sigma_N^2)$, corresponding to a higher fitted discount rate $R^\dagger=(1+\sigma_N^2)R_0>R_0$ and a nonzero mean pricing error $-\sigma_N^2/(1+\sigma_N^2)$. Thus, the family contains a PE-specific SDF, yet squared loss fails to recover it. Averaging $n$ independent copies replaces $\sigma_N^2$ by $\sigma_N^2/n$, isolating the role of diversifiable cash-flow noise in the gap between pricing and the squared-loss target. Section~\ref{sec:s_unpooled} extends this example to multi-period payoffs and compares squared loss with geometric, linear, and pair-product criteria.
-
-Under the conditions for extremum consistency, $\hat\theta_H$ converges in probability to the population criterion target $\theta_H^\dagger$. By continuity on the positive-return domain, the fitted deflator converges on each fixed horizon to $\Psi(\theta_H^\dagger)$. This limit carries the PE-specific SDF interpretation only if it satisfies \eqref{eq:appendix_sdf_pe_pricing}. Under bounded within-vintage pooling ($n_v<\infty$), $\theta_H^\dagger$ generally differs from $\theta_0$ and need not price the PE claims. Recovery of $\theta_0$---and hence of a PE-specific SDF---holds under diffuse within-vintage infill ($\sum_i \omega_{v,i}^2 \to 0$; Online Supplement Lemma~\ref{lem:infill}) when common vintage shocks vanish, under bounded $n_v\ge 2$ via $U_{v,H}$ or scale-normalized $\breve{U}_{v,H}$ under Theorem~\ref{thm:u_pair}(a) ($c_v = 0$), or under arbitrary $c_v$ via J-curve proxy linear Path-IV (Section~\ref{sec:path_iv_hierarchy}) when Condition~(X) holds.
-
-\subsection{Comparison with public-market pricing}
-\label{sec:appendix_sdf_public}
-
-In the empirical design of \citet{KN16} and \citet{GSW20}, traded public-equity and T-bill moments calibrate an economy-wide SDF (assigning zero weight to PE cash flows during parameter estimation), which is then applied ex post to evaluate PE cash flows (note also that \citealp{GSW20} study how serially correlated per-period pricing errors introduce a separate within-deal compounding term already at inception, distinct from post-inception horizon compounding $H>0$). In the strip-valuation framework of \citet{GN18}, a public SDF prices traded dividend, gain, and bond strips while PE cash flows are used to estimate linear strip exposures for cash-flow-replicated public portfolios. Our fit instead uses PE cash flows alone to estimate the factor loadings $\beta$ and constant per-period return wedge $\alpha$ of a reciprocal benchmark deflator---not an economy-wide SDF calibrated to traded public assets. In particular, $\hat\alpha_H$ is a fitted per-period shift in the benchmark return, whereas the abnormal performance measure (GPME) in an exercise with a public SDF is an ex-post pricing error computed after calibration, whose intercept is pinned by the risk-free rate and whose risk-price loadings $\gamma$ are not PE factor betas. \citet{KN24} explicitly emphasize that a reciprocal benchmark return $1/R_u^b$ is an asset-specific deflator rather than an economy-wide SDF, and bridge the two approaches under lognormal return structure and constant risk-free rates by choosing a benchmark beta that removes realized-market-path noise proportional to $(\beta - \gamma)(r^m - \mathbb E[r^m])$ while anchoring abnormal performance to a public-calibrated SDF. Because deflating by the benchmark return cancels the realized market path at $\theta_0$, benchmark-deflator estimation also avoids the long-horizon realized-SDF disaster collapse of \citet{Martin12} that motivates strip pricing in \citet{GN18} and $\beta$-deflation in \citet{KN24}, while multiplicative idiosyncratic volatility can still leave long-horizon deflated payoffs skewed (Section~\ref{sec:v400}). Because public-calibrated SDF procedures (\citealp{KN16}) and cash-flow-identified benchmark deflators (\citealp{DLP12} and this paper) estimate non-equivalent population objects from disjoint identifying moments, a direct Monte Carlo horse-race pitting \citet{KN16} against \citet{DLP12} or $U_{v,H}$ for $\beta$ is not an apples-to-apples comparison.
-
-Consider a single period with known risk-free gross return $R_f>0$, market gross return $R_M$, and $F=R_M-R_f$. If the positive reciprocal kernel $M=1/(R_f+\alpha+\beta F)$ prices both public assets---meaning $\mathbb E[MR_f]=1$ and $\mathbb E[MR_M]=1$---subtracting their pricing equations gives $\mathbb E[MF]=0$. Taking expectations in $M(R_f+\alpha+\beta F)=1$ then gives $\alpha=0$ and
-\[
- \mathbb E\!\left[\frac{F}{R_f+\beta F}\right]=0.
-\]
-The public return distribution pins down $\alpha=0$ and this restriction on $\beta$. Now consider a noisy PE payoff per dollar of $R_f+\beta_{\mathrm{PE}}F+\varepsilon$ with $\mathbb E[\varepsilon\mid F]=0$ (or multiplicative $(R_f+\beta_{\mathrm{PE}}F)N$ with $\mathbb E[N\mid F]=1$). Under $M$ with $\alpha=0$, its mean PE pricing error is $(\beta_{\mathrm{PE}}-\beta)\mathbb E[MF]$. Consequently, both the PE return loading $\beta_{\mathrm{PE}}$ (which generally fails public pricing) and any public root $\beta^\ast$ solving $\mathbb E[MF]=0$ (which prices both public assets and the linear-in-$F$ PE payoff) solve the PE mean pricing equation. A single PE mean moment therefore cannot distinguish $\beta_{\mathrm{PE}}$ from $\beta^\ast$.
-
-A dynamic special case connects the benchmark shift $\alpha_0$ to public-SDF valuation without conflating their estimates. Suppose a single economy-wide positive public SDF $M_u^\ast$ conditionally prices the traded benchmark $R_u^0=1+r_{f,u}+\beta_0^\top F_u>0$ each period, so $\mathbb E[M_u^\ast R_u^0\mid\mathcal F_{u-1}]=1$ (which holds for \emph{any} $\beta_0$, since $R_u^0$ is a portfolio of traded public assets). Consider a PE deal entered at a finite $\mathcal F_u$-stopping time $a$ and paying $D=I_a\bigl(\prod_{u=a+1}^b G_u(\theta_0)\bigr)N$ at a bounded $\mathcal F_u$-stopping time $b>a$, with $G_u(\theta_0)=R_u^0+\alpha_0>0$, integrable products, and $N$ having conditional mean one given $\mathcal F_a$, the factor path, the public-SDF path, and $b$ jointly. Because $X_t := \prod_{u=a+1}^{t\wedge b} M_u^\ast R_u^0$ is an $\mathcal F_u$-martingale starting at $X_a=1$, optional stopping at the random exit date $b$ gives, when $\alpha_0=0$,
-\[
- \mathbb E\!\left[\left(\prod_{u=a+1}^b M_u^\ast\right)\frac{D}{I_a}\,\middle|\,\mathcal F_a\right]
- = \mathbb E\!\left[\prod_{u=a+1}^b M_u^\ast R_u^0\,\middle|\,\mathcal F_a\right] = 1,
-\]
-so the single public SDF $M_u^\ast$ also prices the PE deal; in particular, distinct return betas $\beta_0$ for Buyout and Venture Capital are fully compatible with one economy-wide SDF. When $\alpha_0>0$ ($\alpha_0<0$), adding $\alpha_0$ raises (lowers) the payoff pathwise relative to $R_u^0$, making the public-SDF expected NPV strictly positive (negative). Thus $\alpha_0$ admits a structural link to public-SDF abnormal value when those joint conditioning assumptions hold, even though a biased squared-loss estimate $\hat\alpha_H$ is not itself a public-SDF pricing error.
-
-Finally, contrast how public-calibrated affine kernels and benchmark deflators handle unspanned private risk. Assuming $R_M$ is square-integrable with positive variance, the unique affine kernel pricing $\{R_f,R_M\}$ is
-\begin{equation}
-\tag{\thesection.2}
-\label{eq:appendix_sdf_public_projection}
- m^{\mathrm{aff}}=\frac{1}{R_f}\left[
-  1-\frac{\lambda_M}{\operatorname{Var}(R_M)}
-             (R_M-\mathbb E[R_M])
- \right],\qquad \lambda_M=\mathbb E[R_M]-R_f.
-\end{equation}
-This $m^{\mathrm{aff}}$ is the $L^2$ projection of any square-integrable kernel $m^\ast$ pricing both public assets onto $\mathcal P_F=\operatorname{span}\{1,R_M\}$---and attains the minimum variance for those two moments, though it can take negative values \citep{HJ91}---with orthogonal residual $e=m^\ast-m^{\mathrm{aff}}\in\mathcal P_F^\perp$. For a square-integrable private payoff $Y$ with projection $Y^F$ onto $\mathcal P_F$, the public kernel assigns the price of $Y^F$, which matches a joint kernel $m^\ast$ precisely when $\mathbb E[e(Y-Y^F)]=0$. By contrast, rather than projecting payoffs onto $\mathcal P_F$ and relying on unspanned-risk orthogonality, the compounded reciprocal deflator cancels systematic benchmark exposure pathwise and, provided the PE cash-flow moment or pair-product restrictions uniquely identify $\theta_0$ on the admissible domain, targets $(\alpha,\beta)$ directly from the PE cash-flow data. Table~\ref{tab:comparison} summarizes the structural distinctions across the four semiparametric cash-flow discounting paradigms.
-
-\begin{table}[htbp]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
-\toprule
- & \citet{DLP12} & \citet{KN16} & \citet{KN24} & This paper ($U_{v,H}$ \& L2) \\
-\midrule
-\textbf{Object estimated} & PE-specific reciprocal benchmark deflator $1/G_u(\alpha,\beta)$ & Economy-wide exponential-affine SDF $M_t(\gamma)$ & Asset-specific benchmark deflator anchored to a public SDF & PE-specific reciprocal benchmark deflator $1/G_u(\alpha,\beta)$ \\
-\addlinespace[2pt]
-\textbf{Identifying moments} & PE vintage-portfolio cash flows only & Traded public equity \& T-bill returns only (PE evaluated ex post) & Public-market SDF moments plus PE cash flows (lognormal return structure) & PE fund / vintage-portfolio cash flows only \\
-\addlinespace[2pt]
-\textbf{Role of $\alpha$ and $\beta$} & Both estimated from PE cash flows ($\alpha$ = return wedge) & Public risk-price loadings $\gamma$; no PE $\beta$; GPME = ex-post PV error & PE $\beta$ strips realized factor-path noise; $\alpha$ anchored to public SDF & Both estimated from PE cash flows ($\alpha$ = return wedge; $\beta$ = benchmark loading) \\
-\addlinespace[2pt]
-\textbf{Criterion \& dates} & Squared pooled NPV at inception ($H=0$) & Public-market GMM; ex-post PE GPME at $H=0$ & Public-SDF GMM plus benchmark-adjusted PE valuation at $H=0$ & Pair-product $U_{v,0}$ / $\breve{U}_{v,H}$, linear Path-IV, and Condition-(P) AR \\
-\addlinespace[2pt]
-\textbf{Asymptotic device} & Diffuse infill ($\sum_i \omega_{v,i}^2 \to 0$ in fixed vintages) & Growing calendar span (nonoverlapping windows) & Growing calendar span & Increasing-domain vintages ($V \to \infty$, bounded $n_v \ge 2$; $n_v\ge 1$ for Path-IV/AR) \\
-\addlinespace[2pt]
-\textbf{Finite-$n_v$ noise tilt} & Present in squared loss (Theorem~\ref{thm:finite_pool}) & Absent (linear mean PE evaluation moment) & Absent in linear PE pricing moments (uses return structure) & Removed by $U_{v,0}$ (Theorem~\ref{thm:u_pair}) when $c_v=0$; shared shocks handled via $\breve{U}_{v,H^\ast}$ or Path-IV \\
-\addlinespace[2pt]
-\textbf{Inference} & Bootstrap & Spatial HAC \citep{C99} & GMM standard errors for the expected GPME, delta method for loadings; simulation for fund-level measures & One-dimensional fixed-$b$ Bartlett HAC (null-score and Wald) and AR \\
-\bottomrule
-\end{tabularx}
-\par\vspace{3pt}
-\parbox{\linewidth}{\scriptsize\textit{Notes:} \citet{DLP12} and this paper estimate a PE-specific reciprocal benchmark deflator (a valid SDF on the PE cash-flow space in incomplete markets) solely from PE cash flows, whereas \citet{KN16} calibrate an economy-wide public SDF strictly from traded public returns and treat PE cash flows as an ex-post valuation readout; \citet{KN24} bridge both under parametric return-distribution structure.}
-\caption{\textbf{Taxonomy of semiparametric cash-flow discounting frameworks for private equity.}}
-\label{tab:comparison}
-\end{table}
-
-\subsection{Functional-form dependence: arithmetic versus power-law / log-linear deflators}
-\label{sec:appendix_sdf_functional_form}
-
-Condition~(X) requires $\mathbb{E}[PV_i(\theta_0)\mid\mathcal{G}_v] = 0$ under a specific compounding formula for $G_u(\theta)$. To assess functional-form dependence and eliminate the arithmetic gross-return positivity floor $\underline{G} > 0$, we compare the monthly-rebalanced arithmetic benchmark $G_u^{\mathrm{arith}}(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ against the strictly positive \emph{log-linear (power-law) deflator} $G_u^{\mathrm{log}}(\theta)$ of Online Supplement equation~\eqref{eq:loglin_deflator}, which for a single factor at $\alpha = 0$ simplifies to $(1+r_{f,u})^{1-\beta}(1+R_{m,u})^\beta$. A second-order Taylor expansion in the discounted excess return $x_u := F_u/(1+r_{f,u})$ gives
-\begin{align*}
-\log G_u^{\mathrm{arith}}(\beta) - \log G_u^{\mathrm{log}}(\beta)
-&= \log(1 + \beta x_u) - \beta\log(1 + x_u) \\
-&= -\frac{1}{2}\beta(\beta - 1)\,x_u^2 + O(|x_u|^3).
-\end{align*}
-Summing over a holding window $\{a+1,\dots,b\}$ of length $k = b - a$ months, the ratio of an unadjusted power-law payoff to an arithmetic monthly-rebalanced benchmark equals
-\[
-\frac{\prod_{u=a+1}^b G_u^{\mathrm{log}}(\beta)}{\prod_{u=a+1}^b G_u^{\mathrm{arith}}(\beta)}
-\approx \exp\!\left(\frac{1}{2}\beta(\beta - 1)\sum_{u=a+1}^b x_u^2\right).
-\]
-On 1985--2021 monthly U.S.\ $q^5$ market returns over 7-year ($84$-month) rolling windows, this ratio averages $1.020$ at $\beta = 1.2$, $1.065$ at $\beta = 1.5$, and $1.187$ (SD $0.062$) at $\beta = 2.0$.
-Two structural cases must therefore be distinguished:
-\begin{enumerate}
-  \item \emph{Unadjusted power-law claims:} If payoffs scale directly with $(1+r_f)^{1-\beta}(1+R_m)^\beta Z$ without a convexity adjustment, the realized-variance wedge enters $\mathbb{E}[PV_i^{\mathrm{arith}}(\beta_0)\mid\mathcal{F}^{\mathrm{pub}}]$ systematically, biasing arithmetic estimators upward ($+0.185$ for $U_{v,0}$ and $+0.403$ for Path-IV at $\beta_0 = 2.0$; Table~\ref{tab:functional_form}, Panel~A), whereas the log-linear deflator~\eqref{eq:loglin_deflator} recovers $\beta_0$ with zero bias and has no gross-return positivity floor $\underline{G}$.
-  \item \emph{No-arbitrage It\^o-adjusted power claims:} In continuous time, a traded claim paying $(S_T/S_0)^\beta$ under geometric Brownian motion with volatility $\sigma_m$ has fair drift incorporating the It\^o adjustment $-\frac{1}{2}\beta(\beta-1)\sigma_m^2 T$. This mean It\^o drift cancels the mean convexity wedge to second order, leaving only stochastic realized-variance fluctuations $\frac{1}{2}\beta(\beta-1)(\sum x_u^2 - \bar\sigma^2 k)$---where arithmetic $U_{v,0}$ and Path-IV show minimal bias ($-0.013$ to $-0.036$ at $\beta_0 = 2.0$ across $V=25$ and $V=100$; Table~\ref{tab:functional_form}, Panel~A), whereas the unadjusted log-linear deflator omits the It\^o term and is biased by $-0.270$.
-\end{enumerate}
-Empirical comparisons on Preqin cash flows (Table~\ref{tab:functional_form}, Panel~B) show both deflators agree closely while the log-linear specification avoids the October~1987 $\underline{G} = 0.08$ boundary entirely, though buy-and-hold levered equity payoffs bias both monthly-rebalanced deflators negatively (Table~\ref{tab:functional_form}, Panel~A).
-
-\clearpage
 % ------------------------------------------------------------------------------
 \section{The Unpooled Baseline and Multi-Period Returns}
 \label{sec:s_unpooled}
@@ -212,7 +75,7 @@ The main text studies cohorts of units. This section starts one step earlier, wi
 \subsection{One unit, one payoff}
 \label{sec:s_unpooled_closed_form}
 
-For a unit acquired at an $\mathcal F_u$-stopping time $a$ with outlay $I_a>0$ and a single payoff $D$ at $b>a$, the inception restriction \eqref{eq:appendix_sdf_pe_pricing} reads
+For a unit acquired at an $\mathcal F_u$-stopping time $a$ with outlay $I_a>0$ and a single payoff $D$ at $b>a$, the deal-level inception restriction of main Equation~\eqref{eq:deal_pricing} reads
 \begin{equation}
 \tag{\thesection.1}
 \label{eq:s_multiperiod}
@@ -251,7 +114,7 @@ The same ordering appears at fund level, where each fund already pools 15 deals.
 \subsection{Relation to estimators of multi-period returns}
 \label{sec:s_unpooled_literature}
 
-Several literatures estimate risk and return from the multi-period returns of individual assets. Repeat-sales indices regress log price relatives on time dummies \citep{BMN63}, so the estimated index is a geometric average of asset returns \citep{Goetzmann92,GP02}, the analogue of part~(b). \citet{Shiller91} proposes arithmetic repeat-sales estimators that use instrumental variables, the analogue of the linear moment in part~(c). In venture capital, \citet{Cochrane05} and \citet{KS10} estimate lognormal models of round-to-round returns and convert log intercepts into arithmetic ones with a variance correction. In \citet{KS10} the correction adds half the idiosyncratic variance and the term $\tfrac12\beta(\beta-1)\sigma_m^2$, which is the convexity wedge of Section~\ref{sec:appendix_sdf_functional_form}.
+Several literatures estimate risk and return from the multi-period returns of individual assets. Repeat-sales indices regress log price relatives on time dummies \citep{BMN63}, so the estimated index is a geometric average of asset returns \citep{Goetzmann92,GP02}, the analogue of part~(b). \citet{Shiller91} proposes arithmetic repeat-sales estimators that use instrumental variables, the analogue of the linear moment in part~(c). In venture capital, \citet{Cochrane05} and \citet{KS10} estimate lognormal models of round-to-round returns and convert log intercepts into arithmetic ones with a variance correction. In \citet{KS10} the correction adds half the idiosyncratic variance and the term $\tfrac12\beta(\beta-1)\sigma_m^2$, which is the convexity wedge between the arithmetic and log-linear deflators (Online Supplement Appendix~\ref{sec:appendix_notation} and companion \emph{Additional Remarks}).
 
 The cash-flow restriction \eqref{eq:s_multiperiod} prices the arithmetic payoff directly and so needs no variance correction. Squared loss brings a variance term back in, with the opposite sign. Pair products and linear moments remove it without estimating the variance or how it scales with the holding period.
 
@@ -460,113 +323,6 @@ The second loadings carry large standard errors, so we read them, as under $q^5$
 \paragraph{Scope.}
 The section covers the point estimates and Wald inference of Tables~\ref{tab:u_l2_beta_all} and~\ref{tab:u_l2_alpha_beta_all} and the two-factor models, together with the two-step headline $\breve{U}_{v,12.5}$ and its null-score tests (main Table~\ref{tab:u_l2_beta}); the AR sets, IV root diagnostics, $N_{\mathrm{eff}}$, bootstrap intervals, horizon-invariance tests, and alternative samples are not recomputed with Fama--French factors.
 Given how closely the market and risk-free series agree, we expect those diagnostics to move as little as the single-factor estimates, but we have not checked this.
-
-\clearpage
-% ------------------------------------------------------------------------------
-\section{Relation to Recent Private-Market and Econometric Literature}
-\label{sec:s_recent_lit}
-
-Section~\ref{sec:appendix_sdf_public} and Table~\ref{tab:comparison} contrast the structural identifying restrictions of cash-flow-estimated benchmark deflators \citep{DLP12} with public-calibrated SDFs \citep{KN16,KN24}.
-This section broadens that comparison to recent empirical asset-pricing studies of non-traded assets and related econometric contributions, highlighting both the questions each strand is designed to answer and where our pairing, duration-matching, trade-off-curve, and fixed-$b$ inference tools complement them.
-Table~\ref{tab:recent_lit_comparison} summarizes the main connections.
-
-\subsection{Investor-specific and externally calibrated SDFs}
-\label{sec:s_lit_sdf}
-
-A major strand of recent research evaluates private cash flows using pricing kernels identified \emph{outside} the private cash-flow panel---either from public asset returns \citep{KN16,GN18,KN24} or, most recently, from an investor's own portfolio returns \citep{korteweg2024private}.
-These approaches and ours answer complementary questions.
-
-\paragraph{Investor-specific SDFs \citep{korteweg2024private}.}
-\citet{korteweg2024private} evaluate U.S.\ public pension plans' Preqin Buyout, Venture Capital, and Real Estate investments (1995--2013 vintages) using an investor-specific SDF built from each plan's realized portfolio wealth, calibrated via a CRSP market Euler equation to obtain the Generalized Investor Portfolio Equivalent (GIPE) and its implied annualized $\alpha(\mathrm{GIPE})$.
-Their framework addresses two economic questions that a common cash-flow benchmark deflator does not target: how heterogeneous or portfolio-constrained investors value \emph{unspanned} private risks at the margin, and whether apparent outperformance reflects genuine non-replicable skill versus relaxed portfolio constraints (diagnosed via self-financing mimicking funds).
-
-At the same time, comparing their framework and empirical results with ours illuminates three substantive connections:
-\begin{enumerate}
-  \item \emph{Cross-validation along our Preqin trade-off curves.}
-  On a closely overlapping North American Preqin universe, \citet{korteweg2024private} estimate positive risk-adjusted Buyout performance ($\mathrm{GIPE} = +0.109$, $\alpha(\mathrm{GIPE}) = +0.45\%$ a year across all funds and $+3.58\%$ across committed funds) together with substantially larger risk compensation under GIPE than under unlevered IPE ($\mathrm{IRR} - \alpha = 12.7\%$ versus $7.5\%$).
-  These figures sit squarely on our Buyout trade-off curve (main Figure~\ref{fig:tradeoff} and Table~\ref{tab:pillar3}), where $\hat\beta > 1$ unless $\alpha$ is at least $0.4\%$--$0.8\%$ a year and the point curve crosses $\beta = 1$ at $2.3\%$--$3.2\%$ a year.
-  In Venture Capital, they find negative risk-adjusted performance ($\mathrm{GIPE} = -0.131$, $\alpha(\mathrm{GIPE}) = -5.87\%$ a year) accompanied by heavy cross-fund skewness and sharp dot-com vintage swings.
-  Along our Venture Capital trade-off curve (slope roughly $-0.10$ per percentage point of annual $\alpha$), evaluating the loading near $\alpha \approx -5.9\%$ shifts $\hat\beta$ upward by about $0.6$ relative to $\alpha = 0$, illustrating how differences in implicit abnormal return move studies systematically along Proposition~\ref{prop:identification_geometry}'s ridge.
-
-  \item \emph{Complementary econometric identification, tail stability, and overlapping-vintage inference.}
-  \citet{korteweg2024private} cleanly separate risk compensation ($\mathrm{IRR} - \alpha$) from $\alpha$ because they import the SDF externally from each plan's observed portfolio returns and calibrate risk aversion on public equities rather than identifying factor loadings from private cash flows.
-  When risk exposures are instead estimated from the cash flows themselves, Proposition~\ref{prop:identification_geometry} shows that cross-vintage dispersion in realized market paths limits separation and makes the full trade-off curve the natural empirical object.
-  Two diagnostic patterns in their study also echo our methodological findings.
-  First, they document that \citet{KN16} GPME exhibits roughly four times larger standard errors and much wider vintage-to-vintage dispersion than GIPE because exponential public-market discounting magnifies extreme market regimes; an analogous tail-reweighting effect arises in raw forward compounding $U_{v,H}$ (through $A_{v,H}^2$ weights and $A_{v,H}^8$ score kurtosis; Section~\ref{sec:kurtosis_app}), which our scale-normalized criterion $\breve{U}_{v,H}$ eliminates.
-  Second, with $11$--$12$ year effective fund lives across $19$ vintages (1995--2013), their main tables rely on standard double-clustered normal standard errors by plan and vintage year, which allow within-vintage correlation but treat overlapping adjacent vintages as independent and use large-sample normal critical values.
-  Our calendar-distance fixed-$b$ Bartlett framework (main Section~\ref{sec:asymptotic_framework}) directly addresses both calendar-time overlap across cohorts and small-$V$ critical-value distortion, providing a complementary inference tool for short private-market panels.
-
-  \item \emph{Shared theoretical underpinnings for finite pools, benchmark estimation, and leverage.}
-  Three theoretical observations in \citet{korteweg2024private} reinforce the economic setting of our paper.
-  First, citing \citet{gredil2023diversifying} (who document that most institutional LPs invest in only one or two PE funds per year) and noting that unspanned PE-specific shocks survive pooling, they highlight why asymptotic arbitrage and large-cohort diversification rarely hold in practice---echoing our central finding that large cohorts are neither necessary nor sufficient for consistent cash-flow pricing (main Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}).
-  Second, building on \citet{garleanu2024finance}, they give a concise Jensen's-inequality argument showing that the standard Kaplan--Schoar PME exceeds one in expectation even when all assets are fairly priced whenever investors hold multiple positive-supply assets; this underscores why imposing a fixed public-equity benchmark ($\beta \equiv 1$) is not neutral and motivates estimating benchmark exposures directly.
-  Third, their remark that continuous constant-leverage rebalancing implies power-law gross returns aligns directly with our Section~\ref{sec:appendix_sdf_functional_form} distinction between continuously or monthly rebalanced deflators (log-linear and arithmetic) and static buy-and-hold levered payoffs.
-\end{enumerate}
-
-\paragraph{Strip valuation and public-SDF anchored deflators \citep{GN18,KN24}.}
-\citet{GN18} value PE cash flows by replicating them with linear combinations of public equity, bond, and gain/dividend strips priced by a rich public term-structure SDF, thereby avoiding nonlinear discount-rate estimation and long-horizon realized-SDF instability \citep{Martin12}.
-\citet{KN24} bridge public-SDF valuation and benchmark deflation under lognormal return structure, using a fund-level benchmark beta to strip realized market-path noise while anchoring abnormal performance to a public-calibrated SDF.
-Compared with these two frameworks, our pair-product and scale-normalized duration-matching estimators require neither a multi-asset public strip pricing model nor parametric distributional assumptions on fund payoffs, relying solely on observed cash flows and traded factor returns.
-In turn, when the research question calls for economy-wide dollar valuations across multiple asset classes or horizon-specific strip exposures rather than benchmark-deflator loadings, \citet{GN18} and \citet{KN24} are naturally suited to that objective.
-
-\paragraph{Public-equity price-level tests and direct cash-flow discounting \citep{cho2024putting}.}
-A revealing public-market counterpart is \citet{cho2024putting}, who estimate long-horizon abnormal prices ($\delta$, the percentage gap between market price and present value over a 15-year horizon) for public stock portfolios using a \citet{KN16}-style log-linear CAPM SDF.
-They diagnose two severe pitfalls of direct cash-flow discounting in their setting: discounting gross cash flows with a constant-parameter log-linear SDF produces a nearly 50\% abnormal-price bias even on a 15-year Treasury-bill rollover strategy (their Table~I), and overlapping 15-year cash-flow windows induce strong serial correlation that destabilizes standard errors (their equation~(14) and Figure~2D).
-In public equities, \citet{cho2024putting} resolve both issues by using observed monthly stock prices to telescope discounted dividends into a calendar-time sum of single-month excess returns, while forming diversified characteristic portfolios to suppress idiosyncratic noise.
-Because interim prices do not exist for non-traded assets, that return-telescoping shortcut is unavailable, and cash-flow pricing must address those mechanisms directly in cash-flow space: embedding the realized risk-free rate and factor path inside our benchmark deflator $G_u(\theta) = 1 + r_{f,u} + \alpha + \beta^\top F_u$ eliminates interest-rate compounding bias identically (pricing a Treasury-bill rollover to zero at $\alpha = 0$, $\beta = 0$) while stripping realized market-path volatility (the same variance-reduction logic noted in their market-benchmarking discussion); within-cohort pairing removes idiosyncratic noise without requiring large portfolios; and calendar-distance fixed-$b$ Bartlett inference directly accommodates the overlapping-horizon dependence they highlight.
-Their rule of thumb that rejecting zero 15-year present-value mispricing requires $\delta$ to be 10--12 times larger than an annualized return $\alpha$ also gives intuitive perspective on the wide confidence sets and modest power inherent to short private-market cash-flow panels.
-
-\subsection{Latent-return, transaction-based, and broader non-traded cash-flow studies}
-\label{sec:s_lit_nonpe}
-
-\paragraph{Latent-return filters, secondary markets, and NAV nowcasting \citep{ACGP18,boyer2023discount,brown2023nowcasting}.}
-A second literature recovers private-market risk exposures by pairing cash flows with Bayesian latent-return filtering \citep{ACGP18}, secondary-market transaction prices \citep{boyer2023discount}, or state-space NAV nowcasting models \citep{brown2023nowcasting}.
-These methods extract high-frequency return dynamics and interim mark-to-market information that cash-flow-only estimators do not produce; \citet{boyer2023discount}, for example, directly measure discount-rate risk from secondary transactions (estimating Buyout market loadings of $1.76$--$1.79$).
-Our framework complements this work in settings where secondary-market quotes are sparse or unavailable and interim appraisals are unreliable or absent: it remains nonparametric in the latent return path and requires only cash inflows and outflows.
-Furthermore, overlaying published estimates onto our trade-off curves (main Figure~\ref{fig:tradeoff} and Table~\ref{tab:published_estimates}) helps diagnose disagreement across studies: same-vendor \citet{ACGP18} sit inside our fund-size-weighted Buyout band and both Venture Capital bands once their abnormal-return estimate is accounted for, whereas \citet{boyer2023discount} lie above them due to sample-period, transaction-index, and selection differences.
-
-\paragraph{Expanding cash-flow pricing to newer private asset classes \citep{andonov2021institutional,cordell2023clo,jeffers2024risk,erel2024risk}.}
-Recent studies increasingly apply cash-flow benchmarking (PME, GPME, factor SDFs, and cash-flow deflators) beyond traditional buyout and venture capital---to infrastructure funds \citep{andonov2021institutional}, CLO tranches \citep{cordell2023clo}, impact investing funds \citep{jeffers2024risk}, and private debt funds \citep{erel2024risk}.
-Many of these newer private markets feature smaller origination cohorts (small $n_v$), shorter vintage histories (small $V$), and pronounced macro or credit-cycle cohort shocks---precisely the finite-sample regime in which squared-loss bias (Theorem~\ref{thm:finite_pool}), unmodeled shared shocks, and conventional normal standard errors are most severe.
-Because within-cohort pairing requires as few as $n_v \ge 2$ units per cohort, delivers a direct shared-shock test ($\widehat{U}_0 > 0$), and pairs naturally with duration-matched compounding and one-dimensional fixed-$b$ score tests, our methodology offers lightweight, distribution-free diagnostics that can be applied directly alongside the asset-specific models developed in these studies.
-
-\subsection{Connections to recent econometric methods}
-\label{sec:s_lit_econometrics}
-
-Methodologically, our paper adapts four developments from recent econometrics to the nonlinear discounting setting of cash-flow pricing:
-\begin{itemize}
-  \item \emph{Leave-one-out / cross-product debiasing \citep{KSS20,MS22}:} Leave-out quadratic forms remove own-observation variance bias in linear variance components and many-weak-instrument regressions. Theorem~\ref{thm:u_pair} extends this cross-product logic to nonlinear discounting, where own-unit variance shrinks with the discount rate and induces a first-order slope tilt, and shows that the minimized pair-product criterion doubles as a direct test for remaining within-cohort dependence.
-  \item \emph{Weak identification and CU-GMM caution \citep{gospodinov2017,kaji2021}:} \citet{gospodinov2017} show that continuously updated GMM inference and specification tests degrade severely under reduced-rank or near-collinear asset-pricing moments, consistent with the finite-sample RMSE inflation we observe for Path-CUE (Online Supplement Table~\ref{tab:supp_schedule}). \citet{kaji2021} formalizes weak identification in semiparametric models through a sharply identified underlying regular parameter versus weakly regular coordinates; Proposition~\ref{prop:identification_geometry} instantiates this exact geometry for cohort cash flows, separating the well-identified combination $r_\perp = \alpha + m_F\beta$ from the weakly identified $(\alpha,\beta)$ split.
-  \item \emph{Honest test inversion under weak identification \citep{noack2024}:} Replacing fragile delta-method or Wald intervals with Anderson--Rubin-style test inversion yields confidence sets that remain valid under weak identification and can stay open on one side when the data rule out only one direction. Our null-evaluated fixed-$b$ score inversion (main Section~\ref{sec:asymptotic_framework} and Corollary~\ref{cor:fixed_b_ar}) applies the same principle to short, skewed, overlapping cohort panels.
-  \item \emph{Fixed-$b$ HAR inference and anchored tuning \citep{LLSW18,gupta2023,armstrong2018}:} \citet{LLSW18} and \citet{gupta2023} motivate fixed-bandwidth HAR random scaling from the poor finite-sample behavior of consistent LRV estimators in dependent time series, matching our calendar-distance Bartlett design. Meanwhile, \citet{armstrong2018} demonstrate that over centrosymmetric classes, data-driven tuning rules cannot uniformly improve inference over fixed structurally anchored rules without risking coverage distortion---providing formal context for treating $\widehat{H}_0^\ast$ as a diagnostic check while fixing $H = 12.5$ years for short-panel inference (main Section~\ref{sec:optimal_H_theory}).
-\end{itemize}
-
-\begin{table}[htbp]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
-\toprule
-Study / Strand & Core Method & Primary Strength & Complementary Link to Our Paper \\
-\midrule
-\citet{korteweg2024private} & Investor-specific SDF (IPE / GIPE) from pension plan returns + mimicking funds & Prices unspanned risks for constrained investors; separates access, governance, and style constraints & Preqin BO/VC estimates align with our trade-off curves; highlights GPME tail dispersion and where calendar-overlap fixed-$b$ inference complements vintage-clustered normal SEs \\
-\addlinespace[2pt]
-\citet{GN18}; \citet{KN24} & Public strip replication; public-SDF anchored $\beta$-deflation & Economy-wide SDF dollar valuation; avoids realized-SDF collapse across horizons & Our estimator requires no strip model or lognormal payoff distribution while retaining pathwise market-noise cancellation \\
-\addlinespace[2pt]
-\citet{cho2024putting} & Calendar-time excess-return estimator of 15-yr abnormal price $\delta$ for public stocks & Avoids cash-flow overlap and T-bill rate bias via observed monthly prices; clarifies 10--12$\times$ PV power scale & Shows why non-traded cash flows (lacking interim prices) need realized-rate benchmark deflation, within-cohort pairing, and fixed-$b$ overlap inference \\
-\addlinespace[2pt]
-\citet{ACGP18}; \citet{boyer2023discount}; \citet{brown2023nowcasting} & Bayesian latent returns; secondary-market index; NAV nowcasting & Recovers interim return series, discount-rate risk, and timely mark-to-market valuations & Our framework needs only cash flows (no secondary quotes or appraisal models); trade-off curves help separate $\alpha$-assumption gaps from vendor/sample shifts \\
-\addlinespace[2pt]
-\citet{andonov2021institutional}; \citet{cordell2023clo}; \citet{jeffers2024risk}; \citet{erel2024risk} & Cash-flow benchmarking in infrastructure, CLOs, impact, and private debt & Extends empirical asset pricing across major non-traded capital markets & Newer markets have small cohorts ($n_v$) and short histories ($V$); pairing ($n_v\ge 2$), $\widehat{U}_0$ tests, duration matching, and fixed-$b$ score tests drop in cleanly \\
-\addlinespace[2pt]
-\citet{gospodinov2017}; \citet{armstrong2018}; \citet{KSS20}; \citet{kaji2021}; \citet{gupta2023}; \citet{noack2024} & Leave-out debiasing, weak-ID geometry, AR inversion, fixed-$b$ HAR, anchored tuning & General finite-sample and weak-identification theory across cross-sections and time series & Provides formal grounding for pair-product nonlinear debiasing, $r_\perp$ vs.\ $(\alpha,\beta)$ ridge reporting, honest one-sided score sets, and anchored $H = \bar{D}$ \\
-\bottomrule
-\end{tabularx}
-\par\vspace{3pt}
-\parbox{\linewidth}{\scriptsize\textit{Notes:} Summary of complementary relationships between our cash-flow pricing framework and recent private-market and econometric literature. Each external strand addresses questions beyond a single-factor cash-flow benchmark deflator (such as investor-specific marginal utility, interim return dynamics, or public-SDF term-structure valuation), whereas our framework focuses on finite-cohort debiasing, shared-shock diagnostics, identification geometry, and short-panel overlapping-cohort inference from cash flows alone.}
-\caption{\textbf{Complementary links to recent private-market and econometric literature.}}
-\label{tab:recent_lit_comparison}
-\end{table}
 
 \clearpage
 \bibliographystyle{apalike}
