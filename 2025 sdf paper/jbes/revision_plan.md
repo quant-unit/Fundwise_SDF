@@ -1172,7 +1172,7 @@ Source: B2.
 | Buyout robustness (Supplement Table D.2) | `r_project/results/empirical_buyout_robustness.R` → `extensions/buyout_robustness.csv` |
 | Response record for the 2026-12-02 report | `2025 sdf paper/jbes/response_to_referee_2026-12-02.md` |
 | Break-even coverage proposition (draft, Section 13.1; integrated as Supplement C.3) | `2025 sdf paper/tex/drafts/breakeven_coverage_draft.tex` (compiles standalone; superseded by the supplement text) |
-| J-curve sign lemma (draft, Section 13.2; integrated as Supplement B.11) | `2025 sdf paper/tex/drafts/sign_lemma_draft.tex` (superseded by the supplement text); Preqin check `r_project/results/empirical_sign_lemma.R` → `extensions/sign_lemma_{vintages,summary}.csv` (Supplement Table D.3) |
+| J-curve sign lemma (draft, Section 13.2; integrated as Supplement B.11) | `2025 sdf paper/tex/drafts/sign_lemma_draft.tex` (superseded by the supplement text); Preqin check `r_project/results/empirical_sign_lemma.R` → `extensions/sign_lemma_{vintages,summary}.csv` (Additional Results Table S.12 since 2026-12-03; was Supplement Table D.3) |
 | Review checks of the coverage proposition | `r_project/results/exploratory/breakeven_coverage_checks.R` (parts `drift`, `cv`, `uncond`, `uncond_diag`, `uncond_diag2`) → `breakeven_checks_out/review_*` |
 | Run logs (gitignored) | `results/mc_extensions/*.log` |
 | Full record of this plan up to the slimming | `2025 sdf paper/jbes/archive/revision_plan_record_2026-11-29.md` |
@@ -1372,7 +1372,7 @@ Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs nu
 | Verify all referee claims; reproduce the referee's reruns | done 2026-12-02 |
 | Sensitivity runs (restricted-target MC, bandwidth, profile, horizon weights, LOO break-even, NAV haircut, bias variants) | done 2026-12-02 |
 | Proposition C.3 (break-even coverage) and proof; Remark C.2; Table C.14 | done; integrated as Supplement C.3 (`3290fd4`) |
-| J-curve lemma (point 2): Lemma B.2, Corollary B.1, Example B.1, Remark B.2; Table D.3 | done; integrated as Supplement B.11 (`3290fd4`) |
+| J-curve lemma (point 2): Lemma B.2, Corollary B.1, Example B.1, Remark B.2; Table D.3 (moved to Additional Results Table S.12 on 2026-12-03) | done; integrated as Supplement B.11 (`3290fd4`) |
 | MC: path-averaged target (AG2b V = 100 cells) | done: 86.8 % / 95.0 %, lower-tail misses ≤ 1.0 % |
 | Table C.2 bias column (average of products) | done (A3 rerun, exact reproduction of old columns) |
 | Exhibits and text for points 3–6 | done (`3290fd4`) |
@@ -1383,6 +1383,7 @@ Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs nu
 | Point-by-point response record | done 2026-12-03 (`response_to_referee_2026-12-02.md`) |
 | Check citations (SPJ08; NAV-conservatism literature) | considered, none added; open for the authors |
 | Author review of C.3, B.11 and the §5.2 Buyout wording | open |
+| Inflation check and trims (2026-12-03): power sentence §5.2 → Supplement C.6; Table D.3 → Additional Results Table S.12 (numbers kept in B.11 text, as main §3.3 quotes them); `\clearpage` before the supplement bibliography (tables had floated into the References); README D and S numbers updated; blind PDFs and archive rebuilt (35 / 68 pp., 166 files, leak scan clean) | done |
 | Push | open (authors) |
 
 *Side effect:* the 2026-12-02 runs added cached fixed-b ω tables for new b values to the tracked `r_project/helper/fixedb_q1_omega.rds`. This is a cache, so keep it or restore it.

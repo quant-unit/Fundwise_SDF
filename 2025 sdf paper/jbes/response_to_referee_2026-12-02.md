@@ -62,7 +62,7 @@ Supplement numbers below are those of the current build: Online Supplement 68 pp
 - **J-curve representation** (Supplement Section B.11; Lemma B.2, Corollary B.1, Example B.1, Remark B.2). By summation by parts, a fund's sensitivity is its expected discounted J-curve weighted by (1, F_u)/G_u.
   - In the abnormal-return direction, every fund that stays under water until it ends has a negative sensitivity, so pairs always identify α locally.
   - In the loading direction, the sensitivity equals the α-sensitivity times the depth-weighted market excess return while under water. Opposing slopes therefore need capital at work in markets of opposite average sign. This also gives the ridge slope F̄_v of Proposition 3 an interpretation.
-- **Preqin** (Table D.3): the identity matches finite differences to 3 × 10⁻⁹ on all 815 funds.
+- **Preqin** (numbers in the B.11 text; the table moved to Additional Results Table S.12 on 2026-12-03): the identity matches finite differences to 3 × 10⁻⁹ on all 815 funds.
   - Loading-direction pair curvature is negative in 2/25 Buyout vintages (1997 and 2000, where the pooled sensitivity nearly vanishes) and in 0/23 VC.
   - Within-vintage timing accounts for ≤ 22% (BO) and ≤ 41% (VC) of fund-slope dispersion. This is the referee's point; Remark B.2 concedes it and leaves timing-specific moments to future work.
 - **Main text:**
@@ -87,7 +87,7 @@ Supplement numbers below are those of the current build: Online Supplement 68 pp
 - Theorem 2(b) is split into *Test* (joint specification test) and *Bias*. The bias is now the average of vintage products, 2Ĥ₀⁻¹V⁻¹Σ U_{v,0} S_v^div, called an estimate, not a bound. The supplement proof explains why no bound exists: S_v^div changes sign on Preqin.
 - **Monte Carlo** (suite A3 rerun; existing columns reproduce exactly). The new estimate is 0.99–1.09 times the actual bias under the Buyout shocks and 0.75 times under the strong VC shock, with the right sign under the null. The old product of averages overstated by 40–62% (Table C.2).
 - **Preqin:** U_{v,0} minus the estimate gives 1.24 / 1.34 (BO) and 1.36 / 1.58 (VC), close to the two-step estimates 1.25 / 1.35 and 1.32 / 1.52; two different corrections agree (D.2).
-- **Power:** the direct test catches the moderate Buyout shock in 47% of panels, but at that shock the two-step estimator is unbiased (−0.001), so the Buyout estimate does not rest on the non-rejection (§5.2).
+- **Power:** the direct test catches the moderate Buyout shock in 47% of panels, but at that shock the two-step estimator is unbiased (−0.001), so the Buyout estimate does not rest on the non-rejection (Supplement C.6, citing Table C.6; the sentence was in §5.2 until 2026-12-03).
 
 ## Point 5. Strength and sensitivity of the Buyout result
 
@@ -115,6 +115,13 @@ These moves keep the content but relocate it. No prose was squeezed.
 - Proposition 2(iii) now states the MSE limit in words; the expansion was already in B.13.
 - Theorem 2(c) is stated in words.
 - Two redundant sentences were cut, and the roadmap and Supplementary Materials statement were shortened.
+
+Follow-up on 2026-12-03, after checking whether the response inflated the empirical section:
+- §5 prose had grown from 668 to 861 words on the same pages (27–30). The supplement grew from 56 to 68 pp. Theory and simulation account for 9 of the 12 new pages (A+B +3, C +6) and Appendix D for 3 (6 → 9 pp.).
+- The 47% power sentence moved from §5.2 to Supplement C.6.
+- Table D.3 (J-curve checks on Preqin) moved to the Additional Results as Table S.12. B.11 now states the numbers that main §3.3 quotes. Old Tables D.4–D.6 are now D.3–D.5, and Additional Results tables from S.12 onward moved up by one; the README is renumbered.
+- `\clearpage` before the supplement bibliography: two Appendix D tables had floated into the References.
+- Main text still 35 pp.; supplement still 68 pp. (the saved half page is absorbed by float placement).
 
 ## Not done or open
 - **Citations:** no new citations were added. Sun–Phillips–Jin and NAV-conservatism papers were considered and not used.
