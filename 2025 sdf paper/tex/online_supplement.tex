@@ -1,5 +1,68 @@
-% Online Appendix (input by both sdf_paper.tex in working mode and
-% standalone wrapper sdf_paper_appendix.tex).
+\ifdefined\CombinedBuild\else
+\documentclass[12pt]{article}
+
+% Core packages
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{natbib}
+\usepackage{graphicx}
+\graphicspath{{./}{figure/}{empirical_bovc_us/}{../../r_project/results/mc_step4/paper/}{../../r_project/results/figures_bovc_us_g1/}{../../r_project/results/figures_bovc_us_g1/main_u/}{../../r_project/results/figures_bovc_us_g1/step5/}{../../r_project/results/figures_bovc_us_g1/exhibits_v2/}{../../r_project/results/figures_bovc_us_ff5/}}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage[justification=raggedright,singlelinecheck=false]{caption}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{etoolbox}
+\usepackage[outdir=./]{epstopdf}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xr-hyper}
+
+% Cross-reference main manuscript
+\externaldocument[]{cash_flow_pricing_paper}
+% Additional Results and Additional Remarks are separate companion documents,
+% so the standalone Online Supplement imports only cash_flow_pricing_paper.
+
+% Scrub identifying PDF metadata for double-blind review
+\pdfinfo{
+  /Author ()
+  /Title (Online Supplementary Material: Cash-Flow Pricing of Non-Traded Assets)
+  /Subject ()
+  /Keywords ()
+  /Creator ()
+  /Producer ()
+}
+
+\newtheorem{assume}{Assumption}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{remark}{Remark}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newcommand{\Ew}{\mathbb{E}_{\omega}}
+
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
+
+\begin{document}
+
+\singlespacing
+
+\fi
+
 \appendix
 
 {
@@ -1410,3 +1473,14 @@ Table~\ref{tab:supp_buyout_robustness} refits both stages of the two-step estima
 \input{../../r_project/results/figures_bovc_us_g1/jbes_supp/table_supp_propA_check.tex}
 \input{../../r_project/results/figures_bovc_us_g1/exhibits_v2/table_horizon_decomp.tex}
 \input{../../r_project/results/figures_bovc_us_g1/exhibits_v2/table_vintage_weights.tex}
+
+\ifdefined\CombinedBuild\else
+
+\clearpage
+\singlespacing
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{apalike}
+\bibliography{sdf_paper_refs}
+
+\end{document}
+\fi

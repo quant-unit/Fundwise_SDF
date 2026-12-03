@@ -1,3 +1,4 @@
+\ifdefined\CombinedBuild\else
 \documentclass[12pt]{article}
 
 % Core packages
@@ -32,22 +33,22 @@
 \renewcommand{\floatpagefraction}{0.8}
 \setcounter{totalnumber}{4}
 
-\newif\ifJBESMode
-\JBESModetrue
-\newif\ifBlindMode
-\BlindModetrue
+\newtoggle{JBESMode}
+\toggletrue{JBESMode}
+\newtoggle{BlindMode}
+\toggletrue{BlindMode}
 
-\ifJBESMode
+\iftoggle{JBESMode}{%
   \doublespacing
   \AtBeginEnvironment{table}{\singlespacing}
   \AtBeginEnvironment{figure}{\singlespacing}
   \AtBeginEnvironment{quote}{\singlespacing}
-  \externaldocument[]{sdf_paper_appendix}
-  % The Additional Results are not part of the JBES submission (authors, 2026-12-01),
-  % so the main text does not import their labels: any reference to them shows as undefined.
-\fi
+  \externaldocument[]{online_supplement}
+  % Additional Results and Additional Remarks are separate companion documents,
+  % so the standalone main text imports only online_supplement.
+}{}
 
-\ifBlindMode
+\iftoggle{BlindMode}{%
   \pdfinfo{
     /Author ()
     /Title (Cash-Flow Pricing of Non-Traded Assets)
@@ -56,7 +57,7 @@
     /Creator ()
     /Producer ()
   }
-\fi
+}{}
 
 \newtheorem{assume}{Assumption}
 \newtheorem{lemma}{Lemma}
@@ -69,10 +70,11 @@
 \newcommand{\Ew}{\mathbb{E}_{\omega}}
 
 \begin{document}
-
-\unless\ifBlindMode
-  \input{sdf_paper_titlepage.tex}
 \fi
+
+\nottoggle{BlindMode}{%
+  \input{sdf_paper_titlepage.tex}
+}{}
 
 \begin{center}
   {\Large\bfseries Cash-Flow Pricing of Non-Traded Assets\par}
@@ -777,8 +779,10 @@ Together, these tools offer a practical discipline for cash-flow pricing: elimin
 
 \noindent In preparing this work, the authors used the generative AI tools Claude Opus~5.5 (Anthropic), GPT~6.2 Astra (OpenAI), and Gemini~4 Neon (Google). The tools were used to write and debug the R code for the simulations and the empirical analysis, to check derivations and reported numbers against the code output, to search and summarize the literature, and to draft and edit text. They were used to speed up programming, checking, and editing. The authors directed this use, reviewed and verified all output, and take full responsibility for the content of the article.
 
+\ifdefined\CombinedBuild\else
 \setlength{\bibsep}{0pt plus 0.3ex}% entries stay double-spaced; no extra gap between entries
 \bibliographystyle{apalike}
 \bibliography{sdf_paper_refs}
 
 \end{document}
+\fi

@@ -1,0 +1,142 @@
+\documentclass[12pt]{article}
+% Combined master file assembling all four standalone documents:
+%   Part I   : cash_flow_pricing_paper.tex  (Main paper, plain numbers)
+%   Part II  : online_supplement.tex        (Online Supplementary Material, Appendices A--D)
+%   Part III : additional_results.tex       (Additional Results, prefix S)
+%   Part IV  : additional_remarks.tex       (Additional Remarks, prefix R)
+
+% Core packages (union of all four documents)
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{natbib}
+\usepackage{graphicx}
+\graphicspath{{./}{figure/}{empirical_bovc_us/}{../../r_project/results/mc_step4/paper/}{../../r_project/results/figures_bovc_us_g1/}{../../r_project/results/figures_bovc_us_g1/main_u/}{../../r_project/results/figures_bovc_us_g1/step5/}{../../r_project/results/figures_bovc_us_g1/exhibits_v2/}{../../r_project/results/figures_bovc_us_ff5/}}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage[justification=raggedright,singlelinecheck=false]{caption}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{etoolbox}
+\usepackage[outdir=./]{epstopdf}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{chngcntr}
+
+% Float placement
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{totalnumber}{4}
+
+% Build toggles
+\newtoggle{JBESMode}
+\togglefalse{JBESMode}
+\newtoggle{BlindMode}
+\toggletrue{BlindMode}
+\def\CombinedBuild{}
+
+\iftoggle{JBESMode}{\doublespacing}{\singlespacing}
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
+\AtBeginEnvironment{quote}{\singlespacing}
+
+\iftoggle{BlindMode}{%
+  \pdfinfo{
+    /Author ()
+    /Title (Cash-Flow Pricing of Non-Traded Assets: Complete Document)
+    /Subject ()
+    /Keywords ()
+    /Creator ()
+    /Producer ()
+  }
+}{}
+
+% Theorem environments (un-prefixed for Part I; switched to [section] in Parts II--IV)
+\newtheorem{assume}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Ew}{\mathbb{E}_{\omega}}
+
+\begin{document}
+
+% ==============================================================================
+% PART I: MAIN PAPER
+% ==============================================================================
+\input{cash_flow_pricing_paper.tex}
+
+% ==============================================================================
+% PART II: ONLINE SUPPLEMENTARY MATERIAL (Appendices A--D)
+% ==============================================================================
+\clearpage
+\singlespacing
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\numberwithin{figure}{section}
+\numberwithin{assume}{section}
+\numberwithin{lemma}{section}
+\numberwithin{proposition}{section}
+\numberwithin{corollary}{section}
+\numberwithin{remark}{section}
+\numberwithin{definition}{section}
+\numberwithin{example}{section}
+\numberwithin{theorem}{section}
+
+\input{online_supplement.tex}
+
+% ==============================================================================
+% PART III: ADDITIONAL RESULTS (Prefix S)
+% ==============================================================================
+\clearpage
+\singlespacing
+\counterwithout{table}{section}
+\counterwithout{figure}{section}
+\setcounter{section}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+\renewcommand{\thesection}{S.\arabic{section}}
+\renewcommand{\thetable}{S.\arabic{table}}
+\renewcommand{\thefigure}{S.\arabic{figure}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+
+\input{additional_results.tex}
+
+% ==============================================================================
+% PART IV: ADDITIONAL REMARKS (Prefix R)
+% ==============================================================================
+\clearpage
+\singlespacing
+\setcounter{section}{0}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\setcounter{equation}{0}
+\renewcommand{\thesection}{R.\arabic{section}}
+\renewcommand{\thetable}{R.\arabic{table}}
+\renewcommand{\thefigure}{R.\arabic{figure}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+
+\input{additional_remarks.tex}
+
+% ==============================================================================
+% UNIFIED REFERENCES
+% ==============================================================================
+\clearpage
+\singlespacing
+\setlength{\bibsep}{2pt plus 1pt}
+\bibliographystyle{apalike}
+\bibliography{sdf_paper_refs}
+
+\end{document}

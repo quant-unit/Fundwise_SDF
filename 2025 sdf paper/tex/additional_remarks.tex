@@ -1,9 +1,8 @@
+\ifdefined\CombinedBuild\else
 \documentclass[12pt]{article}
-% Additional Remarks (prefix R): standalone companion on SDF foundations,
-% functional-form optimality and impossibility, multi-period cocycle / martingale
-% pricing theory, and positioning in the literature (not cited in the main paper
-% or Online Supplementary Material). Cross-references resolve through xr; compile
-% after sdf_paper.tex, sdf_paper_appendix.tex, and sdf_paper_supplementary_results.tex.
+% Additional Remarks (prefix R): works both standalone (compile after
+% cash_flow_pricing_paper.tex, online_supplement.tex, and additional_results.tex)
+% and inside cash_flow_pricing_complete.tex.
 
 \usepackage{amssymb}
 \usepackage{amsmath}
@@ -26,9 +25,9 @@
 \usepackage{xr-hyper}
 
 % Cross-references to main paper, Online Supplement, and Additional Results
-\externaldocument[]{sdf_paper}
-\externaldocument[]{sdf_paper_appendix}
-\externaldocument[]{sdf_paper_supplementary_results}
+\externaldocument[]{cash_flow_pricing_paper}
+\externaldocument[]{online_supplement}
+\externaldocument[]{additional_results}
 
 \pdfinfo{
   /Author ()
@@ -50,6 +49,7 @@
 
 \begin{document}
 \singlespacing
+\fi
 
 {
 \noindent\large
@@ -58,14 +58,7 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Remarks to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Additional Remarks collect the asset-pricing foundations, functional-form optimality theory, multi-period martingale-pricing perspectives, and literature positioning accompanying ``Cash-Flow Pricing of Non-Traded Assets'' (standalone companion; not cited in the main paper or the Online Supplementary Material):
-\begin{itemize}
-  \item Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator (an SDF restricted to the specified private-equity claim space in incomplete markets), connects it to no-arbitrage pricing with unpriced hedging error and moment-based SDF estimation (Section~\ref{sec:appendix_sdf_foundations}), and contrasts it with public-calibrated pricing kernels (Section~\ref{sec:appendix_sdf_public} and Table~\ref{tab:comparison}).
-  \item Section~\ref{sec:r_functional_form} asks whether the benchmark deflator functional form is the best pricing device and whether it can be proved superior to all alternatives. It establishes four counterexamples showing that universal dominance is impossible (Section~\ref{sec:r_impossibility}), proves exact conditional optimality in pricing-error variance over all public-path-measurable devices (Section~\ref{sec:r_variance_optimality}), proves uniqueness of the arithmetic form under distribution-free self-financing together with a discrete-time functional-form trilemma (Section~\ref{sec:r_uniqueness_trilemma} and Table~\ref{tab:r_trilemma}), and analyzes arithmetic versus log-linear convexity wedges and parameterization refinements (Section~\ref{sec:appendix_sdf_functional_form}).
-  \item Section~\ref{sec:r_cocycle_martingale} places the multiplicative cocycle structure inside multi-period SDF and martingale pricing theory. It contrasts dynamic no-arbitrage on public markets with unobserved deal-pairing aggregation in pooled non-traded funds (Section~\ref{sec:r_cocycle_necessity}), derives the exact benchmark-num\'eraire change-of-measure wedge relative to an economy-wide SDF (Section~\ref{sec:r_numeraire}), and isolates five multi-period phenomena invisible in one-period SDF textbooks---including a formal proof of the dynamic re-levering versus buy-and-hold convexity gap (Section~\ref{sec:r_multi_period_phenomena}).
-  \item Section~\ref{sec:s_recent_lit} situates our framework alongside recent private-market studies (investor-specific SDFs, strip valuation, public-equity price-level tests, latent-return and secondary-market models, and newer private asset classes) and related econometric methods (Table~\ref{tab:recent_lit_comparison}).
-\end{itemize}
-Numbers with the prefix~R refer to this document, numbers with the prefix~S to the companion \emph{Additional Results} (\texttt{sdf\_paper\_supplementary\_results.pdf}, which holds the unpooled baseline, Monte Carlo diagnostics, and extended empirical robustness exhibits), numbers with a letter (Table~C.10, Appendix~B) to the Online Supplementary Material, and plain numbers to the main paper.
+These Additional Remarks develop the asset-pricing foundations, functional-form theory, and literature connections behind ``Cash-Flow Pricing of Non-Traded Assets.'' Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator and contrasts it with public-calibrated SDFs; Section~\ref{sec:r_functional_form} establishes functional-form impossibility, minimum-variance pathwise optimality, distribution-free arithmetic uniqueness, and a discrete-time trilemma; Section~\ref{sec:r_cocycle_martingale} places the multiplicative cocycle inside multi-period martingale pricing and change-of-num\'eraire theory; and Section~\ref{sec:s_recent_lit} situates the paper within the recent private-market and econometric literature. Prefix~R labels results here; prefix~S refers to the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper.
 
 % ------------------------------------------------------------------------------
 \section{When the Benchmark Deflator Prices Non-Traded Cash Flows}
@@ -643,8 +636,10 @@ Study / Strand & Core Method & Primary Strength & Complementary Link to Our Pape
 \label{tab:recent_lit_comparison}
 \end{table}
 
+\ifdefined\CombinedBuild\else
 \clearpage
 \bibliographystyle{apalike}
 \bibliography{sdf_paper_refs}
 
 \end{document}
+\fi
