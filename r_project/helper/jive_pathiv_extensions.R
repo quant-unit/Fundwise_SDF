@@ -404,7 +404,7 @@ direct.cv.diagnostics <- function(fp, par, sizes = rep(1, fp$n.units), delta = 1
   p.hac.1s <- if (t.hac >= 0) 0.5 * p2.hac else 1 - 0.5 * p2.hac
   # Vintage scores & Hessians at par (for 1D single-factor MKT)
   acf.pv1 <- if (V >= 4L) as.numeric(stats::acf(uv$pv.pool, lag.max = 1L, plot = FALSE)$acf[2]) else NA_real_
-  acf.s1 <- NA_real_; bias.bound <- NA_real_; S.div.mean <- NA_real_
+  acf.s1 <- NA_real_; bias.bound <- NA_real_; S.div.mean <- NA_real_; bias.avgprod <- NA_real_; bias.avgprod.pos <- NA_real_
   if (length(par) == 1L && names(par) == "MKT") {
     up <- fast.u.vintage.vec(par + delta, fp, 0, sizes = sizes, loglin = loglin)$u
     um <- fast.u.vintage.vec(par - delta, fp, 0, sizes = sizes, loglin = loglin)$u
@@ -420,6 +420,11 @@ direct.cv.diagnostics <- function(fp, par, sizes = rep(1, fp$n.units), delta = 1
     H.bar <- mean(hv)
     if (is.finite(H.bar) && H.bar > 1e-8) {
       bias.bound <- 2 * c.hat * S.div.mean / H.bar
+      # First-order bias itself (referee 2026-12-02): the sample analog of 2 E[c_v S_v^div] / H uses the average of
+      # the vintage products, not the product of the averages; U_{v,0} estimates c_v vintage by vintage (vintages are
+      # ordered by year in both vectors). The truncated version imposes c_v >= 0 vintage by vintage.
+      bias.avgprod <- 2 * mean(uv$u * S.div) / H.bar
+      bias.avgprod.pos <- 2 * mean(pmax(uv$u, 0) * S.div) / H.bar
     }
   }
   list(
@@ -428,7 +433,8 @@ direct.cv.diagnostics <- function(fp, par, sizes = rep(1, fp$n.units), delta = 1
     se.iid = u.se.iid, t.iid = t.iid, p.iid.1s = p.iid.1s,
     se.hac = u.se.hac, t.hac = t.hac, p.hac.1s = p.hac.1s, hac.b = h$b,
     acf.pv1 = acf.pv1, acf.score1 = acf.s1,
-    S.div.mean = S.div.mean, bias.bound.static = bias.bound
+    S.div.mean = S.div.mean, bias.bound.static = bias.bound,
+    bias.avgprod = bias.avgprod, bias.avgprod.pos = bias.avgprod.pos
   )
 }
 

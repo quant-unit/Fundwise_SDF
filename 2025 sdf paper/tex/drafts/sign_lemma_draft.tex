@@ -1,0 +1,155 @@
+% =============================================================================
+% DRAFT (2026-12-02): what two funds identify -- the J-curve representation of
+% the pricing-error sensitivities (referee point 2).
+% Status: working draft for the response to the mock referee report of
+% 2026-12-02 (jbes/revision_plan.md, Section 13.2). Identity verified
+% numerically on all 815 Preqin funds; NOT yet reviewed by the authors.
+% Part 1: main-text sentences (Sections 2.2, 3.1, 3.3 and the introduction).
+% Part 2: Online Supplement, Lemma B.x with proof, Corollary B.x, the
+%         opposing-slopes example (moved from the proof of Theorem 2(a)), a
+%         remark on within-vintage timing information, and the Preqin checks.
+% Notation follows sdf_paper.tex: D_{v,t}(theta) = R^b_{t_v^0,t}(theta)^{-1},
+% S_{v,t}(theta) = sum_{u=t_v^0+1}^t G_u(theta)^{-1} grad G_u(theta),
+% mu_{v,i}(theta) = E[PV_i(theta) | G_v], J_{v,i} = grad mu_{v,i}(theta_0).
+% Numerical claims: r_project/results/exploratory/ref1202_out/sign_lemma.txt
+% and sign_lemma_vintages.csv (script ref1202_sign_lemma.R).
+% Compile standalone: pdflatex sign_lemma_draft.tex
+% =============================================================================
+\documentclass[12pt]{article}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{setspace}
+\onehalfspacing
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{B.x}
+\newtheorem{corollary}{Corollary}
+\renewcommand{\thecorollary}{B.x}
+\newtheorem{example}{Example}
+\renewcommand{\theexample}{B.x}
+\newtheorem{remark}{Remark}
+\renewcommand{\theremark}{B.x}
+\newcommand{\Jc}{\mathcal{D}}
+
+\begin{document}
+
+\section*{Part 1. Main text}
+
+\paragraph{Section 2.2, after the definition of Condition~(X).}
+Exit timing alone does not separate the two conditions: for a deal that pays the compounded benchmark times an abnormal multiple $N$, as in the sufficient condition for~(X), the payoff discounted to the acquisition date at $\theta_0$ is $I_a(N - 1)$ whatever the exit date, because deflating by the benchmark cancels the realized path. Condition~(X) fails while Condition~(P) holds only when abnormal payoffs covary with later markets (Design~A$'$ in Section~4).
+
+\paragraph{Section 3.1, after Theorem~2(a) (``What two funds identify'').}
+Removing own squares has a price. A pair of funds identifies the product of their conditional mean errors, which is smallest at $\theta_0$ only if the two means move together away from it.
+Online Supplement Lemma~B.x shows when they do: a fund's sensitivity to the abnormal return is minus the depth of its expected discounted J-curve, summed over its life, so in the abnormal-return direction all funds that stay under water until they end move together.
+In the loading direction, a fund's sensitivity is its abnormal-return sensitivity times the average market excess return while it is under water.
+Two funds can therefore move apart only if their capital was at work in markets that, on average, moved in opposite directions; the pair product can then even peak at $\theta_0$ (Online Supplement Example~B.x).
+Larger vintages are protected, because their pair products approach the squared pooled mean.
+On Preqin, the estimated pair curvature in the loading direction is negative in only $2$ of $25$ Buyout vintages, where it is negligible, and in none of the $23$ Venture Capital vintages.
+
+\paragraph{Section 3.3, after the ridge slope~(15).}
+By the same lemma, $\bar F_v$ is the average monthly market excess return over the vintage's life, weighted by how deep its expected discounted J-curve is under water.
+
+\paragraph{Section 3.3 and introduction: scope of ``only across vintages''.}
+Replace ``only cross-vintage dispersion in market paths separates the two'' by ``in a criterion built from one pooled error per vintage, only cross-vintage dispersion in market paths separates the two''. Add, in Section~3.3: ``Funds of the same vintage that invest at different times face different parts of the path and carry additional information, which timing-specific moments could exploit (Online Supplement Remark~B.x).''
+
+\paragraph{Proposition~3(b) and its discussion: curvature, not precision.}
+Rename part~(b) ``The best-determined combination in the curvature metric''. In the introduction and Section~3.3, replace ``pin down one combination \dots\ more sharply'' by ``the criterion is most sharply curved along one combination''. Add, in Section~3.3: ``Sampling precision also depends on the score covariance; on Preqin, the sandwich and curvature correlations of $(\hat\alpha, \hat\beta)$ agree in Buyout ($-0.73$ and $-0.56$ against $-0.82$ and $-0.77$) but not in Venture Capital ($+0.44$ and $+0.69$ against $-0.83$ and $-0.80$), as shared shocks or loading heterogeneity would imply.''
+
+\section*{Part 2. Online Supplement}
+
+Fix a vintage $v$ with origin $t_v^0$ and a fund $i \in \mathcal{I}_v$ whose cash flows end by $T$.
+For $\theta \in \Theta$ define the fund's \emph{discounted J-curve} and its conditional expectation,
+\[
+\hat\Jc_i(t;\theta) := \sum_{s = t_v^0}^{t} D_{v,s}(\theta)\,CF_{i,s},
+\qquad
+\Jc_i(t;\theta) := \mathbb{E}\bigl[\hat\Jc_i(t;\theta)\mid\mathcal{G}_v\bigr] = \sum_{s = t_v^0}^{t} D_{v,s}(\theta)\,\mathbb{E}[CF_{i,s}\mid\mathcal{G}_v]
+\]
+for $t_v^0 \le t \le T$,
+so that $\hat\Jc_i(T;\theta) = PV_i(\theta)$ and $\Jc_i(T;\theta) = \mu_{v,i}(\theta)$. Write $s_u(\theta) := G_u(\theta)^{-1}\nabla_\theta G_u(\theta) = G_u(\theta)^{-1}(1, F_u^\top)^\top$, so that $S_{v,t} = \sum_{u = t_v^0+1}^{t} s_u$.
+
+\begin{lemma}[J-curve representation of the sensitivities]
+\label{lem:jcurve}
+For every $\theta \in \Theta$, pathwise,
+\[
+\nabla_\theta PV_i(\theta) = \sum_{u = t_v^0 + 1}^{T}\bigl(\hat\Jc_i(u-1;\theta) - PV_i(\theta)\bigr)\,s_u(\theta),
+\]
+and, under Assumption~A4, $\nabla_\theta \mu_{v,i}(\theta) = \sum_{u = t_v^0+1}^{T}\bigl(\Jc_i(u-1;\theta) - \mu_{v,i}(\theta)\bigr)\,s_u(\theta)$. Under Condition~(X),
+\[
+J_{v,i} = \nabla_\theta\mu_{v,i}(\theta_0) = \sum_{u = t_v^0+1}^{T} \Jc_i(u-1;\theta_0)\,\frac{(1, F_u^\top)^\top}{G_u(\theta_0)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $D_{v,t}(\theta) = \prod_{u = t_v^0+1}^{t} G_u(\theta)^{-1}$, $\nabla_\theta D_{v,t} = -D_{v,t}S_{v,t}$, and
+\[
+\nabla_\theta PV_i = -\sum_{t = t_v^0}^{T} D_{v,t}CF_{i,t}\sum_{u = t_v^0+1}^{t} s_u
+= -\sum_{u = t_v^0+1}^{T} s_u \sum_{t = u}^{T} D_{v,t}CF_{i,t}
+= -\sum_{u = t_v^0+1}^{T} s_u\bigl(PV_i - \hat\Jc_i(u-1)\bigr),
+\]
+by exchanging the order of summation. The second statement follows by taking conditional expectations: $s_u$ and $D_{v,t}$ are $\mathcal{G}_v$-measurable, and A4 justifies exchanging differentiation and conditional expectation. The third uses $\mu_{v,i}(\theta_0) = 0$.
+\end{proof}
+
+\begin{corollary}[Sign alignment and fund ridge slopes]
+\label{cor:jcurve}
+Suppose Condition~(X), and call fund $i$ \emph{under water until it ends} if $\Jc_i(t;\theta_0) \le 0$ for $t_v^0 \le t < T$, with strict inequality for some $t$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Abnormal-return direction.)} If fund $i$ is under water until it ends, then $J_{v,i,\alpha} = \sum_u \Jc_i(u-1;\theta_0)/G_u(\theta_0) < 0$. If funds $i \neq j$ both are, then, under the conditional independence of main Theorem~2(a), $\partial_\alpha^2\,\mathbb{E}[PV_i PV_j\mid\mathcal{G}_v]\big|_{\theta_0} = 2J_{v,i,\alpha}J_{v,j,\alpha} > 0$. Hence, in the abnormal-return direction, the pair-product criterion $\mathbb{E}[U_{v,H}\mid\mathcal{G}_v]$ is locally convex at $\theta_0$ in every vintage whose funds are under water until they end, whatever their timing and pool size.
+  \item[\textbf{(b)}] \emph{(Loading direction.)} Under the condition of (a), $J_{v,i,\beta} = J_{v,i,\alpha}\,\bar F_i$ with
+  \[
+  \bar F_i := \sum_{u = t_v^0+1}^{T}\pi_{i,u}F_u,
+  \qquad
+  \pi_{i,u} := \frac{\Jc_i(u-1;\theta_0)/G_u(\theta_0)}{\sum_{u'}\Jc_i(u'-1;\theta_0)/G_{u'}(\theta_0)} \ge 0,
+  \qquad \sum_u \pi_{i,u} = 1 :
+  \]
+  the fund's ridge slope is the average market excess return over its life, weighted by the discounted depth of its expected J-curve. Two such funds have opposing loading sensitivities, $J_{v,i,\beta}J_{v,j,\beta} < 0$, if and only if $\bar F_i\bar F_j < 0$, and then $\partial_\beta^2\,\mathbb{E}[PV_iPV_j\mid\mathcal{G}_v]\big|_{\theta_0} < 0$.
+  \item[\textbf{(c)}] \emph{(Pools.)} The same holds for the vintage pool with $\Jc_v := \sum_i \omega_{v,i}\Jc_i$; in particular, the vintage ridge slope $\bar F_v$ of main Equation~(15) is the depth-weighted average excess return of the pooled J-curve. The loading-direction curvature of $\mathbb{E}[U_{v,0}\mid\mathcal{G}_v]$ at $\theta_0$ is $2(1-h_v)^{-1}\sum_{i\neq j}\omega_{v,i}\omega_{v,j}J_{v,i,\beta}J_{v,j,\beta} = 2(1-h_v)^{-1}\bigl[(\sum_i\omega_{v,i}J_{v,i,\beta})^2 - \sum_i\omega_{v,i}^2J_{v,i,\beta}^2\bigr]$. It is negative only if the own terms, of order $h_v$, outweigh the squared pooled sensitivity: in small vintages, or when the pooled loading sensitivity nearly vanishes.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By the lemma, $J_{v,i,\alpha} = \sum_u \Jc_i(u-1;\theta_0)\,G_u(\theta_0)^{-1}$, a sum of non-positive terms, one of them negative, since $G_u > 0$ on $\Theta$. For $i \neq j$, conditional independence gives $\mathbb{E}[PV_iPV_j\mid\mathcal{G}_v] = \mu_{v,i}\mu_{v,j}$, whose second derivative at $\theta_0$ is $\mu_{v,i}''\mu_{v,j} + 2\mu_{v,i}'\mu_{v,j}' + \mu_{v,i}\mu_{v,j}'' = 2J_{v,i}J_{v,j}$, because $\mu_{v,i}(\theta_0) = \mu_{v,j}(\theta_0) = 0$. Summing over pairs with weights $\omega_{v,i}\omega_{v,j}A_{v,H}^2/(1-h_v)$ gives the statement for $U_{v,H}$.
+(b) By the lemma, $J_{v,i,\beta} = \sum_u \Jc_i(u-1;\theta_0)F_u/G_u(\theta_0) = J_{v,i,\alpha}\sum_u\pi_{i,u}F_u$, with $\pi_{i,u} \ge 0$ under (a). Since $J_{v,i,\alpha}J_{v,j,\alpha} > 0$, $\operatorname{sign}(J_{v,i,\beta}J_{v,j,\beta}) = \operatorname{sign}(\bar F_i\bar F_j)$; the curvature follows as in (a).
+(c) The pooled error is linear in the funds' errors, and $\sum_{i\neq j}\omega_i\omega_j x_ix_j = (\sum_i\omega_ix_i)^2 - \sum_i\omega_i^2x_i^2$.
+\end{proof}
+
+\noindent\emph{Remarks on the condition.} At $\theta_0$ the expected discounted J-curve starts at minus the first call and ends at zero (Condition~(X)). It stays at or below zero unless the fund is expected to pay back its discounted capital early and then call substantial capital again. For closed-end funds, whose later calls are small (fees and follow-ons), the condition is mild. It concerns the \emph{expected} J-curve. Realized J-curves cross it more often: on Preqin, $63\%$ of Buyout and $34\%$ of Venture Capital funds have a realized discounted J-curve that never rises above its end value, but $96\%$ and $80\%$ have a negative realized abnormal-return sensitivity, and the unbiased pair curvature below is positive in $24$ of $25$ and $23$ of $23$ vintages.
+
+\begin{example}[Opposing slopes: what the correction buys]
+\label{ex:opposing}
+Take a vintage with two funds, the abnormal return fixed at its true value, and a scalar loading. Fund~1 holds its capital mainly during a boom ($\bar F_1 > 0$), fund~2 mainly during the bust that follows ($\bar F_2 < 0$). By Corollary~B.x(b), $J_{1,\beta}J_{2,\beta} < 0$, so to second order
+\[
+\mathbb{E}[PV_1(\beta)PV_2(\beta)\mid\mathcal{G}_v] = J_{1,\beta}J_{2,\beta}(\beta - \beta_0)^2 + o\bigl((\beta-\beta_0)^2\bigr),
+\]
+and $\beta_0$ is a local \emph{maximum} of this vintage's pair product. Squared loss would keep the own squares $J_{1,\beta}^2 + J_{2,\beta}^2$, which restore convexity but also bring back the own-noise bias of main Theorem~1. Pairing therefore trades the finite-pool bias for one condition on timing: within a vintage, funds' depth-weighted market returns must not, on balance, have opposite signs. Pooling across vintages relaxes it further, because the criterion needs positive curvature only on average.
+\end{example}
+
+\begin{remark}[Within-vintage timing information]
+\label{rem:within_timing}
+By Corollary~B.x(b), funds of the same vintage have different ridge slopes $\bar F_i$ when their J-curves differ in timing. A criterion built from one pooled error per vintage averages this information away, and main Proposition~3 describes that criterion. Fund-level or timing-specific moments could separate the abnormal return from the loading within a vintage as well; for example, two groups that pay after one and after two periods have ridge slopes $F_1$ and a depth-weighted average of $F_1$ and $F_2$. This is left to future work. On Preqin, within-vintage differences account for at most $22\%$ (Buyout) and $41\%$ (Venture Capital) of the dispersion of fund-level ridge slopes. These are upper bounds, because realized slopes add noise.
+\end{remark}
+
+\noindent\emph{Preqin checks} (equal weights, at $(0, \hat\beta_{U,0})$; \texttt{ref1202\_sign\_lemma.R}). The pathwise identity of the lemma matches finite differences of $PV_i$ to a relative error of $3\times 10^{-9}$ for all $815$ funds. Pair curvatures use realized sensitivities of different funds, whose products are unbiased for the products of conditional sensitivities.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Buyout & Venture Capital \\
+\midrule
+Funds with negative realized $\hat J_{i,\alpha}$ & $96.1\%$ & $80.3\%$ \\
+Vintages with negative pair curvature in $\alpha$ & $1$ of $25$ (1992, $n_v{=}4$) & $0$ of $23$ \\
+Pairs with opposite-sign realized $\hat J_{i,\beta}$ & $14.3\%$ & $19.8\%$ \\
+Vintages with negative pair curvature in $\beta$ & $2$ of $25$ (1997, 2000) & $0$ of $23$ \\
+$2\times$ pair curvature in $\beta$ / Hessian of $\widehat U_0$ & $0.82$ & $0.74$ \\
+Within-vintage share of slope dispersion (bound) & $22.0\%$ & $41.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The two Buyout vintages with negative loading-direction pair curvature are those whose pooled loading sensitivity nearly vanishes: their pooled curvature is $0.3\%$ and $2.6\%$ of the vintage average, and their negative pair curvatures are $0.01\%$ and $1.6\%$ of the average pair curvature in absolute value, which is the case Corollary~B.x(c) singles out. The remaining part of the sample Hessian ($18\%$ and $26\%$) comes from second derivatives multiplied by the pricing errors.
+
+\paragraph{Change in the proof of main Theorem~2(a).} Replace the opposing-slopes sentence by a pointer to Example~B.x and Corollary~B.x.
+
+\end{document}

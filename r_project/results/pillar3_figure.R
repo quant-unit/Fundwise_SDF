@@ -84,14 +84,18 @@ message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 #      simulation/mc_ag3_rperp.R; the point estimate goes in the text only. rho is not in it either: it is local,
 #      so it is given in the text as an illustration at alpha = 0; pillar3_summary.csv keeps it) ----
 # Break-even score sets: every series is one piece on the grid that is bounded below and open above, and
-# results/pillar3_scoreset_extent.R shows it stays open up to the alpha bound of Theta, so the table gives
-# the lower end as "\ge lo"; anything else falls back to the interval with grid-edge markers.
+# results/pillar3_scoreset_extent.R shows it stays open up to the alpha bound of Theta (+24% a year); below the
+# grid, a series can gain a second piece down to -24% a year. The table reports the full set over Theta
+# (referee 2026-12-02): [lo, 24], with the extra lower piece where there is one.
 X <- read.csv(file.path(p3.dir, "pillar3_scoreset_extent.csv"))
 C0 <- read.csv(file.path(p3.dir, "pillar3_curves.csv"))
 stopifnot(all(X$hi.all.accept), all(X$bfull.all.accept), all(S$be.set.pieces == 1), all(grepl(", >9]$", S$be.set.full)))
-fmt.set <- function(s) {
-  if (grepl("^\\[-?[0-9.]+, >9\\]$", s)) return(sub("^\\[(-?[0-9.]+), >9\\]$", "\\\\ge \\1", s))
-  s <- gsub("<-15", "{-}15{-}", s); gsub(">9", "9{+}", s)
+A.MAX <- 1200 * 0.02                               # alpha bound of Theta, % a year
+fmt.set <- function(s, ty, w) {
+  stopifnot(grepl("^\\[-?[0-9.]+, >9\\]$", s))
+  main <- sprintf("[%s, %s]", sub("^\\[(-?[0-9.]+), >9\\]$", "\\1", s), formatC(A.MAX, format = "d"))
+  x <- X[X$type == ty & X$weighting == w, ]; stopifnot(nrow(x) == 1)
+  if (x$lo.n.accept > 0) sprintf("[%s, %s] \\cup %s", f1(x$lo.accept.min), f1(x$lo.accept.max), main) else main
 }
 f2 <- function(x, d = 2) formatC(x, format = "f", digits = d)
 f1 <- function(x) sub("\\.0$", "", formatC(x, format = "f", digits = 1))   # one decimal, whole numbers without ".0"
@@ -107,7 +111,7 @@ row <- function(i) {
   r <- S[i, ]
   sprintf("%s & %s & %s & $%s$ & %s & $%s$ & $(%s, %s)$ \\\\",
           if (r$weighting == "EW") TYPES[[r$type]] else "", r$weighting, f2(r$beta.at0, 3), f2(r$slope.at0.per.pctyr, 3),
-          f2(r$alpha.be.pctyr), fmt.set(r$be.set.full), f2(r$joint.alpha.pctyr), f2(r$joint.beta))
+          f2(r$alpha.be.pctyr), fmt.set(r$be.set.full, r$type, r$weighting), f2(r$joint.alpha.pctyr), f2(r$joint.beta))
 }
 S <- S[order(match(S$type, c("BO", "VC")), match(S$weighting, c("EW", "FW"))), ]
 tex <- c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
@@ -121,7 +125,7 @@ tex <- c("\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$, profiled over the loading at each abnormal return (Proposition~\\ref{prop:identification_geometry}). ",
          "The break-even abnormal return solves $\\hat\\beta(\\alpha) = 1$; its score set collects the abnormal returns at which the null-score test does not reject a unit loading. ",
-         "The sets are bounded below and open above, and the table reports the lower end (Online Supplement Section~\\ref{sec:appendix_empirical_exhibits}). ",
+         sprintf("Sets are computed over the whole domain $\\Theta$, whose bound is $\\pm%s\\%%$ a year: every set reaches the upper bound, where the test still does not reject, and pieces below $-15\\%%$ a year are on a $0.5\\%%$ grid (Online Supplement Section~\\ref{sec:appendix_empirical_exhibits}). ", formatC(A.MAX, format = "d")),
          "The joint minimum is the two-parameter fit.}"),
   "\\end{table}")
 writeLines(c(HDR, tex), file.path(p3.dir, "table_pillar3.tex"))

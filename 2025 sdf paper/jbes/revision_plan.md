@@ -1,6 +1,6 @@
 # JBES revision plan (working version)
 
-*Branch:* `revision-2026`. *Last updated:* 2026-12-01, after reaching the 35-page JBES target, referee-proofing, auditing both supplementary documents, renaming the optional companion to *Additional Results*, and rebuilding the submission package.
+*Branch:* `revision-2026`. *Last updated:* 2026-12-02, Section 13 added (response plan for the mock referee report of 2026-12-02). *Before that:* 2026-12-01, after reaching the 35-page JBES target, referee-proofing, auditing both supplementary documents, renaming the optional companion to *Additional Results*, and rebuilding the submission package.
 
 *What this file is.* The working plan and status ledger for the JBES submission. It records what is decided, what the text says, and the final packaging checklist (Phase 5).
 
@@ -73,6 +73,8 @@
 2. Commit and push the final updates on `revision-2026`, then upload to the JBES portal.
 
 **Open questions:** none. Q1–Q14 are all decided (Section 8).
+
+**New (2026-12-02): mock referee report, major revision.** `jbes_referee_report_2026-12-02.pdf` raises six points. Every factual claim in it was verified against the files, and the referee's Buyout reruns reproduce exactly. The response plan, all numbers and the work order are in **Section 13**, which supersedes "Remaining" above until it is done.
 
 **What changed after the pillar-3 runs** (Section 1A, "Refinements"): the Buyout break-even statement becomes the empirical takeaway; the ridge explains only part of the published disagreement; identification strength is local; Theorem 2(c)(ii) moves to the supplement.
 
@@ -1158,6 +1160,218 @@ Source: B2.
 | A-G0: first-order ridge check (exploratory) | `r_project/results/exploratory/A0_ridge_check.R` → `extensions/A0_ridge_check.csv` |
 | I2 QLR sets and I6 ICC (exploratory) | `r_project/results/exploratory/I2_qlr_sets.R` → `extensions/I2_qlr_sets.csv` |
 | Shared loader for exploratory scripts | `r_project/results/exploratory/common_load.R` |
+| Mock referee report 2026-12-02: checks (Section 13) | `r_project/results/exploratory/ref1202_*.R` → `results/exploratory/ref1202_out/` |
+| Break-even coverage proposition (draft, Section 13.1) | `2025 sdf paper/tex/drafts/breakeven_coverage_draft.tex` (compiles standalone) |
+| J-curve sign lemma (draft, Section 13.2) | `2025 sdf paper/tex/drafts/sign_lemma_draft.tex` (compiles standalone); check `r_project/results/exploratory/ref1202_sign_lemma.R` |
+| Review checks of the coverage proposition | `r_project/results/exploratory/ref1202_review_checks.R` (parts `drift`, `cv`, `uncond`, `uncond_diag`, `uncond_diag2`) |
 | Run logs (gitignored) | `results/mc_extensions/*.log` |
 | Full record of this plan up to the slimming | `2025 sdf paper/jbes/archive/revision_plan_record_2026-11-29.md` |
 | Handover brief for the rewrite (archived) | `2025 sdf paper/jbes/archive/handover_prompt.md` |
+
+---
+
+## 13. Mock referee report of 2026-12-02: response plan (major revision)
+
+*Source:* `jbes/jbes_referee_report_2026-12-02.pdf` (3 pp., six points). Its exhibit numbers match the current supplement build (Remark C.1 = `rem:per_vintage_centering`, Table C.2 = `tab:mc_direct_cv`, Table C.11 = `tab:supp_breakeven_offtruth`, B.12 = `sec:appendix_optimal_H`).
+
+*Verification status (2026-12-02).* Every factual claim in the report is correct. The referee's Buyout numbers (leave-one-out, all-funds and NAV-20 screens) reproduce exactly with our own routines. All numbers below were computed on 2026-12-02 with the scripts in `r_project/results/exploratory/ref1202_*.R`. Each script first reproduces a known result: the headline 1.249/.023 and 1.354/.015, Table 3, and A-G2 p-values to 6e-16. Outputs are in `r_project/results/exploratory/ref1202_out/`. Where a statement is a derivation that is not yet written as a proof, it says so.
+
+*Strategy.* (1) Replace "simulation-calibrated" by a theorem wherever possible. (2) Where a referee worry cuts in our favour, say so with the number. (3) Where the result is fragile, report it in the main text before a referee does. (4) The main text stays at 35 pages: wording plus about 0.6 page of additions, offset by moving the MSE expansion of Proposition 2(iii) to B.12.
+
+### 13.1 Point 1: which break-even return the score test covers
+
+**Solution: a coverage proposition with a two-by-two map** (draft: `tex/drafts/breakeven_coverage_draft.tex`).
+
+| Experiment | α₀ when β₀ = 1 | Pseudo-true break-even α_be (any β₀) |
+|---|---|---|
+| Over new factor paths (Corollary 1's mixing framework plus mean homogeneity) | Corrected test (current) | Corrected test, **asymptotically only** (see review below) |
+| Conditional on the realized path, no shared shocks | Null-referenced test exact; corrected test exact at α₀ = 0 | Not pivotal; simulation only |
+
+- *Over new paths:* vintage score means do not depend on v (U-statistics are unbiased, so trending n_v does not matter). Every vintage is therefore centered at any population root, and the first-step terms cancel in every partial sum. Shared shocks move α_be away from α₀ by the horizon bias of Proposition 2, so the proposition names which target is covered.
+- *Conditional on the path:* the corrected test's numerator is exact, but at α₀ ≠ 0 the first-step scores have path-conditional means m_v ≈ −2α₀J²_{v,α}F̄_v(1 − F̄_v/F̄*). These sum to zero but drift across vintages, and together with Ĝ_b = O_p(V^{-1/2}) they leave an O_p(1) term in the Bartlett estimator. The **same gap is in the current Remark C.1(d)**, which says the test is covered whenever β₀ = 1, and in the sentence of the Corollary 1 proof (Proposition C.2) that extends the invariance principle to the corrected score. Both must be corrected.
+- **Keep the corrected test as the headline.** The null-referenced test is exact conditionally but less well sized under calendar shocks: in the G1 draws, the fixed-reference (0, 1) null-score test equals the null-referenced test for truth-1 designs and rejects 7.6% in `cal_R3b_BO` vs 5.6% for the corrected test.
+
+Restricted-target simulation (`ref1202_mc_restricted_target.R`, A-G2 designs and seeds 1–500, H = 12.5, rejection %, MCSE ≈ 1):
+
+| Cell (β₀ = 1) | Corrected | Uncorrected | Null-referenced |
+|---|---|---|---|
+| V = 25, α₀ = 0, no shock | 0.8 | 1.0 | 1.2 |
+| V = 25, α₀ = 0, 2c | 1.4 | 2.0 | 2.0 |
+| V = 25, α₀ = 6 %/yr, no shock | 2.8 | 1.8 | 1.0 |
+| V = 25, α₀ = 6 %/yr, 2c | 3.2 | 3.0 | 2.2 |
+| V = 100, α₀ = 6 %/yr, no shock | 5.2 | 5.2 | 4.0 |
+| V = 100, α₀ = 6 %/yr, 2c | 6.4 | 7.8 | 8.4 |
+
+Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs null-referenced, in % a year: BO EW 0.41 vs 0.24, BO FW 0.79 vs 0.84, VC EW −3.52 vs −7.88, VC FW −3.70 vs −9.11. The null-referenced p-values at α = 0 are .035/.015 (BO) and .517/.416 (VC).
+
+**Review of the draft (2026-12-02, `ref1202_review_checks.R`; outputs `review_*.txt`).**
+- *Fixed in the draft:*
+  - Mean homogeneity is now the weaker partial-sum condition the proof actually uses, with stationarity as a sufficient condition. It also covers exchangeable fund types and names its threats (schedule drift, booked NAV).
+  - The definition of α_be is qualified (unique stationary point).
+  - Step 2 now covers the envelopes for the reference derivatives and uses a maximal inequality, so it needs no variance homogeneity.
+  - Part (b), step 3 is simplified (no cancellation needed).
+  - Main text: "without shared shocks" and "asymptotically exact" added; the claim that the critical values are conservative is replaced by the measured range.
+- *Drift formula of Remark C.4(i) verified on noise-free twins:*
+  - At α₀ = 0.6 %/yr, the exact m_v and the formula correlate at 0.998 with slope 1.00.
+  - At 6 %/yr the first step moves to b ≈ 1.56 and first order fails (correlation 0.11); the exact m_v still sum to zero.
+  - The drift term is 0.9 % (0.6 %/yr) and 5.5 % (6 %/yr) of the Bartlett scale (medians), which is why the corrected set keeps its size.
+- **Correction to part (a).** The averaged-over-paths break-even (100-vintage cells, β₀ = 1.25; population root by averaging the vintage scores of 500 draws) is 2.40 %/yr without shared shocks and 2.14 %/yr with them. The corrected set covers it in only **86.8 %** and 95.0 % of draws.
+  - The cause is *not* centering: the mean score is −0.004 and −0.003 SD from zero.
+  - It is *not* persistence either: the score autocorrelation is 0.24 at lag 1 and < 0.02 from lag 5, and S = 25/50/100 gives only 89–91 %.
+  - It is numerator–Bartlett dependence (skew): the mean t is +0.48, and every miss is in the upper tail, which places the set *below* the target.
+  - Lower-tail misses, which would overstate a lower bound, are 0.0 % and 1.0 %. In the path-specific runs (AG2b), "set wholly above the target" is 0.0–0.8 %.
+  - **Consequence:** the formal target is α₀ under β₀ = 1, where the path component vanishes. For β₀ ≠ 1, use only the lower end, a one-sided bound whose dangerous-side error is ≤ 1.0 % (nominal 2.5 %) in every design. The main-text sentences in the draft now say exactly this.
+- *Critical values under heteroskedastic vintage scores* (Buyout calendar, S = 7): 2.28–2.82 across ten profiles, including random log-normal ones, against the 2.79 used. "Conservative" was too strong; the main text now gives the range.
+
+**Bandwidth and variance profile.**
+- Across S ∈ {4, 7, 10, V}, the BO lower ends are 0.41–0.76 (EW) and 0.79–1.31 (FW) for the corrected test, and 0.22–0.57 and 0.84–1.32 for the null-referenced test. The p-value of β = 1 at α = 0 is at most .038 everywhere. VC: −2.7 to −3.7 (corrected) and −6.3 to −9.1 (null-referenced).
+- The 95% two-sided fixed-b quantile on the actual calendar is 2.77 (BO) and 2.79 (VC) with equal variances, and **2.37 with score variances ∝ 1/n_v**, against KV values of 2.79/2.87. Rising pool sizes therefore make the KV values conservative (`sens_profile`).
+- Cite LLSW18 for the S = ⌈1.3√V⌉ rule with fixed-b critical values, and Sun, Phillips & Jin (2008) for the higher-order justification. **Check the SPJ08 citation against the paper before use.**
+
+**Power** (AG2b): β = 1 at α = 0 when β₀ = 1.25 is rejected in 10.4% / 5.8% (V = 25, none/2c) and 97.8% / 59.2% (V = 100). Report it next to coverage.
+
+**Economic reading of the loading.**
+- The buy-and-hold levered payoff is `max(0.01, β R^m − (β−1) R^f) Z` (`helper/jive_pathiv_extensions.R:701`). At β₀ = 1 it equals R^m Z, which is the benchmark exactly. Its bias is therefore zero at a unit loading and negative above it (−0.149 at 1.5, −0.348 at 2.0). It cannot produce β̂ > 1 from β₀ = 1 and would mean the true loading is higher. Say so.
+- Add the assumption ladder next to Table 2. Neither the Condition (P) inception AR sets (BO [0.949, 3.994] EW, [0.805, 3.994] FW) nor Path-IV (1.295 (0.159), 1.214 (0.215)) reject one. "β > 1" needs Condition (X).
+
+**Placement.** *Main:* two sentences in §3.4 (target and experiment), the power clause in §4.3, the calibration sentence in §3.4 or §4.3, and the ladder sentence in §5.2. *Supplement:* new Proposition C.3 with proof replacing Remark C.1(d), the restricted-target table, the bandwidth and profile table, and the null-referenced sets.
+
+### 13.2 Point 2: what two funds identify
+
+- **Sign lemma — drafted 2026-12-02** (`tex/drafts/sign_lemma_draft.tex`, 5 pp.; script `ref1202_sign_lemma.R`, output `sign_lemma.txt`).
+  - *Lemma B.x (J-curve representation), by summation by parts:* ∇PV_i = Σ_u (𝔇̂_i(u−1) − PV_i)·(1, F_u)/G_u, where 𝔇̂ is the fund's discounted J-curve. At θ₀ under (X): J_i = Σ_u 𝔇_i(u−1)(1, F_u)/G_u, with 𝔇 the expected J-curve.
+  - *Verified:* the identity matches finite differences to a relative error of 3e-9 on all 815 Preqin funds.
+  - *Corollary (a):* if a fund is under water until it ends (expected discounted J-curve ≤ 0), then J_α < 0. The pair product is locally convex in α in every such vintage, whatever the timing.
+  - *Corollary (b):* J_β = J_α·F̄_i, where F̄_i is the market excess return during the fund's underwater period, weighted by the depth of its J-curve. Opposing β-slopes occur iff F̄_iF̄_j < 0.
+  - *Corollary (c):* the vintage pair curvature is (pooled sensitivity)² − Σω²J²; it can be negative only in small vintages or when the pooled sensitivity nearly vanishes. Main Eq. (15)'s F̄_v gets the same depth-weighted interpretation.
+  - *Preqin (EW, at (0, β̂_U0)):*
+    - J_α < 0 for 96.1 % (BO) and 80.3 % (VC) of funds.
+    - Pair curvature in α is negative in 1/25 BO vintages (1992, n = 4) and 0/23 VC.
+    - Pair curvature in β is negative in 2/25 BO (1997, 2000; pooled curvature 0.3 % and 2.6 % of average, i.e. the vanishing-sensitivity case) and 0/23 VC.
+    - Twice the pair curvature is 0.82 / 0.74 of the sample Hessian.
+    - Within-vintage share of the ridge-slope dispersion is ≤ 22 % (BO) and ≤ 41 % (VC); this supports the referee's scope point.
+  - *Placement:* main text gets about five sentences after Theorem 2(a), one sentence after Eq. (15), the scope wording, the curvature wording, and the exit-timing sentence in §2.2. The supplement gets the lemma, corollary, example and remark, plus the Preqin table.
+- **(P) vs (X):** at θ₀ the deflated deal payoff is I_a(N − 1) whatever the exit date, so exit timing alone cannot separate (P) and (X). Only abnormal payoffs that covary with later markets can (Design A′). One sentence in the main text.
+- **Scope of "only across vintages":** limit it to vintage-level moments, and add a remark that timing-specific moments within a vintage carry extra information (follow-up).
+- **Curvature vs precision:** reword. Sandwich vs curvature correlation at the joint minimum: BO −0.73/−0.56 vs −0.82/−0.77, so the two agree; VC +0.44/+0.69 vs −0.83/−0.80, so they disagree, consistent with the direct-test rejection.
+
+### 13.3 Point 3: the empirical horizon
+
+- **Weights:** under a static multiplicative shock, c_v = σ_W²·E[PVdist | G]², and at θ₀ E[PVdist | G] = E[PVcalls | G]. The model-consistent weights are therefore the squared discounted calls, which are nearly flat.
+
+  | Weighting (EW, `sens_horizon`) | BO | VC |
+  |---|---|---|
+  | Equal (current) | 11.14 | 12.82 |
+  | Discounted calls² (model-consistent; max/min 7.8 and 8.2) | 11.22 | 12.47 |
+  | max(Û_{v,0}, 0) | 12.16 | 15.25 |
+  | Realized distributions² (confounded by the shocks) | 11.50 | 18.20 |
+
+  Each root is unique (one sign change). VC two-step loading at 15.25 / 18.2 years: 1.301 / 1.270 (EW) and 1.506 / 1.471 (FW), against 1.323 / 1.518 at 12.5. **The horizon choice is immaterial for the application.**
+- **Net flows:** 12.0% (BO) and 8.2% (VC) of gross distributions are netted against same-quarter calls. To do: recompute the root with gross DIS while keeping the inception date.
+- **Feasible rule** (H-G1 variant (b), first step re-estimated per draw; add to Panel B). Short VC strong shock: +0.020 / 0.452 / 3.2% vs fixed −0.379 / 0.523 / 8.0%. Baseline VC: +0.049 / 0.364 / 1.6% vs −0.013 / 0.268 / 1.6%. Short BO 2c: +0.007 / 0.245 vs −0.163 / 0.257. No rule dominates, and the data's own match of 11–13 years places Preqin in the baseline case. Label 12.5 "fixed" everywhere.
+- **Proposition 2:** move the sufficient condition for T_eff > 0 (nonnegative discounted covariance row sums, from B.12) into the statement.
+
+**Point 3 implemented in the paper, 2026-12-02 (uncommitted; `git diff` shows it):**
+- *Evidence.* `r_project/results/empirical_horizon_weights.R` → `results/figures_bovc_us_g1/extensions/horizon_weights.csv`, covering four series × {net, gross} × {equal, calls², max(U_v0, 0), dist²}; each root is the upward crossing, and each is unique on the grid.
+  - Gross distributions shorten the match by 0.3–0.5 years with equal weights (≤ 0.6 years under any weighting); netting removes 8–13% of discounted distributions.
+  - Under equal or calls² weights the match lies in 10.5–12.8 years, and the two-step loading differs from its 12.5-year value by ≤ 0.023.
+  - VC under the U0 weights: 14.7–17.9 years, loading −0.01 to −0.04. Under the dist² weights: 17.7–20.2 years, loading down by up to 0.14.
+- *Exhibits.*
+  - Main Table 1 Panel B now has columns for fixed 12.5, the feasible Ĥ and H0*: bias, RMSE and size (`jbes_main_exhibits.R`, tabcolsep 4pt).
+  - New supplement tables `tab:supp_horizon_rules` (all 16 H-G1 designs: fixed / feasible / matched at 1 / Path-IV) and `tab:supp_horizon_weights` (`jbes_supp_exhibits.R`; the empirical one is skipped without licensed data).
+  - The Table 2 caption now says "compounded estimators".
+- *Main text.*
+  - §3.2: plug-in paragraph rewritten (weights, timing proxy, 10.5–12.8, fixed in advance).
+  - Prop. 2: sentence on the T_eff > 0 condition and the stationary-point caveat; (iii) now states the MSE limit in words, with the expansion in B.12.
+  - §4.2: feasible-rule sentence; the four-limits passage is condensed to a pointer to C.6.
+  - §5.1: "horizon fixed in advance".
+  - Intro: "compounded".
+- *Supplement.* C.6 gets a "A horizon rule an analyst can apply" paragraph plus the new table; D.2 gets the weights/gross paragraph plus its table.
+- *Build.* Main 36 pp. (**one page over**: about 5 lines of references spill; LaTeX breaks before the §5 heading, so small cuts in §4 don't propagate). The supplement is 57 pp. and Additional Results 51 pp.; there are no undefined references. The 7.6 pt overfull line in the first-step score paragraph pre-dates these edits.
+- *Page budget for the integration pass:* points 1, 2, 5 and 6 add text too, so do one global trim at the end rather than piecemeal cuts. Exhibit stamps read "(uncommitted changes)" until the clean rerun after commit.
+
+### 13.4 Point 4: specification test vs bias calculation
+
+- **Split Theorem 2(b)** into (b1) the joint test and (b2) a *first-order bias estimate* 2·mean_v(max(U_{v,0}, 0)·S_v^div)/Ĥ₀, the average of products. Values (`bias_variants`), paper vs new: BO 0.099/0.112 vs 0.016/0.012; VC 0.249/0.267 vs 0.247/0.233. The VC low end stays about 1.25/1.51. A true first-order bound with max|S_v| exists but is uselessly loose (0.50–1.23), so drop the word "bound". To do: rerun the bias column of Table C.2 for the new estimate.
+- **Power:** HAC power is 46.7% at the moderate BO shock (Table C.2). At that shock the headline two-step estimator still has bias −0.0015 and score size 1.3% (H-G1 `m4_shared`), while U_{v,0} has +0.038. The non-rejection does not carry the headline result; say so.
+
+**Point 4 implemented in the paper, 2026-12-02 (uncommitted):**
+- *Code.* `helper/jive_pathiv_extensions.R::direct.cv.diagnostics` now also returns `bias.avgprod` (2·mean(U_v0·S_v^div)/H̄) and `bias.avgprod.pos` (U_v0 truncated at 0); `simulation/mc_extensions.R` run_A3 records both, with per-draw RMSEs. A3 was rerun (log `results/mc_extensions/A3_rerun_2026-12-02.log`); **every existing column reproduces exactly (max diff 0)**.
+- *Result (Table C.2).* The untruncated average of products is 0.99–1.09× the actual U_v0 bias under the Buyout shocks and 0.75× under the strong VC shock, with the correct sign in the null designs. The product of averages overstates the bias by 40–62% and has the wrong sign under the null (its truncation at zero). The truncated per-vintage version is biased upward. Paper: untruncated.
+- *Preqin (helper, at β̂_U0):* the bias estimate is −0.098 / −0.144 (BO) and +0.138 / +0.166 (VC). Corrected U_v0 is 1.24 / 1.34 (BO) and 1.36 / 1.58 (VC), against two-step 1.25 / 1.35 and 1.32 / 1.52; **the two corrections agree**. VC's old "low end" (1.244 / 1.475) is replaced in D.2.
+- *Text.*
+  - Main Thm 2(b) is split into *Test* (joint specification) and *Bias* (the average-of-products estimate, "an estimate, not a bound").
+  - Intro: "the cohort pair products estimate the remaining first-order bias".
+  - §4.2: power of 46.7–83.0% plus "tracks the actual bias".
+  - §5.2 Buyout: the test detects the moderate shock in 47%, but at that shock Ŭ₁₂.₅ is unbiased (−0.001, H-G1 `m4_shared`), so the estimate doesn't rest on the non-rejection.
+  - Supplement: the proof paragraph (B.3) is rewritten with the derivation and why no bound exists (S_v^div changes sign on Preqin); C.6 and D.2 are updated.
+  - Table C.2 is regenerated by `make_upgraded_exhibits.R` (note ratios computed from the CSV); only its content changed.
+- *Build.* Main 36 pp. (unchanged overflow), supplement 57 pp.; no undefined references.
+- *Still to do at packaging:* replication README lines 62 and 93 still say "bias bound"; add `results/empirical_horizon_weights.R` to the README; Additional Results Table E1 (`main_exhibits_u.R`, "c_v bound" column) still uses the old wording (not submitted).
+
+### 13.5 Point 5: strength and sensitivity of the Buyout result
+
+| Check (`sens_loo`, `bo_influence_*`, `nav_haircut`) | β̂(0) | Break-even (%/yr) | β = 1 at α = 0 |
+|---|---|---|---|
+| Leave one vintage out | 1.17–1.30 EW, 1.26–1.42 FW | 1.69–2.82 EW, 2.53–3.70 FW | rejected in 23/25 (EW), 24/25 (FW); fails without 1987, and without 1991 in EW |
+| All funds, incl. early stoppers | 1.209 / 1.346 | | p .014 / .005 |
+| NAV-20 screen | 1.288 / 1.397 | | p .023 / .019 |
+| NAV written down 25 / 50 / 100 % | EW 1.218 / 1.186 / 1.119; FW 1.328 / 1.302 / 1.248 | EW 2.04 / 1.74 / 1.10; FW 2.96 / 2.73 / 2.24 | EW p .037 / .066 / .237; FW p .021 / .029 / .064 |
+
+- Lower ends of the leave-one-out sets: −0.28 to 1.17 (EW) and −0.08 to 1.28 (FW).
+- **Framing:** lead with the robust object, a loading above one and a break-even of about 2–3% a year in every check. Then give the formal bound (0.41 / 0.79) with its two sensitivities: the late-1980s vintages and NAV haircuts of 50% or more.
+- Change the intro's "birth-to-liquidation" to "seasoned cash flows with booked terminal NAV", and name the selected population (complete reporting histories; the all-funds sample shows it is not driving the result).
+- **To check in the local PDF library:** evidence on how conservative mature-fund NAVs are, before citing any.
+
+**Point 5 implemented in the paper, 2026-12-02 (uncommitted):**
+- *Evidence.* `r_project/results/empirical_buyout_robustness.R` → `extensions/buyout_robustness.csv`, for EW and FW across main, all funds, the NAV-20 screen, NAV haircuts of 25/50/100%, and 25 leave-one-out samples. Both stages are refitted each time, giving the loading at α = 0, the score p for β = 1, the break-even, and the set's lower end. The built-in check reproduces Tables 2–3.
+  - New: all funds gives break-even 1.98 / 3.17 with sets from 0.54 / 1.25; the NAV-20 screen gives 2.69 / 3.62 with sets from 0.45 / 0.74.
+  - The other rows equal the earlier checks and the referee's numbers.
+- *Vintage contributions (verified).* At (0, 1), 1987 (4 funds) contributes 27% / 24% of the corrected score sum and 1991 (3 funds) 12% / 13%. The October-1987 explanation was *not* verified, so it is not used.
+- *Exhibit.* New supplement table `tab:supp_buyout_robustness` (Panel A: samples and NAV; Panel B: 25 leave-one-out rows), with a note generated from the CSV.
+- *Text.*
+  - Intro: "long, seasoned cash-flow histories" replaces "birth-to-liquidation".
+  - §5.1: seasoned cash flows with booked terminal NAV (9.6% / 15.7% of value); the benchmark prices funds with complete histories.
+  - §5.2: the lower bound "is the fragile part" (1987 / 1991 deletions, NAV write-downs), while the break-even stays at 1.7–3.7% under single-vintage deletions and both screens.
+  - The robustness paragraph now points to the table, with "on request" kept only for fund-size imputation and FF factors; the closing sentence says "break-even at about two to three percent a year".
+  - Supplement D.2 gets a "Robustness of the Buyout result" paragraph plus the table.
+- *Build.* Main 36 pp. (about 12 lines over 35); supplement 59 pp.; no undefined references.
+
+### 13.6 Point 6: full sets and the matched VC comparison
+
+- **Table 3 / note:** report full sets, e.g. VC EW [−24, −19.5] ∪ [−3.52, 24], where ±24 is the bound of Θ. Fix "bounded below".
+- **§5.2 VC:** report the matched gap with its jackknife SE, 0.435 (0.331) / 0.551 (0.426), next to the gap predicted by the variance trap, 0.194 / 0.222 (`iv_comparison_rows.csv`, `pred.l2u`). Drop the link to p = 0.007. The matched-vintage table moves from Additional Results to the core supplement.
+- **FW wording:** say "size-weighted" instead of "average dollar", with a footnote that pair products weight fund i ∝ ω_i(1 − ω_i)/(1 − h_v), equally in two-fund vintages.
+
+**Point 6 implemented in the paper, 2026-12-02 (uncommitted):**
+- *Table 3* (`pillar3_figure.R`) reports the full sets over Θ: Buyout [0.41, 24] and [0.79, 24]; VC EW [−24, −19.5] ∪ [−3.52, 24]; VC FW [−3.70, 24]. The note states the ±24 bound, says every set reaches the upper bound without rejection, and gives the 0.5% grid below −15%. "Bounded below and open above" is gone.
+- *Table 2 details* (core supplement, `jbes_main_exhibits.R`, reading `iv_comparison_rows.csv`):
+  - VC L2 uses 27 vintages and U uses 23; matched L2 is 1.928 / 2.293.
+  - The gap is 0.435 (jackknife SE 0.331) and 0.551 (0.426), against 0.194 / 0.222 predicted by the variance trap alone (data-shaped MC without shared shocks). The direct test concerns shocks and heterogeneity, not the gap.
+  - Condition-(P) AR sets: BO [0.95, 3.99] and [0.80, 3.99]; VC [−0.24, 3.99] and [−0.55, 3.99]. BO Path-IV is 1.9 / 1.0 SE above one. So the BO rejection rests on (X) plus the sharper pair-product estimators. *This also covers the point-1 "assumption ladder".*
+  - The matched-vintage numbers now live in the core supplement, so Additional Results are no longer needed for them.
+- *Main text.*
+  - §5.1: FW "weights funds by size (pair weight ∝ ω(1−ω), equal in two-fund vintages)" replaces "average dollar".
+  - §5.2: the ladder sentence after the BO score test; the VC gap with jackknife SEs and "two to two and a half times" the trap-only prediction; "Separately, … the direct test rejects"; VC set clause "(nor, with equal weights, below −19.5%)".
+- *Build.* Main 36 pp. (last page ~1500 chars, about 2/3 page over 35); supplement 58 pp.; no undefined references.
+
+### 13.7 Work order and status
+
+| Step | Status |
+|---|---|
+| Verify all referee claims; reproduce the referee's reruns | done 2026-12-02 |
+| Sensitivity runs (restricted-target MC, bandwidth, profile, horizon weights, LOO break-even, NAV haircut, bias variants) | done 2026-12-02 (`ref1202_*`) |
+| Draft Proposition C.3 (break-even coverage) and proof | drafted, self-reviewed and revised 2026-12-02 (8 pp.); **awaiting author review** (`tex/drafts/breakeven_coverage_draft.tex`) |
+| Sign lemma (point 2) | drafted 2026-12-02 (`tex/drafts/sign_lemma_draft.tex`) |
+| MC: unconditional-target check (AG2b V = 100 cells with the path-averaged break-even as target) | done 2026-12-02: 86.8 % / 95.0 %, safe-side misses (see review above) |
+| Rerun Table C.2's bias column for the average-of-products estimate | done 2026-12-02 (A3 rerun, exact reproduction) |
+| Gross-distribution horizon root | done 2026-12-02 (`empirical_horizon_weights.R`) |
+| Exhibits for points 3–6 (Panel B feasible column, Table 3 full sets, Table C.2 bias column, supplement tables horizon rules / horizon weights / Buyout robustness, Table 2 details) | **done 2026-12-02** (uncommitted) |
+| Text for points 3–6 (main §3.2, Prop. 2, §4.2, §5.1, §5.2, intro; supplement B.3 proof, C.6, D.2) | **done 2026-12-02** (uncommitted) |
+| Integrate points 1–2 from the drafts (Prop. C.3 + Remark C.4 + MC table; Lemma B.x + Corollary + Example + Remark + Preqin table; main sentences in §2.2, §3.1, §3.3, §3.4, §4.3, intro scope wording) | next, after author review of the drafts |
+| Page budget: main is 36 pp. (~2/3 page over after points 3–6; points 1–2 add ~10 lines) — one global trim pass | after integration |
+| Clean rerun after commit (stamps), blind PDFs, README updates ("bias bound" wording, `empirical_horizon_weights.R`, `empirical_buyout_robustness.R`, `ref1202_*` scripts), replication zip, leak scan | packaging |
+| Check citations (SPJ08; NAV-conservatism literature) | to do |
+| Response letter | last |
+
+*Side effect:* the 2026-12-02 runs added cached fixed-b ω tables for new b values to the tracked `r_project/helper/fixedb_q1_omega.rds`. This is a cache, so keep it or restore it.

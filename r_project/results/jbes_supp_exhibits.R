@@ -230,7 +230,7 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
   "Design & $H$ & $\\alpha_{\\mathrm{be}}$ (\\%/yr) & Covers & Above & Below & covers (\\%) & $\\hat\\beta(0)$ & at $\\alpha=0$ (\\%) \\\\", "\\midrule",
   ag2b.rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve{U}_{v,H}$ with reference $(0,\\hat\\beta_{U,0})$ and true $\\theta_0 = (0, 1.25)$; ",
-         "designs and seeds otherwise as Panel~C of Table~\\ref{tab:mc_three_panel}. Because $\\beta_0 \\neq 1$, the break-even abnormal return differs from $\\alpha_0$, ",
+         "designs and seeds otherwise as Table~\\ref{tab:supp_mc_curve}. Because $\\beta_0 \\neq 1$, the break-even abnormal return differs from $\\alpha_0$, ",
          "so the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ runs at a point on the curve away from $\\theta_0$, where each vintage's score has a nonzero path-conditional mean. ",
          "In each replication, $\\alpha_{\\mathrm{be}}$ is the root of the trade-off curve of a noise-free twin with the same factor path and deal schedule ($\\sigma = 0$, no shared shock), ",
          sprintf("the path-conditional population target; the column gives its median (with $V = 100$, resampled paths move it between $%s\\%%$ and $%s\\%%$ a year). ",
@@ -240,4 +240,165 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
          "The last column is the rejection rate of the null-score test of a unit loading at zero abnormal return. ",
          sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
   "\\end{table}"))
+# ---- horizon rules across all sixteen designs (referee point 3, 2026-12-02): fixed 12.5, the feasible plug-in
+#      duration match re-estimated in every draw (H-G1 variant (b)), the match at reference loading 1 (variant (e)),
+#      and Path-IV; source HG1_horizon_variants_six.csv ----
+hr.lab <- list(core_BO = c("Buyout, no shock", "5/11.5"), core_VC = c("VC, no shock", "5/11.5"),
+  het_time_BO = c("Buyout, alternating schedules", "2/4, 6/14"), m7_beta2 = c("Buyout, loading 2", "5/11.5"),
+  m4_shared = c("Buyout, shared shock $c$", "5/11.5"), m4_shared2 = c("Buyout, shared shock $2c$", "5/11.5"),
+  u_vc_shared = c("VC, strong shared shock", "5/11.5"), b15_shared2 = c("Buyout, $2c$, loading 1.5", "5/11.5"),
+  m4p_shared2 = c("Buyout, persistent $2c$", "5/11.5"), cal_R3b_BO = c("Buyout, calendar shocks", "5/11.5"),
+  core_BO_short = c("Buyout, no shock", "3/8"), core_BO_long = c("Buyout, no shock", "6/14"), core_VC_short = c("VC, no shock", "3/8"),
+  m4_shared2_short = c("Buyout, shared shock $2c$", "3/8"), m4_shared2_long = c("Buyout, shared shock $2c$", "6/14"),
+  u_vc_shared_short = c("VC, strong shared shock", "3/8"))
+stopifnot(setequal(names(hr.lab), unique(hg$design)))
+hr.cell <- function(z) sprintf("%s (%s)", br(z$bias, z$rmse), f1(z$score.c))
+hr.rows <- vapply(names(hr.lab), function(d) { a <- hv(d, "a"); b <- hv(d, "b"); e <- hv(d, "e"); pv <- hv(d, "PathIV")
+  sprintf("%s & %s & %g & %s [%s, %s] & %s & %s & %s & %s & %s \\\\", hr.lab[[d]][1], hr.lab[[d]][2], a$truth, f1(b$H.med), f1(b$H.p10), f1(b$H.p90),
+          hr.cell(a), hr.cell(b), f1(e$H.med), hr.cell(e), hr.cell(pv)) }, "")
+write.tex("table_supp_horizon_rules.tex", c(
+  "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+  "\\caption{Horizon rules an analyst can apply: fixed 12.5 years and the feasible duration match $\\hat H$, against the match at loading one and Path-IV}",
+  "\\label{tab:supp_horizon_rules}",
+  "\\resizebox{\\linewidth}{!}{%",
+  "\\begin{tabular}{@{}ll c c c c c c c@{}}", "\\toprule",
+  " & Schedule & & $\\hat H$ (yr), median & Fixed 12.5 yr & Feasible $\\hat H$ & \\multicolumn{2}{c}{Matched at loading 1} & Path-IV \\\\", "\\cmidrule(lr){7-8}",
+  "Design & (inv./hold, yr) & $\\beta_0$ & [10\\%, 90\\%] & Bias / RMSE (size) & Bias / RMSE (size) & $H$ (yr) & Bias / RMSE (size) & Bias / RMSE (AR) \\\\", "\\midrule",
+  hr.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,H}$ with reference $\\hat\\beta_{U,0}$; 300 replications (250 for the strong-shock and calendar-shock designs). ",
+         "The feasible $\\hat H$ solves the empirical duration-match equation of main Section~\\ref{sec:optimal_H_theory} at each draw's first-step estimate $\\hat\\beta_{U,0}$, clipped to 5--20 years (12.5 years if no root); it uses only the draw's cash flows and factor path. ",
+         "``Matched at loading 1'' solves the same equation at the fixed loading one; when $\\beta_0 = 1$ it is the infeasible duration match $H_0^\\ast(\\theta_0)$ of main Table~\\ref{tab:mc_three_panel}, Panel~B. ",
+         "Size: 5\\% rejection rate of the first-step-corrected null-score test of the true loading (for $\\hat H$, ignoring the selection of the horizon); AR: fixed-$b$ Anderson--Rubin test for Path-IV. ",
+         "No rule dominates. The feasible rule removes the bias of a mismatched schedule and keeps size, but loses precision when the schedule matches the calibration; ",
+         "post hoc variants (one fixed-point iteration of $\\hat H$, and abnormal-return-direction roots) do no better (replication archive).}"),
+  "\\end{table}"))
+
+# ---- empirical duration match under alternative flows and vintage weights (licensed data; skipped if missing) ----
+hw.file <- "results/figures_bovc_us_g1/extensions/horizon_weights.csv"
+if (file.exists(hw.file)) {
+  hw <- read.csv(hw.file); f2h <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)
+  hw.lab <- c(equal = "Equal (paper)", calls2 = "Squared discounted calls", U0 = "$\\max(U_{v,0}, 0)$", dist2 = "Squared realized distributions")
+  hw.rows <- unlist(lapply(c("net", "gross"), function(fl) c(
+    sprintf("\\multicolumn{5}{@{}l}{\\textit{%s}} \\\\", if (fl == "net") "Positive quarterly net cash flows (paper)" else "Gross distributions and terminal NAV"),
+    vapply(names(hw.lab), function(wn) { z <- hw[hw$flows == fl & hw$vintage.weights == wn, ]
+      cells <- vapply(list(c("BO", "EW"), c("BO", "FW"), c("VC", "EW"), c("VC", "FW")), function(k) { r <- z[z$type == k[1] & z$weighting == k[2], ]
+        stopifnot(nrow(r) == 1); sprintf("%s (%s)", f2h(r$H.root), f3(r$beta.two.step.at.root)) }, "")
+      sprintf("\\quad %s & %s \\\\", hw.lab[[wn]], paste(cells, collapse = " & ")) }, ""))))
+  write.tex("table_supp_horizon_weights.tex", c(
+    "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+    "\\caption{The data's duration match under alternative cash-flow definitions and vintage weights: horizon in years (two-step loading at that horizon)}",
+    "\\label{tab:supp_horizon_weights}",
+    "\\begin{tabular}{@{}l cccc@{}}", "\\toprule",
+    " & \\multicolumn{2}{c}{Buyout} & \\multicolumn{2}{c}{Venture Capital} \\\\", "\\cmidrule(lr){2-3} \\cmidrule(lr){4-5}",
+    "Vintage weights & EW & FW & EW & FW \\\\", "\\midrule", hw.rows, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Root of the loading-direction duration-match equation of main Section~\\ref{sec:optimal_H_theory} at the headline estimate, ",
+           "with each vintage's gap weighted as stated (weights normalized to mean one). Under a static multiplicative vintage shock, the weight of main Equation~\\eqref{eq:duration_matching_score} is proportional to the squared expected discounted distributions, ",
+           "which at $\\theta_0$ equal the expected discounted calls; squared discounted calls are therefore the model-consistent weights, while squared realized distributions also reflect the shocks themselves. ",
+           "$\\max(U_{v,0},0)$ estimates each vintage's shared-shock covariance directly. Gross flows set calls to zero and keep each vintage's inception date. ",
+           "In parentheses: the two-step loading $\\breve U_{v,H}$ at that horizon (12.5 years: 1.249, 1.354, 1.323, 1.518). Every root is the unique upward crossing of the score on the 0.5--30-year grid.}"),
+    "\\end{table}"))
+} else message("table_supp_horizon_weights.tex skipped: it needs ", hw.file, " (licensed Preqin results)")
+# ---- Buyout robustness of the headline (referee point 5, 2026-12-02; licensed data, skipped if missing) ----
+rb.file <- "results/figures_bovc_us_g1/extensions/buyout_robustness.csv"
+if (file.exists(rb.file)) {
+  rb <- read.csv(rb.file, stringsAsFactors = FALSE)
+  f2b <- function(x) if (!is.finite(x)) "--" else sprintf("$%s%s$", if (round(x, 2) < 0) "-" else "", formatC(abs(round(x, 2)), format = "f", digits = 2))
+  fpb <- function(p) sub("^0\\.", ".", formatC(round(p, 3) + 0, format = "f", digits = 3))
+  rb.cells <- function(ck) { z <- rb[rb$check == ck, ]; stopifnot(nrow(z) == 2)
+    paste(vapply(c("EW", "FW"), function(w) { r <- z[z$weighting == w, ]
+      sprintf("%s & %s & %s & %s", f3(r$beta.at0), fpb(r$p.beta1.at0), f2b(r$alpha.be.pctyr), f2b(r$lower.end.pctyr)) }, ""), collapse = " & ") }
+  rb.lab <- c("main" = "Main sample (complete histories)", "all funds" = "All funds, including early reporting stops",
+              "NAV-20 screen" = "Without early stoppers with NAV above 20\\% of value", "NAV haircut 25%" = "Terminal NAV written down by 25\\%",
+              "NAV haircut 50%" = "Terminal NAV written down by 50\\%", "NAV haircut 100%" = "Terminal NAV written off")
+  pa <- vapply(names(rb.lab), function(ck) sprintf("%s & %s \\\\", rb.lab[[ck]], rb.cells(ck)), "")
+  drops <- unique(rb$check[grepl("^drop", rb$check)])
+  pb <- vapply(drops, function(ck) sprintf("Without vintage %s & %s \\\\", sub("drop ", "", ck), rb.cells(ck)), "")
+  lo <- rb[grepl("^drop", rb$check), ]; fail <- lo[lo$p.beta1.at0 >= 0.05, ]
+  write.tex("table_supp_buyout_robustness.tex", c(
+    "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+    "\\caption{Buyout at zero abnormal return and its break-even abnormal return: samples, terminal NAV, and influence of single vintages}",
+    "\\label{tab:supp_buyout_robustness}",
+    "\\resizebox{\\linewidth}{!}{%",
+    "\\begin{tabular}{@{}l cccc cccc@{}}", "\\toprule",
+    " & \\multicolumn{4}{c}{Equal-weighted} & \\multicolumn{4}{c}{Fund-size-weighted} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
+    "Check & $\\hat\\beta(0)$ & $p$, $\\beta = 1$ & Break-even & Set from & $\\hat\\beta(0)$ & $p$, $\\beta = 1$ & Break-even & Set from \\\\", "\\midrule",
+    "\\multicolumn{9}{@{}l}{\\textit{Panel A: Samples and terminal NAV}} \\\\", pa, "\\addlinespace[3pt]",
+    "\\multicolumn{9}{@{}l}{\\textit{Panel B: One vintage left out}} \\\\", pb,
+    "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$ with reference $(0,\\hat\\beta_{U,0})$, both stages refitted for each check. ",
+           "$\\hat\\beta(0)$: loading at zero abnormal return; $p$: first-step-corrected null-score test of a unit loading at zero abnormal return; ",
+           "break-even: the abnormal return (\\% a year) at which the trade-off curve crosses one; set from: lower end of the break-even score set (\\% a year), which is open above. ",
+           "All funds keeps the funds that stop reporting before age five; the NAV screen drops only those early stoppers whose final NAV exceeds 20\\% of total value. ",
+           "Write-downs scale each fund's booked terminal NAV. ",
+           sprintf("Without a single vintage, the loading stays between %s and %s (equal weights) and %s and %s (fund-size weights), and the break-even between %s\\%% and %s\\%% a year; ",
+                   f3(min(lo$beta.at0[lo$weighting == "EW"])), f3(max(lo$beta.at0[lo$weighting == "EW"])), f3(min(lo$beta.at0[lo$weighting == "FW"])), f3(max(lo$beta.at0[lo$weighting == "FW"])),
+                   formatC(min(lo$alpha.be.pctyr), format = "f", digits = 1), formatC(max(lo$alpha.be.pctyr), format = "f", digits = 1)),
+           sprintf("the test of a unit loading at zero abnormal return stops rejecting at 5\\%% only without %s.}",
+                   paste(vapply(unique(fail$check), function(ck) { ws <- fail$weighting[fail$check == ck]
+                     sprintf("%s (%s)", sub("drop ", "", ck), if (length(ws) == 2) "both weightings" else if (ws == "EW") "equal weights" else "fund-size weights") }, ""),
+                         collapse = " or "))),
+    "\\end{table}"))
+} else message("table_supp_buyout_robustness.tex skipped: it needs ", rb.file, " (licensed Preqin results)")
+# ---- What the break-even score set covers (referee point 1, 2026-12-02): restricted target and pseudo-true targets ----
+bt.r <- file.path(mc.dir, "BT_restricted_target.csv"); bt.a <- file.path(mc.dir, "BT_breakeven_averaged.csv"); ag2b.f <- file.path(mc.dir, "AG2b_breakeven_offtruth.csv")
+if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
+  btr <- read.csv(bt.r); bta <- read.csv(bt.a); a2b <- read.csv(ag2b.f); a2b <- a2b[a2b$horizon == "H125", ]
+  lab.r <- function(r) sprintf("$V = %d$, %s, %s", r$V, if (r$a0.pctyr == 0) "$\\alpha_0 = 0$" else sprintf("$\\alpha_0 = %g\\%%$ a year", r$a0.pctyr),
+                               if (r$shared == 0) "no shared shock" else "shared shock $2c$")
+  pa <- vapply(seq_len(nrow(btr)), function(i) { r <- btr[i, ]; sprintf("%s & %s & %s & %s \\\\", lab.r(r), f1(r$rej.corr), f1(r$rej.uncorr), f1(r$rej.nullref)) }, "")
+  lab.b <- function(V, sh) sprintf("$V = %d$, %s", V, if (sh == 0) "no shared shock" else "shared shock $2c$")
+  pb1 <- vapply(seq_len(nrow(a2b)), function(i) { r <- a2b[i, ]
+    sprintf("%s & path-specific & %s & %s / %s \\\\", lab.b(r$V, r$shared), f1(r$cover.score.pct), f1(r$err.set.above.pct), f1(r$err.set.below.pct)) }, "")
+  pb2 <- vapply(seq_len(nrow(bta)), function(i) { r <- bta[i, ]
+    sprintf("%s & averaged over paths & %s & %s / %s \\\\", lab.b(r$V, r$shared), f1(r$cover.pct), f1(r$miss.lower.pct), f1(r$miss.upper.pct)) }, "")
+  write.tex("table_supp_breakeven_targets.tex", c(
+    "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+    "\\caption{What the break-even score set covers: the true abnormal return under a unit loading, and pseudo-true break-evens}",
+    "\\label{tab:supp_breakeven_targets}",
+    "\\begin{tabular}{@{}l ccc@{}}", "\\toprule",
+    "\\multicolumn{4}{@{}l}{\\textit{Panel A: Rejection of the true point $(\\alpha_0, 1)$, \\% (true loading 1)}} \\\\",
+    "Design & Corrected (paper) & Uncorrected & Null-referenced \\\\", "\\midrule", pa, "\\bottomrule", "\\end{tabular}",
+    "\\par\\vspace{6pt}",
+    "\\begin{tabular}{@{}l l c c@{}}", "\\toprule",
+    "\\multicolumn{4}{@{}l}{\\textit{Panel B: Coverage of a pseudo-true break-even, \\% (true loading 1.25, $\\alpha_0 = 0$)}} \\\\",
+    "Design & Target & Coverage & Set above / below target \\\\", "\\midrule", pb1, pb2, "\\bottomrule", "\\end{tabular}",
+    "\\par\\vspace{2pt}",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$; 500 replications; designs as Table~\\ref{tab:supp_mc_curve} ($V = 25$: Buyout calendar on the historical path, so results are conditional on that path; $V = 100$: paths resampled from 1967--2021). ",
+           "Panel~A: the corrected statistic is the paper's first-step-corrected null-score test with reference $(0,\\hat\\beta_{U,0})$; the uncorrected statistic drops the correction term; the null-referenced statistic fixes the scale reference at the hypothesized point $(\\alpha, 1)$, so nothing is estimated under the null (Proposition~\\ref{prop:breakeven_coverage}(b)). ",
+           "Panel~B: the path-specific target is the break-even of a noise-free twin with the same path and deal schedule (Table~\\ref{tab:supp_breakeven_offtruth}); the averaged target is the root of the vintage scores averaged over all draws, the target of Proposition~\\ref{prop:breakeven_coverage}(a). ",
+           "A set wholly above its target would overstate a lower bound such as Buyout's in main Table~\\ref{tab:pillar3}; for the averaged target, above/below are lower-/upper-tail rejections at the target. ",
+           sprintf("Averaged targets: $%s\\%%$ and $%s\\%%$ a year (no shared shock, shared shock). Monte Carlo standard error near 5\\%% rejection: about %s points.}",
+                   formatC(bta$alpha.be.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.pctyr[bta$shared > 0], format = "f", digits = 2), f1(100 * sqrt(0.05 * 0.95 / 500)))),
+    "\\end{table}"))
+} else message("table_supp_breakeven_targets.tex skipped: run simulation/mc_breakeven_targets.R first")
+
+# ---- J-curve representation on Preqin (referee point 2, 2026-12-02; licensed data, skipped if missing) ----
+sl.f <- "results/figures_bovc_us_g1/extensions/sign_lemma_summary.csv"; slv.f <- "results/figures_bovc_us_g1/extensions/sign_lemma_vintages.csv"
+if (all(file.exists(c(sl.f, slv.f)))) {
+  sl <- read.csv(sl.f, stringsAsFactors = FALSE); slv <- read.csv(slv.f); g <- function(ty) sl[sl$type == ty, ]
+  pct <- function(x) sprintf("%s\\%%", f1(100 * x))
+  nn <- function(ty, k, v) { r <- g(ty); vv <- r[[v]]; sprintf("%d of %d%s", r[[k]], r$n.vintages, if (nzchar(vv) && !is.na(vv)) sprintf(" (%s)", vv) else "") }
+  rows <- c(
+    sprintf("Funds with negative realized $\\hat J_{i,\\alpha}$ & %s & %s \\\\", pct(g("BO")$share.Ja.neg), pct(g("VC")$share.Ja.neg)),
+    sprintf("Funds whose realized J-curve stays at or below its end value & %s & %s \\\\", pct(g("BO")$share.jcurve.below), pct(g("VC")$share.jcurve.below)),
+    sprintf("Vintages with negative pair curvature in $\\alpha$ & %s & %s \\\\", nn("BO", "neg.curv.a", "neg.curv.a.vintages"), nn("VC", "neg.curv.a", "neg.curv.a.vintages")),
+    sprintf("Within-vintage pairs with opposite-sign realized $\\hat J_{i,\\beta}$ & %s & %s \\\\", pct(g("BO")$opp.share), pct(g("VC")$opp.share)),
+    sprintf("Vintages with negative pair curvature in $\\beta$ & %s & %s \\\\", nn("BO", "neg.curv.b", "neg.curv.b.vintages"), nn("VC", "neg.curv.b", "neg.curv.b.vintages")),
+    sprintf("$2\\times$ pair curvature in $\\beta$ relative to the sample Hessian of $\\widehat U_0$ & %s & %s \\\\", f2(g("BO")$pair.over.hessian), f2(g("VC")$pair.over.hessian)),
+    sprintf("Within-vintage share of fund ridge-slope dispersion (upper bound) & %s & %s \\\\", pct(g("BO")$within.share), pct(g("VC")$within.share)))
+  bo.v <- slv[slv$type == "BO", ]; neg <- bo.v[bo.v$curv.pair.b < 0, ]
+  write.tex("table_supp_sign_lemma.tex", c(
+    "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
+    "\\caption{The J-curve representation on Preqin: sign alignment and pair curvature (equal weights, at $(0,\\hat\\beta_{U,0})$)}",
+    "\\label{tab:supp_sign_lemma}",
+    "\\begin{tabular}{@{}l cc@{}}", "\\toprule", " & Buyout & Venture Capital \\\\", "\\midrule", rows, "\\bottomrule", "\\end{tabular}",
+    "\\par\\vspace{2pt}",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Realized sensitivities from the pathwise identity of Lemma~\\ref{lem:jcurve}, which matches finite differences of $PV_i$ to a relative error of ",
+           { x <- max(sl$identity.rel.err); e <- floor(log10(x)); sprintf("$%d \\times 10^{%d}$", round(x / 10^e), e) }, " for all ", sum(sl$n.funds), " funds. ",
+           "Pair curvatures use the realized sensitivities of different funds, whose products are unbiased for the products of conditional sensitivities. ",
+           sprintf("The Buyout vintages with negative loading-direction pair curvature have nearly vanishing pooled sensitivity: their pooled curvature is %s of the vintage average. ",
+                   paste(sprintf("%s\\%%", f1(100 * neg$curv.pool.b / mean(bo.v$curv.pool.b))), collapse = " and ")),
+           "Within-vintage dispersion uses realized fund ridge slopes, whose noise inflates it, so the share is an upper bound.}"),
+    "\\end{table}"))
+} else message("table_supp_sign_lemma.tex skipped: it needs ", sl.f, " (licensed Preqin results)")
 cat("done\n")

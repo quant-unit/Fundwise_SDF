@@ -6,7 +6,7 @@
 # Writes blind-review-clean .tex files into results/figures_bovc_us_g1/exhibits_v2/:
 #   1. table_mc_horse_race.tex       (Main / Supp: A1 L2 vs U_0 vs U_breve vs Path-IV/CUE/Naive-IV)
 #   2. table_mc_unorm_kurtosis.tex   (Supp: A2 raw U_15 vs scale-normalized U_breve_15 kurtosis & size)
-#   3. table_mc_direct_cv.tex        (Supp: A3 direct c_v=0 test size/power, bias bound & empirical H0*)
+#   3. table_mc_direct_cv.tex        (Supp: A3 direct c_v=0 test size/power, first-order bias estimate & empirical H0*)
 #   4. table_mc_tier1_inference.tex  (Supp: A4 Tier-1 inference size across 14 non-shared designs)
 #   5. table_functional_form.tex     (Supp: A5 MC power-law/buy-and-hold + B5 Preqin log-linear & bootstrap audit)
 #   6. table_mc_alpha0_ar.tex        (Supp: A6 2D Path-IV profile-AR test of H0: alpha=0 size & ridge power)
@@ -152,7 +152,7 @@ if (file.exists(file.path(mc.dir, "A2_scale_norm_kurtosis.csv"))) {
 }
 
 # ==============================================================================
-# 3. A3: Direct c_v = 0 Test Size/Power, Bias Bound & Empirical H_0^*
+# 3. A3: Direct c_v = 0 Test Size/Power, First-Order Bias Estimate & Empirical H_0^*
 # ==============================================================================
 if (file.exists(file.path(mc.dir, "A3_direct_cv_test.csv"))) {
   a3 <- read.csv(file.path(mc.dir, "A3_direct_cv_test.csv"), stringsAsFactors = FALSE)
@@ -167,23 +167,29 @@ if (file.exists(file.path(mc.dir, "A3_direct_cv_test.csv"))) {
   lines <- character(0)
   for (j in seq_len(nrow(a3))) {
     r <- a3[j, ]
-    if (j == 1L) lines <- c(lines, "\\multicolumn{8}{l}{\\textit{Panel A: Null designs ($c_v=0$, nominal 5\\% one-sided size)}} \\\\")
-    if (j == 5L) lines <- c(lines, "\\addlinespace[3pt]", "\\multicolumn{8}{l}{\\textit{Panel B: Shared-shock alternatives ($c_v>0$, one-sided power)}} \\\\")
-    lines <- c(lines, sprintf("\\quad %s & %d & %s & %s & %s\\%% & %s\\%% & %s / %s & %s \\\\",
-      dlab[[r$design]], r$reps, fs3(r$true.bias), fs3(r$mean.bias.bound),
+    if (j == 1L) lines <- c(lines, "\\multicolumn{9}{l}{\\textit{Panel A: Null designs ($c_v=0$, nominal 5\\% one-sided size)}} \\\\")
+    if (j == 5L) lines <- c(lines, "\\addlinespace[3pt]", "\\multicolumn{9}{l}{\\textit{Panel B: Shared-shock alternatives ($c_v>0$, one-sided power)}} \\\\")
+    lines <- c(lines, sprintf("\\quad %s & %d & %s & %s & %s & %s\\%% & %s\\%% & %s / %s & %s \\\\",
+      dlab[[r$design]], r$reps, fs3(r$true.bias), fs3(r$mean.bias.avgprod), fs3(r$mean.bias.bound),
       f1(r$rej5.iid.1s), f1(r$rej5.hac.1s), f2(r$mean.acf.pv1), f2(r$mean.acf.s1), f1(r$med.H0.star)))
   }
+  a3.sh <- a3$design %in% c("m4_shared", "m4_shared2", "m4p_shared2")
+  a3.ap <- a3$mean.bias.avgprod[a3.sh] / a3$true.bias[a3.sh]
+  a3.vc <- a3$mean.bias.avgprod[a3$design == "u_vc_shared"] / a3$true.bias[a3$design == "u_vc_shared"]
+  a3.ov <- 100 * (a3$mean.bias.bound[a3$true.bias > 0] / a3$true.bias[a3$true.bias > 0] - 1)
+  f0 <- function(x) formatC(round(x), format = "d")
   wr("table_mc_direct_cv.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-    "\\caption{Direct one-sided joint specification test via $\\widehat{U}_0(\\hat\\beta_{U,0})>0$, conservative static bias bound, and empirical duration match $\\widehat{H}_0^\\ast$}",
+    "\\caption{Direct one-sided joint specification test via $\\widehat{U}_0(\\hat\\beta_{U,0})>0$, first-order shared-shock bias estimate, and empirical duration match $\\widehat{H}_0^\\ast$}",
     "\\label{tab:mc_direct_cv}",
     "\\resizebox{\\linewidth}{!}{%",
-    "\\begin{tabular}{@{}l r rr rr c r@{}}", "\\toprule",
-    "Design & Reps & True $U_{v,0}$ bias & Mean bias bound & Rej.\\ (lag-0 $t$) & Rej.\\ (fixed-$b$ HAC) & Mean ACF(1) $PV$/score & Med.\\ $\\widehat{H}_0^\\ast$ (yr) \\\\",
+    "\\begin{tabular}{@{}l r rrr rr c r@{}}", "\\toprule",
+    " & & True $U_{v,0}$ & \\multicolumn{2}{c}{Mean first-order bias estimate} & \\multicolumn{2}{c}{Rejection rate} & Mean ACF(1) & Med.\\ $\\widehat{H}_0^\\ast$ \\\\", "\\cmidrule(lr){4-5} \\cmidrule(lr){6-7}",
+    "Design & Reps & bias & Avg.\\ of products & Product of avgs. & lag-0 $t$ & fixed-$b$ HAC & $PV$ / score & (yr) \\\\",
     "\\midrule",
     lines,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-    "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Direct one-sided 5\\% joint specification test (null: no shared cohort shocks or vintage heterogeneity, $\\mathbb{E}[U_{v,0}(\\theta_0)]\\le 0$) using the fitted inception criterion $\\widehat{U}_0(\\hat\\beta_{U,0}) = V^{-1}\\sum_v U_{v,0}(\\hat\\beta_{U,0})$ with lag-0 $t_{V-1}$ and fixed-$b$ Bartlett critical values. Under $c_v=0$ (Panel~A), size is $4.0\\%$--$4.8\\%$ (lag-0) and $1.2\\%$--$2.0\\%$ (HAC). Under shared shocks (Panel~B), power reaches $53.3\\%$--$95.7\\%$ (lag-0) and $46.7\\%$--$83.0\\%$ (HAC), far exceeding the $8.4\\%$--$33.2\\%$ power of the horizon-invariance contrast (Table~\\ref{tab:horizon_invariance}); the test also rejects under vintage loading heterogeneity (Table~\\ref{tab:supp_g2_heterogeneity}). The empirical first-order static bias bound $+2\\max(0,\\widehat{U}_0)\\bar{S}^{\\mathrm{div}}/\\hat{\\mathcal{H}}_0$ is conservative, exceeding actual $U_{v,0}$ bias by $40\\%$--$62\\%$ in every shared-shock design, and the empirical duration match $\\widehat{H}_0^\\ast$ recovers $11.7$--$13.0$~yr from observed cash flows.}",
+    sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Direct one-sided 5\\%% joint specification test (null: no shared cohort shocks or vintage heterogeneity, $\\mathbb{E}[U_{v,0}(\\theta_0)]\\le 0$) using the fitted inception criterion $\\widehat{U}_0(\\hat\\beta_{U,0}) = V^{-1}\\sum_v U_{v,0}(\\hat\\beta_{U,0})$ with lag-0 $t_{V-1}$ and fixed-$b$ Bartlett critical values. Under $c_v=0$ (Panel~A), size is $4.0\\%%$--$4.8\\%%$ (lag-0) and $1.2\\%%$--$2.0\\%%$ (HAC). Under shared shocks (Panel~B), power reaches $53.3\\%%$--$95.7\\%%$ (lag-0) and $46.7\\%%$--$83.0\\%%$ (HAC), far exceeding the $8.4\\%%$--$33.2\\%%$ power of the horizon-invariance contrast (Table~\\ref{tab:horizon_invariance}); the test also rejects under vintage loading heterogeneity (Table~\\ref{tab:supp_g2_heterogeneity}). The first-order bias estimate of main Theorem~\\ref{thm:u_pair}(b), $2\\hat{\\mathcal{H}}_0^{-1}V^{-1}\\sum_v U_{v,0}(\\hat\\beta_{U,0})S_v^{\\mathrm{div}}$ (average of products), tracks the actual $U_{v,0}$ bias (%s to %s times it under the Buyout shocks, %s under the strong VC shock, and the correct sign in the null designs); the product of the averages, $2\\max(0,\\widehat{U}_0)\\bar{S}^{\\mathrm{div}}/\\hat{\\mathcal{H}}_0$, overstates it by $%s\\%%$--$%s\\%%$ because it ignores the covariance of $U_{v,0}$ and $S_v^{\\mathrm{div}}$ across vintages, and its truncation at zero gives it the wrong sign under the null. The empirical duration match $\\widehat{H}_0^\\ast$ recovers $11.7$--$13.0$~yr from observed cash flows.}", f2(min(a3.ap)), f2(max(a3.ap)), f2(a3.vc), f0(min(a3.ov)), f0(max(a3.ov))),
     "\\end{table}"
   ))
 }

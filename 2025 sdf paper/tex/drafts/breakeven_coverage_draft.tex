@@ -1,0 +1,272 @@
+% =============================================================================
+% DRAFT (2026-12-02): what the break-even score set covers (referee point 1).
+% Status: working draft for the response to the mock referee report of
+% 2026-12-02 (jbes/revision_plan.md, Section 13.1). Proof steps checked by hand
+% and against simulation on 2026-12-02 (review pass: ref1202_review_checks.R);
+% NOT yet reviewed by the authors. Review outcome: the formal target is the
+% true abnormal return under a unit loading; part (a) for a pseudo-true
+% break-even is asymptotic only (86.8% two-sided coverage at V = 100 without
+% shared shocks), but its misses fall on the safe side for the lower bound.
+% Part 1: main-text sentences (Sections 3.4 and 4.3).
+% Part 2: Online Supplement, new Proposition C.3 with proof; it replaces
+%         Remark C.1(d), and Part 2 also lists the sentences that change in
+%         the proof of Corollary 1 (Proposition C.2) and in Appendix C.4.
+% Part 3: the simulation evidence (draft supplement table).
+% Notation follows sdf_paper.tex and sdf_paper_online_appendices.tex. Numbers
+% referred to as "main" or "C.x" are those of the 2026-12-01 build.
+% Numerical claims: r_project/results/exploratory/ref1202_out/
+%   (mc_restricted_target.txt, restricted_target_check.csv, sens_bw.csv,
+%   sens_profile.txt), results/mc_extensions/AG2_pillar3.csv,
+%   AG2b_breakeven_offtruth.csv and G1_feasible_unorm_draws.csv.
+% Compile standalone: pdflatex breakeven_coverage_draft.tex
+% =============================================================================
+\documentclass[12pt]{article}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper, margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{setspace}
+\onehalfspacing
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{C.3}
+\newtheorem{remark}{Remark}
+\renewcommand{\theremark}{C.\arabic{remark}}
+\setcounter{remark}{3}
+\newtheorem*{assumptionMH}{Assumption MH (mean homogeneity)}
+\newcommand{\cfb}{c^{\mathrm{fb}}(b)}
+\newcommand{\be}{\mathrm{be}}
+
+\begin{document}
+
+\section*{Part 1. Main text}
+
+\paragraph{Section 3.4, replacing the sentence ``Inverting this scalar test \dots\ without a two-dimensional sandwich matrix.''}
+Inverting this scalar test of $\beta = 1$ across $\alpha$ yields a one-dimensional break-even set without a two-dimensional sandwich matrix.
+Its formal target is the true abnormal return under a unit loading (Online Supplement Proposition~C.3).
+Conditional on the realized path and without shared shocks, a variant that fixes the scale reference at the hypothesized point $(\alpha, 1)$ covers it with asymptotically exact size, and averaged over new factor paths the set we report covers it asymptotically.
+When the loading differs from one, the set targets a pseudo-true break-even, and we use only its lower end: a one-sided bound that errs on the safe side in all our simulations.
+
+\paragraph{Section 3.4, after the bandwidth formula (calibration).}
+The bandwidth rule is that of Lazarus, Lewis, Stock and Watson (2018), and fixed-$b$ critical values are evaluated at the realized ratio $b = S/V$. Rising cohort sizes make vintage scores heteroskedastic, which the Kiefer--Vogelsang limit ignores; on our Buyout calendar, the $95\%$ critical value under the variance profiles we simulate ranges from $2.28$ to $2.82$, against the $2.79$ we use (Online Supplement Appendix~C.4).
+
+\paragraph{Section 4.3, replacing ``First, setting $\beta_0 = 1.25$ \dots\ (Table~C.11).''}
+First, when the true loading is one, break-even sets cover the true abnormal return in $94.8\%$ to $99.2\%$ of draws.
+Setting $\beta_0 = 1.25$ moves $\alpha_{\mathrm{be}}$ away from $\alpha_0$. The sets then cover each path's own break-even in $95.6\%$ to $99.2\%$ of draws, and the path-averaged break-even in $86.8\%$ (no shared shock) and $95.0\%$ (shared shock) of draws with $100$ vintages. Almost all misses place the set below the target: a set lying wholly above it, the error that would overstate the lower bound we report, occurs in at most $1.0\%$ of draws.
+High coverage comes with low power in short panels: with $25$ vintages, the score test rejects a unit loading at zero abnormal return in only $10.4\%$ of draws ($5.8\%$ with shared shocks), against $97.8\%$ ($59.2\%$) with $100$ vintages (Table~C.11).
+
+\section*{Part 2. Online Supplement: Proposition C.3 and proof}
+
+Throughout, fix the horizon $H$, the bandwidth $S$ and the calendar-distance Bartlett kernel of main Equation~(18), and let $\mathcal{A}$ be a compact interval of abnormal returns.
+For a vector $x = (x_v)_{v=1}^V$ of vintage scores put
+\[
+t_V(x) := \frac{\sqrt{V}\,\bar{x}}{\hat\Lambda(x)^{1/2}},
+\qquad
+\hat\Lambda(x) := \frac{1}{V}\sum_{v=1}^V\sum_{w=1}^V K\!\left(\frac{|y_v - y_w|}{S}\right)(x_v - \bar{x})(x_w - \bar{x}),
+\]
+\[
+P_V(x; r) := \frac{1}{\sqrt{V}}\sum_{v=1}^{\lfloor rV \rfloor} x_v ,
+\]
+for $r \in [0,1]$.
+Two break-even score sets are compared.
+The first uses the first-step-corrected score $c_{v,H}(1;\alpha)$ of main Equation~(17), with reference $(0, \hat\beta_{U,0})$:
+\[
+C_{\be} := \bigl\{\alpha \in \mathcal{A} : |t_V(c_{\cdot,H}(1;\alpha))| \le \cfb\bigr\}.
+\]
+The second fixes the scale reference at the hypothesized point $(\alpha, 1)$, so that nothing is estimated under the null:
+\[
+s^{N}_{v,H}(\alpha) := \partial_\beta \Bigl[\Bigl(\tfrac{A_{v,H}(\alpha,\beta)}{A_{v,H}(\alpha,1)}\Bigr)^{2} U_{v,0}(\alpha,\beta)\Bigr]_{\beta = 1}
+= \partial_\beta U_{v,0}(\alpha, 1) + 2\,\partial_\beta \log A_{v,H}(\alpha,1)\,U_{v,0}(\alpha,1),
+\]
+\[
+C^{N}_{\be} := \bigl\{\alpha \in \mathcal{A} : |t_V(s^{N}_{\cdot,H}(\alpha))| \le \cfb\bigr\}.
+\]
+Write $s_{v,H}(\beta;\alpha,b) := \partial_\beta \breve U_{v,H}(\alpha,\beta;b)$ for the second-step score with reference $(0,b)$ and $s_{v,0}(\beta) := \partial_\beta U_{v,0}(0,\beta)$ for the first-step score, as in main Equation~(17).
+
+\begin{assumptionMH}\sloppy
+There are functions $M_H(\alpha,\beta,b)$ and $M_0(\beta)$, continuously differentiable near the points used below, such that, uniformly in $r \in [0,1]$ and for $(\alpha,\beta,b)$ near those points,
+\begin{align*}
+\frac{1}{\sqrt{V}}\sum_{v=1}^{\lfloor rV\rfloor}\bigl(\mathbb{E}[s_{v,H}(\beta;\alpha,b)] - M_H(\alpha,\beta,b)\bigr) &\to 0,
+\qquad
+\frac{1}{\sqrt{V}}\sum_{v=1}^{\lfloor rV\rfloor}\bigl(\mathbb{E}[s_{v,0}(\beta)] - M_0(\beta)\bigr) \to 0,\\
+\frac{1}{V}\sum_{v=1}^{\lfloor rV\rfloor}\mathbb{E}[\partial_b s_{v,H}(\beta;\alpha,b)] &\to r\,\partial_b M_H(\alpha,\beta,b),
+\qquad
+\frac{1}{V}\sum_{v=1}^{\lfloor rV\rfloor}\mathbb{E}[\partial_\beta s_{v,0}(\beta)] \to r\,M_0'(\beta).
+\end{align*}
+\end{assumptionMH}
+
+\noindent Assumption MH says that vintage score means are balanced over calendar time: their partial sums stay within $o(\sqrt{V})$ of a common mean. It is the first-moment companion of the homogeneity part of Assumption~A5, which already imposes $V^{-1}\sum_{v \le \tau V}\mathbb{E}[\nabla^2_{\theta\theta}\ell_{v,H}] \to \tau\mathcal{H}_H$, and it is all the proof uses; a bounded number of vintages with windows censored at $T^{\max}$ does not affect it.
+A sufficient condition is that the inputs that determine a vintage's conditional means are strictly stationary across vintages: the public path relative to $t_v^0$ over the vintage's active block, the law of its deal schedule, the law of its shared shock if present, and the law of its funds' conditional means.
+Rising pool sizes and changing fund-size weights do not violate it.
+With a common conditional mean, $\mathbb{E}[U_{v,H}(\theta)\mid\mathcal{G}_v] = A_{v,H}(\theta)^2\bigl(\mu_v(\theta)^2 + c_v(\theta)\bigr)$ by main Theorem~2(b), whatever $n_v$ and the weights, because pair products are unbiased for the off-diagonal terms; the same holds in expectation when funds' conditional means are independent draws given the vintage inputs, and the scores inherit it by dominated convergence under A1 and A4.
+Squared loss is different: its variance tilt scales with $h_v$ (Remark~C.1(b)), so MH fails for L2 whenever pool sizes trend.
+Two features of private-equity data can violate MH and are maintained assumptions of part~(a): a slow drift in deal schedules across vintages, and booked terminal NAVs, which weigh more in late vintages and are unbiased valuations at the benchmark only if Condition~(X) holds for them (main Section~5.2 reports the sensitivity to NAV haircuts).
+Part~(b) needs no stationarity at all.
+
+Let $b^\dagger$ be the unique root of $M_0$ (the first-step target, interior, with $\mathcal{H}_0 := M_0'(b^\dagger) > 0$), and let the \emph{population break-even abnormal return} $\alpha_{\be}$ be the unique root, simple and in the interior of $\mathcal{A}$, of
+\[
+g(\alpha) := M_H(\alpha, 1, b^\dagger),
+\]
+the $\beta$-score of the population two-step criterion at a unit loading. When $\beta \mapsto$ the population criterion at $\alpha_{\be}$ has a unique interior stationary point, $\alpha_{\be}$ is the abnormal return at which the population trade-off curve crosses one (main Proposition~3(d)).
+
+\begin{proposition}[What the break-even score set covers]
+\label{prop:breakeven_coverage}
+Let $\cfb$ be the two-sided $5\%$ critical value of $t_{\mathrm{KV}}(b)$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Averaged over new factor paths.)} Suppose Assumptions~A1--A5 hold, with the partial-sum homogeneity of A5 stated for the corrected score $c^\ast_v$ defined in the proof, and Assumption~MH holds. Then $\Pr(\alpha_{\be} \in C_{\be}) \to 0.95$ as $V \to \infty$ (finite-sample behaviour: Remark~C.4(iii)). If, in addition, the conditions of main Theorem~2(a) hold ($c_v \equiv 0$) and $\theta_0 = (\alpha_0, 1)$, then $\alpha_{\be} = \alpha_0$. With shared shocks, $g(\alpha_0)$ is the $\beta$-component of the duration-matching score~(11) at $\theta_0$ with weights $(A_{v,H}(\theta_0)/A_{v,H}(0,b^\dagger))^2$, so $\alpha_{\be} = \alpha_0$ only when $H$ is the duration match for that score.
+  \item[\textbf{(b)}] \emph{(Conditional on the realized path.)} Suppose the conditions of main Theorem~2(a) hold, there are no shared or calendar-time shocks ($\eta_v$ and $e_u$ absent in Assumption~A3), so that, given $\mathcal{G} := (\mathcal{F}^{\mathrm{pub}}, \mathcal{W})$, the payoffs of all funds are independent, and the conditional versions of A4--A5 hold, in particular $V^{-1}\sum_{v \le \lfloor rV \rfloor}\operatorname{Var}(x_v\mid\mathcal{G}) \to r\,\Lambda_C(\mathcal{G}) > 0$ for the score $x_v$ used. If $\theta_0 = (\alpha_0, 1)$, then $\Pr(\alpha_0 \in C^{N}_{\be}\mid\mathcal{G}) \to 0.95$ almost surely, for every $\alpha_0$ in the interior of $\mathcal{A}$. If $\alpha_0 = 0$, the same holds for $C_{\be}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part (a), step 1: every vintage is centered.}
+Put $G_b := \partial_b M_H(\alpha_{\be}, 1, b^\dagger)$ and
+\[
+c^\ast_v := s_{v,H}(1;\alpha_{\be}, b^\dagger) - \frac{G_b}{\mathcal{H}_0}\,s_{v,0}(b^\dagger).
+\]
+By Assumption~MH, $\sup_r|P_V(\mathbb{E}[c^\ast]; r)| \to 0$, because $g(\alpha_{\be}) = 0$ and $M_0(b^\dagger) = 0$.
+This is the centering that Corollary~1 requires (there stated vintage by vintage; its proof uses only the partial sums); under MH it holds at every population root, not only at $\theta_0$.
+
+\emph{Step 2: the first step cancels in every partial sum.}
+By main Proposition~4 applied to the first step, $\hat\beta_{U,0} \to_p b^\dagger$ and $\sqrt{V}(\hat\beta_{U,0} - b^\dagger) = -\mathcal{H}_0^{-1}P_V(s_{\cdot,0}(b^\dagger);1) + o_p(1) = O_p(1)$.
+Mean-value expansions in $b$, together with the uniform law of large numbers for partial averages (Lemma~C.1(c), applied to partial averages; by MH the limits are linear in $r$), give uniformly in $r \in [0,1]$ (the envelopes of A4 cover the reference derivatives, because $\partial_b \log A_{v,H}(0,b)$ and $\partial_b^2 \log A_{v,H}(0,b)$ are bounded under A1)
+\begin{align*}
+P_V\bigl(s_{\cdot,H}(1;\alpha_{\be},\hat\beta_{U,0}); r\bigr) &= P_V\bigl(s_{\cdot,H}(1;\alpha_{\be},b^\dagger); r\bigr) + r\,G_b\,\sqrt{V}(\hat\beta_{U,0} - b^\dagger) + o_p(1),\\
+P_V\bigl(s_{\cdot,0}(\hat\beta_{U,0}); r\bigr) &= P_V\bigl(s_{\cdot,0}(b^\dagger); r\bigr) + r\,\mathcal{H}_0\,\sqrt{V}(\hat\beta_{U,0} - b^\dagger) + o_p(1),
+\end{align*}
+and $\hat G_b \to_p G_b$, $\hat{\mathcal{H}}_0 \to_p \mathcal{H}_0$.
+Because the partial sums of $\mathbb{E}[s_{v,0}(b^\dagger)]$ are $o(\sqrt{V})$ (MH), a maximal inequality for mixing sequences with $2+\delta$ moments gives $\sup_r|P_V(s_{\cdot,0}(b^\dagger); r)| = O_p(1)$, without any homogeneity of the variances, hence $\sup_r|P_V(s_{\cdot,0}(\hat\beta_{U,0}); r)| = O_p(1)$ and $(\hat G_b/\hat{\mathcal{H}}_0 - G_b/\mathcal{H}_0)\,P_V(s_{\cdot,0}(\hat\beta_{U,0}); r) = o_p(1)$ uniformly.
+Combining the three displays,
+\begin{align*}
+P_V\bigl(c_{\cdot,H}(1;\alpha_{\be}); r\bigr) &= P_V(c^\ast; r) + r\,G_b\sqrt{V}(\hat\beta_{U,0} - b^\dagger) - \frac{G_b}{\mathcal{H}_0}\,r\,\mathcal{H}_0\sqrt{V}(\hat\beta_{U,0} - b^\dagger) + o_p(1)\\
+&= P_V(c^\ast; r) + o_p(1)
+\end{align*}
+uniformly in $r$.
+The first-step terms cancel at every $r$, not only at $r = 1$.
+This is the step that needs the first-step scores to be centered vintage by vintage; without it, $P_V(s_{\cdot,0}(b^\dagger); r)$ carries a deterministic drift of order $\sqrt{V}$ (see Remark~C.4(i)).
+The bounded number of censored vintages changes $P_V$ by $O_p(V^{-1/2})$ uniformly.
+
+\emph{Step 3: the fixed-$b$ limit.}
+By step 1 and Lemma~C.1(a)--(b), $\{c^\ast_v\}$ is a mean-zero, $\alpha$-mixing, uniformly $L_{2+\delta}$-bounded sequence; with the partial-sum homogeneity of A5 for $c^\ast_v$, $P_V(c^\ast;\cdot) \Rightarrow \Lambda_c^{1/2}W_1(\cdot)$.
+By step 2 the centered partial sums of the feasible scores converge to $\Lambda_c^{1/2}B_1(\cdot)$ jointly with $\sqrt{V}\,\bar c_H \Rightarrow \Lambda_c^{1/2}W_1(1)$, and the Bartlett summation-by-parts identity in the proof of Proposition~C.2 gives $\hat\Lambda(c_{\cdot,H}(1;\alpha_{\be})) \Rightarrow \Lambda_c\,\Xi_1(b)$.
+Hence $t_V(c_{\cdot,H}(1;\alpha_{\be})) \Rightarrow t_{\mathrm{KV}}(b)$ and $\Pr(\alpha_{\be} \in C_{\be}) \to \Pr(|t_{\mathrm{KV}}(b)| \le \cfb) = 0.95$.
+
+\emph{Step 4: the target.}
+If $c_v \equiv 0$ and $\theta_0 = (\alpha_0,1)$, step 1 of part (b) below gives $\mathbb{E}[s_{v,H}(1;\alpha_0,b^\dagger)\mid\mathcal{G}_v] = 0$ for every $v$, so $g(\alpha_0) = 0$; the root being simple and unique in $\mathcal{A}$, $\alpha_{\be} = \alpha_0$.
+With a common conditional mean and $c_v \ge 0$, the same calculation gives $\mathbb{E}[s_{v,H}(1;\alpha_0,b^\dagger)\mid\mathcal{G}_v] = (A_{v,H}(\theta_0)/A_{v,H}(0,b^\dagger))^2\bigl(\partial_\beta c_v(\theta_0) + 2c_v(\theta_0)\,\partial_\beta\log A_{v,H}(\theta_0)\bigr)$, the $\beta$-component of the vintage term of main Equation~(11).
+
+\emph{Part (b), step 1: conditional centering at the truth for any fixed reference.}
+For $i \neq j$ in $\mathcal{I}_v$, $PV_i(\theta)$ and $\partial_\beta PV_i(\theta)$ depend only on fund $i$'s cash flows and the public path.
+Conditional independence and Condition~(X) give $\mathbb{E}[PV_i(\theta_0)PV_j(\theta_0)\mid\mathcal{G}] = \mu_{v,i}(\theta_0)\mu_{v,j}(\theta_0) = 0$ and $\mathbb{E}[\partial_\beta PV_i(\theta_0)\,PV_j(\theta_0)\mid\mathcal{G}] = \mathbb{E}[\partial_\beta PV_i(\theta_0)\mid\mathcal{G}]\,\mu_{v,j}(\theta_0) = 0$, so $\mathbb{E}[U_{v,0}(\theta_0)\mid\mathcal{G}] = \mathbb{E}[\partial_\beta U_{v,0}(\theta_0)\mid\mathcal{G}] = 0$.
+For any $\mathcal{G}$-measurable reference $\theta_{\mathrm{ref}}$, the factors $A_{v,H}(\theta_0)/A_{v,H}(\theta_{\mathrm{ref}})$ and $\partial_\beta\log A_{v,H}(\theta_0)$ are $\mathcal{G}$-measurable, so
+\begin{align*}
+\mathbb{E}\bigl[s_{v,H}(1;\alpha_0,\theta_{\mathrm{ref}})\mid\mathcal{G}\bigr]
+&= \Bigl(\tfrac{A_{v,H}(\theta_0)}{A_{v,H}(\theta_{\mathrm{ref}})}\Bigr)^{2}\Bigl\{\mathbb{E}[\partial_\beta U_{v,0}(\theta_0)\mid\mathcal{G}]\\
+&\qquad + 2\,\partial_\beta\log A_{v,H}(\theta_0)\,\mathbb{E}[U_{v,0}(\theta_0)\mid\mathcal{G}]\Bigr\} = 0
+\end{align*}
+for every vintage, and, by the same factorization,
+\[
+\mathbb{E}[\partial_b s_{v,H}(1;\alpha_0,b)\mid\mathcal{G}] = -2\,\partial_b\log A_{v,H}(0,b)\,\mathbb{E}[s_{v,H}(1;\alpha_0,b)\mid\mathcal{G}] = 0 .
+\]
+
+\emph{Step 2: the null-referenced set.}
+$s^{N}_{v,H}(\alpha_0)$ is the case $\theta_{\mathrm{ref}} = \theta_0$ of step 1, with no estimated input.
+Given $\mathcal{G}$, the scores $s^{N}_{v,H}(\alpha_0)$ are independent across vintages (under A3 without $\eta_v$ and $e_u$, fund shocks are functions of the public block and of independent innovations), have conditional mean zero (step 1), and are uniformly $L_{2+\delta}$-bounded (A1 bounds the path envelopes by constants, so A4 reduces to the cash-flow moments).
+The Lindeberg functional central limit theorem for independent heterogeneous arrays, with the conditional variance profile $r\Lambda_C$, gives $P_V(s^{N}(\alpha_0);\cdot) \Rightarrow \Lambda_C^{1/2}W_1(\cdot)$ conditionally on $\mathcal{G}$, and the Bartlett identity of part (a), step 3, gives $t_V(s^{N}_{\cdot,H}(\alpha_0)) \Rightarrow t_{\mathrm{KV}}(b)$ conditionally.
+Hence $\Pr(\alpha_0 \in C^{N}_{\be}\mid\mathcal{G}) \to 0.95$.
+
+\emph{Step 3: the corrected set at $\alpha_0 = 0$.}
+When $\alpha_0 = 0$, the first step imposes the true abnormal return, so its conditional target is $b^\dagger = 1 = \beta_0$ and $\mathbb{E}[s_{v,0}(1)\mid\mathcal{G}] = 0$ for every vintage (step 1 at $H = 0$).
+Step 1 also gives a zero conditional $G_b$ at the truth, so $V^{-1}\sum_v \partial_b s_{v,H}$ and $\hat G_b$ are $O_p(V^{-1/2})$ conditionally.
+The two first-step terms of part (a), step 2, are then each $O_p(V^{-1/2})$ uniformly in $r$: no cancellation is needed. Because the reference $(0,\hat\beta_{U,0})$ converges to $(0,1) = \theta_0$, the corrected score then equals $s^{N}_{v,H}(0)$ up to terms whose partial sums are $O_p(V^{-1/2})$ uniformly in $r$, and it inherits the limit of step 2, so $\Pr(0 \in C_{\be}\mid\mathcal{G}) \to 0.95$.
+In particular, the score test of main Table~2 (null $(0,1)$) is covered conditionally as well as unconditionally.
+\end{proof}
+
+\begin{remark}[What the break-even sets do not cover]
+\label{rem:breakeven_not_covered}
+\textbf{(i)} \emph{Corrected set, conditional on the path, $\alpha_0 \neq 0$, $\beta_0 = 1$.}
+The first step now imposes a wrong abnormal return, so it targets a conditional pseudo-true loading $b^\dagger_V(\mathcal{G}) \neq 1$, and the first-step scores have conditional means $m_v := \mathbb{E}[s_{v,0}(b^\dagger_V)\mid\mathcal{G}]$ that are nonzero vintage by vintage although $\sum_v m_v = 0$.
+To first order (main Proposition~3 at $H = 0$, $q_v = 1$), $\mu_v(0, b^\dagger_V) \approx -\alpha_0 J_{v,\alpha}(1 - \bar F_v/\bar F^\ast)$ and
+\[
+m_v \approx -2\,\alpha_0\, J_{v,\alpha}^2\,\bar F_v\Bigl(1 - \frac{\bar F_v}{\bar F^\ast}\Bigr),
+\]
+whose average over vintages is $-2\alpha_0\kappa\,(m_F - \mathbb{E}_\omega[\bar F_v^2]/\bar F^\ast) = 0$ by the definition of $\bar F^\ast$ in main Equation~(16), with $\kappa$ and $\mathbb{E}_\omega$ as in main Proposition~3 at $w_v = q_v = 1$; this matches $\sum_v m_v = 0$.
+The approximation is first order in $\alpha_0$. On the Buyout calendar ($100$ noise-free twins of the A-G2 design), the exact $m_v$ and the formula correlate at $0.998$ with slope $1.00$ at $\alpha_0 = 0.6\%$ a year; at $6\%$ a year the first step moves to $b^\dagger_V \approx 1.56$, far outside the first-order range, and the correlation falls to $0.11$, but the exact $m_v$ still sum to zero and differ by vintage.
+The numerator is unaffected, because $\sum_v s_{v,0}(\hat\beta_{U,0}) = 0$ identically and the conditional $G_b$ at the truth is zero (part (b), step 1).
+The partial sums, however, satisfy
+\[
+P_V\bigl(c_{\cdot,H}(1;\alpha_0); r\bigr) = P_V\bigl(s_{\cdot,H}(1;\alpha_0,b^\dagger_V); r\bigr) - \frac{\sqrt{V}\,\hat G_b}{\hat{\mathcal{H}}_0}\,D_V(r) + o_p(1),
+\qquad
+D_V(r) := \frac{1}{V}\sum_{v=1}^{\lfloor rV\rfloor}(m_v - \bar m),
+\]
+where $\sqrt{V}\hat G_b = O_p(1)$ and $D_V$ is a deterministic, generally nonzero function of the realized path.
+The Bartlett estimator then has a limit that is not pivotal, and the direction of the distortion is not signed.
+The term is small in our designs: relative to the Bartlett scale of the uncorrected score, $\sup_r$ of the drift term has median $0.9\%$ (90th percentile $2.0\%$) at $\alpha_0 = 0.6\%$ a year and $5.5\%$ ($11.2\%$) at $6\%$ a year, which is why the corrected set keeps its size in Table~C.x.
+Averaged over paths, $m_v$ is stationary noise and $D_V(r) = O_p(V^{-1/2})$, which is why part (a) holds.
+The same contrast explains the two targets: the break-even of the realized path differs from the population $\alpha_{\be}$ by $O_p(V^{-1/2})$, the order of the sampling error. Part~(a) counts that difference as part of the sampling error, and part~(b) conditions it away; in the $100$-vintage designs of Table~C.11, the path-specific break-even has a standard deviation of $1.4\%$ a year across paths.
+
+\textbf{(ii)} \emph{Pseudo-true break-even, conditional on the path ($\beta_0 \neq 1$).}
+At $(\alpha_{\be}, 1) \neq \theta_0$, $\mu_v(\alpha_{\be},1) \neq 0$, so $\mathbb{E}[s_{v,H}(1;\alpha_{\be},b)\mid\mathcal{G}] \neq 0$ vintage by vintage and neither step 1 nor step 2 of part (a) has a conditional analogue.
+
+\textbf{(iii)} \emph{Finite samples, averaged over paths, $\beta_0 \neq 1$.}
+Part~(a) is asymptotic, and at a pseudo-true point the path-driven part of the vintage scores makes the $t$-statistic skewed. In the $100$-vintage designs of Table~C.11 with $\beta_0 = 1.25$, the population break-even (found by averaging the vintage scores of all $500$ draws) is $2.40\%$ a year without and $2.14\%$ with shared shocks. The corrected set covers it in $86.8\%$ and $95.0\%$ of draws. The numerator is centered (its mean over draws is $0.004$ and $0.003$ standard deviations from zero), the vintage scores are not persistent (autocorrelation $0.24$ at lag one and below $0.02$ from lag five), and larger bandwidths raise coverage only to $89$--$91\%$. The misses come from the dependence between the numerator and the Bartlett estimator: the $t$-statistic has mean $+0.48$, and every miss falls in the upper tail, which places the set below the target. Lower-tail misses, which would place the set above the target and overstate a lower bound, occur in $0.0\%$ and $1.0\%$ of draws, against $2.5\%$ nominal.
+
+\textbf{(iv)} \emph{Shared shocks, conditional on the path.}
+Then $\mathbb{E}[s^{N}_{v,H}(\alpha_0)\mid\mathcal{G}]$ is the vintage term of main Equation~(11), which vanishes only for a vintage that is exactly duration-matched; as for every test in the paper, size under shared shocks rests on simulation.
+
+The evidence for (i)--(iv) is in Table~C.x below and Table~C.11. In every design we simulate, the error that matters for a lower bound (the set lying wholly above its target) stays at or below $1.0\%$.
+\end{remark}
+
+\paragraph{Sentences that change elsewhere in the Online Supplement.}
+\begin{itemize}
+  \item Remark~C.1(d) is replaced by: ``(d)~Along the trade-off curve of Proposition~3, at a fixed $\alpha \neq \alpha_0$ the profile target $\beta^\dagger(\alpha)$ is a pseudo-true value and $\mu_v(\alpha,\beta^\dagger(\alpha)) \neq 0$ in general, so each vintage's \emph{conditional} expected score is nonzero and only their average vanishes. Averaged over factor paths, these conditional means are stationary noise, and Proposition~C.3 shows that the break-even set covers the population break-even abnormal return. Conditional on the realized path, Proposition~C.3(b) and Remark~C.4 state what is and is not covered.''
+  \item Proof of Corollary~1 (Proposition~C.2), the sentence ``replacing $s_{v,H}$ by the first-step-corrected per-vintage score \dots\ (whose partial sums obey the same invariance principle under A1--A5\dots)'': add ``provided both the second-step and the first-step vintage scores are centered vintage by vintage, as under Assumption~MH (Proposition~C.3, step 2)''.
+  \item Appendix~C.4, last sentence of the score-set paragraph (``Also, main Corollary~1 covers the break-even score set directly where $\alpha_{\mathrm{be}} = \alpha_0$; \dots\ rests on simulation''): replace by a pointer to Proposition~C.3.
+  \item Appendix~C.4, bandwidth paragraph: add the variance-profile check (95\% quantile $2.77$ (Buyout) and $2.79$ (VC) with equal score variances on the actual calendar, $2.37$ with variances proportional to $1/n_v$, against $2.79$ and $2.87$ used), and the Buyout bandwidth sensitivity (Part~3).
+\end{itemize}
+
+\section*{Part 3. Simulation evidence (draft Table C.x)}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Break-even score sets: rejection of the true point $(\alpha_0, 1)$ (\%), $H = 12.5$}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Design ($\beta_0 = 1$) & Corrected, $C_{\be}$ & Uncorrected & Null-referenced, $C^{N}_{\be}$ \\
+\midrule
+$V = 25$, $\alpha_0 = 0$, no shared shock & 0.8 & 1.0 & 1.2 \\
+$V = 25$, $\alpha_0 = 0$, shared shock $2c$ & 1.4 & 2.0 & 2.0 \\
+$V = 25$, $\alpha_0 = 6\%$ a year, no shared shock & 2.8 & 1.8 & 1.0 \\
+$V = 25$, $\alpha_0 = 6\%$ a year, shared shock $2c$ & 3.2 & 3.0 & 2.2 \\
+$V = 100$, $\alpha_0 = 6\%$ a year, no shared shock & 5.2 & 5.2 & 4.0 \\
+$V = 100$, $\alpha_0 = 6\%$ a year, shared shock $2c$ & 6.4 & 7.8 & 8.4 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{0.92\linewidth}{\footnotesize\textit{Notes:} 500 draws, the designs and seeds of the A-G2 study ($V = 25$: Buyout calendar on the historical path, so coverage is conditional on that path; $V = 100$: paths resampled i.i.d.\ from 1967--2021). Monte Carlo standard error about $1$ point. The corrected column reproduces the A-G2 $p$-values to $6\times 10^{-16}$. In the ten size designs of Table~C.6 at $\alpha_0 = 0$, the corrected test rejects $0.7\%$--$5.6\%$; the fixed-reference $(0,1)$ test, which equals the null-referenced test when $\beta_0 = 1$, rejects up to $7.6\%$ (calendar shocks). Source: \texttt{ref1202\_mc\_restricted\_target.R}.}
+\end{table}
+
+\noindent\emph{Preqin (break-even sets, lower ends in \% a year; corrected vs null-referenced):} Buyout EW $0.41$ vs $0.24$, FW $0.79$ vs $0.84$; VC EW $-3.52$ vs $-7.88$, FW $-3.70$ vs $-9.11$. Over bandwidths $S \in \{4, 7, 10, V\}$, the Buyout lower ends are $0.41$--$0.76$ (EW) and $0.79$--$1.31$ (FW) for the corrected set, and the score test rejects $\beta = 1$ at $\alpha = 0$ at every bandwidth and for both sets ($p \le 0.038$). Source: \texttt{ref1202\_sensitivity.R bw}.
+
+\noindent\emph{Pseudo-true break-even, $\beta_0 = 1.25$, $\alpha_0 = 0$} (coverage \%; misses with the set wholly above / below the target):
+
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Design & Target & Coverage & Above / below \\
+\midrule
+$V = 25$, no shared shock & path-specific (twin) & 98.4 & 0.0 / 1.6 \\
+$V = 25$, shared shock $2c$ & path-specific (twin) & 98.2 & 0.2 / 1.6 \\
+$V = 100$, no shared shock & path-specific (twin) & 99.2 & 0.0 / 0.8 \\
+$V = 100$, shared shock $2c$ & path-specific (twin) & 95.6 & 0.4 / 4.0 \\
+$V = 100$, no shared shock & path-averaged (Prop.~C.3(a)) & 86.8 & 0.0 / 13.2 \\
+$V = 100$, shared shock $2c$ & path-averaged (Prop.~C.3(a)) & 95.0 & 1.0 / 4.0 \\
+\bottomrule
+\end{tabular}
+
+\noindent Path-specific rows: Table~C.11 (AG2b). Path-averaged rows: \texttt{ref1202\_review\_checks.R} parts \texttt{uncond}, \texttt{uncond\_diag}, \texttt{uncond\_diag2}; for these rows ``above / below'' are lower-/upper-tail rejections at the target.
+
+\noindent\emph{Critical values under heteroskedastic vintage scores} (Buyout calendar, $S = 7$, $2\times 10^5$ draws; \texttt{ref1202\_review\_checks.R cv}): the $95\%$ quantile is $2.78$ with equal variances, $2.38$ with variances $\propto 1/n_v$, $2.58$ with $1/n_v$ plus a common shared-shock component, $2.54$ with variances $\propto n_v$, $2.28$, $2.31$ and $2.45$ when five early, late or middle vintages have ten times the variance, and $2.64$--$2.82$ across twenty random log-normal profiles; the critical value used is $2.79$.
+
+\end{document}

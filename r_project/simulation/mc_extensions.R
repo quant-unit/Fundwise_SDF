@@ -269,13 +269,17 @@ run_A3 <- function() {
       c(err = bhat - 1, mean.U = dc$mean.U, sqrt.U = dc$sqrt.U,
         rej.iid = as.numeric(dc$p.iid.1s < 0.05), rej.hac = as.numeric(dc$p.hac.1s < 0.05),
         acf.pv1 = dc$acf.pv1, acf.s1 = dc$acf.score1,
-        bias.bound = dc$bias.bound.static, H0.star = eh)
+        bias.bound = dc$bias.bound.static, bias.avgprod = dc$bias.avgprod, bias.avgprod.pos = dc$bias.avgprod.pos, H0.star = eh)
     }
     mat <- do.call(rbind, parallel::mclapply(seq_len(sp$reps), one, mc.cores = workers, mc.preschedule = FALSE))
     df <- as.data.frame(mat)
     r <- data.frame(
       design = nm, fw = sp$fw, reps = sp$reps,
       true.bias = mean(df$err), mean.bias.bound = mean(df$bias.bound, na.rm = TRUE),
+      mean.bias.avgprod = mean(df$bias.avgprod, na.rm = TRUE), mean.bias.avgprod.pos = mean(df$bias.avgprod.pos, na.rm = TRUE),
+      rmse.bias.bound = sqrt(mean((df$bias.bound - df$err)^2, na.rm = TRUE)),
+      rmse.bias.avgprod = sqrt(mean((df$bias.avgprod - df$err)^2, na.rm = TRUE)),
+      rmse.bias.avgprod.pos = sqrt(mean((df$bias.avgprod.pos - df$err)^2, na.rm = TRUE)),
       mean.U = mean(df$mean.U), med.sqrt.U = stats::median(df$sqrt.U),
       rej5.iid.1s = 100 * mean(df$rej.iid, na.rm = TRUE),
       rej5.hac.1s = 100 * mean(df$rej.hac, na.rm = TRUE),
