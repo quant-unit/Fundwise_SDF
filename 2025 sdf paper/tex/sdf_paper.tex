@@ -115,7 +115,7 @@ The standard estimator minimizes squared net present values, but higher discount
 Multiplying pricing errors of different units within a cohort, rather than squaring their average, removes this bias with as few as two units and yields a direct test for shared shocks.
 When shared shocks remain, compounding to a horizon matched to the cash flows' duration offsets their first-order bias.
 Because cohort cash flows weakly separate market risk from abnormal returns, we report the full trade-off with robust inference, validated in simulations.
-In private equity, buyout's market loading exceeds one unless abnormal returns are meaningfully positive, whereas venture capital's estimated loading falls with pairing and remains imprecise.
+In private equity, buyout's fitted market loading crosses one at abnormal returns of roughly two to three percent a year, although evidence that this threshold is positive rests on early vintages and terminal valuations; venture capital's estimated loading falls with pairing and remains imprecise.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Benchmark deflator; Duration matching; Fixed-$b$ inference; Illiquid assets; Private equity; U-statistics.
@@ -399,7 +399,7 @@ Maintain the setting of Theorem~\ref{thm:finite_pool} with $\mathcal{W}_v$-measu
   \[
   \mathbb{E}\!\left[q_v\,U_{v,H}(\theta)\right] = \mathbb{E}\!\left[q_v\,A_{v,H}(\theta)^2\bigl(\mu_v(\theta)^2 + c_v(\theta)\bigr)\right].
   \]
-  Within-cohort pairing therefore removes only the $O(h_v)$ idiosyncratic term while retaining the shared-shock score bias of Theorem~\ref{thm:finite_pool}(d), with $c_v$ in place of $\sigma_{\mathrm{eff},v}^2$. At inception ($H = 0$), $\mathbb{E}[U_{v,0}(\theta_0)] = \mathbb{E}[c_v(\theta_0)] =: \bar{c}$. \emph{Test:} the fitted criterion level $\widehat{U}_0(\hat\theta_0^U)$ provides a direct one-sided test of $\bar{c} \le 0$; because heterogeneous parameters or a wrong imposed $\alpha$ also raise it, the test is a joint specification test. \emph{Bias:} under a static multiplicative vintage shock, the first-order displacement of $\hat\theta_0^U$ is estimated by $2\hat{\mathcal{H}}_0^{-1}V^{-1}\sum_v U_{v,0}(\hat\theta_0^U)\,\widehat{S}_v^{\mathrm{div}}(\hat\theta_0^U)$, with $\widehat{S}_v^{\mathrm{div}}$ the discounted distribution-weighted sensitivity of Section~\ref{sec:optimal_H_theory}; it is an estimate, not a bound (Online Supplement Table~\ref{tab:mc_direct_cv}).
+  Within-cohort pairing therefore removes only the $O(h_v)$ idiosyncratic term while retaining the shared-shock score bias of Theorem~\ref{thm:finite_pool}(d), with $c_v$ in place of $\sigma_{\mathrm{eff},v}^2$. At inception ($H = 0$), $\mathbb{E}[U_{v,0}(\theta_0)] = \mathbb{E}[c_v(\theta_0)] =: \bar{c}$. \emph{Test:} the fitted criterion level $\widehat{U}_0(\hat\theta_0^U)$ provides a direct one-sided test of $\bar{c} \le 0$; because heterogeneous parameters or a wrong imposed $\alpha$ also raise it, the test is a joint specification test. \emph{Bias:} under a static multiplicative vintage shock, the first-order displacement of $\hat\theta_0^U$ is $2\mathcal{H}_0^{-1}V^{-1}\sum_v c_v(\theta_0)\,S_v^{\mathrm{div}}(\theta_0)$, with $S_v^{\mathrm{div}}$ the discounted distribution-weighted sensitivity of Section~\ref{sec:optimal_H_theory}. Its sample analogue $2\hat{\mathcal{H}}_0^{-1}V^{-1}\sum_v U_{v,0}(\hat\theta_0^U)\,\widehat{S}_v^{\mathrm{div}}(\hat\theta_0^U)$ computes both factors from the same funds, so it is a diagnostic calibrated by simulation, not a consistent estimate (Online Supplement Section~\ref{sec:proof_T8} and Table~\ref{tab:mc_direct_cv}).
 
   \item[\textbf{(c)}] \emph{(Cross-cohort pair impossibility.)} Uninstrumented products of the errors of distinct cohorts converge uniformly to $(\mathbb{E}[\bar\epsilon_{v,H}(\theta)])^2$, whose Hessian at $\theta_0$ has rank at most one; cross-cohort pairing therefore destroys regular identification whenever $p \ge 2$ and admits multiple roots even for a scalar market loading (Online Supplement Lemma~\ref{lem:multiple_roots}).
 \end{enumerate}
@@ -413,7 +413,7 @@ Path-independent vintage shifts in abnormal return ($\alpha_v$ with mean zero) a
 Path-dependent differences in market loadings ($\beta_v$), by contrast, leave nonzero cohort residuals in $\mathbb{E}[U_{v,0}]$ and cause raw compounding's $A_{v,H}^2$ weights to generate spurious horizon humps (Online Supplement Remark~\ref{rem:heterogeneity_target} and Table~\ref{tab:supp_g2_heterogeneity}).
 
 Removing own squares has a price: a pair of funds identifies the product of their conditional mean errors, which is smallest at $\theta_0$ only if the two means move together, and with opposing slopes $\theta_0$ can even be a local maximum.
-Online Supplement Section~\ref{sec:jcurve} shows that the means always move together in the abnormal-return direction, and in the loading direction unless two funds' capital was at work in markets that moved in opposite directions on average; on Preqin the estimated loading-direction pair curvature is negative in only $2$ of $25$ Buyout vintages, negligibly, and in none of $23$ Venture Capital vintages.
+Online Supplement Section~\ref{sec:jcurve} shows that, when each fund's expected discounted J-curve stays at or below zero until the fund ends, the means move together in the abnormal-return direction, and in the loading direction unless two funds' capital was at work in markets that moved in opposite directions on average; on Preqin, loading-direction pair curvature is negative in only $2$ of $48$ vintages.
 
 \subsection{The optimal horizon: duration-matched compounding}
 \label{sec:optimal_H_theory}
@@ -600,7 +600,7 @@ First, \emph{null-evaluated fixed-$b$ score tests} carry all formal hypotheses a
 To test $H_0\!: \beta = \beta_{\mathrm{null}}$ at fixed $\alpha$, we evaluate both $\bar{c}_H$ and $\hat\Lambda_H$ directly at $\beta_{\mathrm{null}}$ and compare $\sqrt{V}\,\bar{c}_H(\beta_{\mathrm{null}};\,\alpha)/\sqrt{\hat\Lambda_H(\beta_{\mathrm{null}};\,\alpha;\,b)}$ against the fixed-$b$ critical value $c^{\mathrm{fb}}(b)$.
 Evaluating at the null avoids plug-in leverage shrinkage and Hessian noise, keeping size controlled under skewness and strong shocks (Section~\ref{sec:simulation_study}).
 Inverting this scalar test of $\beta = 1$ across $\alpha$ yields a one-dimensional break-even set without a two-dimensional sandwich matrix.
-Its formal target is the true abnormal return under a unit loading: conditional on the realized path and without shared shocks, a variant with the scale reference fixed at the hypothesized point $(\alpha, 1)$ covers it with asymptotically exact size, and averaged over new factor paths the set we report covers it asymptotically (Online Supplement Proposition~\ref{prop:breakeven_coverage}).
+Averaged over new factor paths, the set we report covers the break-even of the population criterion asymptotically, under mean homogeneity of the vintage scores and a fixed bandwidth ratio; under a unit loading that break-even is the true abnormal return if there are no shared shocks or the duration score vanishes at the chosen horizon (Online Supplement Proposition~\ref{prop:breakeven_coverage}, which also gives a variant that is exact conditional on the realized path).
 When the loading differs from one, the set targets a pseudo-true break-even, and we use only its lower end, a one-sided bound that errs on the safe side in all our simulations.
 As in Anderson--Rubin inversion, full score sets can stay open on one side when cohorts pull apart far from the curve and rule out only one direction; rather than forcing a narrow interval, we use them for specific hypotheses and one-sided bounds (Online Supplement Appendix~\ref{sec:llsw_bandwidth_app} and Remark~\ref{rem:per_vintage_centering}).
 
@@ -644,7 +644,7 @@ Once shared cohort shocks enter, $U_{v,0}$ retains sizeable upward bias ($+0.137
 Two-step $\breve{U}_{v,12.5}$ offsets nearly all of it ($-0.007$ and $-0.013$) and lowers error sharply, from $0.251$ to $0.177$ and from $0.406$ to $0.268$.
 Across the ten-design horse race, feasible $\breve{U}_{v,12.5}$ matches fixed-reference normalization and beats Path-IV under every shared-shock design without raw compounding's kurtosis inflation (Online Supplement Tables~\ref{tab:mc_horse_race}, \ref{tab:supp_g1_size}, and~\ref{tab:mc_unorm_kurtosis}).
 When payoff shocks covary with the realized factor path (Design~A$'$), only the inception moment remains consistent, though its Anderson--Rubin test over-rejects in short panels.
-Meanwhile, the direct test $\widehat{U}_0(\hat\beta_{U,0}) > 0$ holds its $5\%$ null size and has far higher power against shared shocks than horizon-invariance contrasts ($46.7\%$ to $83.0\%$ with fixed-$b$ critical values), and its first-order bias estimate tracks the actual bias of $U_{v,0}$.
+Meanwhile, the direct test $\widehat{U}_0(\hat\beta_{U,0}) > 0$ holds its $5\%$ null size and has far higher power against shared shocks than horizon-invariance contrasts ($46.7\%$ to $83.0\%$ with fixed-$b$ critical values), and in these designs its first-order bias diagnostic tracks the actual bias of $U_{v,0}$.
 Because it also rejects when true loadings vary across vintages, it acts as a joint specification test (Online Supplement Tables~\ref{tab:mc_direct_cv}, \ref{tab:horizon_invariance}, and~\ref{tab:supp_g2_heterogeneity}).
 
 \paragraph{Duration matching and deal schedules.}
@@ -660,7 +660,7 @@ Online Supplement Section~\ref{sec:appendix_mc_exhibits} documents the remaining
 Online Supplement Table~\ref{tab:supp_mc_curve} evaluates $\hat\beta(\alpha)$ and $\hat\alpha_{\mathrm{be}}$ (Proposition~\ref{prop:identification_geometry}) across eight designs varying $\alpha_0 \in \{0, 6\%\text{ a year}\}$, shared shocks, and $V \in \{25, 100\}$ at $\beta_0 = 1$, with $\breve{U}_{v,12.5}$'s reference fixed at $(0, \hat\beta_{U,0})$.
 One-dimensional inference holds up well: approximate pointwise corrected-Wald bands cover $91.0\%$ to $96.4\%$ of draws, and break-even null-score sets cover $94.8\%$ to $99.2\%$.
 An extended check guides Section~\ref{sec:empirical_results_bovc} (Online Supplement Section~\ref{sec:appendix_mc_exhibits}).
-At $\beta_0 = 1.25$, where $\alpha_{\mathrm{be}}$ moves away from $\alpha_0$, break-even sets cover each path's own break-even in $95.6\%$ to $99.2\%$ of draws and the path-averaged break-even in $86.8\%$ (no shared shock) and $95.0\%$ (shared shock) of draws with $100$ vintages; almost all misses place the set below its target, and a set wholly above it, which would overstate a lower bound, occurs in at most $1.0\%$ of draws.
+At $\beta_0 = 1.25$, where $\alpha_{\mathrm{be}}$ moves away from $\alpha_0$, break-even sets cover each path's noise-free break-even in $95.6\%$ to $99.2\%$ of draws and the path-averaged break-even in $86.8\%$ (no shared shock) and $95.0\%$ (shared shock) of draws with $100$ vintages; nearly all misses place the set wholly below its target, and a set wholly above it, which would overstate a lower bound, occurs in at most $0.4\%$ of draws.
 This coverage comes with low power: with $25$ vintages, the score test rejects a unit loading at zero abnormal return in only $10.4\%$ of draws ($5.8\%$ with shared shocks), against $97.8\%$ ($59.2\%$) with $100$ vintages (Tables~\ref{tab:supp_breakeven_offtruth} and~\ref{tab:supp_breakeven_targets}).
 
 \paragraph{Inference calibration and functional-form robustness.}
@@ -725,7 +725,6 @@ Abnormal-return assumptions move estimates along the curve, whereas sample perio
 \paragraph{Robustness.}
 \label{sec:empirical_robustness}
 Replacing the arithmetic benchmark with the strictly positive log-linear deflator~\eqref{eq:loglin_deflator} leaves the headline two-step estimates close to the baseline: they move by less than $0.03$ in Buyout and fall by $0.05$ to $0.09$ in Venture Capital (Online Supplement Table~\ref{tab:functional_form}, Panel~B).
-Buy-and-hold levered payoffs (Section~\ref{sec:mc_hardening}) bias the loading downward but not at a unit loading, where the payoff equals the benchmark, so they cannot turn a unit loading into Buyout's estimate above one.
 Further checks of fund-size imputation and Fama--French factors leave these conclusions unchanged and are available from the authors on request.
 In short, Buyout's cash flows place the break-even abnormal return at about two to three percent a year, whereas Venture Capital's leave both the total exposure and its split between risk and abnormal return wide.
 
@@ -743,11 +742,11 @@ In short, Buyout's cash flows place the break-even abnormal return at about two 
 In this article, we study the problem of pricing non-traded assets from their cash flows alone.
 Empirical asset pricing has long been confined to public securities with observed prices; cash-flow pricing opens the same framework to any asset with recorded payments, free of stale appraisals.
 Standard squared-loss estimation fails here because nonlinear discounting turns payoff noise into a persistent upward bias.
-We show how to remove this bias in both the independent and correlated cases through within-cohort pairing and duration-matched compounding, alongside a direct dependence test and valid inference on the trade-off between market risk and abnormal return.
+We show how to remove this bias in the independent case through within-cohort pairing and, under the stated conditions, to offset its first order in the correlated case through duration-matched compounding, alongside a direct dependence test and valid inference on the trade-off between market risk and abnormal return.
 
 Although our application studies Buyout and Venture Capital funds, the framework applies whenever irregular cash flows are observed without reliable interim prices.
 Promising directions for future research include data-driven horizon selection, methods that distinguish shared cohort shocks from heterogeneous exposures, and benchmarks tailored to static leverage or combined with occasional transaction prices.
-Together, these tools offer a practical discipline for cash-flow pricing: eliminate the noise that pairing can remove, test for the dependence that remains, offset shared shocks through duration matching, and report honestly what the cash flows identify.
+Together, these tools offer a practical discipline for cash-flow pricing: eliminate the noise that pairing can remove, test for the dependence that remains, offset the first-order bias of shared shocks through duration matching, and report honestly what the cash flows identify.
 
 %% =============================================================================
 %% Mandatory JBES End Matter

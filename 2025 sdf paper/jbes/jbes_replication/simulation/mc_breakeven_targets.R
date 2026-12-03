@@ -11,7 +11,7 @@
 ###   scores of all draws; then coverage of alpha_be by the corrected test, with lower-tail (set above the target)
 ###   and upper-tail (set below the target) misses.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript simulation/mc_breakeven_targets.R [mode] [workers]
-### Output: results/mc_extensions/BT_restricted_target.csv (+ _draws.csv), BT_breakeven_averaged.csv
+### Output: results/mc_extensions/BT_restricted_target.csv (+ _draws.csv), BT_breakeven_averaged.csv, BT_breakeven_endpoints.csv (+ _draws.csv)
 ######################
 suppressMessages({ source("simulation/mc_driver.R"); source("helper/jive_pathiv_extensions.R") })
 args <- commandArgs(TRUE); mode <- if (length(args) >= 1) args[1] else "all"
@@ -93,5 +93,55 @@ if (mode %in% c("all", "averaged")) {
                 sh, bdag, 1200 * abe, tail(res, 1)[[1]]$cover.pct, tail(res, 1)[[1]]$miss.lower.pct, tail(res, 1)[[1]]$miss.upper.pct, mean(tt)))
   }
   write.csv(do.call(rbind, res), file.path(out.dir, "BT_breakeven_averaged.csv"), row.names = FALSE)
+}
+
+### mode "endpoints": where the inverted sets of the "averaged" cells lie. A rejection at the target gives point
+###   non-coverage but not the location of a possibly disconnected set, so for every draw that rejects the averaged
+###   target the corrected test is evaluated over Theta (|alpha| <= 24% a year), outward from the target on a
+###   0.25-point grid and, on a side where nothing is accepted, again on a 0.05-point grid. Same draws, first steps,
+###   statistic and critical value as mode "averaged" (checked: coverage and tail counts reproduce).
+###   Output: results/mc_extensions/BT_breakeven_endpoints.csv (+ _draws.csv)
+if (mode %in% c("all", "endpoints")) {
+  avg <- read.csv(file.path(out.dir, "BT_breakeven_averaged.csv"))
+  crit <- sqrt(stats::uniroot(function(W) fixedb.q1.pvalue(W, hac.bandwidth.llsw(100) / 100) - 0.05, c(2, 30))$root)
+  a.max <- 24 / 1200; coarse <- 0.25 / 1200; fine <- 0.05 / 1200
+  ends <- list(); dd <- list()
+  for (k in seq_len(nrow(avg))) {
+    sh <- avg$shared[k]; abe <- avg$alpha.be.pctyr[k] / 1200
+    des <- mc.design(setNames(rep(15L, 100), as.character(1906:2005)), theta0 = c(MKT = avg$beta0[k], Alpha = 0),
+      sigma = 0.130, shared.sd = sh, no.deals = 15, investment.period = 5, max.holding.period = 11.5,
+      t.max = as.Date("2021-12-31"), quarterly = TRUE, path = list(resample = "iid", from = "1967-01-31", to = "2021-12-31"))
+    z <- do.call(rbind, parallel::mclapply(seq_len(500L), function(s) tryCatch({
+      ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); fs <- first.step(ff)
+      A0 <- compute.A.ref(ff, m, ref = c(MKT = fs$b0))
+      Ap <- compute.A.ref(ff, m, ref = c(MKT = fs$b0 + db)); Am <- compute.A.ref(ff, m, ref = c(MKT = fs$b0 - db))
+      tq <- function(a) { s0 <- gA(1, a, ff, A0); sp <- gA(1, a, ff, Ap); sm <- gA(1, a, ff, Am)
+        if (is.null(s0) || is.null(sp) || is.null(sm)) return(NA_real_)
+        Gb <- (mean(sp) - mean(sm)) / (2 * db); tstat(s0 - (Gb / fs$H0) * fs$g0$g, fs$K, fs$V) }
+      first.acc <- function(from, to, by) { for (a in seq(from, to, by = by)) { t <- tq(a); if (is.finite(t) && abs(t) <= crit) return(a) }; NA_real_ }
+      t0 <- tq(abe); rej <- is.finite(t0) && abs(t0) > crit; lo <- hi <- NA_real_
+      if (rej) {                                       # nearest accepted value below and above the target
+        lo <- first.acc(abe - coarse, -a.max, -coarse); if (is.na(lo)) lo <- first.acc(abe - fine, -a.max, -fine)
+        hi <- first.acc(abe + coarse, a.max, coarse);   if (is.na(hi)) hi <- first.acc(abe + fine, a.max, fine)
+      }
+      data.frame(shared = sh, rep = s, t.target = t0, reject = rej, nearest.acc.below.pctyr = 1200 * lo, nearest.acc.above.pctyr = 1200 * hi)
+    }, error = function(e) NULL), mc.cores = workers))
+    z$class <- ifelse(!z$reject, "covers", ifelse(is.na(z$nearest.acc.below.pctyr) & !is.na(z$nearest.acc.above.pctyr), "wholly above",
+               ifelse(is.na(z$nearest.acc.above.pctyr) & !is.na(z$nearest.acc.below.pctyr), "wholly below",
+               ifelse(is.na(z$nearest.acc.below.pctyr), "empty", "both sides"))))
+    tt <- z$t.target[is.finite(z$t.target)]
+    chk <- c(100 * mean(abs(tt) <= crit) - avg$cover.pct[k], 100 * mean(tt < -crit) - avg$miss.lower.pct[k], 100 * mean(tt > crit) - avg$miss.upper.pct[k])
+    cat(sprintf("shared %.3f: n %d | check vs mode averaged (coverage, lower, upper): %s\n", sh, nrow(z), paste(sprintf("%+.2f", chk), collapse = " ")))
+    stopifnot(all(abs(chk) < 1e-9))
+    ends[[k]] <- data.frame(V = 100, beta0 = avg$beta0[k], shared = sh, n = nrow(z), alpha.be.pctyr = 1200 * abe,
+      cover.pct = 100 * mean(z$class == "covers"), lower.tail.pct = 100 * mean(z$reject & z$t.target < -crit),
+      upper.tail.pct = 100 * mean(z$reject & z$t.target > crit), set.above.pct = 100 * mean(z$class == "wholly above"),
+      set.below.pct = 100 * mean(z$class == "wholly below"), both.sides.pct = 100 * mean(z$class == "both sides"),
+      empty.pct = 100 * mean(z$class == "empty"))
+    print(ends[[k]], row.names = FALSE); print(table(z$class, sign(z$t.target)))
+    dd[[k]] <- z
+  }
+  write.csv(do.call(rbind, ends), file.path(out.dir, "BT_breakeven_endpoints.csv"), row.names = FALSE)
+  write.csv(do.call(rbind, dd), file.path(out.dir, "BT_breakeven_endpoints_draws.csv"), row.names = FALSE)
 }
 cat("done\n")

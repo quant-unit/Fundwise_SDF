@@ -341,8 +341,10 @@ if (file.exists(rb.file)) {
 } else message("table_supp_buyout_robustness.tex skipped: it needs ", rb.file, " (licensed Preqin results)")
 # ---- What the break-even score set covers (2026-12-02): restricted target and pseudo-true targets ----
 bt.r <- file.path(mc.dir, "BT_restricted_target.csv"); bt.a <- file.path(mc.dir, "BT_breakeven_averaged.csv"); ag2b.f <- file.path(mc.dir, "AG2b_breakeven_offtruth.csv")
-if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
+bt.e <- file.path(mc.dir, "BT_breakeven_endpoints.csv")   # where the averaged-target sets lie (mode "endpoints")
+if (all(file.exists(c(bt.r, bt.a, ag2b.f, bt.e)))) {
   btr <- read.csv(bt.r); bta <- read.csv(bt.a); a2b <- read.csv(ag2b.f); a2b <- a2b[a2b$horizon == "H125", ]
+  bte <- read.csv(bt.e); stopifnot(all(abs(bte$cover.pct - bta$cover.pct) < 1e-9), all(abs(bte$shared - bta$shared) < 1e-12))
   lab.r <- function(r) sprintf("$V = %d$, %s, %s", r$V, if (r$a0.pctyr == 0) "$\\alpha_0 = 0$" else sprintf("$\\alpha_0 = %g\\%%$ a year", r$a0.pctyr),
                                if (r$shared == 0) "no shared shock" else "shared shock $2c$")
   pa <- vapply(seq_len(nrow(btr)), function(i) { r <- btr[i, ]; sprintf("%s & %s & %s & %s \\\\", lab.r(r), f1(r$rej.corr), f1(r$rej.uncorr), f1(r$rej.nullref)) }, "")
@@ -350,7 +352,8 @@ if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
   pb1 <- vapply(seq_len(nrow(a2b)), function(i) { r <- a2b[i, ]
     sprintf("%s & path-specific & %s & %s / %s \\\\", lab.b(r$V, r$shared), f1(r$cover.score.pct), f1(r$err.set.above.pct), f1(r$err.set.below.pct)) }, "")
   pb2 <- vapply(seq_len(nrow(bta)), function(i) { r <- bta[i, ]
-    sprintf("%s & averaged over paths & %s & %s / %s \\\\", lab.b(r$V, r$shared), f1(r$cover.pct), f1(r$miss.lower.pct), f1(r$miss.upper.pct)) }, "")
+    e <- bte[i, ]
+    sprintf("%s & averaged over paths & %s & %s / %s \\\\", lab.b(r$V, r$shared), f1(r$cover.pct), f1(e$set.above.pct), f1(e$set.below.pct)) }, "")
   write.tex("table_supp_breakeven_targets.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
     "\\caption{What the break-even score set covers: the true abnormal return under a unit loading, and pseudo-true break-evens}",
@@ -361,12 +364,14 @@ if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
     "\\par\\vspace{6pt}",
     "\\begin{tabular}{@{}l l c c@{}}", "\\toprule",
     "\\multicolumn{4}{@{}l}{\\textit{Panel B: Coverage of a pseudo-true break-even, \\% (true loading 1.25, $\\alpha_0 = 0$)}} \\\\",
-    "Design & Target & Coverage & Set above / below target \\\\", "\\midrule", pb1, pb2, "\\bottomrule", "\\end{tabular}",
+    "Design & Target & Coverage & Set wholly above / below target \\\\", "\\midrule", pb1, pb2, "\\bottomrule", "\\end{tabular}",
     "\\par\\vspace{2pt}",
     paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$; 500 replications; designs as Table~\\ref{tab:supp_mc_curve} ($V = 25$: Buyout calendar on the historical path, so results are conditional on that path; $V = 100$: paths resampled from 1967--2021). ",
            "Panel~A: the corrected statistic is the paper's first-step-corrected null-score test with reference $(0,\\hat\\beta_{U,0})$; the uncorrected statistic drops the correction term; the null-referenced statistic fixes the scale reference at the hypothesized point $(\\alpha, 1)$, so nothing is estimated under the null (Proposition~\\ref{prop:breakeven_coverage}(b)). ",
            "Panel~B: the path-specific target is the break-even of a noise-free twin with the same path and deal schedule (Table~\\ref{tab:supp_breakeven_offtruth}); the averaged target is the root of the vintage scores averaged over all draws, the target of Proposition~\\ref{prop:breakeven_coverage}(a). ",
-           "A set wholly above its target would overstate a lower bound such as Buyout's in main Table~\\ref{tab:pillar3}; for the averaged target, above/below are lower-/upper-tail rejections at the target. ",
+           "Coverage: the test does not reject at the target. Set wholly above (below): no value at or below (above) the target is accepted; a set wholly above its target would overstate a lower bound such as Buyout's in main Table~\\ref{tab:pillar3}. ",
+           "Path-specific sets are located on a grid within $12\\%$ a year of the target; averaged-target sets over the whole domain $\\Theta$ ($\\pm 24\\%$ a year) on a $0.25$-point grid, refined to $0.05$ points on a side where nothing is accepted. A rejected draw whose set accepts values on both sides of the target counts in neither column. ",
+           "With shared shocks, the noise-free twin's break-even and the conditional root of the noisy criterion can differ. ",
            sprintf("Averaged targets: $%s\\%%$ and $%s\\%%$ a year (no shared shock, shared shock). Monte Carlo standard error near 5\\%% rejection: about %s points.}",
                    formatC(bta$alpha.be.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.pctyr[bta$shared > 0], format = "f", digits = 2), f1(100 * sqrt(0.05 * 0.95 / 500)))),
     "\\end{table}"))

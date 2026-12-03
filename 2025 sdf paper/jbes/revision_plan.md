@@ -47,12 +47,12 @@
 
 **Submission package status (ready for final author read-through and portal upload):**
 - **Main manuscript** (`jbes_main_blind.pdf`, from `sdf_paper.tex`): **35 pages exact** (12 pt double-spaced, Conclusion p. 30, End Matter p. 31, References pp. 32–35; 151-word abstract, 2 figures, 3 tables), 0 errors, 0 undefined references, blind metadata & leak scan clean.
-- **Online Supplementary Material** (`jbes_supplement_blind.pdf`, from `sdf_paper_appendix.tex` + `sdf_paper_online_appendices.tex`): **68 pages** after the 2026-12-02 response (was 56; above the old soft target of 65; Appendices A–D), 0 errors, 0 undefined references, 0 overfull boxes, zero mentions of Additional/Supplementary Results, blind metadata & leak scan clean.
+- **Online Supplementary Material** (`jbes_supplement_blind.pdf`, from `sdf_paper_appendix.tex` + `sdf_paper_online_appendices.tex`): **69 pages** after the 2026-12-03 second-round response (56 before 2026-12-02; above the old soft target of 65; Appendices A–D), 0 errors, 0 undefined references, 0 overfull boxes, zero mentions of Additional/Supplementary Results, blind metadata & leak scan clean.
 - **Title page** (`jbes_titlepage.pdf`): 1 page, non-blind.
-- **Cover letter** (`jbes_cover_letter.pdf`): 1-page concise JBES pitch + 1-page ASA data-exemption request and 4-file package summary (now states 68 supplement pages).
-- **Replication archive** (`jbes_replication.zip`): rebuilt 2026-12-02 via `build_jbes_replication.sh` (166 files) with the new generators and checks and a renumbered `README.md`; leak scan clean; a fresh unzip reproduces the public exhibits, the synthetic verification and the unit tests.
+- **Cover letter** (`jbes_cover_letter.pdf`): 1-page concise JBES pitch + 1-page ASA data-exemption request and 4-file package summary (now states 69 supplement pages).
+- **Replication archive** (`jbes_replication.zip`): rebuilt 2026-12-03 via `build_jbes_replication.sh` (168 files) with the new generators and checks and a renumbered `README.md`; leak scan clean; a fresh unzip reproduces the public exhibits, the synthetic verification and the unit tests.
 - Blind PDFs are built in `tex/` (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`).
-- **Optional companion (not part of the JBES submission):** *Additional Results to "Cash-Flow Pricing of Non-Traded Assets"* (`sdf_paper_supplementary_results.pdf`, 51 pp. after the 2026-12-02 rebuild, 0 errors, 0 warnings, 0 overfull boxes; not cited anywhere in Main or Online Supplement).
+- **Optional companion (not part of the JBES submission):** *Additional Results to "Cash-Flow Pricing of Non-Traded Assets"* (`sdf_paper_supplementary_results.pdf`, 39 pp. after the authors moved old S.1 and the literature section to `sdf_paper_additional_remarks.tex` (prefix R) on 2026-12-03, 0 errors, 0 warnings, 0 overfull boxes; not cited anywhere in Main or Online Supplement).
 
 **Locked decisions**
 
@@ -1384,6 +1384,7 @@ Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs nu
 | Check citations (SPJ08; NAV-conservatism literature) | considered, none added; open for the authors |
 | Author review of C.3, B.11 and the §5.2 Buyout wording | open |
 | Inflation check and trims (2026-12-03): power sentence §5.2 → Supplement C.6; Table D.3 → Additional Results Table S.12 (numbers kept in B.11 text, as main §3.3 quotes them); `\clearpage` before the supplement bibliography (tables had floated into the References); README D and S numbers updated; blind PDFs and archive rebuilt (35 / 68 pp., 166 files, leak scan clean) | done |
+| Second-round mock report of 2026-12-03 (minor revision; `output/pdf/jbes_referee_report_2026-12-03.pdf`): Theorem 2(b) sample bias formula narrowed to a calibrated diagnostic (two-fund counterexample, limit −1/169, verified exactly; B.3); Table C.14 averaged rows now locate sets directly (new mode `endpoints`: wholly above 0/500 and 1/500, matching the referee); C.3(b) mean-zero condition given all vintage designs; main §3.4 target, §3.1 J-curve condition, abstract "fitted", conclusion "under the stated conditions"; README S numbers re-checked after the authors' Additional Remarks split. Record: `response_to_referee_2026-12-03.md` | done, uncommitted; needs commit + clean rerun of `make_upgraded_exhibits.R` and `jbes_supp_exhibits.R` |
 | Push | open (authors) |
 
 *Side effect:* the 2026-12-02 runs added cached fixed-b ω tables for new b values to the tracked `r_project/helper/fixedb_q1_omega.rds`. This is a cache, so keep it or restore it.
