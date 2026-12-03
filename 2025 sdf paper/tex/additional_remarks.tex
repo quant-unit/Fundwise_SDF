@@ -58,7 +58,7 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Remarks to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Additional Remarks develop the asset-pricing foundations, functional-form theory, and literature connections behind ``Cash-Flow Pricing of Non-Traded Assets.'' Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator and contrasts it with public-calibrated SDFs; Section~\ref{sec:r_functional_form} establishes functional-form impossibility, minimum-variance pathwise optimality, distribution-free arithmetic uniqueness, and a discrete-time trilemma; Section~\ref{sec:r_cocycle_martingale} places the multiplicative cocycle inside multi-period martingale pricing and change-of-num\'eraire theory; and Section~\ref{sec:s_recent_lit} situates the paper within the recent private-market and econometric literature. Prefix~R labels results here; prefix~S refers to the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper.
+These Additional Remarks develop the asset-pricing foundations, functional-form theory, and literature connections behind ``Cash-Flow Pricing of Non-Traded Assets.'' Section~\ref{sec:appendix_sdf} characterizes when the reciprocal benchmark deflator acts as a pricing operator and contrasts it with public-calibrated SDFs; Section~\ref{sec:r_functional_form} establishes functional-form impossibility, minimum-variance pathwise optimality, distribution-free arithmetic uniqueness, and a discrete-time trilemma; Section~\ref{sec:r_cocycle_martingale} places the multiplicative cocycle inside multi-period martingale pricing and change-of-num\'eraire theory, proves a general contingent-claim misspecification theory (three-channel telescoping, log-curvature sign theorem, systematic variance trap, and portfolio-mixture cancellation), and characterizes the benchmark deflator as a Swiss Army knife for black-box cash-flow pricing; and Section~\ref{sec:s_recent_lit} situates the paper within the recent private-market and econometric literature. Prefix~R labels results here; prefix~S refers to the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper.
 
 % ------------------------------------------------------------------------------
 \section{When the Benchmark Deflator Prices Non-Traded Cash Flows}
@@ -187,8 +187,8 @@ A foundational question for cash-flow pricing is whether the reciprocal arithmet
 Four structural counterexamples show why no pricing device can dominate all others unconditionally:
 
 \begin{enumerate}
-  \item \emph{Buy-and-hold leverage and nonlinear or option-like payoffs (versus an economy-wide SDF or replicating strips).}
-  A correctly specified economy-wide public SDF $\Psi^\ast$ satisfies $\mathbb{E}[\Psi_{a,b}^\ast C_b \mid \mathcal{F}_a] = I_a$ for every spanned payoff---including static buy-and-hold levered equity, limited-liability claims, convertible preferred VC structures, and debt tranches---with zero specification bias. By contrast, a reciprocal benchmark deflator requires the spanned component of payoffs to compound multiplicatively at $G_u(\theta)$ every period. When deals instead pay buy-and-hold levered equity $\max(\underline{c},\, \beta_0 R^m_{a,b} - (\beta_0 - 1)R^f_{a,b})N$, no $(\alpha,\beta)$ satisfies Condition~(X); Online Supplement Table~\ref{tab:functional_form} (Panel~A) shows a downward bias of $-0.348$ for arithmetic $U_{v,0}$ and $-0.468$ for log-linear $U_{v,0}^{\mathrm{log}}$ at $\beta_0 = 2.0$.
+  \item \emph{Nonlinear contingent claims, dynamic leverage, and option-like payoffs (versus an economy-wide SDF or replicating strips).}
+  A correctly specified economy-wide public SDF $\Psi^\ast$ satisfies $\mathbb{E}[\Psi_{a,b}^\ast C_b \mid \mathcal{F}_a] = I_a$ for every spanned payoff---including static buy-and-hold levered equity, limited-liability equity calls, risky debt tranches, convertible preferred VC structures, and arbitrary mixtures---with zero specification bias. By contrast, a reciprocal benchmark deflator requires the spanned component of payoffs to compound multiplicatively at $G_u(\theta)$ every period (constant dynamic factor elasticity). When payoffs exhibit state-dependent loadings or option curvature---characterized generally in Sections~\ref{sec:r_numeraire}--\ref{sec:r_contingent_misspec}---no $(\alpha,\beta)$ satisfies Condition~(X); for example, under static buy-and-hold levered equity $\max(\underline{c},\, \beta_0 R^m_{a,b} - (\beta_0 - 1)R^f_{a,b})N$, Online Supplement Table~\ref{tab:functional_form} (Panel~A) shows a downward shift of $-0.348$ for arithmetic $U_{v,0}$ and $-0.468$ for log-linear $U_{v,0}^{\mathrm{log}}$ at $\beta_0 = 2.0$ (tracking the deal's lower life-averaged leverage rather than inception $\beta_0$).
 
   \item \emph{Public-market consistency and the $\alpha$--$\beta$ ridge (versus public-calibrated SDFs and hybrid $\beta$-deflation).}
   At $\alpha = 0$, the reciprocal benchmark deflator satisfies
@@ -425,7 +425,7 @@ R^{\mathrm{BH}}_{t_0,a}(\beta)\,R^{\mathrm{BH}}_{a,b}(\beta) - R^{\mathrm{BH}}_{
 \]
 Hence, on public markets the cocycle is enforced by \emph{dynamic trading}, whereas on fund-level non-traded cash flows it is enforced by \emph{unobserved deal-level aggregation}. Conversely, whenever deal-level cash flows with observed entry-to-exit pairings $(a_j, b_j)$ are available (e.g., individual properties, whole loans, or deal-level PE records), the analyst is no longer forced into a cocycle and can directly test buy-and-hold benchmarks.
 
-\subsection{Change of num\'eraire and the hidden Radon--Nikodym wedge}
+\subsection{Change of num\'eraire, three-channel telescoping, and universal pricing}
 \label{sec:r_numeraire}
 
 In martingale pricing \citep{GEKR95}, any strictly positive self-financing traded portfolio $N_t > 0$ serves as a \emph{num\'eraire}, inducing an equivalent martingale measure $\mathbb{Q}^N \sim \mathbb{P}$ with Radon--Nikodym density martingale $L_t^N := \left.\frac{d\mathbb{Q}^N}{d\mathbb{P}}\right|_{\mathcal{F}_t} > 0$. Translating back to $\mathbb{P}$ represents every positive state-price deflator as $\Psi_t^\ast = L_t^N / N_t$. Taking $N_t$ to be the arithmetic benchmark portfolio yields an exact decomposition linking our estimator to any economy-wide SDF.
@@ -455,19 +455,184 @@ For part~(a), write $M_u^\ast = \Psi_u^\ast / \Psi_{u-1}^\ast$ and $G_u(0,\beta)
 \]
 \end{proof}
 
-Equation~\eqref{eq:r_numeraire_wedge} gives the exact martingale-pricing interpretation of benchmark-deflator valuation:
+Equation~\eqref{eq:r_numeraire_wedge} evaluates a single terminal payment, but real financial contracts---levered equity, risky corporate debt, convertible preferred shares, CLO tranches, carry waterfalls, or arbitrary portfolio mixtures---generate nonlinear, path-dependent, multi-period cash flows $\{C_t\}_{t=1}^T$. Rather than inspecting such contracts case by case, telescoping the claim's latent arbitrage-free continuation value $V_t := \mathbb{E}_t^{\mathbb{P}}[\sum_{s=t+1}^T (\Psi_s^\ast/\Psi_t^\ast)C_s]$ ($V_T = 0$, $V_0 = P_0(\{C_t\})$) reduces \emph{every} multi-period contingent claim to three exact structural channels.
+
+\begin{proposition}[Three-channel telescoping decomposition for arbitrary contingent claims]
+\label{prop:r_telescoping}
+Under the assumptions of Proposition~\ref{prop:r_numeraire}, let $\{C_t\}_{t=1}^T$ be any adapted cash-flow stream with arbitrage-free continuation value $V_t := \mathbb{E}_t^{\mathbb{P}}[\sum_{s=t+1}^T (\Psi_s^\ast/\Psi_t^\ast)C_s]$ ($V_T = 0$) and integrable deflated values $V_t/N_t(\beta), C_t/N_t(\beta)$. For each $u \in \{1,\dots,T\}$, define the one-period conditional risk-neutral measure $d\mathbb{Q}_{u-1} := M_u^\ast R_{f,u}\,d\mathbb{P}$ (under which $\mathbb{E}_{u-1}^{\mathbb{Q}}[F_u] = 0$ and $\mathbb{E}_{u-1}^{\mathbb{Q}}[V_u + C_u] = V_{u-1}R_{f,u}$). Assuming finite conditional second moments under $\mathbb{Q}_{u-1}$ and invertible $\operatorname{Var}_{u-1}^{\mathbb{Q}}(F_u)$, define the claim's local dollar factor hedge $\delta_{u-1} := \operatorname{Var}_{u-1}^{\mathbb{Q}}(F_u)^{-1}\operatorname{Cov}_{u-1}^{\mathbb{Q}}(F_u,\,V_u+C_u)$ (with local dynamic beta $\beta_{u-1} := \delta_{u-1}/V_{u-1}$ whenever $V_{u-1} \neq 0$), its within-period nonlinear convexity residual $\Gamma_u := \mathbb{E}^{\mathbb{Q}_{u-1}}[V_u + C_u - V_{u-1}R_{f,u} - \delta_{u-1}^\top F_u \mid \mathcal{F}_{u-1}, F_u]$, and its unspanned residual $\eta_u := (V_u + C_u - V_{u-1}R_{f,u} - \delta_{u-1}^\top F_u) - \Gamma_u$. Then:
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Exact pathwise decomposition.)} With $G_u(\beta) = R_{f,u} + \beta^\top F_u$,
+  \begin{equation}
+  \label{eq:r_telescoping_path}
+  \sum_{t=1}^T \frac{C_t}{N_t(\beta)} - V_0
+  = \sum_{u=1}^T \frac{1}{N_{u-1}(\beta)\,G_u(\beta)}\Bigl[
+    \overbrace{(\delta_{u-1} - V_{u-1}\beta)^\top F_u}^{\text{(1) Dynamic }\beta\text{ drift}}
+    + \overbrace{\Gamma_u}^{\text{(2) Convexity}}
+    + \overbrace{\eta_u}^{\text{(3) Unspanned}}
+  \Bigr].
+  \end{equation}
+  \item[\textbf{(b)}] \emph{(Exact pricing error under $\mathbb{P}$.)} Taking expectations at $t = 0$ yields
+  \begin{equation}
+  \label{eq:r_telescoping_mean}
+  \begin{aligned}
+  \mathbb{E}_0^{\mathbb{P}}\!\left[\sum_{t=1}^T \frac{C_t}{N_t(\beta)}\right] - V_0
+  &= \mathbb{E}_0^{\mathbb{P}}\!\left[\sum_{u=1}^T \frac{1}{N_{u-1}(\beta)}\,
+    (\delta_{u-1} - V_{u-1}\beta)^\top \mathbb{E}_{u-1}^{\mathbb{P}}\!\left[\frac{F_u}{G_u(\beta)}\right]\right] \\
+  &\quad + \mathbb{E}_0^{\mathbb{P}}\!\left[\sum_{u=1}^T \frac{1}{N_{u-1}(\beta)}\left(
+    \mathbb{E}_{u-1}^{\mathbb{P}}\!\left[\frac{\Gamma_u}{G_u(\beta)}\right]
+    + \mathbb{E}_{u-1}^{\mathbb{P}}\!\left[\frac{\eta_u}{G_u(\beta)}\right]
+  \right)\right].
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Define $Y_t := \frac{V_t}{N_t(\beta)} + \sum_{s=1}^t \frac{C_s}{N_s(\beta)}$. Because $Y_0 = V_0$ and $Y_T = \sum_{t=1}^T C_t/N_t(\beta)$ ($V_T = 0$), telescoping gives
+\[
+\sum_{t=1}^T \frac{C_t}{N_t(\beta)} - V_0
+= \sum_{u=1}^T (Y_u - Y_{u-1})
+= \sum_{u=1}^T \frac{1}{N_{u-1}(\beta)}\,\frac{(V_u + C_u) - V_{u-1}G_u(\beta)}{G_u(\beta)}.
+\]
+By definition of $\delta_{u-1}$, $\Gamma_u$, and $\eta_u$, we have $(V_u + C_u) - V_{u-1}R_{f,u} = \delta_{u-1}^\top F_u + \Gamma_u + \eta_u$ (with $\mathbb{E}_{u-1}^{\mathbb{Q}}[\Gamma_u] = \mathbb{E}_{u-1}^{\mathbb{Q}}[\Gamma_u F_u] = 0$ and $\mathbb{E}^{\mathbb{Q}_{u-1}}[\eta_u \mid \mathcal{F}_{u-1}, F_u] = 0$). Subtracting $V_{u-1}\beta^\top F_u$ gives \eqref{eq:r_telescoping_path}, and applying iterated conditional expectations with $\mathcal{F}_{u-1}$-measurable $N_{u-1}(\beta)^{-1}$ and $\delta_{u-1} - V_{u-1}\beta$ yields \eqref{eq:r_telescoping_mean}.
+\end{proof}
+
+Proposition~\ref{prop:r_telescoping} requires no distributional assumptions, allows intermediate inflows and outflows of either sign, and remains valid even when $V_t$ hits zero (default or out-of-the-money options). In the continuous-time spanned diffusion limit ($dS_t/S_t - r_{f,t}\,dt = \mu_{F,t}\,dt + \sigma_t\,dW_t$, covariance $\Sigma_t = \sigma_t\sigma_t^\top$, growth-optimal loading $\beta_{\mathrm{GOP},t} = \Sigma_t^{-1}\mu_{F,t}$), within-period convexity vanishes ($\Gamma_u \to 0$) and \eqref{eq:r_telescoping_mean} collapses to the single integral
+\begin{equation}
+\label{eq:r_ct_integral}
+\mathbb{E}_0^{\mathbb{P}}\!\left[\int_0^T \frac{dC_t}{N_t(\beta)}\right] - V_0
+= \mathbb{E}_0^{\mathbb{P}}\!\left[\int_0^T \frac{V_t}{N_t(\beta)}\,(\beta_t - \beta)^\top \Sigma_t\,(\beta_{\mathrm{GOP},t} - \beta)\,dt\right].
+\end{equation}
+Equations~\eqref{eq:r_numeraire_wedge}, \eqref{eq:r_telescoping_mean}, and~\eqref{eq:r_ct_integral} resolve a central conceptual question: \emph{should a multi-period SDF not price every debt, equity, option, and mixed cash-flow stream simultaneously?}
 \begin{itemize}
-  \item Under \citet{Long90}'s growth-optimal / num\'eraire portfolio $N_t = V_t^{\mathrm{GOP}}$ (the foundation of \citealp{PH06}'s benchmark approach), $\mathbb{Q}^{\mathrm{GOP}} = \mathbb{P}$, so $L_t^{\mathrm{GOP}} \equiv 1$ identically and the covariance wedge vanishes for \emph{every} traded asset.
-  \item For an asset-specific benchmark loading $\beta \neq \beta_{\mathrm{GOP}}$, $L_t^\beta \not\equiv 1$ (indeed, in the lognormal benchmark, $\operatorname{Var}(L_T^\beta) = \exp((\beta-\gamma)^2\sigma_m^2 T) - 1$ grows exponentially with $T$). Nevertheless, the reciprocal benchmark deflator $N_a(\beta)/N_t(\beta)$ recovers the exact arbitrage-free price under $\mathbb{P}$---without knowing $\Psi_t^\ast$---whenever the benchmark-deflated payoff $\tilde{X}_{a,t} := \frac{N_a(\beta)}{N_t(\beta)}C_t$ is conditionally uncorrelated with the measure-change martingale $L_t^\beta / L_a^\beta$. Condition~(X) achieves this by making $\tilde{X}_{a,t}$ mean-independent of the entire public path (and any unspanned-risk-free $\Psi^\ast$).
+  \item \emph{Universal cross-claim pricing (economy-wide SDF / GOP):} By linearity of $\mathbb{E}_0^{\mathbb{P}}[\sum_t \Psi_t^\ast C_t]$, an economy-wide SDF $\Psi_t^\ast$ must indeed price every contingent claim and portfolio mixture with zero specification bias. Setting $N_t$ to \citet{Long90}'s growth-optimal / num\'eraire portfolio $V_t^{\mathrm{GOP}}$ \citep{PH06} forces $L_t^{\mathrm{GOP}} \equiv 1$ and $\mathbb{E}_{u-1}^{\mathbb{P}}[F_u / G_u(\beta_{\mathrm{GOP}})] = 0$, killing Channel~(1) for every asset simultaneously (and Channels~(2)--(3) whenever $M_u^\ast = G_u(\beta_{\mathrm{GOP}})^{-1}$). The price of universality is \emph{exponential horizon variance}: for any claim whose effective loading differs from $\beta_{\mathrm{GOP}}$, $\operatorname{Var}(\Psi_T^\ast \Phi_T) \sim \exp((\bar\beta - \beta_{\mathrm{GOP}})^2\sigma^2 T) - 1$ \citep{Martin12}, and all funds in a cohort share that huge realized-SDF error, preventing within-cohort pairing $U_{v,0}$ and requiring external public calibration.
+  \item \emph{Pathwise noise cancellation (asset-specific benchmark deflator):} For $\beta \neq \beta_{\mathrm{GOP}}$, $L_t^\beta \not\equiv 1$, yet choosing $\beta$ near the claim's own loading collapses realized market-path variance by an order of magnitude (Proposition~\ref{prop:r_min_var}). In return, pricing and Condition~(X) rely on keeping Channels~(1)--(3) small: Channel~(3) vanishes identically whenever unspanned shocks are unpriced ($\mathbb{E}^{\mathbb{P}}[\eta_u \mid \mathcal{F}_{u-1}, F_u] = 0$, as in \citealp{Jarrow23}), Channel~(2) captures discrete-period option/crash curvature $\mathbb{E}_{u-1}^{\mathbb{P}}[(G_u(\beta)^{-1} - M_u^\ast)\Gamma_u]$, and Channel~(1) captures state- or horizon-dependent drift in $\beta_{u-1}$. Universal nonlinear pricing and pathwise noise cancellation are therefore mutually exclusive across nonlinear or heterogeneous claims.
 \end{itemize}
+
+\subsection{General contingent-claim misspecification: log-curvature, the systematic variance trap, and portfolio cancellation}
+\label{sec:r_contingent_misspec}
+
+Rather than cataloguing untraded contracts piecemeal, the exact misspecification geometry of \emph{all} nonlinear contingent claims and portfolio mixtures is governed by three general mechanisms: the claim's \emph{log-curvature} $S\,\partial_S\beta_T(S) = \frac{d^2}{d(\log S)^2}\log\Phi(S)$, quadratic pairing's \emph{systematic variance trap}, and \emph{portfolio-mixing log-convexity}. Crucially, raw payoff convexity ($V_{SS}$) is \emph{not} the right boundary: a constant-$\beta$ benchmark $N_T(\beta) \propto S_T^\beta$ is already convex for $\beta > 1$ and concave for $\beta \in (0,1)$, whereas its log-curvature is identically zero. Every standard levered corporate security---risky debt $\min(S_T, K)$, limited-liability levered equity $\max(S_T - K, 0)$, buy-and-hold levered equity, mezzanine tranches, and out-of-the-money carried-interest calls---is strictly \emph{log-concave} ($S\,\partial_S\beta_T < 0$: on $\{S_T > K\}$, $\frac{d}{d\log S}\frac{S}{S-K} = -\frac{KS}{(S-K)^2} < 0$), whereas un-rebalanced long-only mixtures of constant-$\beta$ assets are strictly \emph{log-convex} ($S\,\partial_S\beta_T > 0$).
+
+\begin{proposition}[Log-curvature sign theorem, systematic variance trap, and portfolio cancellation]
+\label{prop:r_log_curvature}
+Consider a unit-cost, fairly priced limited-liability contingent claim $C_T = \Phi(S_T) \ge 0$ ($\mathbb{E}^{\mathbb{P}}[\Psi_T^\ast C_T] = 1$, true economic $\alpha = 0$) with benchmark-deflated payoff $Z(\beta) := \Phi(S_T)/N_T(\beta)$ and terminal elasticity $\beta_T(S) := S\Phi'(S)/\Phi(S)$ on $\{\Phi > 0\}$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Log-curvature sign theorem for linear Path-IV.)} Suppose $X := \log(S_T/S_0) \sim \mathcal{N}(\mu, v)$ under $\mathbb{P}$ ($v = \sigma^2 T > 0$) with $\Psi_T^\ast = N_T(\beta_{\mathrm{GOP}})^{-1}$ and continuous-time benchmark $N_T(\beta) = B_T\exp(-\frac{1}{2}\beta(\beta-1)v)(S_T/B_T)^\beta$. Suppose $\Phi(e^x)$ is positive and locally absolutely continuous on $I = (x_{\min}, \infty)$ ($-\infty \le x_{\min} < \infty$) with $\Phi(e^x) \to 0$ as $x \downarrow x_{\min}$ if $x_{\min} > -\infty$, at most polynomial growth at $+\infty$, and $(\alpha^{\mathrm{IV}}, \beta^{\mathrm{IV}})$ solves the population linear Path-IV moments $\mathbb{E}^{\mathbb{P}}[e^{-\alpha T}Z(\beta)] = 1$ and $\operatorname{Cov}^{\mathbb{P}}(Z(\beta), X) = 0$ with finite exponential moments. Letting $p_\lambda(x) \propto Z(\beta^{\mathrm{IV}}; e^x)\exp(-\lambda x - \frac{(x-\mu)^2}{2v})\mathbf{1}_I(x)$ and $\psi(\lambda) := \log\mathbb{E}^{\mathbb{P}}[Z(\beta^{\mathrm{IV}})e^{-\lambda X}] - \log\mathbb{E}^{\mathbb{P}}[e^{-\lambda X}]$, we have:
+  \begin{equation}
+  \label{eq:r_log_curv_id}
+  \beta^{\mathrm{IV}} = \mathbb{E}_{p_0}\!\left[\beta_T(S_T)\right],
+  \qquad
+  \psi''(\lambda) = v\,\operatorname{Cov}_{p_\lambda}\!\bigl(\beta_T(S_T),\;\log S_T\bigr)
+  \quad \forall\,\lambda \in \mathbb{R}.
+  \end{equation}
+  Consequently, whenever $\beta^{\mathrm{IV}} \neq \beta_{\mathrm{GOP}}$:
+  \begin{itemize}
+    \item If $\Phi$ is strictly log-concave ($\beta_T$ non-increasing and non-constant on $I$), then $\alpha^{\mathrm{IV}} > 0$ strictly (spurious positive alpha).
+    \item If $\Phi$ is strictly log-convex ($\beta_T$ non-decreasing and non-constant on $I$), then $\alpha^{\mathrm{IV}} < 0$ strictly (spurious negative alpha).
+  \end{itemize}
+  Locally around $\lambda = 0$, the annualized spurious alpha scales as
+  \begin{equation}
+  \label{eq:r_alpha_iv_approx}
+  \alpha^{\mathrm{IV}}
+  \;\approx\;
+  -\frac{1}{2}\bigl(\beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}}\bigr)^2\,\sigma^2\,\operatorname{Cov}_{p_0}\!\bigl(\beta_T(S_T),\;\log S_T\bigr).
+  \end{equation}
+  \item[\textbf{(b)}] \emph{(Systematic misspecification-variance trap under $U_{v,0}$.)} Under any return distribution and fixed $\beta$ with $\mathbb{E}^{\mathbb{P}}[Z(\beta)] > 0$ and $\operatorname{Var}^{\mathbb{P}}(Z(\beta)) < \infty$, the population pair-product minimizer $\alpha^{U_0}(\beta) := \arg\min_\alpha \mathbb{E}^{\mathbb{P}}[(e^{-\alpha T}Z(\beta) - 1)^2]$ satisfies
+  \begin{equation}
+  \label{eq:r_sys_var_trap}
+  e^{\alpha^{U_0}(\beta)\,T}
+  = \underbrace{\mathbb{E}^{\mathbb{P}}\!\left[Z(\beta)\right]}_{e^{\alpha^{\mathrm{lin}}(\beta)\,T}}
+  + \frac{\operatorname{Var}^{\mathbb{P}}\!\left(Z(\beta)\right)}{\mathbb{E}^{\mathbb{P}}\!\left[Z(\beta)\right]}
+  \;\ge\; e^{\alpha^{\mathrm{lin}}(\beta)\,T},
+  \end{equation}
+  with strict inequality whenever $\operatorname{Var}^{\mathbb{P}}(Z(\beta)) > 0$.
+  \item[\textbf{(c)}] \emph{(Portfolio-mixture log-curvature identity.)} For any positive portfolio $V(S) = \sum_{j=1}^J w_j \Phi_j(S)$ with weights $\tilde{w}_j(S) := w_j\Phi_j(S)/V(S)$ and component elasticities $\beta_j(S) = S\Phi_j'(S)/\Phi_j(S)$, the aggregate elasticity $\beta_{\mathrm{port}}(S) = \sum_{j=1}^J \tilde{w}_j(S)\beta_j(S)$ satisfies
+  \begin{equation}
+  \label{eq:r_port_cancel}
+  S\,\frac{\partial \beta_{\mathrm{port}}(S)}{\partial S}
+  = \sum_{j=1}^J \tilde{w}_j(S)\,S\frac{\partial \beta_j(S)}{\partial S}
+  + \operatorname{Var}_{\tilde{w}(S)}\!\bigl(\beta_j(S)\bigr),
+  \end{equation}
+  where $\operatorname{Var}_{\tilde{w}(S)}(\beta_j(S)) := \sum_j \tilde{w}_j(\beta_j - \beta_{\mathrm{port}})^2 \ge 0$ whenever $w_j \ge 0$ for all $j$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(a), write $f(x) := \log Z(\beta^{\mathrm{IV}}; e^x)$ on $I$, so $f'(x) = \beta_T(e^x) - \beta^{\mathrm{IV}}$ a.e.\ on $I$. Since $L_T^{\beta^{\mathrm{IV}}} = N_T(\beta^{\mathrm{IV}})/N_T(\beta_{\mathrm{GOP}}) = e^{-\lambda^\ast X}/\mathbb{E}^{\mathbb{P}}[e^{-\lambda^\ast X}]$ with $\lambda^\ast := \beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}}$, no-arbitrage gives $\psi(\lambda^\ast) = \log\mathbb{E}^{\mathbb{Q}^{\beta^{\mathrm{IV}}}}[Z(\beta^{\mathrm{IV}})] = \log 1 = 0$, while $\psi(0) = \log\mathbb{E}^{\mathbb{P}}[Z(\beta^{\mathrm{IV}})] = \alpha^{\mathrm{IV}} T$. Differentiating gives $\psi'(0) = -\operatorname{Cov}^{\mathbb{P}}(Z(\beta^{\mathrm{IV}}), X)/\mathbb{E}^{\mathbb{P}}[Z(\beta^{\mathrm{IV}})] = 0$ and $\psi''(\lambda) = \operatorname{Var}_{p_\lambda}(X) - v$. Because $p_\lambda'(x) = (f'(x) - \lambda - \frac{x-\mu}{v})p_\lambda(x)$ a.e.\ on $I$ and $(x - \bar{x}_\lambda)p_\lambda(x) \to 0$ at both endpoints of $I$ (by Gaussian decay at $\pm\infty$ and $\Phi(e^x) \to 0$ at any finite $x_{\min}$), integration by parts gives
+\[
+-1 = \int_I (x - \bar{x}_\lambda)p_\lambda'(x)\,dx
+= \operatorname{Cov}_{p_\lambda}\!\bigl(\beta_T(S_T), X\bigr) - \frac{1}{v}\operatorname{Var}_{p_\lambda}(X),
+\]
+establishing $\psi''(\lambda) = v\,\operatorname{Cov}_{p_\lambda}(\beta_T(S_T), X)$. Integrating $\mathbb{E}^{\mathbb{P}}[Z(\beta^{\mathrm{IV}})(X - \mu)] = 0$ by parts similarly gives $\beta^{\mathrm{IV}} = \mathbb{E}_{p_0}[\beta_T(S_T)]$. By Chebyshev's association inequality, $\beta_T$ non-increasing (non-decreasing) and non-constant implies $\psi''(\lambda) < 0$ ($> 0$) for all $\lambda \in \mathbb{R}$. Since $\psi'(0) = 0$ and $\psi(\lambda^\ast) = 0$, strict concavity (convexity) implies $\alpha^{\mathrm{IV}} T = \psi(0) > 0$ ($< 0$) whenever $\lambda^\ast \neq 0$, and second-order expansion of $\psi(\lambda^\ast) - \psi(0)$ gives \eqref{eq:r_alpha_iv_approx}.
+
+For part~(b), minimizing $\mathbb{E}^{\mathbb{P}}[(cZ - 1)^2]$ over $c = e^{-\alpha T} > 0$ yields $c^\star = \mathbb{E}^{\mathbb{P}}[Z]/\mathbb{E}^{\mathbb{P}}[Z^2]$, so $1/c^\star = (\mathbb{E}^{\mathbb{P}}[Z]^2 + \operatorname{Var}^{\mathbb{P}}(Z))/\mathbb{E}^{\mathbb{P}}[Z]$, giving \eqref{eq:r_sys_var_trap}.
+
+For part~(c), $S\,\partial_S\tilde{w}_j = \tilde{w}_j(\beta_j - \beta_{\mathrm{port}})$; applying the product rule to $\beta_{\mathrm{port}} = \sum_j \tilde{w}_j\beta_j$ gives $S\,\partial_S\beta_{\mathrm{port}} = \sum_j \tilde{w}_j S\,\partial_S\beta_j + \sum_j \tilde{w}_j(\beta_j - \beta_{\mathrm{port}})\beta_j$, which equals \eqref{eq:r_port_cancel}.
+\end{proof}
+
+Proposition~\ref{prop:r_log_curvature} explains four striking economic and econometric phenomena at once:
+\begin{enumerate}
+  \item \emph{Why pure private credit suffers the worst linear spurious alpha:} By \eqref{eq:r_log_curv_id}, Path-IV targets the $\mathbb{P}$-expected \emph{terminal} elasticity $\beta^{\mathrm{IV}} = \mathbb{E}_{p_0}[\beta_T(S_T)]$, not the risk-neutral ($\mathbb{Q}$) inception beta $\beta_0$. For risky corporate debt $\min(S_T, K)$, $\beta_T = 0$ across the $\sim 95\%$ non-default $\mathbb{P}$-states and $\beta_T = 1$ only in default, so $\beta^{\mathrm{IV}}$ collapses toward the $\mathbb{P}$-default rate ($\approx 0.04$), maximizing the $(\beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}})^2$ prefactor in \eqref{eq:r_alpha_iv_approx} and converting uncaptured downside crash risk into strictly positive spurious alpha. By contrast, heavily levered equity ($\beta^{\mathrm{IV}}$ close to $\beta_{\mathrm{GOP}}$) has a small $(\beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}})^2$ prefactor and therefore small linear Path-IV alpha bias.
+  \item \emph{The squared-loss variance trap reappears at the cohort-mean level under nonlinearity:} Within-cohort pairing removes \emph{idiosyncratic} noise $\sigma_N^2$, not \emph{systematic} unreplicated market-path variance $\operatorname{Var}^{\mathbb{P}}(Z(\beta))$. By \eqref{eq:r_sys_var_trap}, whenever payoff curvature leaves large $\operatorname{Var}^{\mathbb{P}}(Z)$, $U_{v,0}$ incurs a strictly positive upward alpha tilt even at $n_v = \infty$. On log-concave claims this reinforces $\alpha^{\mathrm{IV}} > 0$ (amplifying fake alpha on high-LTV equity and carried interest); on log-convex claims it partially offsets $\alpha^{\mathrm{IV}} < 0$. Comparing Path-IV against $U_{v,0}$ alongside $\sqrt{\widehat{U}_0}$ therefore provides a direct empirical curvature diagnostic.
+  \item \emph{Self-cancellation in diversified black-box portfolios:} By \eqref{eq:r_port_cancel}, every individual levered corporate security contributes negative log-curvature ($S\,\partial_S\beta_j < 0$), while mixing heterogeneous assets inside an un-rebalanced portfolio always contributes positive log-convexity ($+\operatorname{Var}_{\tilde{w}}(\beta_j) \ge 0$, as higher-$\beta$ winners grow their portfolio weight). The same identity simultaneously explains why constant-$\beta$ loading dispersion biases pooled targets upward (Online Supplement Table~\ref{tab:supp_g2_heterogeneity}, where component log-curvature is zero and $+\operatorname{Var}_{\tilde{w}}(\beta_j) > 0$ stands unopposed), why buy-and-hold leverage biases targets downward (negative weight on debt), and why diversified mixtures of debt, buyout equity, and convertibles largely cancel both $\operatorname{Var}(Z)$ and spurious $\alpha$.
+  \item \emph{Why short-dated option factors do not cure multi-year credit curvature:} Proposition~\ref{prop:r_arith_unique} allows augmenting $F_u$ with traded credit or option excess returns while preserving distribution-free unit cost. However, a rolling one-month out-of-the-money short-put factor addresses only \emph{within-period} crash convexity (Channel~2, $\Gamma_u$), whereas a 7-year defaultable bond depends on \emph{cumulative} 7-year returns---a path-dependent Channel~(1) drift in $\beta_{u-1}(\mathcal{F}_{u-1})$ that single-month option factors barely touch.
+\end{enumerate}
+
+Table~\ref{tab:r_contingent_claims} quantifies all four predictions via high-precision population numerical integration ($M = 50{,}000\text{--}60{,}000$ monthly 7-year paths; reproducible via the companion script \path{r_project/results/r3_contingent_claims_check.R}) in both a Black--Scholes diffusion economy (Panel~A) and a jump-diffusion economy where crash risk is priced $4.8\times$ more heavily under $\mathbb{Q}$ than under $\mathbb{P}$ (Panel~B). Every claim is fairly priced ($\alpha = 0.00\%$): pure HY and mezzanine debt generate $+0.63\%$ to $+1.83\%$/yr of fake positive alpha (with a 1-month short-put factor trimming HY debt's $+1.24\%$ only to $+1.11\%$); 70\%-LTV levered equity exhibits $+0.09\%$/yr under linear Path-IV versus $+1.97\%$/yr under $U_{v,0}$ (matching \eqref{eq:r_sys_var_trap} to within $2$~bp); GP carry triggers $+8.60\%$/yr under $U_{v,0}$ and pushes Path-IV past the discrete arithmetic positivity ceiling; log-convex VC convertibles and bond--VC barbells produce $-0.22\%$ to $-0.79\%$/yr; and a diversified black-box mix (30\% HY debt, 40\% buyout equity, 30\% VC convertible preferred) collapses tracking error to $\sqrt{U_0} = 0.023$ and spurious alpha to $-0.04\%$ to $+0.02\%$/yr in both economies---with $36\times$ lower realized noise than the exact economy-wide SDF ($\mathrm{SD} = 0.84$).
+
+% Generated and verified by r_project/results/r3_contingent_claims_check.R
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r c c r@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textit{Panel A: Black--Scholes diffusion economy ($T = 7$~yr, $r_f = 3\%$, $\mu_F = 7\%$, $\sigma = 16\%$, $\beta_{\mathrm{GOP}} = 2.73$; true $\alpha = 0\%$)}} \\
+\addlinespace[2pt]
+Fairly priced claim & $\beta_0$ & $\bar\beta_V$ & $U_{v,0}\,\beta$ & $\sqrt{U_0}$ & Joint $U_{v,0}$ ($\beta^\ast,\,\alpha^\ast$) & Joint Path-IV ($\beta^\ast,\,\alpha^\ast$) & SDF SD \\
+\midrule
+Const-$\beta$ rebalanced ($\beta = 1.50$) & 1.50 & 1.50 & 1.50 & 0.000 & 1.50,\; \phantom{+}0.00\% & 1.50,\; \phantom{+}0.00\% & 0.56 \\
+Buy-and-hold levered equity ($\beta_0 = 1.50$) & 1.50 & 1.35 & 1.37 & 0.068 & 1.34,\; $+$0.37\% & 1.35,\; $+$0.25\% & 0.55 \\
+Levered equity call (LTV 50\%) & 1.91 & 1.61 & 1.66 & 0.149 & 1.59,\; $+$0.87\% & 1.68,\; $+$0.30\% & 0.40 \\
+Levered equity call (LTV 70\%) & 2.52 & 2.00 & 2.12 & 0.295 & 1.94,\; $+$1.97\% & 2.39,\; $+$0.09\% & 0.36 \\
+IG corporate debt (LTV 50\%) & 0.07 & 0.02 & 0.02 & 0.012 & 0.00,\; $+$0.15\% & 0.00,\; $+$0.14\% & 1.50 \\
+HY / private debt (LTV 75\%) & 0.27 & 0.13 & 0.10 & 0.053 & 0.04,\; $+$0.72\% & 0.05,\; $+$0.63\% & 1.27 \\
+Mezzanine debt (LTV 95\%) & 0.46 & 0.26 & 0.22 & 0.092 & 0.11,\; $+$1.23\% & 0.13,\; $+$1.00\% & 1.12 \\
+GP carry / OTM call (8\% hurdle) & 4.72 & 3.60 & 3.87 & 0.851 & 3.17,\; $+$8.60\% & ---$^{\dagger}$ & 1.03 \\
+VC conv.\ preferred ($1\times$, 50\% conv.) & 0.45 & 0.63 & 0.66 & 0.115 & 0.69,\; $-$0.48\% & 0.70,\; $-$0.73\% & 1.26 \\
+Mix: 50\% bond $+$ 50\% equity & 0.50 & 0.56 & 0.57 & 0.033 & 0.59,\; $-$0.24\% & 0.59,\; $-$0.26\% & 1.22 \\
+Mix: 50\% bond $+$ 50\% const-$\beta$ VC(2) & 1.00 & 1.26 & 1.23 & 0.118 & 1.25,\; $-$0.26\% & 1.26,\; $-$0.49\% & 0.95 \\
+\textbf{Black-box mix (30\% HY / 40\% BO / 30\% VC)} & \textbf{0.98} & \textbf{0.99} & \textbf{0.98} & \textbf{0.023} & \textbf{0.99,\; $-$0.02\%} & \textbf{0.99,\; $-$0.04\%} & \textbf{0.84} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Panel B: $4.8\times$ crash-risk-premium jump economy ($\mathbb{P}$-crash $9.6\%$/yr, $\mathbb{Q}$-crash $46.1\%$/yr, $-18\%$ jumps; true $\alpha = 0\%$)}} \\
+\addlinespace[2pt]
+Fairly priced portfolio & \multicolumn{2}{r}{$U_{v,0}\,\beta$ ($\alpha\!=\!0$)} & $\sqrt{U_0}$ & \multicolumn{2}{c}{Joint $U_{v,0}$ ($\beta^\ast,\,\alpha^\ast$)} & Joint Path-IV ($\beta^\ast,\,\alpha^\ast$) & 2F $+1\text{m}$ put $\alpha^\ast$ \\
+\midrule
+Levered equity call (LTV 50\%) & \multicolumn{2}{r}{1.63} & 0.134 & \multicolumn{2}{c}{1.57,\; $+$0.68\%} & 1.66,\; $+$0.15\% & $+$0.86\% \\
+HY / private debt (LTV 75\%) & \multicolumn{2}{r}{0.14} & 0.068 & \multicolumn{2}{c}{0.03,\; $+$1.24\%} & 0.04,\; $+$1.15\% & $+$1.11\% \\
+Mezzanine debt (LTV 95\%) & \multicolumn{2}{r}{0.27} & 0.107 & \multicolumn{2}{c}{0.10,\; $+$1.83\%} & 0.12,\; $+$1.60\% & $+$1.54\% \\
+Credit fund (50\% IG / 50\% Mezz) & \multicolumn{2}{r}{0.16} & 0.061 & \multicolumn{2}{c}{0.06,\; $+$1.09\%} & 0.07,\; $+$1.02\% & $+$0.91\% \\
+VC conv.\ preferred ($1\times$, 50\% conv.) & \multicolumn{2}{r}{0.66} & 0.110 & \multicolumn{2}{c}{0.70,\; $-$0.55\%} & 0.71,\; $-$0.79\% & $-$0.17\% \\
+Aggressive mix (70\% BO / 30\% HY) & \multicolumn{2}{r}{1.28} & 0.057 & \multicolumn{2}{c}{1.25,\; $+$0.36\%} & 1.26,\; $+$0.26\% & $+$0.35\% \\
+Balanced PE (50\% BO / 50\% VC conv.) & \multicolumn{2}{r}{1.18} & 0.024 & \multicolumn{2}{c}{1.19,\; $-$0.14\%} & 1.19,\; $-$0.16\% & \phantom{+}0.00\% \\
+\textbf{Black-box mix (30\% HY / 40\% BO / 30\% VC)} & \multicolumn{2}{r}{\textbf{0.98}} & \textbf{0.023} & \multicolumn{2}{c}{\textbf{0.97,\; $+$0.02\%}} & \textbf{0.98,\; $+$0.01\%} & \textbf{$+$0.06\%} \\
+Barbell (50\% IG / 50\% const-$\beta$ VC(1.8)) & \multicolumn{2}{r}{1.11} & 0.085 & \multicolumn{2}{c}{1.13,\; $-$0.22\%} & 1.13,\; $-$0.34\% & $-$0.16\% \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Exact population numerical integration over $T = 7$ years of monthly arithmetic compounding (companion script \path{r_project/results/r3_contingent_claims_check.R}; $M = 60{,}000$ in Panel~A, $M = 50{,}000$ with $M_{\mathbb{Q}} = 300{,}000$ for exact $\mathbb{Q}$-prices in Panel~B). Every claim is fairly priced under the true economy-wide SDF (zero economic alpha). $\beta_0$ is inception elasticity; $\bar\beta_V := \mathbb{E}[\sum_t \delta_t]/\mathbb{E}[\sum_t V_t]$ is the value-weighted life-averaged dynamic beta; $U_{v,0}\,\beta$ and $\sqrt{U_0}$ minimize $\mathbb{E}[(C_T/N_T(0,\beta) - 1)^2]$; joint $U_{v,0}$ and joint Path-IV ($\mathbb{E}[PV] = 0$, $\operatorname{Cov}(PV, \log S_T) = 0$) report annualized $\alpha^\ast$; SDF~SD is $\operatorname{SD}(\Psi_T^\ast C_T - 1)$ under the exact economy-wide SDF. $^{\dagger}$For GP carry, Path-IV's target elasticity exceeds the discrete monthly arithmetic positivity ceiling (Corollary~\ref{cor:r_trilemma}). In Panel~B, ``2F $+1\text{m}$ put $\alpha^\ast$'' augments $G_u$ with a zero-cost monthly 10\%-OTM short-put excess-return factor ($\mathbb{E}^{\mathbb{P}} = 2.76\%$/yr, $\mathbb{E}^{\mathbb{Q}} = 0$).}
+\caption{\textbf{Population misspecification of the reciprocal arithmetic benchmark deflator across nonlinear contingent claims and portfolio mixtures.}}
+\label{tab:r_contingent_claims}
+\end{table}
 
 \subsection{Five multi-period phenomena invisible in one-period SDF models}
 \label{sec:r_multi_period_phenomena}
 
-Viewing cash-flow pricing through Equations~\eqref{eq:r_cocycle} and~\eqref{eq:r_numeraire_wedge} isolates five multi-period mechanisms that are invisible in a one-period model ($T = 1$):
+Viewing cash-flow pricing through Equations~\eqref{eq:r_cocycle}, \eqref{eq:r_numeraire_wedge}, and~\eqref{eq:r_telescoping_path} isolates five multi-period mechanisms that are invisible in a one-period model ($T = 1$):
 
-\paragraph{1. Dynamic re-levering versus static buy-and-hold leverage.}
-In a single period, a levered claim $(1-\beta)R_f + \beta R_m$ and a constant-$\beta$ benchmark $R_f + \beta F$ coincide identically. Over $T \ge 2$ periods, the cocycle $\prod_{u=1}^T (R_{f,u} + \beta F_u)$ forces continuous re-levering back to target $\beta$ every period (buying equity after gains and selling after losses), whereas a company with fixed debt has a state-dependent beta that falls as equity appreciates.
+\paragraph{1. State-dependent dynamic factor elasticity (with buy-and-hold leverage as a closed-form special case).}
+In a single period, a levered claim $(1-\beta)R_f + \beta R_m$ and a constant-$\beta$ benchmark $R_f + \beta F$ coincide identically. Over $T \ge 2$ periods, the cocycle $\prod_{u=1}^T (R_{f,u} + \beta F_u)$ enforces constant dynamic factor elasticity $\beta_{u-1} \equiv \beta$ across all states and dates. As Propositions~\ref{prop:r_telescoping} and~\ref{prop:r_log_curvature} establish, \emph{any} contract whose local beta drifts with the market path---limited-liability equity, risky debt, convertible structures, carried interest, or un-rebalanced portfolio mixtures---violates constant-$\beta$ compounding through Channel~(1) of \eqref{eq:r_telescoping_path}. Static buy-and-hold levered equity provides the cleanest closed-form illustration ($\Gamma_u = 0$, pure Channel-1 drift as leverage falls in rising markets):
 
 \begin{proposition}[Cocycle defect and expected re-levering gap of buy-and-hold equity]
 \label{prop:r_rebal_bh}
@@ -502,10 +667,10 @@ For part~(b), independence across periods yields \eqref{eq:r_rebal_gap} directly
 for all $T \ge 2$, $\mu_F > 0$, and $R_f + \beta\mu_F > 0$. Strict convexity with zeros at $0$ and $1$ implies $\Delta_T(\beta) < 0$ on $(0, 1)$ and $\Delta_T(\beta) > 0$ on $(1, \infty)$ and $(-R_f/\mu_F, 0)$.
 \end{proof}
 
-The magnitude of \eqref{eq:r_rebal_gap} is economically large: at $R_f = 1$, $\mu_F = 8\%$ per year, $\beta_0 = 2.0$, and $T = 7$ years, the dynamically re-levered cocycle has expected gross payoff $1.16^7 = 2.83$, whereas buy-and-hold levered equity has expected gross payoff $2(1.08)^7 - 1 = 2.43$---a $+40\%$ cumulative gap despite identical cost and identical initial beta. Fitting a monthly-rebalanced cocycle benchmark to static-leverage deals therefore mechanically pulls $\hat\beta$ down toward the deal's average effective leverage over its life, providing the exact theoretical mechanism behind the $-0.149$ ($\beta_0 = 1.5$) and $-0.348$ ($\beta_0 = 2.0$) biases in Online Supplement Table~\ref{tab:functional_form}.
+The magnitude of \eqref{eq:r_rebal_gap} is economically large: at $R_f = 1$, $\mu_F = 8\%$ per year, $\beta_0 = 2.0$, and $T = 7$ years, the dynamically re-levered cocycle has expected gross payoff $1.16^7 = 2.83$, whereas buy-and-hold levered equity has expected gross payoff $2(1.08)^7 - 1 = 2.43$---a $+40\%$ cumulative gap despite identical cost and identical initial beta. Fitting a monthly-rebalanced cocycle benchmark to static-leverage deals therefore estimates the deal's \emph{life-averaged effective beta} ($\bar\beta_V \approx 1.64$ at $\beta_0 = 2.0$; compare Table~\ref{tab:r_contingent_claims}, Panel~A, where $U_{v,0}$ tracks $\bar\beta_V$ closely across both buy-and-hold and levered equity), explaining the $-0.149$ ($\beta_0 = 1.5$) and $-0.348$ ($\beta_0 = 2.0$) shifts relative to inception $\beta_0$ in Online Supplement Table~\ref{tab:functional_form}.
 
 \paragraph{2. Non-multiplicativity of one-period projections and within-deal compounding.}
-If $M_u^\ast = M_u^{\mathrm{proj}} + e_u$ decomposes each one-period SDF into its projection onto period-$u$ traded factors and an orthogonal residual $e_u$, the two-period product expands as
+In \eqref{eq:r_telescoping_path}, unspanned shocks $\eta_u$ compound multiplicatively with $N_{u-1}(\beta)^{-1}$ across periods. Equivalently, if $M_u^\ast = M_u^{\mathrm{proj}} + e_u$ decomposes each one-period SDF into its projection onto period-$u$ traded factors and an orthogonal residual $e_u$, the two-period product expands as
 \[
 \Psi_2^\ast = M_1^{\mathrm{proj}}M_2^{\mathrm{proj}} + e_1 M_2^{\mathrm{proj}} + M_1^{\mathrm{proj}} e_2 + e_1 e_2.
 \]
@@ -524,10 +689,28 @@ In Markov economies, any multiplicative SDF cocycle admits a unique Perron--Frob
 \[
 \Psi_t = e^{-\eta t}\,\frac{e(X_0)}{e(X_t)}\,\widetilde{L}_t,
 \]
-separating the long-run discount rate $\eta$, a mean-reverting transitory eigenfunction $e(X_0)/e(X_t)$, and a permanent martingale $\widetilde{L}_t$. Short-dated payments reflect the transitory component, whereas 10-year private-equity cash flows are dominated by $\widetilde{L}_t$ and $\eta$. A constant-parameter benchmark deflator imposes $e(X_t) \equiv 1$ and identical exposure to transitory and permanent market shocks; if early distributions and late exits load differently on transitory versus permanent risk, $\hat\beta$ estimates a duration-weighted blend.
+separating the long-run discount rate $\eta$, a mean-reverting transitory eigenfunction $e(X_0)/e(X_t)$, and a permanent martingale $\widetilde{L}_t$. Short-dated payments reflect the transitory component, whereas 10-year private-equity cash flows are dominated by $\widetilde{L}_t$ and $\eta$. In \eqref{eq:r_telescoping_path}, a constant-parameter benchmark deflator imposes $e(X_t) \equiv 1$ and horizon-invariant $\beta_{u-1} \equiv \beta$; if early distributions and late exits load differently on transitory versus permanent risk, $\hat\beta$ estimates a duration-weighted blend.
 
 \paragraph{5. Global positivity, geometric tail amplification, and strict local martingales.}
-In a one-period textbook model, a linear SDF dipping negative in an extreme state is a localized nuisance; in a multiplicative cocycle, a single period with $G_u \le 0$ reverses the sign of every subsequent cash flow, and $G_u \downarrow 0$ (such as October~1987) inflates $\Psi_t$ for all later dates---requiring the admissibility floor $\underline{G} = 0.08$ in main Equation~\eqref{eq:admissible_domain}. Similarly, multiplicative noise variance grows geometrically with horizon ($(1+\sigma^2)^T - 1$), explaining why single-asset squared-loss bias $s^2$ never decays with $T$ (Online Supplement Proposition~\ref{prop:one_unit}) and why raw forward compounding inflates fourth-moment score kurtosis through $A_{v,H}^8$ (Additional Results Section~\ref{sec:v400}). Finally, per-period pricing $\mathbb{E}[M_u^\ast G_u(0,\beta) \mid \mathcal{F}_{u-1}] = 1$ guarantees only that $L_t^\beta = \Psi_t^\ast N_t(\beta)$ is a \emph{local} martingale; applying optional stopping at random exit dates $b$ requires uniform integrability rather than strict local martingale behavior \citep{DS94,LW00}, which is the exact mathematical-finance role of our bounded-lifetime assumption $b \le T^{\max}$.
+In a one-period textbook model, a linear SDF dipping negative in an extreme state is a localized nuisance; in a multiplicative cocycle, a single period with $G_u \le 0$ reverses the sign of every subsequent cash flow, and $G_u \downarrow 0$ (such as October~1987, or high-$\beta$ targets such as GP carry in Table~\ref{tab:r_contingent_claims}) inflates $\Psi_t$ for all later dates---requiring the admissibility floor $\underline{G} = 0.08$ in main Equation~\eqref{eq:admissible_domain}. Similarly, multiplicative noise variance grows geometrically with horizon ($(1+\sigma^2)^T - 1$), explaining why single-asset squared-loss bias $s^2$ never decays with $T$ (Online Supplement Proposition~\ref{prop:one_unit}) and why raw forward compounding inflates fourth-moment score kurtosis through $A_{v,H}^8$ (Additional Results Section~\ref{sec:v400}). Finally, per-period pricing $\mathbb{E}[M_u^\ast G_u(0,\beta) \mid \mathcal{F}_{u-1}] = 1$ guarantees only that $L_t^\beta = \Psi_t^\ast N_t(\beta)$ is a \emph{local} martingale; applying optional stopping at random exit dates $b$ requires uniform integrability rather than strict local martingale behavior \citep{DS94,LW00}, which is the exact mathematical-finance role of our bounded-lifetime assumption $b \le T^{\max}$.
+
+\subsection{Synthesis: a Swiss Army knife for black-box cash-flow pricing---and its exact boundary}
+\label{sec:r_swiss_army}
+
+Taken together, Sections~\ref{sec:r_cocycle_necessity}--\ref{sec:r_multi_period_phenomena} explain why the reciprocal arithmetic benchmark deflator functions as a \emph{Swiss Army knife for black-box cash-flow pricing}---settings where the analyst observes only aggregate inflows and outflows of a fund or institutional portfolio, without visibility into internal contract terms, asset mix, interim appraisals, or deal entry-to-exit pairings:
+\begin{enumerate}
+  \item \emph{Unobserved portfolio aggregation:} Because it is a multiplicative cocycle (Section~\ref{sec:r_cocycle_necessity}), it discounts arbitrary staggered mixtures of equity, debt, convertibles, fees, and partial exits linearly without requiring deal pairings or contract schedules.
+  \item \emph{Order-of-magnitude variance collapse:} Centering $\beta$ on the portfolio's value-weighted effective loading $\bar\beta_V$ shrinks systematic multi-year tracking variance from $(\bar\beta_V - \beta_{\mathrm{GOP}})^2\sigma^2$ down to $\operatorname{Var}(\beta_t - \bar\beta_V)\sigma^2$---cutting realized noise by $10\times$ to $35\times$ relative to an economy-wide SDF (Table~\ref{tab:r_contingent_claims}) while unlocking within-cohort pairing.
+  \item \emph{Opposing log-curvature self-cancellation:} In diversified multi-asset or multi-deal pools, the negative log-curvature of individual levered corporate claims and the positive log-convexity of un-rebalanced portfolio weight drift ($+\operatorname{Var}_{\tilde{w}}(\beta_j)$ in \eqref{eq:r_port_cancel}) offset one another, driving both $\sqrt{U_0}$ and spurious $\alpha^\ast$ near zero even under severe crash-risk premia.
+  \item \emph{Factor-menu modularity and built-in curvature diagnostics:} Any traded excess-return factor menu $F_u$ (equities, duration, credit spreads) preserves distribution-free unit cost (Proposition~\ref{prop:r_arith_unique}), while elevated $\sqrt{\widehat{U}_0}$ and divergence between linear Path-IV and quadratic $U_{v,0}$ flag unmodeled payoff curvature.
+\end{enumerate}
+
+Equally important, Proposition~\ref{prop:r_log_curvature} draws the \emph{exact structural boundary} where this tool dulls and should be replaced by an externally calibrated economy-wide SDF, strip valuation \citep{GN18}, or contract-specific structural model:
+\begin{enumerate}
+  \item \emph{Homogeneous log-concave credit pools far below $\beta_{\mathrm{GOP}}$} (pure private debt, mezzanine funds, or senior CLO debt tranches): every asset has $S\,\partial_S\beta_j < 0$, portfolio-mixing convexity $\operatorname{Var}_{\tilde{w}}(\beta_j)$ is small, and $(\beta_{\mathrm{GOP}} - \beta)^2$ is large. Both Path-IV and $U_{v,0}$ underestimate downside tail risk and manufacture $+1\%$ to $+2\%$/yr of spurious positive alpha, which short-horizon option factors do not cure (Table~\ref{tab:r_contingent_claims}, Panel~B).
+  \item \emph{Deeply out-of-the-money optionality or extreme static leverage under quadratic $U_{v,0}$} (standalone GP carried interest or $70\%$+ static-LTV equity): large $\operatorname{Var}^{\mathbb{P}}(Z)$ activates the systematic variance trap \eqref{eq:r_sys_var_trap}; linear Path-IV avoids that trap when $\beta^{\mathrm{IV}}$ remains interior, though high-$\beta$ options can breach discrete-time arithmetic positivity.
+  \item \emph{Extreme constant-$\beta$ barbells and simultaneous cross-class pricing:} Un-rebalanced mixes of riskless cash and high-$\beta$ constant-rebalanced equity leave $+\operatorname{Var}_{\tilde{w}}(\beta_j) > 0$ unopposed (producing mild negative spurious alpha and upward $\beta$ drift), and a single fixed $\beta \neq \beta_{\mathrm{GOP}}$ can never price two separated asset classes simultaneously without refitting. Finally, whenever leverage drifts systematically over the holding period, $\hat\beta$ estimates the \emph{life-averaged effective loading} $\bar\beta_V$ rather than inception leverage $\beta_0$.
+\end{enumerate}
 
 \clearpage
 % ------------------------------------------------------------------------------
@@ -596,7 +779,7 @@ Furthermore, overlaying published estimates onto our trade-off curves (main Figu
 \paragraph{Expanding cash-flow pricing to newer private asset classes \citep{andonov2021institutional,cordell2023clo,jeffers2024risk,erel2024risk}.}
 Recent studies increasingly apply cash-flow benchmarking (PME, GPME, factor SDFs, and cash-flow deflators) beyond traditional buyout and venture capital---to infrastructure funds \citep{andonov2021institutional}, CLO tranches \citep{cordell2023clo}, impact investing funds \citep{jeffers2024risk}, and private debt funds \citep{erel2024risk}.
 Many of these newer private markets feature smaller origination cohorts (small $n_v$), shorter vintage histories (small $V$), and pronounced macro or credit-cycle cohort shocks---precisely the finite-sample regime in which squared-loss bias (main Theorem~\ref{thm:finite_pool}), unmodeled shared shocks, and conventional normal standard errors are most severe.
-Because within-cohort pairing requires as few as $n_v \ge 2$ units per cohort, delivers a direct shared-shock test ($\widehat{U}_0 > 0$), and pairs naturally with duration-matched compounding and one-dimensional fixed-$b$ score tests, our methodology offers lightweight, distribution-free diagnostics that can be applied directly alongside the asset-specific models developed in these studies.
+Because within-cohort pairing requires as few as $n_v \ge 2$ units per cohort, delivers a direct shared-shock test ($\widehat{U}_0 > 0$), and pairs naturally with duration-matched compounding and one-dimensional fixed-$b$ score tests, our methodology offers lightweight, distribution-free diagnostics that can be applied directly alongside the asset-specific models developed in these studies---subject to the log-curvature boundary of Section~\ref{sec:r_contingent_misspec} and Table~\ref{tab:r_contingent_claims}, which shows that pure short-put credit structures such as senior CLO tranches or private debt require credit- or SDF-based pricing rather than a standalone linear equity deflator to avoid mistaking tail-crash risk for positive $\alpha$.
 
 \subsection{Connections to recent econometric methods}
 \label{sec:s_lit_econometrics}
