@@ -1,4 +1,4 @@
-## Empirical duration match (main Section 3.2) under alternative flow definitions and vintage weights (referee point 3, 2026-12-02).
+## Empirical duration match (main Section 3.2) under alternative flow definitions and vintage weights (2026-12-02).
 ## Run from r_project/:  LANG=en_US.UTF-8 Rscript results/empirical_horizon_weights.R  (needs the licensed Preqin panels)
 ## For each series (BO/VC x EW/FW) at the headline two-step estimate (alpha = 0):
 ##   flows   net   = positive quarterly net cash flows (the paper's rule; reproduces Appendix D.2),

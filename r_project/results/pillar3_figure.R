@@ -86,7 +86,7 @@ message("wrote ", file.path(p3.dir, "figure_tradeoff.pdf"))
 # Break-even score sets: every series is one piece on the grid that is bounded below and open above, and
 # results/pillar3_scoreset_extent.R shows it stays open up to the alpha bound of Theta (+24% a year); below the
 # grid, a series can gain a second piece down to -24% a year. The table reports the full set over Theta
-# (referee 2026-12-02): [lo, 24], with the extra lower piece where there is one.
+# (2026-12-02): [lo, 24], with the extra lower piece where there is one.
 X <- read.csv(file.path(p3.dir, "pillar3_scoreset_extent.csv"))
 C0 <- read.csv(file.path(p3.dir, "pillar3_curves.csv"))
 stopifnot(all(X$hi.all.accept), all(X$bfull.all.accept), all(S$be.set.pieces == 1), all(grepl(", >9]$", S$be.set.full)))

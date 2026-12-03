@@ -1,4 +1,4 @@
-## Referee sensitivity checks (2026-12-02), run from r_project/:
+## Sensitivity checks of the break-even sets, horizon and Buyout results (2026-12-02), run from r_project/:
 ##   LANG=en_US.UTF-8 Rscript <this file> [part]   part in {bw, profile, horizon, loo}
 ## bw      : lower end of the break-even score set and p at alpha = 0 for S in {4, 7, 10, V} (corrected and null-ref)
 ## profile : 97.5% fixed-b quantile when vintage score variances follow 1/n_v on the actual calendar (vs equal variances)
@@ -7,7 +7,7 @@
 source("results/exploratory/common_load.R")
 m12 <- 150L; db <- 1e-3
 part <- commandArgs(TRUE)[1]
-out <- Sys.getenv("OUTDIR", "results/exploratory/ref1202_out")
+out <- Sys.getenv("OUTDIR", "results/exploratory/breakeven_checks_out")
 load.units2 <- function(w, type, drop.vint = NULL) {
   d <- read.csv(sprintf("empirical/data_prepared_2026_c/preqin_cashflows_%s_North America_NAV.csv", w), stringsAsFactors = FALSE)
   d$Date <- as.Date(d$Date); d$Fund.ID <- as.factor(paste(d$Fund.ID, d$type, sep = "_"))

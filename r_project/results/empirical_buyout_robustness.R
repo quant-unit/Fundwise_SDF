@@ -1,5 +1,5 @@
 ######################
-### Buyout robustness of the headline (referee point 5, 2026-12-02). Run from r_project/:
+### Buyout robustness of the headline (2026-12-02). Run from r_project/:
 ###   LANG=en_US.UTF-8 Rscript results/empirical_buyout_robustness.R      (needs the licensed Preqin panels)
 ### For each weighting (EW, FW) and each check: the two-step \breve U_{v,12.5} loading at zero abnormal return,
 ### the p-value of the first-step-corrected null-score test of a unit loading at zero abnormal return, the

@@ -240,7 +240,7 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
          "The last column is the rejection rate of the null-score test of a unit loading at zero abnormal return. ",
          sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
   "\\end{table}"))
-# ---- horizon rules across all sixteen designs (referee point 3, 2026-12-02): fixed 12.5, the feasible plug-in
+# ---- horizon rules across all sixteen designs (2026-12-02): fixed 12.5, the feasible plug-in
 #      duration match re-estimated in every draw (H-G1 variant (b)), the match at reference loading 1 (variant (e)),
 #      and Path-IV; source HG1_horizon_variants_six.csv ----
 hr.lab <- list(core_BO = c("Buyout, no shock", "5/11.5"), core_VC = c("VC, no shock", "5/11.5"),
@@ -298,7 +298,7 @@ if (file.exists(hw.file)) {
            "In parentheses: the two-step loading $\\breve U_{v,H}$ at that horizon (12.5 years: 1.249, 1.354, 1.323, 1.518). Every root is the unique upward crossing of the score on the 0.5--30-year grid.}"),
     "\\end{table}"))
 } else message("table_supp_horizon_weights.tex skipped: it needs ", hw.file, " (licensed Preqin results)")
-# ---- Buyout robustness of the headline (referee point 5, 2026-12-02; licensed data, skipped if missing) ----
+# ---- Buyout robustness of the headline (2026-12-02; licensed data, skipped if missing) ----
 rb.file <- "results/figures_bovc_us_g1/extensions/buyout_robustness.csv"
 if (file.exists(rb.file)) {
   rb <- read.csv(rb.file, stringsAsFactors = FALSE)
@@ -339,7 +339,7 @@ if (file.exists(rb.file)) {
                          collapse = " or "))),
     "\\end{table}"))
 } else message("table_supp_buyout_robustness.tex skipped: it needs ", rb.file, " (licensed Preqin results)")
-# ---- What the break-even score set covers (referee point 1, 2026-12-02): restricted target and pseudo-true targets ----
+# ---- What the break-even score set covers (2026-12-02): restricted target and pseudo-true targets ----
 bt.r <- file.path(mc.dir, "BT_restricted_target.csv"); bt.a <- file.path(mc.dir, "BT_breakeven_averaged.csv"); ag2b.f <- file.path(mc.dir, "AG2b_breakeven_offtruth.csv")
 if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
   btr <- read.csv(bt.r); bta <- read.csv(bt.a); a2b <- read.csv(ag2b.f); a2b <- a2b[a2b$horizon == "H125", ]
@@ -372,7 +372,7 @@ if (all(file.exists(c(bt.r, bt.a, ag2b.f)))) {
     "\\end{table}"))
 } else message("table_supp_breakeven_targets.tex skipped: run simulation/mc_breakeven_targets.R first")
 
-# ---- J-curve representation on Preqin (referee point 2, 2026-12-02; licensed data, skipped if missing) ----
+# ---- J-curve representation on Preqin (2026-12-02; licensed data, skipped if missing) ----
 sl.f <- "results/figures_bovc_us_g1/extensions/sign_lemma_summary.csv"; slv.f <- "results/figures_bovc_us_g1/extensions/sign_lemma_vintages.csv"
 if (all(file.exists(c(sl.f, slv.f)))) {
   sl <- read.csv(sl.f, stringsAsFactors = FALSE); slv <- read.csv(slv.f); g <- function(ty) sl[sl$type == ty, ]

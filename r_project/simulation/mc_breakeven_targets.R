@@ -1,5 +1,5 @@
 ######################
-### What the break-even score set covers (Online Supplement Proposition prop:breakeven_coverage; referee 2026-12-02).
+### What the break-even score set covers (Online Supplement Proposition prop:breakeven_coverage).
 ### mode "restricted": the truth is (alpha0, 1); rejection rate of the null-score test of (alpha0, 1), i.e. the
 ###   non-coverage of the true abnormal return under a unit loading, for three statistics:
 ###     corr    the paper's first-step-corrected score, reference (0, beta_hat_{U,0})   [= A-G2 p.score.a0, checked]

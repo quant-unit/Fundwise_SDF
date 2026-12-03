@@ -1,5 +1,5 @@
 ## Review of the draft Proposition C.3 (2026-12-02). Run from r_project/:
-##   LANG=en_US.UTF-8 Rscript results/exploratory/ref1202_review_checks.R [part]   part in {drift, cv}
+##   LANG=en_US.UTF-8 Rscript results/exploratory/breakeven_coverage_checks.R [part]   part in {drift, cv}
 ## drift: Remark C.4(i) on the A-G2 cell V = 25, alpha0 = 6%/yr, beta0 = 1, no shared shock (historical path):
 ##        (1) exact path-conditional first-step score means m_v from the noise-free twin, sum ~ 0;
 ##        (2) first-order formula m_v ~ -2 alpha0 Ja^2 Fbar (1 - Fbar/F*) from vintage-pool sensitivities;
@@ -8,7 +8,7 @@
 ## cv:    95% two-sided quantile of the fixed-b t statistic on the Buyout calendar (S = 7) under several
 ##        vintage-score variance profiles.
 suppressMessages({ source("simulation/mc_driver.R"); source("helper/jive_pathiv_extensions.R") })
-part <- commandArgs(TRUE)[1]; out <- Sys.getenv("OUTDIR", "results/exploratory/ref1202_out")
+part <- commandArgs(TRUE)[1]; out <- Sys.getenv("OUTDIR", "results/exploratory/breakeven_checks_out")
 pub <- mc.public.factors(); D <- mc.load.designs()
 if (part == "drift") {
   a0 <- if (length(commandArgs(TRUE)) >= 2) as.numeric(commandArgs(TRUE)[2]) else 0.005

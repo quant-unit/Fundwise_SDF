@@ -1,4 +1,4 @@
-## J-curve representation of the pricing-error sensitivities (Online Supplement lemma lem:jcurve; referee point 2, 2026-12-02).
+## J-curve representation of the pricing-error sensitivities (Online Supplement lemma lem:jcurve; 2026-12-02).
 ## Run from r_project/:  LANG=en_US.UTF-8 Rscript results/empirical_sign_lemma.R   (needs the licensed Preqin panels)
 ## Output: results/figures_bovc_us_g1/extensions/sign_lemma_vintages.csv and sign_lemma_summary.csv (supplement table
 ## via results/jbes_supp_exhibits.R).

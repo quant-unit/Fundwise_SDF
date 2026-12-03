@@ -3,7 +3,7 @@
 ###   table_mc_three_panel.tex  one Monte Carlo table, one panel per question:
 ###     A: what within-vintage pairing fixes (L2 vs U_{v,0} vs two-step \breve{U}_{v,12.5});
 ###     B: the optimal horizon (fixed 12.5, the feasible plug-in duration match re-estimated in every draw (H-G1
-###        variant (b)), and the infeasible duration match H0*(theta0), across deal schedules; referee 2026-12-02);
+###        variant (b)), and the infeasible duration match H0*(theta0), across deal schedules);
 ###     (the former Panel C, the trade-off curve at the true alpha, is table_mc_curve.tex in the Online Supplement).
 ###   table5_alpha0.tex          Table 5: the alpha = 0 estimators on Preqin (L2, U_{v,0}, \breve{U}_{v,12.5}
 ###                              with corrected Wald interval and null-score p, Path-IV, direct test).
@@ -126,7 +126,7 @@ for (ty in names(TYPES)) for (w in c("EW", "FW")) {
   dur <- c(dur, f1(rh$H.years))
   sets <- c(sets, paste0("$", paste(sprintf("[%s, %s]", formatC(pcs[, 1], format = "f", digits = 2), formatC(pcs[, 2], format = "f", digits = 2)), collapse = " \\cup "), "$"))
 }
-# Matched-vintage VC comparison and Condition-(P) sets (referee 2026-12-02), from results/empirical_iv.R
+# Matched-vintage VC comparison and Condition-(P) sets (2026-12-02), from results/empirical_iv.R
 ivc <- rd("iv_comparison_rows.csv"); ivc <- ivc[ivc$H == 0, ]
 iv.r <- function(ty, w) { z <- ivc[ivc$type == ty & ivc$weighting == w, ]; stopifnot(nrow(z) == 1); z }
 ar.fmt <- function(z) sprintf("$[%s, %s]$", f2(z$ar.lo), f2(z$ar.hi))

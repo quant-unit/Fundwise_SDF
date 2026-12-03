@@ -420,7 +420,7 @@ direct.cv.diagnostics <- function(fp, par, sizes = rep(1, fp$n.units), delta = 1
     H.bar <- mean(hv)
     if (is.finite(H.bar) && H.bar > 1e-8) {
       bias.bound <- 2 * c.hat * S.div.mean / H.bar
-      # First-order bias itself (referee 2026-12-02): the sample analog of 2 E[c_v S_v^div] / H uses the average of
+      # First-order bias itself (2026-12-02): the sample analog of 2 E[c_v S_v^div] / H uses the average of
       # the vintage products, not the product of the averages; U_{v,0} estimates c_v vintage by vintage (vintages are
       # ordered by year in both vectors). The truncated version imposes c_v >= 0 vintage by vintage.
       bias.avgprod <- 2 * mean(uv$u * S.div) / H.bar
