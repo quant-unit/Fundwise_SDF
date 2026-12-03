@@ -1,6 +1,6 @@
 # JBES revision plan (working version)
 
-*Branch:* `revision-2026`. *Last updated:* 2026-12-02, Section 13 added (response plan for the mock referee report of 2026-12-02). *Before that:* 2026-12-01, after reaching the 35-page JBES target, referee-proofing, auditing both supplementary documents, renaming the optional companion to *Additional Results*, and rebuilding the submission package.
+*Branch:* `revision-2026`. *Last updated:* 2026-12-03, Section 13 done: all six points of the mock referee report of 2026-12-02 integrated, committed (`3290fd4`, `6106ae8`), exhibits rerun clean (`bd0b2ca`), package rebuilt (`ef26024`); point-by-point record in `response_to_referee_2026-12-02.md`. Not pushed. *Earlier:* 2026-12-02, Section 13 added. *Before that:* 2026-12-01, after reaching the 35-page JBES target, referee-proofing, auditing both supplementary documents, renaming the optional companion to *Additional Results*, and rebuilding the submission package.
 
 *What this file is.* The working plan and status ledger for the JBES submission. It records what is decided, what the text says, and the final packaging checklist (Phase 5).
 
@@ -19,7 +19,9 @@
 - Sections 2.2 & 3.1–3.4 streamlining, Intro MC+empirical merge, Remark B.5 → B.13, plug-in duration numbers → D.2, null-score unboundedness → C.4 (reaching 35 pages exact): `2cc5d9d`;
 - Referee-proofing pass (benchmark-deflator framing, `GN18`/`GSW20`/`Martin12`/`Merton80`, Preqin quarterly timing, seasoned NAV stats & `BGK19`/`JLRS20`/`brown2023nowcasting`, pre-inception $H<0$ note, follow-on deals): `9cdc8ae`.
 
-*Current uncommitted updates (2026-12-01):*
+*Commits after that:* the authors' commits `633dab1` through `3cc7ce3` (Additional Results) are pushed. **Not pushed:** the response to the mock referee report of 2026-12-02, `3290fd4` (points 1–6), `6106ae8` (script names, null-referenced sets), `bd0b2ca` (clean rerun), `ef26024` (blind PDFs, README, archive), plus the documentation commit of 2026-12-03.
+
+*Updates of 2026-12-01 (since committed and pushed by the authors, `633dab1`–`3cc7ce3`):*
 - Archived `appendix_audit.md` and `appendix_audit_scan.py` into `jbes/archive/` (by the authors).
 - Full scan and fixes across both the **Online Supplementary Material** (`sdf_paper_appendix.pdf`, 56 pp.) and the renamed **Additional Results** (`sdf_paper_supplementary_results.pdf`, 45 pp.), with all exhibit-note fixes synced into their R generator scripts; verified zero mentions of Additional/Supplementary Results in Main (`sdf_paper.pdf`, 35 pp.) and Online Supplement.
 - Rewritten concise 1-page JBES cover letter + 1-page ASA data-exemption request (`jbes_cover_letter.tex`/`.pdf`), updated `jbes_replication/README.md`, rebuilt blind PDFs (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`) and `jbes_replication.zip`, and updated this plan.
@@ -40,16 +42,17 @@
 
 ---
 
-## Read first: current state (2026-12-01)
+## Read first: current state (2026-12-03)
 *This block summarises what is decided and where the submission package stands. Where older text below conflicts with this block, Section 0A or Section 0B, those three win.*
 
 **Submission package status (ready for final author read-through and portal upload):**
 - **Main manuscript** (`jbes_main_blind.pdf`, from `sdf_paper.tex`): **35 pages exact** (12 pt double-spaced, Conclusion p. 30, End Matter p. 31, References pp. 32–35; 151-word abstract, 2 figures, 3 tables), 0 errors, 0 undefined references, blind metadata & leak scan clean.
-- **Online Supplementary Material** (`jbes_supplement_blind.pdf`, from `sdf_paper_appendix.tex` + `sdf_paper_online_appendices.tex`): **56 pages** (Appendices A–D; target ≤ 65), 0 errors, 0 undefined references, 0 overfull boxes, zero mentions of Additional/Supplementary Results, blind metadata & leak scan clean.
+- **Online Supplementary Material** (`jbes_supplement_blind.pdf`, from `sdf_paper_appendix.tex` + `sdf_paper_online_appendices.tex`): **68 pages** after the 2026-12-02 response (was 56; above the old soft target of 65; Appendices A–D), 0 errors, 0 undefined references, 0 overfull boxes, zero mentions of Additional/Supplementary Results, blind metadata & leak scan clean.
 - **Title page** (`jbes_titlepage.pdf`): 1 page, non-blind.
-- **Cover letter** (`jbes_cover_letter.pdf`): 1-page concise JBES pitch + 1-page ASA data-exemption request and 4-file package summary.
-- **Replication archive** (`jbes_replication.zip`): rebuilt via `build_jbes_replication.sh` with all synced R generators and updated `README.md`; leak scan clean.
-- **Optional companion (not part of the JBES submission):** *Additional Results to "Cash-Flow Pricing of Non-Traded Assets"* (`sdf_paper_supplementary_results.pdf`, 45 pp., 0 errors, 0 warnings, 0 overfull boxes; not cited anywhere in Main or Online Supplement).
+- **Cover letter** (`jbes_cover_letter.pdf`): 1-page concise JBES pitch + 1-page ASA data-exemption request and 4-file package summary (now states 68 supplement pages).
+- **Replication archive** (`jbes_replication.zip`): rebuilt 2026-12-02 via `build_jbes_replication.sh` (166 files) with the new generators and checks and a renumbered `README.md`; leak scan clean; a fresh unzip reproduces the public exhibits, the synthetic verification and the unit tests.
+- Blind PDFs are built in `tex/` (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`).
+- **Optional companion (not part of the JBES submission):** *Additional Results to "Cash-Flow Pricing of Non-Traded Assets"* (`sdf_paper_supplementary_results.pdf`, 51 pp. after the 2026-12-02 rebuild, 0 errors, 0 warnings, 0 overfull boxes; not cited anywhere in Main or Online Supplement).
 
 **Locked decisions**
 
@@ -68,13 +71,16 @@
 **Completed (Phases 1–5):**
 - All validation runs (G1, score sets, G2, G3, R2-11, H-G1, P1, A-G0 to A-G4, r_⊥ check), Phase 3–4 full rewrite and claim fixes (R2-1 to R2-11, S1–S14), clean-commit exhibit regeneration, 35-page trim, referee-proofing (`9cdc8ae`), full audit & fixes of both Online Supplement and renamed *Additional Results*, concise 1-page cover letter + data-exemption request, blind PDFs, and replication zip.
 
-**Remaining:**
-1. Final author read-through of the four JBES submission files (`jbes_main_blind.pdf`, `jbes_supplement_blind.pdf`, `jbes_titlepage.pdf`, `jbes_cover_letter.pdf`, and `jbes_replication.zip`).
-2. Commit and push the final updates on `revision-2026`, then upload to the JBES portal.
+**Remaining (2026-12-03):**
+1. Author review of the Section 13 changes, above all Proposition C.3 and its proof (C.3), Lemma B.2 (B.11) and the new §5.2 Buyout wording.
+2. Decide whether 68 supplement pages are acceptable or whether to move material to the Additional Results.
+3. Optional: citations considered but not added (SPJ08; NAV-conservatism papers); Additional Results Table E1 still says "c_v bound" (not submitted).
+4. Final author read-through of the submission files (`tex/jbes_main_blind.pdf`, `tex/jbes_supplement_blind.pdf`, `jbes_titlepage.pdf`, `jbes_cover_letter.pdf`, `jbes_replication.zip`).
+5. Push `revision-2026`, then upload to the JBES portal.
 
 **Open questions:** none. Q1–Q14 are all decided (Section 8).
 
-**New (2026-12-02): mock referee report, major revision.** `jbes_referee_report_2026-12-02.pdf` raises six points. Every factual claim in it was verified against the files, and the referee's Buyout reruns reproduce exactly. The response plan, all numbers and the work order are in **Section 13**, which supersedes "Remaining" above until it is done.
+**New (2026-12-02): mock referee report, major revision.** `jbes_referee_report_2026-12-02.pdf` raises six points. Every factual claim in it was verified against the files, and the referee's Buyout reruns reproduce exactly. The response plan, all numbers and the work order are in **Section 13**; all of it is done (2026-12-03) and recorded point by point in `response_to_referee_2026-12-02.md`.
 
 **What changed after the pillar-3 runs** (Section 1A, "Refinements"): the Buyout break-even statement becomes the empirical takeaway; the ridge explains only part of the published disagreement; identification strength is local; Theorem 2(c)(ii) moves to the supplement.
 
@@ -1160,10 +1166,14 @@ Source: B2.
 | A-G0: first-order ridge check (exploratory) | `r_project/results/exploratory/A0_ridge_check.R` → `extensions/A0_ridge_check.csv` |
 | I2 QLR sets and I6 ICC (exploratory) | `r_project/results/exploratory/I2_qlr_sets.R` → `extensions/I2_qlr_sets.csv` |
 | Shared loader for exploratory scripts | `r_project/results/exploratory/common_load.R` |
-| Mock referee report 2026-12-02: checks (Section 13) | `r_project/results/exploratory/ref1202_*.R` → `results/exploratory/ref1202_out/` |
-| Break-even coverage proposition (draft, Section 13.1) | `2025 sdf paper/tex/drafts/breakeven_coverage_draft.tex` (compiles standalone) |
-| J-curve sign lemma (draft, Section 13.2) | `2025 sdf paper/tex/drafts/sign_lemma_draft.tex` (compiles standalone); check `r_project/results/exploratory/ref1202_sign_lemma.R` |
-| Review checks of the coverage proposition | `r_project/results/exploratory/ref1202_review_checks.R` (parts `drift`, `cv`, `uncond`, `uncond_diag`, `uncond_diag2`) |
+| Mock referee report 2026-12-02: sensitivity checks (Section 13; bandwidth, profile, horizon, leave-one-out) | `r_project/results/exploratory/breakeven_sensitivity.R` → `results/exploratory/breakeven_checks_out/sens_*` |
+| Break-even coverage: restricted and path-averaged targets (Supplement Table C.14) | `r_project/simulation/mc_breakeven_targets.R` (modes `restricted`, `averaged`) → `results/mc_extensions/BT_*.csv` |
+| Horizon weights and gross flows (Supplement Table D.1) | `r_project/results/empirical_horizon_weights.R` |
+| Buyout robustness (Supplement Table D.2) | `r_project/results/empirical_buyout_robustness.R` → `extensions/buyout_robustness.csv` |
+| Response record for the 2026-12-02 report | `2025 sdf paper/jbes/response_to_referee_2026-12-02.md` |
+| Break-even coverage proposition (draft, Section 13.1; integrated as Supplement C.3) | `2025 sdf paper/tex/drafts/breakeven_coverage_draft.tex` (compiles standalone; superseded by the supplement text) |
+| J-curve sign lemma (draft, Section 13.2; integrated as Supplement B.11) | `2025 sdf paper/tex/drafts/sign_lemma_draft.tex` (superseded by the supplement text); Preqin check `r_project/results/empirical_sign_lemma.R` → `extensions/sign_lemma_{vintages,summary}.csv` (Supplement Table D.3) |
+| Review checks of the coverage proposition | `r_project/results/exploratory/breakeven_coverage_checks.R` (parts `drift`, `cv`, `uncond`, `uncond_diag`, `uncond_diag2`) → `breakeven_checks_out/review_*` |
 | Run logs (gitignored) | `results/mc_extensions/*.log` |
 | Full record of this plan up to the slimming | `2025 sdf paper/jbes/archive/revision_plan_record_2026-11-29.md` |
 | Handover brief for the rewrite (archived) | `2025 sdf paper/jbes/archive/handover_prompt.md` |
@@ -1174,7 +1184,7 @@ Source: B2.
 
 *Source:* `jbes/jbes_referee_report_2026-12-02.pdf` (3 pp., six points). Its exhibit numbers match the current supplement build (Remark C.1 = `rem:per_vintage_centering`, Table C.2 = `tab:mc_direct_cv`, Table C.11 = `tab:supp_breakeven_offtruth`, B.12 = `sec:appendix_optimal_H`).
 
-*Verification status (2026-12-02).* Every factual claim in the report is correct. The referee's Buyout numbers (leave-one-out, all-funds and NAV-20 screens) reproduce exactly with our own routines. All numbers below were computed on 2026-12-02 with the scripts in `r_project/results/exploratory/ref1202_*.R`. Each script first reproduces a known result: the headline 1.249/.023 and 1.354/.015, Table 3, and A-G2 p-values to 6e-16. Outputs are in `r_project/results/exploratory/ref1202_out/`. Where a statement is a derivation that is not yet written as a proof, it says so.
+*Verification status (2026-12-02).* Every factual claim in the report is correct. The referee's Buyout numbers (leave-one-out, all-funds and NAV-20 screens) reproduce exactly with our own routines. All numbers below were computed on 2026-12-02 with the scripts then named `ref1202_*.R` (renamed in `6106ae8`: `breakeven_sensitivity.R`, `breakeven_coverage_checks.R`, `simulation/mc_breakeven_targets.R`, `results/empirical_sign_lemma.R`; see the file map). Each script first reproduces a known result: the headline 1.249/.023 and 1.354/.015, Table 3, and A-G2 p-values to 6e-16. Outputs are now in `r_project/results/exploratory/breakeven_checks_out/` and `results/mc_extensions/BT_*.csv`. Where a statement is a derivation that is not yet written as a proof, it says so.
 
 *Strategy.* (1) Replace "simulation-calibrated" by a theorem wherever possible. (2) Where a referee worry cuts in our favour, say so with the number. (3) Where the result is fragile, report it in the main text before a referee does. (4) The main text stays at 35 pages: wording plus about 0.6 page of additions, offset by moving the MSE expansion of Proposition 2(iii) to B.12.
 
@@ -1191,7 +1201,7 @@ Source: B2.
 - *Conditional on the path:* the corrected test's numerator is exact, but at α₀ ≠ 0 the first-step scores have path-conditional means m_v ≈ −2α₀J²_{v,α}F̄_v(1 − F̄_v/F̄*). These sum to zero but drift across vintages, and together with Ĝ_b = O_p(V^{-1/2}) they leave an O_p(1) term in the Bartlett estimator. The **same gap is in the current Remark C.1(d)**, which says the test is covered whenever β₀ = 1, and in the sentence of the Corollary 1 proof (Proposition C.2) that extends the invariance principle to the corrected score. Both must be corrected.
 - **Keep the corrected test as the headline.** The null-referenced test is exact conditionally but less well sized under calendar shocks: in the G1 draws, the fixed-reference (0, 1) null-score test equals the null-referenced test for truth-1 designs and rejects 7.6% in `cal_R3b_BO` vs 5.6% for the corrected test.
 
-Restricted-target simulation (`ref1202_mc_restricted_target.R`, A-G2 designs and seeds 1–500, H = 12.5, rejection %, MCSE ≈ 1):
+Restricted-target simulation (`simulation/mc_breakeven_targets.R`, mode `restricted`, A-G2 designs and seeds 1–500, H = 12.5, rejection %, MCSE ≈ 1):
 
 | Cell (β₀ = 1) | Corrected | Uncorrected | Null-referenced |
 |---|---|---|---|
@@ -1204,7 +1214,7 @@ Restricted-target simulation (`ref1202_mc_restricted_target.R`, A-G2 designs and
 
 Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs null-referenced, in % a year: BO EW 0.41 vs 0.24, BO FW 0.79 vs 0.84, VC EW −3.52 vs −7.88, VC FW −3.70 vs −9.11. The null-referenced p-values at α = 0 are .035/.015 (BO) and .517/.416 (VC).
 
-**Review of the draft (2026-12-02, `ref1202_review_checks.R`; outputs `review_*.txt`).**
+**Review of the draft (2026-12-02, `breakeven_coverage_checks.R`; outputs `review_*.txt`).**
 - *Fixed in the draft:*
   - Mean homogeneity is now the weaker partial-sum condition the proof actually uses, with stationarity as a sufficient condition. It also covers exchangeable fund types and names its threats (schedule drift, booked NAV).
   - The definition of α_be is qualified (unique stationary point).
@@ -1238,7 +1248,7 @@ Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs nu
 
 ### 13.2 Point 2: what two funds identify
 
-- **Sign lemma — drafted 2026-12-02** (`tex/drafts/sign_lemma_draft.tex`, 5 pp.; script `ref1202_sign_lemma.R`, output `sign_lemma.txt`).
+- **Sign lemma — drafted 2026-12-02** (`tex/drafts/sign_lemma_draft.tex`, 5 pp.; script now `results/empirical_sign_lemma.R`).
   - *Lemma B.x (J-curve representation), by summation by parts:* ∇PV_i = Σ_u (𝔇̂_i(u−1) − PV_i)·(1, F_u)/G_u, where 𝔇̂ is the fund's discounted J-curve. At θ₀ under (X): J_i = Σ_u 𝔇_i(u−1)(1, F_u)/G_u, with 𝔇 the expected J-curve.
   - *Verified:* the identity matches finite differences to a relative error of 3e-9 on all 815 Preqin funds.
   - *Corollary (a):* if a fund is under water until it ends (expected discounted J-curve ≤ 0), then J_α < 0. The pair product is locally convex in α in every such vintage, whatever the timing.
@@ -1360,18 +1370,19 @@ Preqin (`sens_bw.csv`, S = 7): lower ends of the break-even set, corrected vs nu
 | Step | Status |
 |---|---|
 | Verify all referee claims; reproduce the referee's reruns | done 2026-12-02 |
-| Sensitivity runs (restricted-target MC, bandwidth, profile, horizon weights, LOO break-even, NAV haircut, bias variants) | done 2026-12-02 (`ref1202_*`) |
-| Draft Proposition C.3 (break-even coverage) and proof | drafted, self-reviewed and revised 2026-12-02 (8 pp.); **awaiting author review** (`tex/drafts/breakeven_coverage_draft.tex`) |
-| Sign lemma (point 2) | drafted 2026-12-02 (`tex/drafts/sign_lemma_draft.tex`) |
-| MC: unconditional-target check (AG2b V = 100 cells with the path-averaged break-even as target) | done 2026-12-02: 86.8 % / 95.0 %, safe-side misses (see review above) |
-| Rerun Table C.2's bias column for the average-of-products estimate | done 2026-12-02 (A3 rerun, exact reproduction) |
-| Gross-distribution horizon root | done 2026-12-02 (`empirical_horizon_weights.R`) |
-| Exhibits for points 3–6 (Panel B feasible column, Table 3 full sets, Table C.2 bias column, supplement tables horizon rules / horizon weights / Buyout robustness, Table 2 details) | **done 2026-12-02** (uncommitted) |
-| Text for points 3–6 (main §3.2, Prop. 2, §4.2, §5.1, §5.2, intro; supplement B.3 proof, C.6, D.2) | **done 2026-12-02** (uncommitted) |
-| Integrate points 1–2 from the drafts (Prop. C.3 + Remark C.4 + MC table; Lemma B.x + Corollary + Example + Remark + Preqin table; main sentences in §2.2, §3.1, §3.3, §3.4, §4.3, intro scope wording) | next, after author review of the drafts |
-| Page budget: main is 36 pp. (~2/3 page over after points 3–6; points 1–2 add ~10 lines) — one global trim pass | after integration |
-| Clean rerun after commit (stamps), blind PDFs, README updates ("bias bound" wording, `empirical_horizon_weights.R`, `empirical_buyout_robustness.R`, `ref1202_*` scripts), replication zip, leak scan | packaging |
-| Check citations (SPJ08; NAV-conservatism literature) | to do |
-| Response letter | last |
+| Sensitivity runs (restricted-target MC, bandwidth, profile, horizon weights, LOO break-even, NAV haircut, bias variants) | done 2026-12-02 |
+| Proposition C.3 (break-even coverage) and proof; Remark C.2; Table C.14 | done; integrated as Supplement C.3 (`3290fd4`) |
+| J-curve lemma (point 2): Lemma B.2, Corollary B.1, Example B.1, Remark B.2; Table D.3 | done; integrated as Supplement B.11 (`3290fd4`) |
+| MC: path-averaged target (AG2b V = 100 cells) | done: 86.8 % / 95.0 %, lower-tail misses ≤ 1.0 % |
+| Table C.2 bias column (average of products) | done (A3 rerun, exact reproduction of old columns) |
+| Exhibits and text for points 3–6 | done (`3290fd4`) |
+| Neutral script names, null-referenced Preqin sets | done (`6106ae8`) |
+| Page budget: main back to 35 pp. by moves (public-SDF paragraph → Appendix A; Table 1 Panel C → `tab:supp_mc_curve`; Prop. 2(iii) and Thm 2(c) in words; roadmap and Supplementary Materials statement shortened) | done (`3290fd4`) |
+| Clean rerun of all generators after commit | done (`bd0b2ca`; stamps only, plus a stale FF table note) |
+| Blind PDFs (35 / 68 pp.), leak scan, README renumbered, cover letter page count, replication zip (166 files, verified from a fresh unzip) | done (`ef26024`) |
+| Point-by-point response record | done 2026-12-03 (`response_to_referee_2026-12-02.md`) |
+| Check citations (SPJ08; NAV-conservatism literature) | considered, none added; open for the authors |
+| Author review of C.3, B.11 and the §5.2 Buyout wording | open |
+| Push | open (authors) |
 
 *Side effect:* the 2026-12-02 runs added cached fixed-b ω tables for new b values to the tracked `r_project/helper/fixedb_q1_omega.rds`. This is a cache, so keep it or restore it.
