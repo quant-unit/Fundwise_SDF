@@ -436,3 +436,201 @@ for (nm in names(claims_B)) {
               nm, b_u0, rms_u0, o_u0$par[2], 100 * o_u0$par[1],
               o_iv$par[2], 100 * o_iv$par[1], o_2f$par[2], o_2f$par[3], 100 * o_2f$par[1]))
 }
+
+# ==============================================================================
+# PANEL C: BALANCE-SHEET FINANCING, LONG-SHORT DUALITY, SCLs & NAV FACILITIES
+# (Reuses Panel A's exact M=60,000 Black-Scholes paths for direct comparability)
+# ==============================================================================
+cat("\n=== PANEL C: Balance-Sheet Financing, SCLs, NAV Facilities & Long-Short Duality ===\n")
+
+# Exact continuous-time economy-wide SDF on [0, t_idx]
+N_ct_idx <- function(t_idx, beta) {
+  tau <- t_idx * dt
+  Bt  <- exp(rf * tau)
+  St  <- S_path[, t_idx]
+  Bt * exp(-0.5 * beta * (beta - 1.0) * sigma^2 * tau) * (St / Bt)^beta
+}
+Psi_0_idx <- function(t_idx) 1.0 / N_ct_idx(t_idx, beta_gop)
+
+# Arithmetic benchmark on month window (a+1 .. b)
+N_arith_win <- function(a, b, alpha, beta) {
+  if (a >= b) return(rep(1.0, M_bs))
+  G <- Rf_step + alpha * dt + beta * F_step[, (a + 1):b, drop = FALSE]
+  if (any(G <= 1e-4)) return(NULL)
+  exp(rowSums(log(G)))
+}
+
+# Analytical-gradient solver for general multi-date cash-flow streams:
+#   CF list: list of (t_idx, cf_vec) pairs, evaluated at valuation origin t0_idx
+solve_cf_stream <- function(cf_list, t0_idx, z_inst, b_init = 1.2) {
+  # Pre-check origin <= all dates; handle t0_idx <= min date
+  eval_pv_and_grad <- function(a, b, need_grad = FALSE) {
+    G_all <- Rf_step + a * dt + b * F_step
+    if (any(G_all <= 1e-4)) return(NULL)
+    logG  <- log(G_all)
+    invG  <- if (need_grad) 1.0 / G_all else NULL
+    # Cumulative sums from t0_idx+1 to t_idx for each cash flow
+    pv <- rep(0.0, M_bs)
+    dpv_a <- if (need_grad) rep(0.0, M_bs) else NULL
+    dpv_b <- if (need_grad) rep(0.0, M_bs) else NULL
+    for (item in cf_list) {
+      ti <- item$t
+      cf <- item$cf
+      if (ti == t0_idx) {
+        pv <- pv + cf
+      } else {
+        cols <- (t0_idx + 1L):ti
+        disc <- exp(-rowSums(logG[, cols, drop = FALSE]))
+        term <- cf * disc
+        pv   <- pv + term
+        if (need_grad) {
+          Sa <- dt * rowSums(invG[, cols, drop = FALSE])
+          Sb <- rowSums(F_step[, cols, drop = FALSE] * invG[, cols, drop = FALSE])
+          dpv_a <- dpv_a - term * Sa
+          dpv_b <- dpv_b - term * Sb
+        }
+      }
+    }
+    list(pv = pv, da = dpv_a, db = dpv_b)
+  }
+
+  # 1. Fixed alpha = 0: U_{v,0}
+  o1 <- optimize(function(b) {
+    res <- eval_pv_and_grad(0.0, b, FALSE)
+    if (is.null(res)) return(1e9)
+    mean(res$pv^2)
+  }, interval = c(-0.2, min(3.5, max_b_bs)), tol = 1e-6)
+  b_u0   <- o1$minimum
+  rms_u0 <- sqrt(o1$objective)
+
+  # 2. Joint (alpha, beta): U_{v,0}
+  obj_u0 <- function(p) {
+    res <- eval_pv_and_grad(p[1], p[2], FALSE)
+    if (is.null(res)) return(1e9)
+    mean(res$pv^2)
+  }
+  gr_u0 <- function(p) {
+    res <- eval_pv_and_grad(p[1], p[2], TRUE)
+    c(mean(2.0 * res$pv * res$da), mean(2.0 * res$pv * res$db))
+  }
+  o_u0 <- optim(c(0.0, b_u0), obj_u0, gr_u0, method = "L-BFGS-B",
+                lower = c(-0.12, -0.3), upper = c(0.25, min(3.5, max_b_bs)),
+                control = list(factr = 1e3, maxit = 200))
+
+  # 3. Joint (alpha, beta): Linear Path-IV (E[PV]=0 and Cov(PV, z_inst)=0)
+  obj_iv <- function(p) {
+    res <- eval_pv_and_grad(p[1], p[2], FALSE)
+    if (is.null(res)) return(1e9)
+    m1 <- mean(res$pv); m2 <- mean(res$pv * z_inst)
+    m1^2 + m2^2
+  }
+  gr_iv <- function(p) {
+    res <- eval_pv_and_grad(p[1], p[2], TRUE)
+    m1 <- mean(res$pv); m2 <- mean(res$pv * z_inst)
+    c(2 * m1 * mean(res$da) + 2 * m2 * mean(res$da * z_inst),
+      2 * m1 * mean(res$db) + 2 * m2 * mean(res$db * z_inst))
+  }
+  o_iv <- optim(c(0.0, b_u0), obj_iv, gr_iv, method = "L-BFGS-B",
+                lower = c(-0.12, -0.3), upper = c(0.25, min(3.5, max_b_bs)),
+                control = list(factr = 1e1, pgtol = 1e-12, maxit = 300))
+
+  list(b_u0 = b_u0, rms_u0 = rms_u0,
+       u0_b = o_u0$par[2], u0_a = o_u0$par[1],
+       iv_b = o_iv$par[2], iv_a = o_iv$par[1], iv_obj = o_iv$value)
+}
+
+# --- Assertion 1: Algebraic sign-invariance (+CF^L vs -CF^L) & zero-sum NPV ---
+hy_pay <- claims_A[["HY / private debt (LTV=75%)"]]$payoff
+cf_lender   <- list(list(t = 0L, cf = rep(-1.0, M_bs)), list(t = n_steps, cf = hy_pay))
+cf_borrower <- list(list(t = 0L, cf = rep(+1.0, M_bs)), list(t = n_steps, cf = -hy_pay))
+fit_lend <- solve_cf_stream(cf_lender,   0L, z_iv_bsc, 0.1)
+fit_borr <- solve_cf_stream(cf_borrower, 0L, z_iv_bsc, 0.1)
+stopifnot(abs(fit_lend$u0_b - fit_borr$u0_b) < 1e-6,
+          abs(fit_lend$u0_a - fit_borr$u0_a) < 1e-6,
+          abs(fit_lend$iv_b - fit_borr$iv_b) < 1e-6,
+          abs(fit_lend$iv_a - fit_borr$iv_a) < 1e-6)
+cat(sprintf("Assertion PASS (long-short sign invariance): Lender=(%.4f, %+.2f%%) == Borrower=(%.4f, %+.2f%%)\n",
+            fit_lend$u0_b, 100 * fit_lend$u0_a, fit_borr$u0_b, 100 * fit_borr$u0_a))
+
+# --- Underlying constant-beta = 1.20 deal (alpha = 0%, T = 7 yr) ---
+b_A    <- 1.20
+D_T_A  <- N_arith_win(0L, n_steps, 0.0, b_A)
+psi_0_T <- Psi_0_idx(n_steps)
+
+# 1. Unlevered asset
+cf_unlev <- list(list(t = 0L, cf = rep(-1.0, M_bs)), list(t = n_steps, cf = D_T_A))
+npv_unlev <- mean(-1.0 + psi_0_T * D_T_A)
+
+# 2. 1-yr Subscription Credit Line (borrows $1 at t=0 at r_f, repaid by LP call -B_s at s=12m)
+s_idx   <- 12L
+B_s     <- exp(rf * s_idx * dt)
+psi_0_s <- Psi_0_idx(s_idx)
+psi_s_T <- psi_0_T / psi_0_s
+npv_scl_t0 <- mean(-psi_0_s * B_s + psi_0_T * D_T_A)
+npv_scl_ts <- mean(-1.0 + psi_s_T * (D_T_A / B_s))   # per $1 LP capital call at t=s
+irr_unlev  <- mean(D_T_A)^(1 / T_hor) - 1.0
+irr_scl    <- (mean(D_T_A) / B_s)^(1 / (T_hor - s_idx * dt)) - 1.0
+z_sTc      <- log(S_T / S_path[, s_idx]) - mean(log(S_T / S_path[, s_idx]))
+cf_scl_ts  <- list(list(t = s_idx, cf = rep(-1.0, M_bs)), list(t = n_steps, cf = D_T_A / B_s))
+cf_scl_t0  <- list(list(t = s_idx, cf = rep(-B_s, M_bs)), list(t = n_steps, cf = D_T_A))
+
+# 3. Fair Non-Recourse NAV Facility (at yr 3, borrow 40% of NAV, repaid at yr 7)
+t_nav   <- 36L
+tau_nav <- (n_steps - t_nav) * dt
+vol_A   <- b_A * sigma
+bs_debt_unit <- function(k) {
+  d1 <- (log(1.0 / k) + (rf + 0.5 * vol_A^2) * tau_nav) / (vol_A * sqrt(tau_nav))
+  d2 <- d1 - vol_A * sqrt(tau_nav)
+  k * exp(-rf * tau_nav) * pnorm(d2) + pnorm(-d1)
+}
+k_fair  <- uniroot(function(k) bs_debt_unit(k) - 0.40, c(0.40, 1.50))$root
+y_nav   <- log(k_fair / 0.40) / tau_nav
+V_3     <- N_arith_win(0L, t_nav, 0.0, b_A)
+L_3     <- 0.40 * V_3
+F_7_f   <- k_fair * V_3
+psi_0_3 <- Psi_0_idx(t_nav)
+npv_nav_lend_f <- mean(-psi_0_3 * L_3 + psi_0_T * pmin(D_T_A, F_7_f))
+npv_nav_eq_f   <- mean(-1.0 + psi_0_3 * L_3 + psi_0_T * pmax(D_T_A - F_7_f, 0.0))
+cf_nav_fair    <- list(list(t = 0L, cf = rep(-1.0, M_bs)),
+                       list(t = t_nav, cf = L_3),
+                       list(t = n_steps, cf = pmax(D_T_A - F_7_f, 0.0)))
+
+# 4. Overpriced NAV Facility (+300 bps lender rent above fair yield)
+k_rich  <- 0.40 * exp((y_nav + 0.03) * tau_nav)
+F_7_r   <- k_rich * V_3
+npv_nav_lend_r <- mean(-psi_0_3 * L_3 + psi_0_T * pmin(D_T_A, F_7_r))
+npv_nav_eq_r   <- mean(-1.0 + psi_0_3 * L_3 + psi_0_T * pmax(D_T_A - F_7_r, 0.0))
+cf_nav_rich    <- list(list(t = 0L, cf = rep(-1.0, M_bs)),
+                       list(t = t_nav, cf = L_3),
+                       list(t = n_steps, cf = pmax(D_T_A - F_7_r, 0.0)))
+
+# --- Assertion 2: Exact Modigliani-Miller & Zero-Sum Transfer Checks ---
+stopifnot(abs(npv_scl_t0) < 0.01,
+          abs(npv_nav_lend_f) < 0.01,
+          abs(npv_nav_eq_f) < 0.01,
+          abs((npv_nav_lend_r + npv_nav_eq_r) - npv_unlev) < 1e-10)
+cat(sprintf("Assertion PASS (MM zero NPV): SCL(t=0)=%+.4f, Fair NAV Lender=%+.4f, Fair NAV Eq=%+.4f\n",
+            npv_scl_t0, npv_nav_lend_f, npv_nav_eq_f))
+cat(sprintf("Assertion PASS (Zero-sum overpriced NAV): Lender=%+.4f, Equity=%+.4f, Sum-Unlev=%.2e\n",
+            npv_nav_lend_r, npv_nav_eq_r, (npv_nav_lend_r + npv_nav_eq_r) - npv_unlev))
+cat(sprintf("Expected-CF IRR: Unlevered=%.2f%%, 1-yr SCL=%.2f%% (+%.2f%%); Fair NAV yield=%.2f%%\n\n",
+            100 * irr_unlev, 100 * irr_scl, 100 * (irr_scl - irr_unlev), 100 * y_nav))
+
+panel_C <- list(
+  list(nm = "Unlevered asset (b_A=1.20)",       cf = cf_unlev,    t0 = 0L,    z = z_iv_bsc, sdf = npv_unlev),
+  list(nm = "1-yr SCL at r_f (clocked t=1y)",   cf = cf_scl_ts,   t0 = s_idx, z = z_sTc,    sdf = npv_scl_ts),
+  list(nm = "1-yr SCL at r_f (clocked t=0)",    cf = cf_scl_t0,   t0 = 0L,    z = z_iv_bsc, sdf = npv_scl_t0),
+  list(nm = "Fair NAV facility (40% LTV, y3)",  cf = cf_nav_fair, t0 = 0L,    z = z_iv_bsc, sdf = npv_nav_eq_f),
+  list(nm = "Overpriced NAV (+300bp rent)",     cf = cf_nav_rich, t0 = 0L,    z = z_iv_bsc, sdf = npv_nav_eq_r)
+)
+
+cat(sprintf("%-32s | %7s | %6s | %6s | %6s %7s | %6s %7s\n",
+            "Financing Structure (Panel C)", "SDF_NPV", "U0_b0", "rmsU0", "U0_b*", "U0_a*%", "IV_b*", "IV_a*%"))
+cat(paste(rep("-", 92), collapse = ""), "\n")
+
+for (item in panel_C) {
+  res <- solve_cf_stream(item$cf, item$t0, item$z)
+  cat(sprintf("%-32s | %+7.3f | %6.2f | %6.3f | %6.2f %+7.2f | %6.2f %+7.2f\n",
+              item$nm, item$sdf, res$b_u0, res$rms_u0,
+              res$u0_b, 100 * res$u0_a, res$iv_b, 100 * res$iv_a))
+}
