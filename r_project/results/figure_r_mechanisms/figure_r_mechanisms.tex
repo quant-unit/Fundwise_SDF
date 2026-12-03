@@ -1,0 +1,190 @@
+% =============================================================================
+% STANDALONE 2-PANEL CONCEPTUAL FIGURE FOR additional_remarks.tex (Figure R.1)
+% Matches exact typography, colors, and axis styling of figure_optimal_H_theory_AB.tex
+% =============================================================================
+\documentclass[border=3pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Exact paper palette (colorblind-safe & crisp in grayscale)
+\definecolor{inkDark}{HTML}{1C2430}
+\definecolor{inkMuted}{HTML}{5E6B7A}
+\definecolor{inkFaint}{HTML}{B8C2CC}
+\definecolor{accentRed}{HTML}{B8292F}
+\definecolor{accentBlue}{HTML}{1F5FA8}
+\definecolor{accentTeal}{HTML}{1B7F6B}
+
+\pgfplotsset{
+  paperaxis/.style={
+    scale only axis,
+    axis lines*=left,
+    axis line style={inkDark, line width=0.55pt},
+    tick style={inkDark, line width=0.45pt},
+    tick label style={font=\scriptsize, text=inkDark},
+    label style={font=\footnotesize, text=inkDark},
+    title style={font=\footnotesize\bfseries, text=inkDark, yshift=-1.5pt},
+    ymajorgrids=true,
+    grid style={inkFaint!45, line width=0.3pt},
+    legend style={
+      draw=none, fill=white, fill opacity=0.92, text opacity=1,
+      font=\fontsize{6.2}{7.3}\selectfont,
+      inner sep=1.2pt, row sep=0.2pt,
+      cells={anchor=west}
+    },
+    legend image code/.code={\draw[#1] (0mm,0mm) -- (3.8mm,0mm);},
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% =============================================================================
+% PANEL A: Joint (alpha, beta) Ridge Displacement (Proposition R.2.2)
+% =============================================================================
+\begin{axis}[
+  paperaxis,
+  name=panelA,
+  at={(0mm,0mm)},
+  anchor=south west,
+  width=54mm, height=40mm,
+  xmin=1.55, xmax=2.68, ymin=-0.75, ymax=3.45,
+  xtick={1.6, 1.8, 2.0, 2.2, 2.4, 2.6},
+  ytick={0, 1, 2, 3},
+  xlabel={Market loading $\beta$},
+  ylabel={Annualized shift $\alpha$ (\%/yr)},
+  ylabel style={yshift=-1pt},
+  xlabel style={yshift=1pt},
+  title={Panel A: Ridge displacement (70\%-face equity)},
+  ymajorgrids=false,
+  clip=true,
+]
+  % Reference horizontal line alpha = 0
+  \addplot[inkFaint, densely dotted, line width=0.55pt, domain=1.55:2.68] {0};
+
+  % Contours of sqrt(U_{v,0})
+  \addplot[inkFaint, line width=0.45pt, smooth]
+    table[col sep=comma, x=beta, y=alpha_pct]{data/panelA_contour_3.csv};
+  \addplot[inkMuted!65, line width=0.52pt, smooth]
+    table[col sep=comma, x=beta, y=alpha_pct]{data/panelA_contour_2.csv};
+  \addplot[inkMuted!90, line width=0.60pt, smooth]
+    table[col sep=comma, x=beta, y=alpha_pct]{data/panelA_contour_1.csv};
+
+  % Fixed-alpha trade-off curve beta^\dagger(alpha)
+  \addplot[accentTeal, line width=1.15pt, smooth]
+    table[col sep=comma, x=beta, y=alpha_pct]{data/panelA_tradeoff.csv};
+
+  % Step 1: Vertical fixed-beta shift from Path-IV (2.387, 0.088) to (2.387, 1.401)
+  \draw[-{Stealth[length=1.4mm,width=1.1mm]}, inkDark, densely dashed, line width=0.65pt]
+    (axis cs:2.387, 0.16) -- (axis cs:2.387, 1.32);
+
+  % Step 2: Ridge-feedback shift from (2.387, 1.401) to Joint U_0 (1.943, 1.967)
+  \draw[-{Stealth[length=1.5mm,width=1.15mm]}, accentRed, line width=0.80pt]
+    (axis cs:2.345, 1.455) -- (axis cs:1.995, 1.905);
+
+  % Landmarks
+  \fill[accentBlue] (axis cs:2.387, 0.088) circle (1.6pt);
+  \draw[inkDark, fill=white, line width=0.75pt] (axis cs:2.387, 1.401) circle (1.5pt);
+  \fill[accentRed]  (axis cs:1.943, 1.967) circle (1.7pt);
+  \node[fill=accentTeal, inner sep=1.4pt, rectangle] at (axis cs:2.120, 0.000) {};
+
+  % Annotations
+  \node[anchor=north, font=\fontsize{5.8}{6.7}\selectfont, text=accentBlue, align=center,
+        fill=white, fill opacity=0.88, text opacity=1, inner sep=0.8pt]
+    at (axis cs:2.41, -0.06) {Path-IV\\[-0.4pt](2.39, $+$0.09\%)};
+
+  \node[anchor=west, font=\fontsize{5.7}{6.5}\selectfont, text=inkDark, align=left,
+        fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
+    at (axis cs:2.41, 0.80) {fixed-$\beta$\\[-0.4pt]$\Delta_\alpha^{\mathrm{fix}}$};
+
+  \node[anchor=south west, font=\fontsize{5.7}{6.6}\selectfont, text=accentRed, align=left,
+        fill=white, fill opacity=0.88, text opacity=1, inner sep=0.8pt]
+    at (axis cs:2.13, 1.90) {ridge feedback\\[-0.4pt]($c_\perp < 0$, $\mathrm{CV}_{\mathcal{H}}^{-2}$)};
+
+  \node[anchor=east, font=\fontsize{5.9}{6.8}\selectfont, text=accentRed, align=right,
+        fill=white, fill opacity=0.88, text opacity=1, inner sep=0.8pt]
+    at (axis cs:1.89, 1.96) {\textbf{Joint $U_{v,0}$}\\[-0.3pt](1.94, $+$1.97\%)};
+
+  \node[anchor=north east, font=\fontsize{5.7}{6.6}\selectfont, text=accentTeal, align=right,
+        fill=white, fill opacity=0.88, text opacity=1, inner sep=0.8pt]
+    at (axis cs:2.05, -0.06) {Fixed $\alpha=0$\\[-0.3pt]$\beta^\dagger(0)=2.12$};
+
+  \node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont, text=accentTeal,
+        fill=white, fill opacity=0.86, text opacity=1, inner sep=0.6pt]
+    at (axis cs:1.84, 3.06) {$\beta^\dagger(\alpha)$};
+
+  \node[anchor=west, font=\fontsize{5.4}{6.2}\selectfont, text=inkMuted,
+        fill=white, fill opacity=0.82, text opacity=1, inner sep=0.6pt]
+    at (axis cs:1.58, 0.56) {$\sqrt{U_0}$ contours};
+\end{axis}
+
+% =============================================================================
+% PANEL B: Tranching Log-Curvature vs. Portfolio Mixing (Props. R.3.4-R.3.5)
+% =============================================================================
+\begin{axis}[
+  paperaxis,
+  name=panelB,
+  at={(70mm,0mm)},
+  anchor=south west,
+  width=54mm, height=40mm,
+  xmin=-0.35, xmax=0.60, ymin=0, ymax=4.15,
+  xtick={-0.3, 0, 0.3, 0.6},
+  ytick={0, 1, 2, 3, 4},
+  xlabel={Log excess asset return $\log(S_t/B_t)$},
+  ylabel={Factor elasticity $\beta_t(S_t)$},
+  ylabel style={yshift=-2pt},
+  xlabel style={yshift=1pt},
+  title={Panel B: Tranching vs.\ portfolio mixing},
+  legend style={
+    at={(0.99,1.00)}, anchor=north east,
+    font=\fontsize{5.7}{6.6}\selectfont,
+    row sep=-0.4pt, inner sep=1pt,
+    fill=white, fill opacity=0.90, text opacity=1
+  },
+  clip=true,
+]
+  % Subtle shaded physical density of log(S_t/B_t) at bottom
+  \addplot[draw=none, fill=inkFaint!30, forget plot]
+    table[col sep=comma, x=x, y=dens_scaled]{data/panelB_elasticities.csv} \closedcycle;
+
+  % Flat unlevered asset beta = 1
+  \addplot[inkMuted, dashed, line width=0.95pt, domain=-0.35:0.60] {1.0};
+  \addlegendentry{Unlevered asset ($\beta^A \equiv 1$)}
+
+  % Levered equity (70%-face call)
+  \addplot[accentRed, line width=1.20pt, smooth]
+    table[col sep=comma, x=x, y=beta_eq]{data/panelB_elasticities.csv};
+  \addlegendentry{Levered equity ($D\beta^E < 0$)}
+
+  % Senior debt (70%-face capped debt)
+  \addplot[accentBlue, line width=1.15pt, smooth]
+    table[col sep=comma, x=x, y=beta_debt]{data/panelB_elasticities.csv};
+  \addlegendentry{Senior debt ($D\beta^L < 0$)}
+
+  % Long-only 50/50 Bond + const-beta VC(2) mix
+  \addplot[accentTeal, line width=1.15pt, smooth]
+    table[col sep=comma, x=x, y=beta_mix]{data/panelB_elasticities.csv};
+  \addlegendentry{50/50 Bond+VC(2) ($D\beta > 0$)}
+
+  % Crisp sign callouts in open whitespace
+  \node[anchor=west, font=\fontsize{5.7}{6.5}\selectfont, text=accentRed, align=left,
+        fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
+    at (axis cs:-0.33, 1.86) {both tranches bend down\\[-0.4pt]($\alpha^{\mathrm{IV}} > 0$)};
+
+  \node[anchor=west, font=\fontsize{5.7}{6.5}\selectfont, text=accentTeal, align=left,
+        fill=white, fill opacity=0.85, text opacity=1, inner sep=0.8pt]
+    at (axis cs:0.15, 1.55) {mix bends up ($\alpha^{\mathrm{IV}}<0$)};
+
+  \node[anchor=south, font=\fontsize{5.6}{6.4}\selectfont, text=accentBlue, inner sep=0.6pt]
+    at (axis cs:0.35, 0.12) {$\beta^L \downarrow 0$};
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

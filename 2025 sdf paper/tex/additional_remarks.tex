@@ -14,6 +14,7 @@
 \usepackage{newtxmath}
 \usepackage{natbib}
 \usepackage{graphicx}
+\graphicspath{{./}{figure/}}
 \usepackage[letterpaper, margin=1in]{geometry}
 \usepackage[justification=raggedright,singlelinecheck=false]{caption}
 \usepackage{setspace}
@@ -66,9 +67,9 @@ A large share of real-world capital allocation---private equity, venture capital
   \item \emph{Criteria, variance traps, and estimator divergence (Section~\ref{sec:r_criteria_traps}):} Why do squared loss, within-cohort pairing ($U_{v,0}$ and $\breve{U}_{v,H}$), and linear Path-IV recover different population targets under noise, shared shocks, and benchmark misspecification---including when $(\alpha,\beta)$ are re-estimated jointly along the identification ridge?
   \item \emph{General misspecification and diagnostics (Section~\ref{sec:r_cocycle_martingale}):} Through which exact channels do nonlinear contingent claims, portfolio mixtures, and balance-sheet financing (credit lines, NAV facilities, and tranching) depart from a constant-$\beta$ benchmark, how can those departures be diagnosed, and why does the benchmark deflator nonetheless serve as a practical Swiss Army knife for black-box cash-flow pricing---together with its exact structural boundary?
 \end{enumerate}
-Section~\ref{sec:s_recent_lit} then situates these results within the recent private-market and econometric literature. Throughout, the main paper's empirical estimator adds a per-period shift $\alpha$ directly to the one-period gross benchmark return ($G_u(\theta) = R_{f,u} + \alpha + \beta^\top F_u$; annualized $\alpha\Delta$ in monthly steps), whereas closed-form terminal comparisons occasionally use a separable multiplicative shift $e^{-\alpha T}$ (Remark~\ref{rem:r_alpha_form}); we distinguish the two explicitly whenever they differ. Prefixes~R and~S refer to these Additional Remarks and the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper. Tables~\ref{tab:r_results_map} and~\ref{tab:r_notation} map the results by level of generality and fix unified notation.
+Section~\ref{sec:s_recent_lit} then situates these results within the recent private-market and econometric literature. Throughout, the main paper's empirical estimator adds a per-period shift $\alpha$ directly to the one-period gross benchmark return ($G_u(\theta) = R_{f,u} + \alpha + \beta^\top F_u$; annualized $\alpha\Delta$ in monthly steps), whereas closed-form terminal comparisons occasionally use a separable multiplicative shift $e^{-\alpha T}$ (Remark~\ref{rem:r_alpha_form}); we distinguish the two explicitly whenever they differ. Prefixes~R and~S refer to these Additional Remarks and the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper. Table~\ref{tab:r_results_map} maps every theorem and exhibit by level of generality, and Table~\ref{tab:r_notation} collects unified notation.
 
-\begin{table}[htbp]
+\begin{table}[tbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -96,7 +97,7 @@ Prop.~\ref{prop:r_port_cancel} \& \ref{prop:r_balance_sheet} & How do portfolio 
 \addlinespace[1.5pt]
 Prop.~\ref{prop:r_rebal_bh} & What is the exact cocycle defect and expected payoff gap of static buy-and-hold leverage? & Pathwise / i.i.d.\ returns \\
 \addlinespace[1.5pt]
-Tables~\ref{tab:r_diagnostic_map} \& \ref{tab:r_contingent_claims} & Which diagnostics catch each failure mode, and how large are the distortions in calibrated economies? & Synthesis / single-design MC \\
+Fig.~\ref{fig:r_conceptual_mechanisms} \& Tables~\ref{tab:r_diagnostic_map}--\ref{tab:r_contingent_claims} & How do ridge displacement and tranching curvature operate, which checks catch failures, and how big are distortions? & Synthesis / single-design MC \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
@@ -105,7 +106,18 @@ Tables~\ref{tab:r_diagnostic_map} \& \ref{tab:r_contingent_claims} & Which diagn
 \label{tab:r_results_map}
 \end{table}
 
-\begin{table}[htbp]
+% ------------------------------------------------------------------------------
+\section{Axiomatic Foundations of Black-Box Cash-Flow Pricing}
+\label{sec:appendix_sdf}
+
+We fit a reciprocal benchmark deflator $\Psi_t(\theta) = \prod_{u=1}^t G_u(\theta)^{-1}$ to pooled non-traded cash flows $CF_{i,t}$. For a claim acquired at an $\mathcal{F}_u$-stopping time $a$ for a positive $\mathcal{F}_a$-measurable outlay $I_a$ with subsequent net payments $C_t$, the conditional inception pricing restriction is
+\begin{equation}
+\label{eq:appendix_sdf_pe_pricing}
+I_a = \mathbb{E}\!\left[\sum_{t>a}\Psi_{a,t}(\theta_0)\,C_t \,\middle|\, \mathcal{F}_a\right].
+\end{equation}
+Including $-I_a$ at date $a$ turns \eqref{eq:appendix_sdf_pe_pricing} into a conditional zero-NPV restriction. A positive adapted deflator satisfying \eqref{eq:appendix_sdf_pe_pricing} for every claim in a specified set is a \emph{PE-specific SDF} for that set; market incompleteness permits multiple pricing kernels on a given payoff span \citep{HR87}, while adding payoff prices narrows that set.
+
+\begin{table}[tbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -128,18 +140,6 @@ $\mathbb{Q}_{u-1}$ & One-period money-market measure ($d\mathbb{Q}_{u-1}=M_u^\as
 \caption{\textbf{Unified notation for the Additional Remarks.}}
 \label{tab:r_notation}
 \end{table}
-
-\clearpage
-% ------------------------------------------------------------------------------
-\section{Axiomatic Foundations of Black-Box Cash-Flow Pricing}
-\label{sec:appendix_sdf}
-
-We fit a reciprocal benchmark deflator $\Psi_t(\theta) = \prod_{u=1}^t G_u(\theta)^{-1}$ to pooled non-traded cash flows $CF_{i,t}$. For a claim acquired at an $\mathcal{F}_u$-stopping time $a$ for a positive $\mathcal{F}_a$-measurable outlay $I_a$ with subsequent net payments $C_t$, the conditional inception pricing restriction is
-\begin{equation}
-\label{eq:appendix_sdf_pe_pricing}
-I_a = \mathbb{E}\!\left[\sum_{t>a}\Psi_{a,t}(\theta_0)\,C_t \,\middle|\, \mathcal{F}_a\right].
-\end{equation}
-Including $-I_a$ at date $a$ turns \eqref{eq:appendix_sdf_pe_pricing} into a conditional zero-NPV restriction. A positive adapted deflator satisfying \eqref{eq:appendix_sdf_pe_pricing} for every claim in a specified set is a \emph{PE-specific SDF} for that set; market incompleteness permits multiple pricing kernels on a given payoff span \citep{HR87}, while adding payoff prices narrows that set.
 
 \subsection{Black-box observables, four axioms, and the device--payoff correspondence}
 \label{sec:r_cocycle_necessity}
@@ -324,9 +324,9 @@ Let $\Psi_t^\ast > 0$ ($\Psi_0^\ast = 1$) conditionally price $(R_{f,u}, F_u)$ e
 For part~(a), Proposition~\ref{prop:r_arith_unique} gives $\mathbb{E}[L_t^\beta \mid \mathcal{F}_{t-1}] = L_{t-1}^\beta\,\mathbb{E}[M_t^\ast G_t(0,\beta) \mid \mathcal{F}_{t-1}] = L_{t-1}^\beta$, with $L_0^\beta = 1$ and $L_t^\beta > 0$. For part~(b), substituting $\Psi_t^\ast/\Psi_a^\ast = (L_t^\beta/L_a^\beta)(N_a(\beta)/N_t(\beta))$ and using $\mathbb{E}^{\mathbb{P}}[L_t^\beta/L_a^\beta \mid \mathcal{F}_a] = 1$ yields \eqref{eq:r_numeraire_wedge}.
 \end{proof}
 
-Equation~\eqref{eq:r_numeraire_wedge} cleanly separates \emph{statistical identification} from \emph{economic valuation} and unifies five strands of asset-pricing theory:
+The economic punchline of \eqref{eq:r_numeraire_wedge} is immediate: a benchmark deflator trades exact economy-wide SDF valuation for drastic realized-variance reduction. Statistical identification relies solely on the first term (canceling the public path under Condition~(X)), whereas interpreting that present value as an economic price under $\Psi^\ast$ requires the second term---the num\'eraire wedge---to vanish. This single identity unifies five classic strands of asset-pricing theory:
 \begin{enumerate}
-  \item \emph{Unpriced residual risk \citep{Jarrow23}---statistics versus economics:} Write $Y := \frac{N_a(\beta)}{N_t(\beta)}C_t$. Condition~(X) is purely statistical: $\mathbb{E}[Y \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a] = I_a$, so the benchmark deflator removes the public-path component without invoking unspanned-risk orthogonality during \emph{estimation} of $(\alpha,\beta)$. Interpreting that benchmark PV as the \emph{economic price} $P_a(C_t)$ under $\Psi^\ast$ additionally requires the num\'eraire wedge to vanish, which holds whenever $\operatorname{Cov}(L_t^\beta/L_a^\beta,\, Y \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a) = 0$ (unpriced residual hedging error). In \citet{Jarrow23}'s private-equity deal paying $I_a(\prod_{u=a+1}^b G_u(\theta_0))\xi$ with $\mathbb{E}[\xi \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a] = 1$, the traded part equals $I_a\prod_{u=a+1}^b G_u(\theta_0)$ provided the exit date $b$ is determined by $(\mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a)$ (otherwise the traded part is $I_a\mathbb{E}[\prod_{u=a+1}^b G_u(\theta_0)\xi \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a]$), and at $\alpha_0 = 0$ it is a traded strategy costing $I_a$ provided $b$ is a stopping time in the traders' filtration. In one period, this is the exact analogue of projecting an affine public SDF $m^{\mathrm{aff}} = R_f^{-1}[1 - \frac{\lambda_M}{\operatorname{Var}(R_M)}(R_M - \mathbb{E}[R_M])]$ \citep{HJ91} with orthogonal residual $e = m^\ast - m^{\mathrm{aff}}$, where a one-period payoff $C$ with linear projection $C^F$ onto $(1, R_M)$ satisfies $\mathbb{E}[m^{\mathrm{aff}}C] = \mathbb{E}[m^\ast C]$ iff $\mathbb{E}[e(C - C^F)] = 0$.
+  \item \emph{Unpriced residual risk \citep{Jarrow23}---statistics versus economics:} Write $Y := \frac{N_a(\beta)}{N_t(\beta)}C_t$. Condition~(X) is purely statistical ($\mathbb{E}[Y \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a] = I_a$), so estimating $(\alpha,\beta)$ never invokes unspanned-risk orthogonality. Interpreting the resulting benchmark PV as the \emph{economic price} $P_a(C_t)$ under $\Psi^\ast$ additionally requires $\operatorname{Cov}(L_t^\beta/L_a^\beta,\, Y \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a) = 0$ (unpriced residual hedging error). In \citet{Jarrow23}'s private-equity deal paying $I_a(\prod_{u=a+1}^b G_u(\theta_0))\xi$ with $\mathbb{E}[\xi \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a] = 1$, the traded part equals $I_a\prod_{u=a+1}^b G_u(\theta_0)$ provided $b$ is determined by $(\mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a)$ (otherwise $I_a\mathbb{E}[\prod_{u=a+1}^b G_u(\theta_0)\xi \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a]$), and at $\alpha_0 = 0$ it costs $I_a$ provided $b$ is a stopping time in the traders' filtration. In one period, this mirrors projecting an affine public SDF $m^{\mathrm{aff}} = R_f^{-1}[1 - \frac{\lambda_M}{\operatorname{Var}(R_M)}(R_M - \mathbb{E}[R_M])]$ \citep{HJ91} with orthogonal residual $e = m^\ast - m^{\mathrm{aff}}$, where a payoff $C$ with linear projection $C^F$ onto $(1, R_M)$ satisfies $\mathbb{E}[m^{\mathrm{aff}}C] = \mathbb{E}[m^\ast C]$ iff $\mathbb{E}[e(C - C^F)] = 0$.
   \item \emph{Public-market consistency and the growth-optimal portfolio \citep{Long90,PH06}:} At $\alpha = 0$, $M_u(\beta) = (R_{f,u} + \beta F_u)^{-1}$ always prices its own benchmark, prices the risk-free bond at $\beta = 0$ (where it fails to price equity whenever $\mathbb{E}[F_u] \neq 0$), and prices \emph{both} the bond and equity---or any second distinct portfolio---if and only if $\beta = \beta_{\mathrm{GOP}}$ solving $\mathbb{E}[F_u/(R_{f,u}+\beta F_u)] = 0$. When $M_u^\ast = G_u(\beta_{\mathrm{GOP}})^{-1}$, $L_t^{\mathrm{GOP}} \equiv 1$ identically and the num\'eraire wedge vanishes for every traded asset. For any single noisy PE payoff $(R_f + \beta_{\mathrm{PE}}F)\xi$, the mean pricing error $(\beta_{\mathrm{PE}} - \beta)\mathbb{E}[M(\beta)F]$ therefore vanishes at both $\beta = \beta_{\mathrm{PE}}$ and $\beta = \beta_{\mathrm{GOP}}$, confirming that a single unconditional PE mean moment cannot separate the two.
   \item \emph{Structural meaning of $\alpha_0$:} Consider a deal entered at stopping time $a$ with terminal payoff $C_b = I_a(\prod_{u=a+1}^b G_u(\theta_0))\xi$ at a bounded stopping time $b > a$ and $\mathbb{E}[\xi \mid \mathcal{F}_a, \mathcal{F}^{\mathrm{pub}}, \Psi^\ast, b] = 1$. Optional stopping on the martingale $L_{t\wedge b}^{\beta_0}$ gives $\mathbb{E}_a[\Psi_{a,b}^\ast C_b/I_a] = 1$ at $\alpha_0 = 0$---so distinct Buyout and Venture Capital loadings $\beta_0$ are fully compatible with a single economy-wide SDF $\Psi^\ast$---while $\alpha_0 > 0$ ($\alpha_0 < 0$) raises (lowers) the conditional mean of $C_b$ given $(\mathcal{F}_a, \mathcal{F}^{\mathrm{pub}}, \Psi^\ast, b)$ pathwise and yields strictly positive (negative) public-SDF NPV.
   \item \emph{Long-horizon variance lives in $L_t^\beta$ \citep{Martin12,KN24}:} In the lognormal benchmark (market volatility $\sigma_m$, SDF loading $\gamma$, asset loading $\beta$), $L_T^\beta = \Psi_T^\ast N_T(\beta) = \exp((\beta - \gamma)\sigma_m W_T - \frac{1}{2}(\beta - \gamma)^2\sigma_m^2 T)$ has variance $\exp((\beta - \gamma)^2\sigma_m^2 T) - 1$ and median $\to 0$ as $T \to \infty$ whenever $\beta \neq \gamma$. Public-calibrated SDFs \citep{KN16} retain this exponential variance in every realized discounted payoff, whereas benchmark deflation strips it by moving $L_t^\beta$ out of the criterion whenever $\beta$ tracks the asset (while multiplicative idiosyncratic volatility can still leave deflated payoffs right-skewed; Additional Results Section~\ref{sec:v400}).
@@ -510,7 +510,7 @@ Since $m_P(\theta_0) = 0$ and pair weights are symmetric, $\nabla_\theta U(\thet
 Multiplying $\Delta^{\mathrm{N}} = \mathcal{H}^{-1}(c_\alpha, c_\beta^\top)^\top$ gives $\Delta_\beta^{\mathrm{N}} = S_{\mathcal{H}}^{-1}(c_\beta - m_{\mathcal{H}} c_\alpha) = S_{\mathcal{H}}^{-1} c_\perp$ and $\Delta_\alpha^{\mathrm{N}} = \mathcal{H}_{\alpha\alpha}^{-1} c_\alpha - m_{\mathcal{H}}^\top \Delta_\beta^{\mathrm{N}}$, establishing \eqref{eq:r_joint_disp} and part~(b). Part~(c) follows from $-\nabla_\beta U(\theta_0) = 2c_\beta$ and $\nabla_{\beta\beta}^2 U(\theta_0) = 2\mathcal{H}_{\beta\beta}$.
 \end{proof}
 
-Under small misspecification with a common conditional mean, $\mathcal{H}$ reduces to the identification Hessian of main Proposition~\ref{prop:identification_geometry} ($m_{\mathcal{H}} \to m_F$, $s_{\mathcal{H}}^2 \to s_F^2$, $\mathrm{CV}_{\mathcal{H}} \to \mathrm{CV}$). Proposition~\ref{prop:r_joint_displacement} explains why unconstrained joint $U_{v,0}$ and log-return IV diverge markedly on heavily curved claims---such as 70\%-face levered equity in Table~\ref{tab:r_contingent_claims}, where $c_\alpha > 0$ and $c_\perp < 0$ shift $(\beta^\ast, \alpha^\ast)$ from $(2.39, +0.09\%)$ to $(1.94, +1.97\%)$---while the fixed-$\alpha$ loading $\beta^\dagger(0)$ (and hence empirical break-even inference on $\beta > 1$) stays far better insulated from orthogonal curvature.
+Geometrically, Proposition~\ref{prop:r_joint_displacement} resolves a central puzzle of black-box estimation (illustrated in Figure~\ref{fig:r_conceptual_mechanisms}, Panel~A): why can two valid estimators on the exact same funds disagree wildly on unconstrained $(\alpha,\beta)$ while agreeing closely on the fixed-$\alpha$ loading $\beta^\dagger(0)$? Under small misspecification with a common conditional mean, $\mathcal{H}$ reduces to the identification Hessian of main Proposition~\ref{prop:identification_geometry} ($m_{\mathcal{H}} \to m_F$, $s_{\mathcal{H}}^2 \to s_F^2$, $\mathrm{CV}_{\mathcal{H}} \to \mathrm{CV}$). Along that shallow $\alpha$--$\beta$ valley, even a modest orthogonal covariance $c_\perp < 0$ slides the unconstrained $U_{v,0}$ minimum far up and to the left---moving 70\%-face levered equity from $(2.39, +0.09\%)$ under log-return IV to $(1.94, +1.97\%)$ under joint $U_{v,0}$ (Table~\ref{tab:r_contingent_claims}). Fixing $\alpha = 0$ cuts directly across the valley, adding rank-one curvature $\mathcal{H}_{\alpha\alpha}m_{\mathcal{H}}m_{\mathcal{H}}^\top$ that pins $\beta^\dagger(0) = 2.12$ close to the claim's life-averaged exposure $\bar\beta_V = 2.00$---explaining why empirical break-even inference along the trade-off curve stays far better insulated from payoff curvature than an unconstrained two-dimensional split.
 
 \clearpage
 % ------------------------------------------------------------------------------
@@ -568,7 +568,7 @@ In a continuous-time spanned diffusion (excess-return drift $\mu_{F,t}$, volatil
 \mathbb{E}_0^{\mathbb{P}}\!\left[\int_0^T \frac{dC_t}{N_t(\beta)}\right] - V_0
 = \mathbb{E}_0^{\mathbb{P}}\!\left[\int_0^T \frac{(\delta_t - V_{t-}\beta)^\top}{N_t(\beta)}\,(\mu_{F,t} - \Sigma_t\beta)\,dt\right].
 \end{equation}
-Equation~\eqref{eq:r_ct_integral} makes the two routes to zero mean error transparent: a matching dynamic hedge ($\delta_t = V_{t-}\beta$, which also zeroes the stochastic integrand) versus the growth-optimal portfolio ($\Sigma_t\beta = \mu_{F,t}$, which leaves substantial realized tracking noise). Below, we organize every multi-period departure from constant-$\beta$ pricing directly under Channels~1, 2, and~3 of \eqref{eq:r_telescoping_path}.
+Equation~\eqref{eq:r_ct_integral} makes the two routes to zero mean error transparent: a matching dynamic hedge ($\delta_t = V_{t-}\beta$, which also zeroes the stochastic integrand) versus the growth-optimal portfolio ($\Sigma_t\beta = \mu_{F,t}$, which leaves substantial realized tracking noise). Viewed this way, every apparent anomaly in private-market benchmarking reduces to one of three concrete questions: Does the claim's factor exposure drift across states (Channel~1)? Is its single-period payoff curved inside the rebalancing interval (Channel~2)? Or does unspanned risk correlate with discount rates across periods (Channel~3)? Below, we organize every multi-period departure directly under these three channels.
 
 \subsection{Channel 1: State-dependent exposure, portfolio mixing, and balance-sheet financing}
 \label{sec:r_contingent_misspec}
@@ -619,7 +619,12 @@ Set $f(x) = \log Z(e^x)$ on $I$, giving $f'(x) = \beta_T(e^x) - \beta^{\mathrm{I
 establishing $\psi''(\lambda) = v\,\operatorname{Cov}_{p_\lambda}(\beta_T, X)$; since $\mathbb{E}_{p_0}[X] = \mu$, integrating $p_0'$ gives $\beta^{\mathrm{IV}} = \mathbb{E}_{p_0}[\beta_T(S_T)]$. Taylor's formula with integral remainder from $0$ to $d$ yields \eqref{eq:r_alpha_iv_approx}. For independent draws $X, X' \sim p_\lambda$, $2\operatorname{Cov}_{p_\lambda}(\beta_T(e^X), X) = \mathbb{E}[(\beta_T(e^X) - \beta_T(e^{X'}))(X - X')]$, whose strict sign follows from monotonicity and non-constancy even across jumps in $\beta_T$.
 \end{proof}
 
-Proposition~\ref{prop:r_log_curvature} clarifies three key payoff geometries. First, for capped debt $\Phi(S) = \min(S, K)$, $\beta_T$ jumps from $1$ to $0$ at $K$, so $\beta^{\mathrm{IV}} = p_0(S_T < K)$ collapses toward the physical default probability, maximizing $d^2 = (\beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}})^2$ and producing strictly positive $\alpha^{\mathrm{IV}}$. Second, for levered equity $\Phi(S) = (S - K)^+$, $\beta_T(S) = S/(S - K)$ is strictly decreasing on $(K, \infty)$ (log-concave despite being convex in $S$), again yielding $\alpha^{\mathrm{IV}} > 0$---while existence of a finite IV root requires $\mu > x_{\min} = \log K$ (since $\operatorname{Cov}(Z(b), X) = 0 \iff \mathbb{E}_{p_{0,b}}[X] = \mu$ and $\partial_b \mathbb{E}_{p_{0,b}}[X] = -\operatorname{Var}_{p_{0,b}}(X) < 0$, any finite root is unique, whereas once $\log K \ge \mu$ every positive payoff has $X > \mu$ so $\mathbb{E}_{p_{0,b}}[X] > \mu$ for all $b \in \mathbb{R}$ and no finite IV root exists, as seen for GP carry in Table~\ref{tab:r_contingent_claims}). Third, non-monotone structures such as the convertible preferred $\min(S, K) + \frac{1}{2}(S - 2K)^+$ (whose elasticity moves $1 \to 0 \to 1$) and unfloored buy-and-hold equity (which can turn negative) fall outside Proposition~\ref{prop:r_log_curvature} and must be checked via Proposition~\ref{prop:r_iv_crossings} or directly.
+Proposition~\ref{prop:r_log_curvature} makes the geometry of three canonical payoff shapes transparent:
+\begin{itemize}
+  \item \emph{Capped debt $\Phi(S) = \min(S, K)$:} Elasticity drops from $1$ to $0$ at $K$, collapsing $\beta^{\mathrm{IV}} = p_0(S_T < K)$ toward the physical default probability. That maximizes $d^2 = (\beta_{\mathrm{GOP}} - \beta^{\mathrm{IV}})^2$ and manufactures strictly positive $\alpha^{\mathrm{IV}}$ on fairly priced credit.
+  \item \emph{Levered equity $\Phi(S) = (S - K)^+$ and GP carry:} Even though the call payoff is convex in $S$, its elasticity $\beta_T(S) = S/(S - K)$ is strictly \emph{decreasing} on $(K, \infty)$ (log-concave), again producing $\alpha^{\mathrm{IV}} > 0$. Moreover, since $\operatorname{Cov}(Z(b), X) = 0 \iff \mathbb{E}_{p_{0,b}}[X] = \mu$ and $\partial_b\mathbb{E}_{p_{0,b}}[X] = -\operatorname{Var}_{p_{0,b}}(X) < 0$, any finite root is unique, while once $\log K \ge \mu$ every positive payoff lies above $\mu$ so no finite IV root exists (explaining the GP carry row in Table~\ref{tab:r_contingent_claims}).
+  \item \emph{Non-monotone payoffs:} Structures such as the VC convertible preferred $\min(S, K) + \frac{1}{2}(S - 2K)^+$ (whose elasticity moves $1 \to 0 \to 1$) and unfloored buy-and-hold equity (which can turn negative) fall outside Proposition~\ref{prop:r_log_curvature} and must be evaluated via Proposition~\ref{prop:r_iv_crossings} or directly.
+\end{itemize}
 
 \paragraph{Portfolio aggregation and balance-sheet financing (vector elasticities).}
 For multi-asset portfolios and financed entities obeying the balance-sheet cash-flow identity
@@ -692,6 +697,20 @@ Write $PV(CF;\Psi) = \sum_{t=0}^T \Psi_t CF_t$ ($\Psi_0 = 1$), and let $V_t^A, V
 Parts~(a) and~(b) follow from linearity of $PV(\cdot;\Psi)$ on \eqref{eq:r_balance_sheet_cf} and sign reversal in every moment and pair product. For part~(c), differentiating $V^E = V^A - V^L$ gives \eqref{eq:r_mm2_beta}; using $\nabla_{\log S}\ell_t = \ell_t(\beta_t^L - \beta_t^E)$ gives \eqref{eq:r_mm2_curv}, and applying \eqref{eq:r_port_cancel} to $V^A = V^E + V^L$ gives \eqref{eq:r_tranching_law}. For part~(d), iterated expectations give $\mathbb{E}_0[\Psi_s^\ast E_s] = 0$, expanding the covariance yields \eqref{eq:r_scl_bias}, and the martingale property of $\Psi_t^\ast N_t(\beta_A)$ yields $E_s = N_s(\beta_A) - B_s$.
 \end{proof}
 
+\paragraph{Two financing paradoxes resolved.}
+Propositions~\ref{prop:r_port_cancel} and~\ref{prop:r_balance_sheet} yield two sharp economic punchlines that explain why financing inside a black box can look like abnormal skill:
+\begin{itemize}
+  \item \emph{The Modigliani--Miller alpha paradox:} Take a zero-alpha, constant-$\beta$ asset ($D_{\log S}\beta_t^A = 0$) and split it into senior debt and levered equity. By \eqref{eq:r_tranching_law}, their value-weighted log-curvature must turn strictly negative---and in Merton's capital structure, \emph{both} slices bend downward simultaneously (Figure~\ref{fig:r_conceptual_mechanisms}, Panel~B): senior debt's elasticity falls toward $0$ in good states, while levered equity's falls toward $1$ as leverage shrinks. Separate linear deflators therefore assign positive IV alpha to \emph{both} tranches out of thin air, violating Modigliani--Miller additivity in alpha space. Conversely, long-only portfolio mixing \eqref{eq:r_port_cancel} bends aggregate elasticity \emph{upward} (the rising 50/50 bond--VC curve in Panel~B), explaining why diversified multi-asset pools can partially offset tranching log-concavity.
+  \item \emph{The pre-call accrued-equity illusion:} A fairly priced subscription credit line adds zero inception NPV at date~$0$, yet postponing the first LP capital call to date~$s > 0$ embeds positive expected equity $\mathbb{E}_0[E_s] > 0$ already earned on the investor's date-$0$ commitment before a dollar is wired. Clocking the cash-flow stream at the first LP call therefore converts fair pre-call risk compensation into $+1.38\%$ to $+1.99\%$/yr of apparent post-call alpha (Table~\ref{tab:r_contingent_claims}, Panel~C).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figure_r_mechanisms.pdf}
+\caption{\textbf{Core geometric mechanisms of black-box misspecification.} \emph{Panel~A (Proposition~\ref{prop:r_joint_displacement}):} Population inception contours $\sqrt{U_{v,0}(\beta,\alpha)}$ and fixed-$\alpha$ trade-off curve $\beta^\dagger(\alpha)$ for 70\%-face levered equity in the Black--Scholes economy of Table~\ref{tab:r_contingent_claims} (Panel~A). Starting from log-return IV $(2.39, +0.09\%)$, holding $\beta$ fixed lifts $\alpha$ vertically to $+1.40\%$ (Proposition~\ref{prop:r_pair_bias}); re-estimating $\beta$ jointly with $c_\perp < 0$ slides the estimate along the shallow ridge valley to $(1.94, +1.97\%)$, whereas fixing $\alpha = 0$ pins $\beta^\dagger(0) = 2.12$ near life-averaged exposure $\bar\beta_V = 2.00$. \emph{Panel~B (Propositions~\ref{prop:r_port_cancel}--\ref{prop:r_balance_sheet}):} Exact Black--Scholes factor elasticities $\beta_t(S_t) = \partial\log V_t/\partial\log S_t$ at $t = 2$~yr ($\tau = 5$~yr, $K/B_T = 70\%$) over the $\pm 2\sigma$ physical support of $\log(S_t/B_t)$. Splitting a flat constant-$\beta$ asset ($\beta^A \equiv 1$) into senior debt and levered equity bends \emph{both} tranches downward ($D_{\log S}\beta < 0 \Rightarrow \alpha^{\mathrm{IV}} > 0$), whereas long-only mixing of a bond and a constant-$\beta = 2$ claim bends aggregate elasticity upward ($D_{\log S}\beta > 0 \Rightarrow \alpha^{\mathrm{IV}} < 0$).}
+\label{fig:r_conceptual_mechanisms}
+\end{figure}
+
 \paragraph{Closed-form Channel-1 illustration: static buy-and-hold leverage and exit timing.}
 An unfloored buy-and-hold position $R^{\mathrm{BH}}_{a,b}(\beta) := (1-\beta)B_b/B_a + \beta S_b/S_a$ has affine one-period payoffs ($\Gamma_u = 0$), isolating pure Channel-1 exposure drift alongside its cocycle defect:
 
@@ -747,7 +766,21 @@ Sections~\ref{sec:appendix_sdf}--\ref{sec:r_multi_period_phenomena} explain why 
   \item \emph{Model-free factor modularity and cross-criterion diagnostics:} Any traded excess-return factor menu $F_u$ preserves distribution-free unit cost (Proposition~\ref{prop:r_arith_unique}). Under Condition~(X), every criterion, instrument set, and horizon targets the same $\theta_0$; under misspecification, their targets separate.
 \end{enumerate}
 
-Table~\ref{tab:r_diagnostic_map} organizes the resulting \emph{diagnostic map}---showing what each check detects and where each can be fooled---while Table~\ref{tab:r_contingent_claims} collects the single-design Monte Carlo illustrations across Panels~A--C (at $H = 0$ with identical funds per cohort, where $U_{v,0}$ coincides with squared loss; under misspecification the population target of the main paper's headline two-step $\breve{U}_{v,12.5}$ also shifts with $H$). Three operational cautions stand out from the tables: (i) homogeneous capped-debt or senior CLO pools far below $\beta_{\mathrm{GOP}}$ manufacture $+0.63\%$ to $+1.83\%$/yr of spurious positive alpha under both IV and $U_{v,0}$ (barely reduced by a 1-month short-put factor); (ii) unobserved pre-call subscription credit lines leave accrued equity $E_s$ at the first LP call date ($+0.085$ mean SDF value and $+1.38\%$ to $+1.99\%$/yr fitted alpha); and (iii) under an overpriced NAV facility ($+300$~bp/yr lender rent, $-0.050$ LP SDF value), log-return IV exposes $-0.84\%$/yr while $U_{v,0}$ masks the loss at $+0.04\%$/yr. Characterizing sharp valuation bounds over \emph{feasible} fund contracts (imposing fixed commitments, capital-call schedules, and limited liability on Corollary~\ref{cor:r_iv_span}) offers a natural standalone research agenda beyond the present paper.
+\paragraph{Diagnostic map and when to open the black box.}
+Table~\ref{tab:r_diagnostic_map} organizes the resulting \emph{diagnostic map}---showing what each cross-criterion check detects and where it can be fooled---while Table~\ref{tab:r_contingent_claims} collects the single-design Monte Carlo illustrations across Panels~A--C (at $H = 0$ with identical funds per cohort, where $U_{v,0}$ coincides with squared loss; under misspecification, the population target of the main paper's headline two-step estimator $\breve{U}_{v,12.5}$ also shifts with $H$). Three operational cautions stand out across the calibrated panels:
+\begin{itemize}
+  \item \emph{Concentrated short-put credit pools:} Homogeneous capped-debt or senior CLO tranches far below $\beta_{\mathrm{GOP}}$ manufacture $+0.63\%$ to $+1.83\%$/yr of spurious positive alpha under both IV and $U_{v,0}$, barely trimmed by adding a 1-month short-put factor.
+  \item \emph{Unobserved pre-call credit lines:} Clocking a fund at its first LP call rather than commitment origination leaves accrued pre-call equity $E_s$ inside the post-call stream ($+0.085$ mean SDF value and $+1.38\%$ to $+1.99\%$/yr fitted alpha).
+  \item \emph{Masked lender rents in NAV facilities:} Under an overpriced NAV loan ($+300$~bp/yr rent, $-0.050$ LP SDF value), linear log-return IV exposes $-0.84\%$/yr while quadratic $U_{v,0}$ masks the loss at $+0.04\%$/yr---a divergence flagged immediately by the IV-versus-$U_{v,0}$ check in Table~\ref{tab:r_diagnostic_map}.
+\end{itemize}
+
+\paragraph{Open questions for black-box asset pricing.}
+Treating cash-flow streams as the primitive observable also opens three natural theoretical directions beyond the present paper:
+\begin{enumerate}
+  \item \emph{Sharp feasible-contract valuation bounds:} Corollary~\ref{cor:r_iv_span} bounds pricing errors over all square-integrable payoffs; intersecting that bound with economically feasible fund cones---limited liability, fixed commitment schedules, monotone waterfalls, and credit-line draws---would yield sharp worst-case alpha and valuation bands from cash flows alone.
+  \item \emph{Minimal state-dependent cocycles:} Identifying parsimonious path- or state-indexed benchmark families (e.g., drawdown- or leverage-conditioned loadings) that absorb Channel-1 exposure drift while retaining Axiom~A2's unobserved deal-pairing aggregation and distribution-free unit cost.
+  \item \emph{Fusing cash flows with partial observability:} Designing semiparametric estimators for when the black box opens partway---combining raw fund cash flows with sparse secondary-market quotes, origination-date credit-line disclosures, or noisy interim appraisals without inheriting appraisal-smoothing bias.
+\end{enumerate}
 
 \begin{table}[htbp]
 \centering
