@@ -307,3 +307,13 @@ The originals were supplied as `0304-405x%2877%2990027-7.pdf`, `2326764.pdf` and
   - Cited as the theoretical root of the DGJ12 sentence in the alphabet paragraph.
   - Not added elsewhere. Its contrast between linear and positive deflators fits the positivity trilemma (cor:r_trilemma), but the user asked for minimal change.
 
+### Hansen (2012), Econometrica 80, 911–967 (`41493841.pdf`), read 2026-12-05
+
+The published version of the "Hansen (2012 BFI)" row in the first table. Read: Sections 1–2 and 4, 6.1–6.3, 6.5–6.6 and 9 in full; Sections 3, 5, 7 and 8 skimmed.
+- Multiplicative functional: M_{t+τ}/M_t is a time-invariant function of the Markov path on [t, t+τ] (p. 917, footnote 4). Hansen uses them because they make the valuation operators a semigroup, the "law of iterated values" (Definition 6.1, pp. 934–935). With frictionless trading at all dates, no-arbitrage enforces this structure (p. 934). That parallels the remark under Axiom A2; not added there.
+- Factorization M_t = exp(ρt) M̂_t e(X_0)/e(X_t), eq. (20). It matches R.1.3 item 5 up to the sign of ρ, so no change was needed there.
+- p. 940 (§6.5): "a return to equity ... can be viewed as a bundle or portfolios of holding-period returns on cash flows with alternative payout dates", citing Lettau–Wachter (2007) and Hansen–Heaton–Li (2008). The first table's paraphrase is confirmed.
+- Long-run rates are not means of local rates (p. 930), and ρ(SG) ≠ ρ(S) + ρ(G) (p. 928). This is consistent with the horizon drift of the second root in prop:r_one_or_all; not cited there.
+- **Edit made:** one sentence after the discussion of prop:r_atom_char, crediting HS09 and Hansen (2012). It says that I1 makes the spanned value a multiplicative process, which is a multiplicative functional when the kernel is a time-invariant function of a Markov state. Bib key Hansen12 was added.
+- The R.4 sentence does not claim that the literature never asks the aggregation question. It only says that this is the question here.
+
