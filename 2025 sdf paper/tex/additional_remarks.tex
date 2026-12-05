@@ -49,6 +49,7 @@
 \newtheorem{proposition}{Proposition}[section]
 \newtheorem{corollary}{Corollary}[section]
 \newtheorem{remark}{Remark}[section]
+\newtheorem{definition}{Definition}[section]
 
 \begin{document}
 \singlespacing
@@ -61,11 +62,12 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Remarks to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-A large share of real-world capital allocation---private equity, venture capital, private credit, infrastructure, real estate funds, corporate capital budgeting, and multi-asset institutional portfolios---operates inside a \emph{black box}. Unlike listed stocks, analysts rarely observe high-frequency transaction prices, internal contract covenants, option strikes, leverage schedules, or which capital call funded which exit. What is observed universally across asset classes and legal wrappers is a single primitive: dated streams of net cash inflows and outflows $CF_{i,t}$, together with public factor returns and cohort membership. These Additional Remarks develop the general asset-pricing theory behind ``Cash-Flow Pricing of Non-Traded Assets'' around three questions:
+A large share of real-world capital allocation---private equity, venture capital, private credit, infrastructure, real estate funds, corporate capital budgeting, and multi-asset institutional portfolios---operates inside a \emph{black box}. Unlike listed stocks, analysts rarely observe high-frequency transaction prices, internal contract covenants, option strikes, leverage schedules, or which capital call funded which exit. What is observed universally across asset classes and legal wrappers is a single primitive: dated streams of net cash inflows and outflows $CF_{i,t}$, together with public factor returns and cohort membership. These Additional Remarks develop the general asset-pricing theory behind ``Cash-Flow Pricing of Non-Traded Assets'' around four questions:
 \begin{enumerate}
   \item \emph{Characterization and economic meaning (Section~\ref{sec:appendix_sdf}):} What structural axioms uniquely single out the reciprocal arithmetic benchmark deflator for black-box cash flows, how does it navigate discrete-time positivity, and when does its present value coincide with an economy-wide stochastic discount factor (SDF)?
   \item \emph{Criteria, variance traps, and estimator divergence (Section~\ref{sec:r_criteria_traps}):} Why do squared loss, within-cohort pairing ($U_{v,0}$ and $\breve{U}_{v,H}$), and linear Path-IV recover different population targets under noise, shared shocks, and benchmark misspecification---including when $(\alpha,\beta)$ are re-estimated jointly along the identification ridge?
   \item \emph{General misspecification and diagnostics (Section~\ref{sec:r_cocycle_martingale}):} Through which exact channels do nonlinear contingent claims, portfolio mixtures, and balance-sheet financing (credit lines, NAV facilities, and tranching) depart from a constant-$\beta$ benchmark, how can those departures be diagnosed, and why does the benchmark deflator nonetheless serve as a practical Swiss Army knife for black-box cash-flow pricing---together with its exact structural boundary?
+  \item \emph{Atomic economic units (Section~\ref{sec:r_atoms}):} How far must the theory drill down inside a pool---which properties define an atomic economic unit, what characterizes atoms, how many types a horizon can reveal and pricing needs, and how do populations of units that are born and die behave?
 \end{enumerate}
 Section~\ref{sec:s_recent_lit} then situates these results within the recent private-market and econometric literature. Throughout, the main paper's empirical estimator adds a per-period shift $\alpha$ directly to the one-period gross benchmark return ($G_u(\theta) = R_{f,u} + \alpha + \beta^\top F_u$; annualized $\alpha\Delta$ in monthly steps), whereas closed-form terminal comparisons occasionally use a separable multiplicative shift $e^{-\alpha T}$ (Remark~\ref{rem:r_alpha_form}); we distinguish the two explicitly whenever they differ. Prefixes~R and~S refer to these Additional Remarks and the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper. Table~\ref{tab:r_results_map} maps every theorem and exhibit by level of generality, and Table~\ref{tab:r_notation} collects unified notation.
 
@@ -98,10 +100,16 @@ Prop.~\ref{prop:r_port_cancel} \& \ref{prop:r_balance_sheet} & How do portfolio 
 Prop.~\ref{prop:r_rebal_bh} & What is the exact cocycle defect and expected payoff gap of static buy-and-hold leverage? & Pathwise / i.i.d.\ returns \\
 \addlinespace[1.5pt]
 Fig.~\ref{fig:r_conceptual_mechanisms} \& Tables~\ref{tab:r_diagnostic_map}--\ref{tab:r_contingent_claims} & How do ridge displacement and tranching curvature operate, which checks catch failures, and how big are distortions? & Synthesis / single-design MC \\
+\addlinespace[1.5pt]
+Def.~\ref{def:r_atom}, Props.~\ref{prop:r_atom_char}--\ref{prop:r_ageless_pool} \& Table~\ref{tab:r_atom_axioms} & Which invariances define an atom, what form do atoms take, and why do static pools of atoms age? & Pathwise / no-arbitrage \\
+\addlinespace[1.5pt]
+Props.~\ref{prop:r_type_count}--\ref{prop:r_one_or_all}, Cor.~\ref{cor:r_alphabet} \& Table~\ref{tab:r_atoms} & How many types can a horizon reveal and does pricing need, and which payoff letters sign the bias? & Pathwise / no-arbitrage; 1-factor BS \\
+\addlinespace[1.5pt]
+Props.~\ref{prop:r_atom_aggregation}--\ref{prop:r_universal_pool} & How does a population's loading move under growth, deaths, and births, and what does an unrebalanced pool learn? & Pathwise / no-arbitrage \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
-\parbox{\linewidth}{\scriptsize\textit{Notes:} Organization of results in Sections~\ref{sec:appendix_sdf}--\ref{sec:r_cocycle_martingale} by economic question and level of mathematical generality.}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Organization of results in Sections~\ref{sec:appendix_sdf}--\ref{sec:r_atoms} by economic question and level of mathematical generality.}
 \caption{\textbf{Roadmap of theoretical results and numerical illustrations.}}
 \label{tab:r_results_map}
 \end{table}
@@ -860,6 +868,314 @@ Overpriced NAV facility ($+300$~bp lender rent) & \multicolumn{2}{r}{$t = 0$} & 
 \caption{\textbf{Simulated fits for terminal claims, portfolio mixtures, and balance-sheet financing structures.}}
 \label{tab:r_contingent_claims}
 \end{table}
+
+\clearpage
+% ------------------------------------------------------------------------------
+\section{Atomic Economic Units Inside the Black Box}
+\label{sec:r_atoms}
+
+Every observed cash-flow stream aggregates smaller economic units that are born and die at different dates. A pooled vehicle holds units acquired and sold at different dates (Axiom~A2), a firm holds divisions and projects, and each project bundles a revenue exposure with fixed costs, financing, and real options; the market beta of a listed stock is itself such an aggregate \citep{BGN99,CFG04}. This section asks how far a theory of black-box cash-flow pricing has to drill down: what an atomic unit is, whether that definition can be justified rather than assumed, what characterizes atoms, how many types there are, and how populations of atoms behave. All results hold path by path or under no-arbitrage alone; distributional assumptions enter only in the illustrations.
+
+The answers rest on a contrast that runs through these Additional Remarks. The general restriction is that a price equals the expected deflated value of all future cash flows, Equation~\eqref{eq:appendix_sdf_pe_pricing}. If a continuation value $V_t$ is observed at every date, each summand of the telescoping identity in the proof of Proposition~\ref{prop:r_telescoping}, $N_u(\beta)^{-1}[\tilde V_u - V_{u-1}G_u(\beta)] = V_{u-1}N_u(\beta)^{-1}[\tilde V_u/V_{u-1} - G_u(\beta)]$, is an observable one-period return error, and the multi-period problem splits into one-period linear projections. Return regressions on traded assets are this fortunate special case. Cash-flow pricing observes only the sum.
+
+\subsection{What an atom must do}
+\label{sec:r_atoms_def}
+
+Under a common deflator, valuation is additive at every level (Axiom~A1 and Proposition~\ref{prop:r_balance_sheet}(a)): splitting a stream into units, divisions, projects, or single dated payments changes no present value. Valuation alone therefore singles out no smallest unit. What depends on the level is whether one benchmark with few parameters prices the units exactly. We therefore define atoms by what they must do, state the requirements as invariances, and derive their form.
+
+Time is discrete. Write $\mathcal{F}_u^{\mathrm{pub}}$ for the public information at date $u$ ($R_{f,u}$ is known at $u-1$), $\mathcal{F}^{\mathrm{pub}}$ for the whole public path, $\mathcal{F}_u \supseteq \mathcal{F}_u^{\mathrm{pub}}$ for the owners' information, and $\bar{\mathcal{F}}_u := \mathcal{F}_u \vee \mathcal{F}^{\mathrm{pub}}$. A \emph{unit} is born at date $a$ with outlay one and dies at an exit date $\tau > a$ chosen by its owner. Let $X_{a,t} > 0$ be the $\mathcal{F}_t$-measurable exit value it would deliver if it died at $t \ge a$, with $X_{a,a} = 1$; exit values are latent except at the realized exit. As in Proposition~\ref{prop:r_blackbox_char}(b), the unit's \emph{spanned} exit value is $\bar X_{a,t} := \mathbb{E}[X_{a,t} \mid \bar{\mathcal{F}}_a]$ and its residual is $\xi_{a,t} := X_{a,t}/\bar X_{a,t}$, so that $\mathbb{E}[\xi_{a,t} \mid \bar{\mathcal{F}}_a] = 1$. A \emph{type} is a rule that assigns such a unit to every birth date; units of one type born at the same date share $\bar X_{a,\cdot}$ and may differ in their residuals. A cash-flow stream is then a population of units of one or several types, and the question of the smallest unit becomes which types a theory should treat as elementary. Some results need one condition on the public path: it is \emph{rich} if, for every $u$, the conditional support of $F_u$ given $\mathcal{F}_{u-1}$ is not contained in an affine hyperplane of $\mathbb{R}^k$.
+
+\begin{definition}[Atom]
+\label{def:r_atom}
+A type is an \emph{atom} if it has the following three properties.
+\begin{enumerate}
+  \item[\textbf{I1}] \emph{Agelessness:} $\bar X_{a,t} = \bar X_{a,s}\,\bar X_{s,t}$ for all $a \le s \le t$.
+  \item[\textbf{I2}] \emph{Model-free public cost:} for every $u$, $\bar X_{u-1,u} = \alpha_u + R_{f,u}\,h_u(x_u)$, where the number $\alpha_u$ and the function $h_u$ are determined by $\mathcal{F}_{u-1}^{\mathrm{pub}}$, and $R_{f,u}h_u(x_u)$ satisfies the unit-cost restriction~\eqref{eq:r_unit_cost} for every strictly positive public SDF pricing $(R_{f,u}, F_u)$ and every $\Omega$-valued conditional law of $x_u = F_u/R_{f,u}$.
+  \item[\textbf{I3}] \emph{Exit-policy invariance:} $\mathbb{E}[\xi_{a,\tau} \mid \bar{\mathcal{F}}_a] = 1$ for every birth date $a$ and every bounded $(\bar{\mathcal{F}}_t)$-stopping time $\tau \ge a$.
+\end{enumerate}
+\end{definition}
+
+Each property is a goal. Under I1, a dollar in a survivor of age $s - a$ and a dollar in a newborn of the same type are perfect substitutes, so a population of one type is summarized by its value whatever its birth schedule. Under I2, the public part of one period's growth is priced without choosing an SDF, up to a level~$\alpha_u$. Under I3, no exit policy---timed on the owners' private information or on the whole public path---changes the conditional mean of the residual.
+
+\begin{proposition}[Atoms: characterization, populations, and exact pricing]
+\label{prop:r_atom_char}
+Let $\Omega$ be as in Proposition~\ref{prop:r_arith_unique}.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Characterization.)} A type is an atom if and only if there are $(\mathcal{F}_u^{\mathrm{pub}})$-predictable processes $\alpha_u \in \mathbb{R}$ and $\beta_u \in \mathbb{R}^k$ such that, for all $a \le t$,
+  \begin{equation}
+  \label{eq:r_atom_form}
+  X_{a,t} = \xi_{a,t}\prod_{u=a+1}^t G_u, \qquad G_u := R_{f,u} + \alpha_u + \beta_u^\top F_u > 0,
+  \end{equation}
+  where, for each $a$, $(\xi_{a,t})_{t \ge a}$ is a positive $(\bar{\mathcal{F}}_t)$-martingale with $\xi_{a,a} = 1$. The growth $G_u$ is unique and the same for all units of the type alive at $u$, whatever their age; if the public path is rich, so is the kernel $(\alpha_u, \beta_u)$.
+  \item[\textbf{(b)}] \emph{(Populations.)} I1 holds if and only if, for every date $s$ and all nonnegative amounts $(c_a)_{a \le s}$ invested at the birth dates $a \le s$, the population's spanned value at every $t \ge s$ is its spanned value at $s$ compounded by the newborn's growth: $\sum_{a \le s} c_a \bar X_{a,t} = \bigl(\sum_{a \le s} c_a \bar X_{a,s}\bigr)\bar X_{s,t}$.
+  \item[\textbf{(c)}] \emph{(Exact pricing.)} Let $\Psi_{a,t} := \prod_{u=a+1}^t (R_{f,u} + \alpha_u^0 + \beta_u^{0\top}F_u)^{-1} > 0$ with $(\mathcal{F}_u^{\mathrm{pub}})$-predictable $(\alpha_u^0, \beta_u^0)$. Condition~(X) under every exit policy, $\mathbb{E}[\Psi_{a,\tau}X_{a,\tau} - 1 \mid \bar{\mathcal{F}}_a] = 0$ for every birth date $a$ and every bounded $(\bar{\mathcal{F}}_t)$-stopping time $\tau \ge a$, holds if and only if the type is an atom with growth $G_u = R_{f,u} + \alpha_u^0 + \beta_u^{0\top}F_u$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) \emph{Sufficiency.} Because $\prod_{u=a+1}^t G_u$ is $\mathcal{F}^{\mathrm{pub}}$-measurable and $\mathbb{E}[\xi_{a,t} \mid \bar{\mathcal{F}}_a] = \xi_{a,a} = 1$, Equation~\eqref{eq:r_atom_form} gives $\bar X_{a,t} = \prod_{u=a+1}^t G_u$, which satisfies I1. I2 holds with $h_u(x) = 1 + \beta_u^\top x$, whose unit cost is the sufficiency part of Proposition~\ref{prop:r_arith_unique}. I3 is optional stopping for the bounded stopping time~$\tau$. \emph{Necessity.} Applying I1 with $s = t-1$ repeatedly and using $\bar X_{t,t} = 1$ gives $\bar X_{a,t} = \prod_{u=a+1}^t \bar X_{u-1,u}$. By I2 and Proposition~\ref{prop:r_arith_unique}, applied in each $\mathcal{F}_{u-1}^{\mathrm{pub}}$-state (its proof uses only finitely supported conditional laws), $h_u(x) = 1 + \beta_u^\top x$ for a unique $\mathcal{F}_{u-1}^{\mathrm{pub}}$-measurable $\beta_u$, so $\bar X_{u-1,u} = G_u$, with $G_u > 0$ because $\bar X > 0$. Finally, $\xi_{a,\cdot}$ is adapted to $(\bar{\mathcal{F}}_t)$ and integrable. For $t < t'$ and $A \in \bar{\mathcal{F}}_t$, the time $\tau := t\mathbf{1}_A + t'\mathbf{1}_{A^c}$ is a bounded stopping time, and I3 for $\tau$ and for $t'$ gives $\mathbb{E}[(\xi_{a,t} - \xi_{a,t'})\mathbf{1}_A] = 0$; hence $\xi_{a,\cdot}$ is a martingale. Because $G_u = \bar X_{u-1,u}$ is determined by the type, it does not depend on the birth date of the unit. Two kernels with the same growth satisfy $(\alpha_u - \alpha_u') + (\beta_u - \beta_u')^\top F_u = 0$ almost surely, which under richness forces them to coincide.
+(b) Taking a single positive $c_a$ recovers I1; conversely I1 holds term by term.
+(c) If the type is an atom with this growth, then $\Psi_{a,t}X_{a,t} = \xi_{a,t}$ and optional stopping gives the restriction. Conversely, deterministic exit dates $\tau = t$ give $\Psi_{a,t}\bar X_{a,t} = 1$, so $\bar X_{a,t} = \prod_{u=a+1}^t(R_{f,u} + \alpha_u^0 + \beta_u^{0\top}F_u)$, which satisfies I1 and I2; then $\xi_{a,t} = \Psi_{a,t}X_{a,t}$, and the restriction at every bounded stopping time is I3.
+\end{proof}
+
+Proposition~\ref{prop:r_atom_char} derives, rather than assumes, the working description of an atom: a self-financing strategy in the public assets whose loading is common to all units of the type alive at a date, times a mean-one martingale residual. The $\theta$-atoms of a constant-parameter benchmark are the atoms with a constant kernel. Part~(c) shows that the class is the unit-side mirror of Axioms~A1--A4. Under Condition~(X) the deflator is the inverse of the spanned payoff (Proposition~\ref{prop:r_blackbox_char}(b)), so the cocycle of Axiom~A2 is I1 and Axioms~A3--A4 are I2; I3 is what Condition~(X) adds once exits are chosen by stopping rules. Within one type, splitting a unit adds nothing: the theoretically relevant atom is the largest type-homogeneous component of a stream, not its physically smallest piece. Everything of interest happens when units of \emph{different} types are combined, and the next proposition shows that combining them never produces an atom. It needs the public path to be rich.
+
+\begin{proposition}[Static pools age; atoms do not]
+\label{prop:r_ageless_pool}
+Assume richness. Let $\beta_1, \dots, \beta_J \in \mathbb{R}^k$ be distinct, let $w_1, \dots, w_J$ be nonzero real numbers with $\sum_j w_j = 1$, and let $\alpha_u$ be a common predictable level with $R_{f,u} + \alpha_u \neq 0$. Consider the \emph{static-pool type} whose newborns hold value weights $w_j$ in atoms with kernels $R_{f,u} + \alpha_u + \beta_j^\top F_u$, so that $\bar X_{a,t} = \sum_j w_j\prod_{u=a+1}^t (R_{f,u} + \alpha_u + \beta_j^\top F_u)$, and let $m_p := \sum_j w_j\beta_j^{\otimes p}$ be the moment tensors of the signed loading distribution $\omega := \sum_j w_j\delta_{\beta_j}$.
+\begin{enumerate}
+  \item[\textbf{(a)}] The pool satisfies the identity of I1 for all $a \le s \le t$ with $t - a \le N$ if and only if $m_p = m_1^{\otimes p}$ for $p = 2, \dots, N$, that is, if and only if $\omega$ and the point mass at $m_1$ integrate every polynomial of degree at most $N$ equally.
+  \item[\textbf{(b)}] With nonnegative weights, the identity fails at $N = 2$ unless $J = 1$. With weights of either sign, it fails at $N = J$ unless $J = 1$.
+  \item[\textbf{(c)}] For $k = 1$, every $J \ge 2$, every set of distinct loadings, and every $z$ distinct from them, there are signed weights with $m_1 = z$ for which the identity holds for $t - a \le J - 1$. The bound $N = J$ in~(b) is therefore sharp.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $c_u := R_{f,u} + \alpha_u$. Expanding the product, $\bar X_{a,t} = \sum_{S \subseteq (a,t]} \bigl(\prod_{u \in (a,t]\setminus S} c_u\bigr)\, m_{|S|}\bigl[(F_u)_{u \in S}\bigr]$, where $m_p[\cdot]$ denotes the symmetric $p$-linear form of $m_p$. For $a < s < t$, the product $\bar X_{a,s}\bar X_{s,t}$ has the same expansion with $m_{|S|}$ replaced by $m_{|S_1|}\otimes m_{|S_2|}$, where $S_1 := S \cap (a,s]$ and $S_2 := S \cap (s,t]$. Both sides are affine in each $F_u$ separately. Under richness, an affine function of $F_u$ that vanishes almost surely given $\mathcal{F}_{u-1}$ vanishes identically, so backward induction over $u$ identifies all coefficients. Since $c_u \neq 0$, I1 at $(a,s,t)$ holds if and only if $m_{p+q} = m_p \otimes m_q$ for all $p \le s - a$ and $q \le t - s$. Over all splits with $t - a \le N$, this is equivalent to $m_n = m_1^{\otimes n}$ for $n \le N$ (induction with $p = 1$ for necessity; $m_p \otimes m_q = m_1^{\otimes(p+q)}$ for sufficiency). Integrals of polynomials of degree at most $N$ are linear in $(m_0, \dots, m_N)$, and $m_0 = 1$, which gives~(a).
+
+(b) At $N = 2$, $m_2 = m_1 \otimes m_1$ is equivalent to $\sum_j w_j(\beta_j - m_1)(\beta_j - m_1)^\top = 0$. With $w_j > 0$, every $\beta_j$ equals $m_1$, so $J = 1$. With signed weights and $N = J$, the signed measure $\omega - \delta_{m_1}$ lives on at most $J+1$ points $y_0, \dots, y_J$ and integrates every polynomial of degree at most $J$ to zero. For each $i$, the polynomial $P_i(y) := \prod_{l \neq i} \ell_{il}(y - y_l)/\ell_{il}(y_i - y_l)$, with linear functionals $\ell_{il}$ satisfying $\ell_{il}(y_i - y_l) \neq 0$, has degree at most $J$, equals one at $y_i$, and vanishes at the other points. Hence every point carries zero mass, $\omega = \delta_{m_1}$, and $J = 1$.
+
+(c) Let $y_0 := z$ and $y_j := \beta_j$, and let $d_i := 1/\prod_{l \neq i}(y_i - y_l)$ be the divided-difference weights. Then $\sum_{i=0}^J d_i y_i^p = 0$ for $p = 0, \dots, J-1$, and all $d_i \neq 0$. Setting $w_j := -d_j/d_0$ gives $\sum_j w_j = 1$ ($p = 0$), $m_1 = z$ ($p = 1$), and $m_p = z^p = m_1^p$ for $p \le J - 1$; part~(a) completes the proof.
+\end{proof}
+
+A long-only mixture of distinct atoms therefore ages after two periods. Short positions can postpone aging, but by no more than the number of types. Levered equity---an asset atom minus a fixed claim---is a two-type signed pool and ages after two periods. Atoms are thus indecomposable: no static pool of $J \ge 2$ distinct atoms with a common level is an atom, or reproduces one, over $J$ periods or more. The class of Proposition~\ref{prop:r_atom_char} is therefore singled out from two sides. From above, it is exactly the class with properties I1--I3. From below, its members are the indecomposable building blocks of static pools. \path{r_project/results/r4_atom_aggregation_check.R} verifies part~(b) and the construction in part~(c) for $J = 3, 4, 5$: the cocycle errors are below $2 \times 10^{-15}$ at horizon $J - 1$ and between $8 \times 10^{-4}$ and $0.02$ at horizon $J$.
+
+Can one prove that this definition is the \emph{most useful}? Only relative to goals. Propositions~\ref{prop:r_atom_char} and~\ref{prop:r_ageless_pool} show that atoms are exactly the types with properties I1--I3, and that no atom is a static pool of other atoms over a long enough horizon, so no smaller set of types generates the same static pools. Whether I1--I3 are the right goals is a modeling choice. Table~\ref{tab:r_atom_axioms} states what each property buys and what dropping it costs.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & What it buys & Units gained by dropping it & Cost of dropping it \\
+\midrule
+I1 Agelessness & A population of one type is summarized by its value; one deflator prices every birth schedule (Proposition~\ref{prop:r_atom_char}(b)--(c)) & Life-cycle units (loading depends on age); units whose loading depends on their own history, including static pools (Proposition~\ref{prop:r_ageless_pool}) & One deflator per birth cohort; the age structure of the population must be known \\
+\addlinespace[1.5pt]
+I2 Model-free public cost & The public part is priced by every public SDF for every distribution (Proposition~\ref{prop:r_arith_unique}) & Units whose one-period value is nonlinear in the factors (options and convexity within a period) & The value of the public part depends on the chosen SDF (Channel~2 of Proposition~\ref{prop:r_telescoping}) \\
+\addlinespace[1.5pt]
+I3 Exit-policy invariance & Any exit policy, including market timing, leaves benchmark-deflated value unchanged in conditional mean & Units whose exits are timed on private information about the residual & The exit policy itself creates or destroys benchmark value \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Properties I1--I3 are those of Definition~\ref{def:r_atom}. By Proposition~\ref{prop:r_atom_char}, a type with all three is an atom of the form~\eqref{eq:r_atom_form}; by Proposition~\ref{prop:r_ageless_pool}, static pools of distinct atoms violate I1.}
+\caption{\textbf{What each defining property of an atom buys and what dropping it costs.}}
+\label{tab:r_atom_axioms}
+\end{table}
+
+Other natural definitions of the smallest unit relate to I1--I3 as follows.
+\begin{itemize}
+  \item \emph{State--date claims.} Arrow--Debreu claims on one public state at one date are finer than atoms and underlie the additivity of Axiom~A1. They are not units in the present sense, because a claim on one date has no exit value at other dates, and they come in a continuum of types that cash flows cannot tell apart.
+  \item \emph{Replicating strategies.} Strategies in the bond and the $k$ factors span every spanned claim when interim trading is possible \citep{HK79,DH85}. They satisfy I2 but not, in general, I1; atoms are the strategies whose loading does not depend on age or own history.
+  \item \emph{Static terminal payoffs.} Bonds, forwards, and options at every strike span smooth terminal payoffs \citep{Ross76,CM01}. They describe the shape of a payoff at exit, not the exposure along the way. In continuous time, where its terminal value is proportional to $S_T^\beta$, a constant-loading atom with $\beta \notin \{0,1\}$ needs options at every strike (weights $\beta(\beta-1)K^{\beta-2}$), while buy-and-hold levered equity is linear in $S_T$ and still ages.
+  \item \emph{Dated strips.} Strips \citep{LW07,GN18} decompose a stream along exit dates, which is the demographic axis rather than the type axis: a unit with several cash flows is a pool over exit dates. A single risk-adjusted discount rate applies to a multi-period cash flow only under restrictive conditions on how its risk is resolved over time \citep{Fama77,MT77}. In the present language, each strip must be an atom with a common kernel; otherwise the discount rate varies with the horizon \citep{AL04}.
+  \item \emph{Economic decisions.} Assets in place, fixed claims, growth and abandonment options, and financing \citep{BGN99,CFG04} are mostly compounds, which Section~\ref{sec:r_atoms_alphabet} classifies.
+\end{itemize}
+The smallest unit is therefore one dollar of one kernel, from one birth to one death. The kernel carries the economics; birth and death are demography.
+
+\subsection{Characteristics and number of types}
+\label{sec:r_atoms_types}
+
+By Proposition~\ref{prop:r_atom_char}(a), an atom type is fully characterized by its kernel $(\alpha_u, \beta_u)$. Birth and exit dates are properties of the population, not of the type. The law of the residual matters for risk but not for price, provided the residual is unpriced (Proposition~\ref{prop:r_numeraire}, item~1). At a single horizon even the kernel is not fully visible in a pool, as the next remark shows.
+
+\begin{remark}[Level and loading at one horizon]
+\label{rem:r_alpha_beta_one_horizon}
+Let $R_f$ be constant and let atoms $j$ have constant kernels $R_f + \alpha_j + \beta_j^\top F_u$ with $R_f + \alpha_j > 0$. Then $\prod_{u=1}^n (R_f + \alpha_j + \beta_j^\top F_u) = ((R_f+\alpha_j)/R_f)^n\prod_{u=1}^n (R_f + \tilde\beta_j^\top F_u)$ with $\tilde\beta_j := R_f\beta_j/(R_f + \alpha_j)$. A pool with weights $w_j$ therefore has the same $n$-period spanned value on every path as a zero-$\alpha$ pool with loadings $\tilde\beta_j$ and weights $w_j((R_f+\alpha_j)/R_f)^n$, which sum to one plus the pool's $n$-period NPV under every public SDF (Proposition~\ref{prop:r_numeraire}(a)). Because the weights depend on $n$, the equivalence holds at one horizon only: dispersion in $\alpha$ looks like a horizon-dependent composition. In the script, a three-atom example is reproduced to $1.3 \times 10^{-15}$ at the horizon $n = 5$ for which the replica is built and missed by $6.6 \times 10^{-3}$ at $n = 3$.
+\end{remark}
+
+\paragraph{Kinds.} There are two kinds of atoms. \emph{Constant-kernel atoms} are the $\theta$-atoms of a constant-parameter benchmark. \emph{Calendar-varying atoms} have loadings that move with the public state, the same at every age; the state-constant rebalanced portfolios of \citet{CO96} are of this kind. Every other type is a \emph{compound}, and compounds are classified by the first property they break:
+\begin{enumerate}
+  \item[(i)] \emph{life-cycle units} break I1 through age, with a loading that depends on $u - a$; each birth cohort is a calendar-varying atom, but the type is not;
+  \item[(ii)] \emph{hidden pools} break I1 through their own history by selection among atoms (Proposition~\ref{prop:r_ageless_pool}), as in operating and financial leverage and in long-only mixtures;
+  \item[(iii)] \emph{path-dependent strategies} break I1 through their own history by rules other than selection among atoms, for example stop-loss or portfolio-insurance rules keyed to the unit's own value;
+  \item[(iv)] \emph{nonlinear kernels} break I2 through options or convexity within a period;
+  \item[(v)] \emph{informed exits} break I3.
+\end{enumerate}
+Compounds (i)--(iii) have one feature in common: each birth cohort follows a self-financing strategy, but cohorts born at different dates carry different loadings at the same date. The properties line up with the three channels of Proposition~\ref{prop:r_telescoping}. Compounds (i)--(iii) carry exposure that drifts with age or own history, which is Channel~1. Compound~(iv) produces Channel~2. Residuals, of atoms and compounds alike, sit in Channel~3. The payoff shapes of compounds (ii)--(iv) at exit form a short alphabet.
+
+\paragraph{An alphabet of compounds.}
+\label{sec:r_atoms_alphabet}
+Physical drill-down does not end in atoms. A project with fixed operating costs is a revenue exposure minus a fixed claim \citep{CFG04,NovyMarx11}; equity behind debt is a call on firm value \citep{Merton74}; a growth option is a call on a future project; and an abandonment option or a liquidation preference is a floor \citep{BGN99}. Real options make a project's elasticity state dependent even when a constant-loading benchmark prices its underlying cash flows, which is why stock-level CAPM tests can reject while project-level discounting remains valid \citep{DGJ12}---the listed-equity counterpart of the manufactured alpha in Proposition~\ref{prop:r_log_curvature}.
+
+Proposition~\ref{prop:r_port_cancel} shows how such pieces move elasticity. For constant-elasticity components ($D_{\log S}\beta_j = 0$), the log-curvature of any combination equals the covariance of component elasticities evaluated with \emph{signed} value weights. It is positive semidefinite for long-only combinations and can turn negative only through a component with a negative value weight, that is, a fixed claim or a short leg. For $V = S - K$ with $S > K > 0$, the weights $S/(S-K)$ and $-K/(S-K)$ on elasticities $1$ and $0$ give $D_{\log S}\beta = -SK/(S-K)^2 < 0$. Limited liability then adds kinks. The next corollary turns these two observations into a short alphabet for terminal payoffs.
+
+\begin{corollary}[Segment-and-kink rule for terminal elasticity]
+\label{cor:r_alphabet}
+In the setting of Proposition~\ref{prop:r_log_curvature}, let the payoff be continuous on its positive support and, on consecutive intervals separated by kinks $s_1 < s_2 < \cdots$, of the form $\Phi(S) = a_m + b_m S^{\gamma_m}$ with constants $a_m, b_m, \gamma_m$ (each $S^{\gamma_m}$ is, up to a constant, the terminal value of a constant-elasticity claim). Within interval $m$,
+\begin{equation}
+\label{eq:r_segment_rule}
+\frac{d\beta_T(S)}{d\log S} = \frac{a_m b_m\gamma_m^2\,S^{\gamma_m}}{\Phi(S)^2},
+\end{equation}
+and at kink $s_m$ the elasticity jumps by $s_m[\Phi'(s_m^+) - \Phi'(s_m^-)]/\Phi(s_m)$. Hence $\beta_T$ is non-increasing if and only if every non-constant interval has $a_m b_m \le 0$ (a fixed claim of the opposite sign to the exposure) and every kink is concave (a cap), and non-decreasing if and only if every non-constant interval has $a_m b_m \ge 0$ (a fixed claim of the same sign, such as a bond leg) and every kink is convex (a floor). If $\beta^{\mathrm{IV}} \neq \beta_{\mathrm{GOP}}$ and $\beta_T$ is not almost everywhere constant, the first class yields $\alpha^{\mathrm{IV}} > 0$ and the second $\alpha^{\mathrm{IV}} < 0$.
+\end{corollary}
+
+\begin{proof}
+On interval $m$, $\beta_T = S\Phi'/\Phi = b_m\gamma_m S^{\gamma_m}/(a_m + b_m S^{\gamma_m})$, and differentiating in $\log S$ gives \eqref{eq:r_segment_rule}. Continuity of $\Phi$ at $s_m$ gives the jump. Monotonicity on the support holds if and only if both the within-interval slopes and the jumps have the stated sign, and the last statement is Proposition~\ref{prop:r_log_curvature}.
+\end{proof}
+
+The alphabet has five letters: three interval signs ($a_m b_m < 0$, $= 0$, $> 0$) and two kink types (cap and floor). Caps and fixed claims make elasticity fall with the state; floors and same-sign fixed legs make it rise; and long-only mixtures of distinct loadings make it rise through the dispersion term. The sign pattern of the log-Jacobian $D_{\log S}\beta$ (zero, negative semidefinite, positive semidefinite, or indefinite) thus sorts compounds into four exposure classes. Table~\ref{tab:r_atoms} maps the economic primitives of corporate finance and private-market contracts into kinds and letters and reads off the channel and the sign of manufactured IV alpha. These are statements about simulated designs, not explanations of the empirical estimates.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{1.8cm} c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+Economic primitive & Representative payoff & Kind & Letter & Channel & IV $\alpha$ & Examples inside pools \\
+\midrule
+Constant-loading unit (rebalanced to target leverage; \citealp{ME80}) & $N_{a,b}(\beta)$ ($\propto S_T^{\beta}$ in continuous time) & atom & interval, $a_m = 0$ & none & $0$ & Target-leverage firms; rebalanced factor exposure \\
+\addlinespace[1.5pt]
+Fixed claim & $K$ or $B_b/B_a$ & atom ($\beta = 0$) & interval, $b_m = 0$ & none & $0$ & Fees, commitments, scheduled debt service, fixed costs \\
+\addlinespace[1.5pt]
+Exposure behind a fixed claim (operating or financial leverage) & $S - K$ on $S > K$; buy-and-hold with $\beta > 1$ & (ii) & interval, $a_m b_m < 0$ & 1 & $> 0$ & Buyout equity; high-fixed-cost projects \\
+\addlinespace[1.5pt]
+Cap & $\min(S, K)$ & (iii)--(iv) & concave kink & 1--2 & $> 0$ & Senior and private debt; capped earn-outs \\
+\addlinespace[1.5pt]
+Limited liability; growth option & $(S - K)^+$ & (iii)--(iv) & interval, $a_m b_m < 0$ & 1--2 & $> 0$ & Levered equity; follow-on and expansion options; GP carry \\
+\addlinespace[1.5pt]
+Exposure with a same-sign fixed leg & $K + S$; buy-and-hold with $0 < \beta < 1$ & (ii) & interval, $a_m b_m > 0$ & 1 & $< 0$ & Balanced bond--equity holdings \\
+\addlinespace[1.5pt]
+Floor & $\max(S, K)$ & (iii)--(iv) & convex kink & 1--2 & $< 0$ & Liquidation preferences; abandonment values; guarantees \\
+\addlinespace[1.5pt]
+Long-only mixture of distinct loadings & $\sum_j w_j N_{a,b}(\beta_j)$, $w_j \ge 0$ & (ii) & dispersion (Prop.~\ref{prop:r_atom_aggregation}) & 1 & $< 0$ & Multi-division firms; pools of dissimilar units \\
+\addlinespace[1.5pt]
+Layered contract & $\min(S,K) + c\,(S - K')^+$ & (iii)--(iv) & cap, then floor & 1--2 & mixed & Convertible preferred; carry with catch-up \\
+\addlinespace[1.5pt]
+Age-dependent exposure & $\prod_u (R_{f,u} + \beta_{u-a}F_u)$ & (i) & --- & 1 & either & Staged projects whose risk falls as they mature \\
+\addlinespace[1.5pt]
+Unspanned noise & $\xi$ with $\mathbb{E}[\xi\mid\mathcal{F}^{\mathrm{pub}},\mathcal{F}_a] = 1$ & residual & --- & 3 & $0$ & Unit-specific or cohort-shared outcomes (Levels~1--2 of Section~\ref{sec:r_criteria_traps}) \\
+\addlinespace[1.5pt]
+Priced or serially correlated unspanned risk & $\eta_u$ correlated with $e_u$ or across periods & residual; (v) if predictable & --- & 3 & either & Private-market liquidity; unit-level momentum \citep{GSW20} \\
+\addlinespace[1.5pt]
+Market-timed entry or exit & Stopping times $a$, $b$ & allowed by I3 & --- & --- & $0$ at $\alpha_0 = 0$ & Purchases and exits timed to market conditions \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} ``Kind'' refers to the atoms and compounds (i)--(v) of Section~\ref{sec:r_atoms_types}; kinks are path-dependent across periods (iii) and nonlinear within a period (iv). ``Letter'' refers to Corollary~\ref{cor:r_alphabet} ($\Phi = a_m + b_m S^{\gamma_m}$ on an interval; concave or convex kink) and, for mixtures, to the dispersion term of Propositions~\ref{prop:r_port_cancel} and~\ref{prop:r_atom_aggregation}. ``Channel'' refers to Proposition~\ref{prop:r_telescoping}; kinks act through Channel~1 over the holding period and through Channel~2 inside a rebalancing interval. ``IV $\alpha$'' is the sign of linear log-return IV alpha on a fairly priced claim in the Black--Scholes economy of Proposition~\ref{prop:r_log_curvature} when $\beta^{\mathrm{IV}} \neq \beta_{\mathrm{GOP}}$; the ``mixed'' row requires Proposition~\ref{prop:r_iv_crossings} or direct computation, and unfloored buy-and-hold positions that can turn negative lie outside Proposition~\ref{prop:r_log_curvature} (simulated in Table~\ref{tab:r_contingent_claims}, Panel~A). Market-timed exits cancel pathwise at $\alpha_0 = 0$ (Section~\ref{sec:appendix_sdf_public}, item~3) and interact with $\alpha_0 \neq 0$ through the num\'eraire wedge.}
+\caption{\textbf{Atomic building blocks of black-box cash-flow streams: kinds, letters, and benchmark signatures.}}
+\label{tab:r_atoms}
+\end{table}
+
+\paragraph{How many types?} The answer depends on the question, and three counts answer three questions. The first is the count of kinds: two kinds of atoms and five kinds of compounds. The second is how many types the spanned value of a population can reveal at a given horizon, which the next proposition settles.
+
+\begin{proposition}[How many types a horizon can see]
+\label{prop:r_type_count}
+Assume richness and consider populations born at a common date, held for $n$ periods, and composed of atoms with a common level $\alpha_u$ ($R_{f,u} + \alpha_u \neq 0$). A composition is a finitely supported signed measure $\omega = \sum_j w_j\delta_{\beta_j}$ with $\sum_j w_j = 1$; its population has spanned terminal value $\sum_j w_j\prod_{u=1}^n(R_{f,u} + \alpha_u + \beta_j^\top F_u)$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Constant loadings.)} The spanned terminal value depends on $\omega$ only through the moment tensors $m_0, \dots, m_n$. Distinct moment vectors give distinct functions of the path, and these functions span a linear space of dimension $\binom{n+k}{k}$ ($n+1$ for one factor).
+  \item[\textbf{(b)}] \emph{(Calendar-varying loadings.)} For atoms with deterministic loadings $b_1, \dots, b_n \in \mathbb{R}^k$, the spanned terminal values span a linear space of dimension $(k+1)^n$. If the levels $R_{f,u} + \alpha_u$ are deterministic, it is the space of all functions of the path that are affine in each $F_u$ separately.
+  \item[\textbf{(c)}] \emph{(Minimal representation.)} Let $k = 1$ and $q := \lceil (n+1)/2\rceil$. Every nonnegative composition with at least $q$ support points has the same spanned terminal value, on every path, as a nonnegative composition with exactly $q$ loadings, and as none with fewer. For $k \ge 1$, at most $\binom{n+k}{k}$ loadings suffice.
+  \item[\textbf{(d)}] \emph{(Identification.)} Two compositions, of either sign and with at most $J$ loadings each, that have the same spanned terminal value over $n \ge 2J - 1$ periods coincide.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By the expansion in the proof of Proposition~\ref{prop:r_ageless_pool}, the terminal value is the sum over subsets $S$ of the periods of $\prod_{u \notin S}c_u$ times $m_{|S|}[(F_u)_{u\in S}]$. Under richness and $c_u \neq 0$, the function of the path determines each symmetric form $m_p$, $p \le n$. The tensors $\beta^{\otimes p}$ span the symmetric tensors of order $p$, so the moment vectors span $\bigoplus_{p=0}^n \mathrm{Sym}^p(\mathbb{R}^k)$, of dimension $\sum_{p=0}^n\binom{p+k-1}{k-1} = \binom{n+k}{k}$.
+(b) Since $c_u + b_u^\top F_u = (1, b_u^\top)(c_u, F_u^\top)^\top$, the terminal value pairs the tensor $\bigotimes_u (1, b_u) \in \bigotimes_{u=1}^n\mathbb{R}^{k+1}$ with $\bigotimes_u (c_u, F_u)$. The tensors $\bigotimes_u (1, b_u)$ span the tensor product because the vectors $(1, b)$ span $\mathbb{R}^{k+1}$, and richness with $c_u \neq 0$ identifies the coefficients. With deterministic $c_u$, the pairings with all tensors are exactly the functions affine in each $F_u$.
+(c) If the composition $\mu$ has more than $q$ support points, the $q$-point Gauss quadrature rule of $\mu$ has distinct real nodes and positive weights and integrates every polynomial of degree at most $2q - 1 \ge n$ exactly, so it matches $m_0, \dots, m_n$. If a composition $\nu$ with points $z_1, \dots, z_{q-1}$ matched $m_0, \dots, m_n$, the polynomial $\prod_{i<q}(y - z_i)^2$, of degree $2q - 2 \le n$, would integrate to zero under $\nu$ but to a positive number under $\mu$, which has a support point outside $\{z_i\}$. For $k \ge 1$, the moment vector $(m_1, \dots, m_n)$ of a nonnegative composition lies in the convex hull of the moment curve $\beta \mapsto (\beta, \beta^{\otimes 2}, \dots, \beta^{\otimes n})$ in a space of dimension $\binom{n+k}{k} - 1$, and Carath\'eodory's theorem gives at most $\binom{n+k}{k}$ points.
+(d) By~(a), the difference of the two compositions is a signed measure on at most $2J$ points that integrates every polynomial of degree at most $2J - 1$ to zero; the interpolating polynomials of the proof of Proposition~\ref{prop:r_ageless_pool}(b), now of degree at most $2J - 1$, show that it is zero.
+\end{proof}
+
+Constant-kernel types are thus resolved only linearly in the horizon, at one new moment per period, whereas calendar-varying types are resolved exponentially. In a one-factor binomial market with deterministic levels, where every function of the path is affine in each $F_u$, static pools of calendar-varying atoms span every claim. Telling a long-only pool from an atom takes two periods (Proposition~\ref{prop:r_ageless_pool}(b)); recovering a composition of $J$ types takes $2J - 1$. The script confirms the dimensions in~(a) for $k = 1, 2$ and in~(b) for $k = 1$, each for $n \le 6$. It also confirms the Gauss reduction in~(c) for $n = 2, \dots, 7$: the $q$-point rule reproduces a nine-loading pool to $3 \times 10^{-15}$, while the $(q-1)$-point rule misses by up to $0.21$.
+
+The third count is how many types pricing needs, and its answer depends on whether pricing holds in expectation or path by path.
+
+\begin{proposition}[One deflator in expectation, one per kernel path by path]
+\label{prop:r_one_or_all}
+Suppose there is an $(\mathcal{F}_u)$-predictable loading $\beta_u^\ast$ with $R_{f,u} + \beta_u^{\ast\top}F_u > 0$, $F_u/(R_{f,u} + \beta_u^{\ast\top}F_u)$ conditionally integrable, and
+\begin{equation}
+\label{eq:r_conditional_gop}
+\mathbb{E}\!\left[\frac{F_u}{R_{f,u} + \beta_u^{\ast\top}F_u} \,\middle|\, \mathcal{F}_{u-1}\right] = 0
+\end{equation}
+for every $u$ (a conditional growth-optimal loading), and write $N_{a,t}^\ast := \prod_{u=a+1}^t (R_{f,u} + \beta_u^{\ast\top}F_u)$.
+\begin{enumerate}
+  \item[\textbf{(a)}] For every $(\mathcal{F}_u)$-predictable loading process $b_u$ with $N_{a,t}^b := \prod_{u=a+1}^t (R_{f,u} + b_u^\top F_u) > 0$---including loadings that depend on the unit's age or own history---and every bounded $(\mathcal{F}_t)$-stopping time $\tau \ge a$, $\mathbb{E}[N_{a,\tau}^b/N_{a,\tau}^\ast \mid \mathcal{F}_a] = 1$.
+  \item[\textbf{(b)}] Under Condition~(X) at every exit policy, a benchmark with a public kernel prices exactly the atoms that share its growth (Proposition~\ref{prop:r_atom_char}(c)). In particular, if $\beta_u^\ast$ is $(\mathcal{F}_u^{\mathrm{pub}})$-predictable, the deflator $1/N^\ast$ prices path by path only the atoms with growth $R_{f,u} + \beta_u^{\ast\top}F_u$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) One period's ratio is $(R_{f,u} + b_u^\top F_u)/(R_{f,u} + \beta_u^{\ast\top}F_u) = 1 + (b_u - \beta_u^\ast)^\top F_u/(R_{f,u} + \beta_u^{\ast\top}F_u)$. Its conditional mean is one by~\eqref{eq:r_conditional_gop}, because $b_u - \beta_u^\ast$ is predictable. The positive product $N^b/N^\ast$ is therefore a martingale, and optional stopping applies. (b) restates Proposition~\ref{prop:r_atom_char}(c).
+\end{proof}
+
+Part~(a) is the num\'eraire property of \citet{Long90}, stated for predictable loadings; Proposition~\ref{prop:r_numeraire}, item~2, is its constant-loading case. It implies that for expectation pricing (Condition~(P) at $\alpha = 0$) \emph{one} type suffices. The conditional growth-optimal strategy prices every atom of every kernel, every static pool, every life-cycle unit, and every unit with own-history memory. Its loading is a property of the market, not of the units. When the conditional law of $F_u$ depends on public information only, it is itself a calendar-varying atom, but it is constant only in special cases such as independent and identically distributed returns. Path by path (Condition~(X)), each kernel needs its own deflator. In a two-regime Markov market with three factor outcomes per regime, exact enumeration over six periods in the script shows three things:
+\begin{itemize}
+  \item the conditional growth-optimal loading is $4.084$ in one regime and $-1.412$ in the other;
+  \item $\mathbb{E}[N^b/N^\ast] = 1$ to twelve decimals for eight unit kinds (three constant loadings, a state-dependent loading, a life-cycle unit, a static pool, a levered unit, and a unit with own-history memory);
+  \item for a unit with constant loading one, the second root $c$ of $\mathbb{E}[N_{0,h}(1)/N_{0,h}(c)] = 1$ drifts with the horizon, through $4.084$, $3.267$, $2.768$, $2.428$, $2.184$, and $2.002$ for $h = 1, \dots, 6$.
+\end{itemize}
+The second root of the constant-loading moment (Proposition~\ref{prop:r_numeraire}, item~2) is therefore a horizon-dependent shadow of the conditional growth-optimal loading, not a constant, once returns are not identically distributed.
+
+\subsection{Populations: the universal pool}
+\label{sec:r_atoms_pools}
+
+Since units are born and die, a cash-flow stream is a population whose composition changes through growth, deaths, births, and changes inside surviving units. The next proposition is the exact law of motion of a population's loading.
+
+\begin{proposition}[Populations of units: aggregation and the law of motion of the loading]
+\label{prop:r_atom_aggregation}
+At date $u-1$, let a population consist of units $i$ with spanned values $V_{i,u-1} > 0$, total $W_{u-1}$, value shares $w_i := V_{i,u-1}/W_{u-1}$, and loadings $\beta_i \in \mathbb{R}^k$, and write $\bar\beta_{u-1} := \sum_i w_i\beta_i$. Over period $u$, unit $i$ grows by $G_i := R_{f,u} + \alpha_i + \beta_i^\top F_u > 0$; a fraction $d_i \in [0,1)$ of its value then exits; survivors carry the loading $\beta_i + \Delta\beta_i$ into period $u+1$; and newborns with total value $B_u \ge 0$ and value-weighted loading $\bar\beta_u^B$ join. Let $\phi_i := G_i(1 - d_i)$ (growth times survival), $\mathbb{E}_w[\cdot]$ and $\operatorname{Cov}_w(\cdot,\cdot)$ be value-weighted moments across units at $u-1$, and $\lambda_u := B_u/(W_{u-1}\mathbb{E}_w[\phi] + B_u)$ the newborns' value share.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(One period: exact aggregation.)} Before exits and births, the population grows by $\sum_i w_i G_i = R_{f,u} + \bar\alpha_{u-1} + \bar\beta_{u-1}^\top F_u$, with $\bar\alpha_{u-1} := \sum_i w_i\alpha_i$.
+  \item[\textbf{(b)}] \emph{(Law of motion.)} The population loading evolves exactly as
+  \begin{equation}
+  \label{eq:r_price_equation}
+  \bar\beta_u - \bar\beta_{u-1}
+  = (1 - \lambda_u)\,\frac{\operatorname{Cov}_w(\beta, \phi) + \mathbb{E}_w[\phi\,\Delta\beta]}{\mathbb{E}_w[\phi]}
+  + \lambda_u\bigl(\bar\beta_u^B - \bar\beta_{u-1}\bigr).
+  \end{equation}
+  \item[\textbf{(c)}] \emph{(Static pool.)} Without exits, births, or changes inside units, and with a common level $\alpha_i = \alpha_u$,
+  \begin{equation}
+  \label{eq:r_atom_drift}
+  \bar\beta_u - \bar\beta_{u-1} = \frac{\operatorname{Cov}_{w}(\beta)\,F_u}{R_{f,u} + \alpha_u + \bar\beta_{u-1}^\top F_u}.
+  \end{equation}
+  If such a pool is liquidated at $b$ and $\alpha_u = 0$, then under Proposition~\ref{prop:r_numeraire} its spanned value is its continuation value for $a \le t < b$, and in Proposition~\ref{prop:r_telescoping} its Channel-1 term is $V_{u-1}(\bar\beta_{u-1} - \beta)^\top F_u$, while Channels~2 and~3 vanish.
+  \item[\textbf{(d)}] \emph{(Rebalancing.)} A pool rebalanced to fixed weights $w_j$ in constant-loading atoms at every date earns $N_{a,b}(\sum_j w_j\beta_j)$ from $a$ to $b$ when $\alpha = 0$. It is an atom.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) is linearity of $G_i$ in $(\alpha_i, \beta_i)$. (b) The population value after the period is $W_u = W_{u-1}\mathbb{E}_w[\phi] + B_u$, and
+\[
+\bar\beta_u = \frac{W_{u-1}\sum_i w_i\phi_i(\beta_i + \Delta\beta_i) + B_u\bar\beta_u^B}{W_u}
+= (1 - \lambda_u)\left(\bar\beta_{u-1} + \frac{\operatorname{Cov}_w(\beta,\phi) + \mathbb{E}_w[\phi\,\Delta\beta]}{\mathbb{E}_w[\phi]}\right) + \lambda_u\bar\beta_u^B,
+\]
+because $\sum_i w_i\phi_i\beta_i = \mathbb{E}_w[\phi]\bar\beta_{u-1} + \operatorname{Cov}_w(\beta,\phi)$. (c) With $d_i = 0$, $B_u = 0$, $\Delta\beta_i = 0$, and a common level, $\phi_i - \mathbb{E}_w[\phi] = (\beta_i - \bar\beta_{u-1})^\top F_u$, so $\operatorname{Cov}_w(\beta, \phi) = \operatorname{Cov}_w(\beta)F_u$ and $\mathbb{E}_w[\phi] = R_{f,u} + \alpha_u + \bar\beta_{u-1}^\top F_u$. Each $(\Psi_t^\ast/\Psi_a^\ast)N_{a,t}(\beta_j)$ is a martingale by Proposition~\ref{prop:r_numeraire}(a), so the spanned value is the continuation value. With $\tilde V_u = V_{u-1}(R_{f,u} + \bar\beta_{u-1}^\top F_u)$, the definitions in Proposition~\ref{prop:r_telescoping} give $\delta_{u-1} = V_{u-1}\bar\beta_{u-1}$ and $\Gamma_u = \eta_u = 0$. (d) Rebalancing earns $\sum_j w_j(R_{f,u} + \beta_j^\top F_u) = R_{f,u} + (\sum_j w_j\beta_j)^\top F_u$ in every period.
+\end{proof}
+
+Equation~\eqref{eq:r_price_equation} is the Price equation of evolutionary biology \citep{Price70}, with value shares as frequencies, growth times survival as fitness, and the loading as the trait. It has a selection term (covariance of trait and fitness), a transmission term (change inside surviving units), and a migration term from births. For atoms, transmission depends only on the type, not on a unit's age or history: it is zero for constant kernels and a type-specific calendar shift for calendar-varying ones. Apart from births, every movement of a population of constant-kernel atoms is selection. Compounds (i)--(iii) add unit-specific transmission. The segment rule~\eqref{eq:r_segment_rule} is the continuous-state form of the selection term with signed weights: with value weights $a_m/\Phi$ and $b_mS^{\gamma_m}/\Phi$ on the loadings $0$ and $\gamma_m$, the weighted variance $\gamma_m^2\,a_m b_mS^{\gamma_m}/\Phi^2$ is the right-hand side of~\eqref{eq:r_segment_rule}.
+
+Proposition~\ref{prop:r_atom_aggregation} separates what interim prices do from what pooling does. Part~(a) is why the market beta of a listed stock is well defined although the stock aggregates many projects: one period ahead, value-weighted aggregation of project loadings is exact \citep{BGN99,CFG04}, and observed prices re-measure the value weights every period, so a conditional return regression can track the drift~\eqref{eq:r_atom_drift}. Part~(d) is the aggregation counterpart of the remark under Axiom~A2 that dynamic trading enforces the cocycle on public markets. A pool of non-traded units is different, because nobody rebalances across them. By part~(c), its loading drifts toward the units that performed best---upward after good factor returns and downward after bad ones---at a speed set by the dispersion of loadings. Equation~\eqref{eq:r_atom_drift} is the exact one-period increment of the dispersion term in Proposition~\ref{prop:r_port_cancel}. In the Black--Scholes economy of Table~\ref{tab:r_contingent_claims} (Panel~A, monthly steps), an equally weighted static pool of $\beta = 0.5$ and $\beta = 2.0$ units starts at $\bar\beta = 1.25$. Across $200{,}000$ simulated paths, its seven-year value-weighted loading has median $1.40$ and 5th--95th percentiles $1.02$--$1.71$. A constant-$\beta$ benchmark fitted to such a pool estimates a summary of this path-dependent exposure, in line with the two bond-mix rows of Table~\ref{tab:r_contingent_claims}, whose life-averaged exposure $\bar\beta_V$ exceeds inception $\beta_0$ ($0.56$ versus $0.50$ and $1.26$ versus $1.00$).
+
+Selection among atoms is Bayesian updating, and a population that holds a continuum of atoms is a universal portfolio.
+
+\begin{proposition}[The universal pool]
+\label{prop:r_universal_pool}
+Let a static population be born at date $0$ with composition $\mu$, a probability measure with finite first moment on a Borel set $\mathcal{B} \subseteq \mathbb{R}^k$ of loadings. All atoms have $\alpha = 0$ and $R_{f,u} + \beta^\top F_u > 0$ for $\beta \in \mathcal{B}$, and $\int(1 + \|\beta\|)N_t(\beta)\,\mu(d\beta) < \infty$ for every $t$. Its spanned value is $V_t^\mu := \int N_t(\beta)\,\mu(d\beta)$.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Bayes.)} The population's composition at $t$ is $\mu_t(d\beta) = N_t(\beta)\,\mu(d\beta)/V_t^\mu$, the posterior with prior $\mu$ and likelihood $N_t(\beta)$. The population earns $R_{f,t+1} + \bar\beta_t^\top F_{t+1}$ in period $t+1$, where $\bar\beta_t := \int\beta\,\mu_t(d\beta)$ is the posterior mean.
+  \item[\textbf{(b)}] \emph{(Universality.)} Let $k = 1$, $\mathcal{B} = [\beta_{\mathrm{lo}}, \beta_{\mathrm{hi}}]$, and let $\mu$ be the arcsine law, the image of the Beta$(\frac12,\frac12)$ distribution under $\theta \mapsto \beta_{\mathrm{lo}} + \theta(\beta_{\mathrm{hi}} - \beta_{\mathrm{lo}})$. Then, on every path and for every $n$,
+  \begin{equation}
+  \label{eq:r_universal_bound}
+  \frac{\max_{\beta \in \mathcal{B}} N_n(\beta)}{V_n^\mu}
+  \le \frac{\Gamma(\frac12)\,\Gamma(n+1)}{\Gamma(n+\frac12)} \le 2\sqrt{n+1}.
+  \end{equation}
+  \item[\textbf{(c)}] \emph{(Public states.)} Let a public state $z_{u-1} \in \{1, \dots, K\}$ be known at the start of each period, and let the population hold state-dependent atoms with loading maps $z \mapsto \beta(z) \in \mathcal{B}$ under the product composition $\mu^{\otimes K}$. Then its value is the product over states of the static-pool values on the periods that start in each state, and the ratio in~\eqref{eq:r_universal_bound}, taken against the best loading map, is at most $2^K(n+1)^{K/2}$.
+  \item[\textbf{(d)}] \emph{(Births.)} If newborns with total value $B_t$ and composition $\mu$ join at each date, then $\mu_t = (1 - \lambda_t)\,\mu_{t-1}^{+} + \lambda_t\mu$, where $\mu_{t-1}^{+}(d\beta) \propto (R_{f,t} + \beta^\top F_t)\,\mu_{t-1}(d\beta)$ is the one-period Bayes update and $\lambda_t := B_t/V_t$ is the newborns' value share.
+  \item[\textbf{(e)}] \emph{(The population's own measure.)} Under Proposition~\ref{prop:r_numeraire}, let $\mathbb{Q}^\mu := \int\mathbb{Q}^\beta\,\mu(d\beta)$, which has density $\Psi_t^\ast V_t^\mu$ on $\mathcal{F}_t$. Then $(\bar\beta_t)$ is a $\mathbb{Q}^\mu$-martingale.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The value of the atoms with loadings in $d\beta$ is $N_t(\beta)\,\mu(d\beta)$, and the growth of $V^\mu$ follows from Proposition~\ref{prop:r_atom_aggregation}(a). (b) Write $\beta = \beta_{\mathrm{lo}} + \theta(\beta_{\mathrm{hi}} - \beta_{\mathrm{lo}})$. Then $R_{f,u} + \beta F_u = (1-\theta)x_{1,u} + \theta x_{2,u}$ with positive price relatives $x_{1,u} := R_{f,u} + \beta_{\mathrm{lo}}F_u$ and $x_{2,u} := R_{f,u} + \beta_{\mathrm{hi}}F_u$, so $N_n(\beta)$ is the wealth of the constant rebalanced portfolio $(1-\theta, \theta)$ in two assets, and $V_n^\mu$ is the wealth of the Dirichlet$(\frac12,\frac12)$-weighted universal portfolio \citep[eq.~(24)]{CO96}. Theorem~2 of \citet{CO96} with $m = 2$ assets gives~\eqref{eq:r_universal_bound} for every sequence of price relatives. (c) By Fubini's theorem, the product composition factorizes the value into $\prod_z\int\prod_{u:\,z_{u-1}=z}(R_{f,u} + \beta F_u)\,\mu(d\beta)$, which is the universal portfolio with side information of \citet[eq.~(29)]{CO96}. The best loading map factorizes in the same way, and applying~(b) state by state, with at most $n$ periods per state, gives the claim; it is their bound~(33) with $K$ states and $m = 2$ assets. (d) The value of the atoms with loadings in $d\beta$ becomes $V_{t-1}\mu_{t-1}(d\beta)(R_{f,t} + \beta^\top F_t) + B_t\mu(d\beta)$; divide by $V_t$. (e) On the product space of loadings and paths, let $\tilde{\mathbb{Q}}(d\beta, d\omega) := \mu(d\beta)\,\mathbb{Q}^\beta(d\omega)$. Because $d\mathbb{Q}^\beta/d\mathbb{P}|_{\mathcal{F}_t} = \Psi_t^\ast N_t(\beta)$ and $\Psi_t^\ast$ does not depend on $\beta$, the conditional law of $\beta$ given $\mathcal{F}_t$ under $\tilde{\mathbb{Q}}$ is $\mu_t$, so $\bar\beta_t = \mathbb{E}^{\tilde{\mathbb{Q}}}[\beta \mid \mathcal{F}_t]$ is a martingale. Its path marginal is $\mathbb{Q}^\mu$.
+\end{proof}
+
+A population of atoms that nobody rebalances therefore learns path by path. Without distributional assumptions, its log value trails that of the best constant-loading atom in its range by at most $\frac12\log(n+1) + \log 2$, and its loading is the posterior mean over types. Part~(d) shows that births act as the fixed-share update of \citet{HW98}, with the share returned to the birth composition rather than spread uniformly. Because $\mu_t \ge \lambda_t\mu$, an open population whose birth share stays above some $\lambda > 0$ keeps at least that share at its birth composition, so its composition does not concentrate. Its composition mixes posteriors that start at different birth dates. Exits at rates that differ across loadings act as selection through $\phi$ in~\eqref{eq:r_price_equation}.
+
+Probability enters only when one asks where the loading goes. Path by path, $\log N_n(\beta)$ is concave in $\beta$, and as its curvature accumulates, Laplace's method concentrates $\mu_n$ near the maximizer of realized log growth over $\mathcal{B}$, that is, near the realized growth-optimal loading clipped to $\mathcal{B}$. The posterior spread is roughly $(\sum_u F_u^2/(R_{f,u} + \beta F_u)^2)^{-1/2}$, about $1/(\sigma\sqrt{T})$ for annual factor volatility $\sigma$ and $T$ years. With $\sigma = 0.16$, this is about $2.0$ after ten years and $0.8$ after sixty, so within the life of a typical pool, selection hardly sorts types and the loading stays close to the birth composition. On a non-identically distributed three-regime path in the script, the pool loading on $[0,4]$ is $3.80$ against a clipped realized growth-optimal loading of $4.00$ after $720$ periods (spread $0.96$), and $2.231$ against $2.231$ after $120{,}000$ periods (spread $0.06$). Under $\mathbb{Q}^\mu$, part~(e) and the martingale convergence theorem make $\bar\beta_t$ converge almost surely to the posterior mean given the whole path, which equals the drawn loading when the path identifies it. Under $\mathbb{P}$, whether the realized growth-optimal loading converges, and to what, is a question about the factor process---ergodicity, regimes---and is the only place where a distributional assumption is needed.
+
+Two universal objects are thus dual. The universal pool learns the best type path by path (Proposition~\ref{prop:r_universal_pool}). The conditional growth-optimal deflator prices every type in expectation (Proposition~\ref{prop:r_one_or_all}). They meet in ergodic markets. If a finite public state drives the factor law, the ergodic theorem makes each state's realized mean log growth converge to its conditional expectation, uniformly on compact sets of loadings because both are concave, so the best loading map in hindsight tends to the conditional growth-optimal one whenever $\mathcal{B}$ contains it and the factor law in each state is nondegenerate. Outside such markets nothing forces the two together.
+
+How far, then, should the theory drill down? Only as far as types differ. Atoms of one kernel can be merged without loss (Proposition~\ref{prop:r_atom_char}(b)). Across kernels, two pool-level quantities matter, and Proposition~\ref{prop:r_port_cancel} adds them up: the value-weighted intrinsic curvature of the units, $\sum_j\tilde w_j D_{\log S}\beta_j$ (the letters inside each unit), and the dispersion of loadings across units, $\operatorname{Cov}_{\tilde w}(\beta_j)$, whose exact one-period increment is Equation~\eqref{eq:r_atom_drift}. For a listed stock, interim prices measure both every period. Inside a black box they stay latent, and only their consequences---the IV-versus-$U_{v,0}$ gap and the horizon contrasts of Table~\ref{tab:r_diagnostic_map}---are observable. Proposition~\ref{prop:r_type_count} bounds what a horizon can reveal about them. Whether the sign class of a pool's log-curvature can be identified from cash flows alone is left for follow-up work. The script \path{r_project/results/r4_atom_aggregation_check.R} checks Propositions~\ref{prop:r_ageless_pool}(b)--(c), \ref{prop:r_type_count}(a)--(c), \ref{prop:r_one_or_all}(a), \ref{prop:r_atom_aggregation}, and \ref{prop:r_universal_pool}(b)--(d), Corollary~\ref{cor:r_alphabet}, and Remark~\ref{rem:r_alpha_beta_one_horizon} numerically and computes every illustration in this section. For Proposition~\ref{prop:r_universal_pool}(b) it checks $400$ path--interval cases, with horizons up to $720$ periods and half of the paths sign-scrambled; the largest log regret stays $1.50$ below the logarithm of the bound.
 
 \clearpage
 % ------------------------------------------------------------------------------
