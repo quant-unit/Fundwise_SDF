@@ -159,8 +159,8 @@ Published and working-paper results can be wrong. Status of every claim in this 
 | β invariant to idiosyncratic shocks iff V = f(x)g(y) | Babenko et al. (2016) | checked (β independent of y ⇔ ∂²log V/∂x∂y = 0) |
 | β_E = N(d1)(V/S)β_V | Galai–Masulis (1976) | checked (instantaneous elasticity, Itô) |
 | Firm-β decomposition into assets in place, growth options, operating leverage | Carlson–Fisher–Giammarino (2004) | read in fragments; my paraphrase of the formula is **not** checked against their equation |
-| CAPM prices projects right but options on them wrong | Dybvig–Ingersoll (1982), Hansen–Richard (1987) via Da–Guo–Jagannathan | second-hand; originals not read |
-| Same risk class iff same Cov(X, V_M)/E[X] | Fama (1977) via Johnstone | second-hand, but checked in general form: for any SDF M, P/E[X] = E[M] + Cov(M, X)/E[X]. The pool aggregation with expected-payoff weights is also checked. |
+| CAPM prices projects right but options on them wrong | Dybvig–Ingersoll (1982), Hansen–Richard (1987) via Da–Guo–Jagannathan | DI82 **read** 2026-12-05 (`2352701.pdf`): Thm 1, in a complete market mean-variance pricing of all assets with an unbounded market return implies arbitrage (deep out-of-the-money calls get negative prices); Section IV, it remains valid for primary assets. Hansen–Richard not read. |
+| Same risk class iff same Cov(X, V_M)/E[X] | Fama (1977) via Johnstone; Fama (1977) **read** 2026-12-05 | One-period ratio confirmed (Fama eqs. 2–8). Also checked in general form: for any SDF M, P/E[X] = E[M] + Cov(M, X)/E[X]. The pool aggregation with expected-payoff weights is also checked. |
 | Multiplicative functionals, Perron–Frobenius, transient misspecification, shock elasticities, stability exponent | Hansen–Scheinkman; Borovička et al.; Borovička–Stachurski | read (definitions and statements) |
 | Long yields never fall; order-1/T refinement | Dybvig–Ingersoll–Ross (1996) via Kardaras–Platen | read (statement) |
 | Strip α falls with maturity | vBBK; Gormsen–Lazarus | read; **contested** (see the critical point in section 3) |
@@ -285,3 +285,25 @@ User: i.i.d. results are not useful; think general. Status of the first pass abo
   - The R script (section 8) uses a different three-regime path; its numbers (e.g. 3.796 vs 4.000 at n = 720, 2.231 vs 2.231 at n = 120,000, prior on [0, 4]) are the ones in the tex.
 - Births = fixed share: w' = (1−λ) Bayes(w) + λμ (exact algebra; R error 2.4e-17). Herbster–Warmuth (1998): bibliographic data checked (dblp, Machine Learning 32(2):151–178); that their fixed share spreads the share uniformly is memory.
   - **Corrected 2026-12-04.** The direction of the births effect is not robust. Python (regime switch, 2%/month births) gave closed 1.398, open 1.181; an R run of a similar design gave closed 0.920, open 1.385. Births pull the composition toward the birth composition and recent posteriors, so the open-versus-closed ordering depends on the path. The tex states only the exact identity and μ_t ≥ λ_t μ; the numeric illustration was dropped.
+
+## Validation pass, 2026-12-05: Fama (1977), Myers–Turnbull (1977), Dybvig–Ingersoll (1982)
+
+The originals were supplied as `0304-405x%2877%2990027-7.pdf`, `2326764.pdf` and `2352701.pdf`, and all three were read in full from the text layer. No R.4 result changes. The citations were accurate, and five small edits were made in `additional_remarks.tex`.
+
+- **Fama (1977), JFE 5, 3–24.**
+  - Multiperiod CAPM. The value of a cash flow is its expected value discounted at deterministic risk-adjusted rates, one per period. The risk comes from martingale revisions of the expected value (eqs. 10–12, 32, 36).
+  - A single rate needs constant R_F and market price of risk, and the same cov(ε_τt, R_M) for every τ and every t (pp. 16–20).
+  - p. 20: this invariance "could be taken as the definition of the 'type' of an activity". **Credited in the strips bullet.** It is a second-moment version of a constant-kernel atom shared by all strips.
+  - p. 21: firm β is the value-weighted average of its cash-flow betas. Added to the citation for prop:r_atom_aggregation(a).
+  - p. 22: firm betas can change through the mix of activities even when each activity's beta is stationary. **This is a qualitative precedent for the selection drift**; credited before eq:r_atom_drift.
+- **Myers–Turnbull (1977), JF 32, 321–333.**
+  - A single rate exists only if η = 1 (random-walk expectations), T = 1 or T = ∞ (p. 329).
+  - Beta depends on remaining life, growth and η, and later periods' betas differ for finite T (p. 325, Table 1). This is a life-cycle compound, kind (i); credited there.
+  - A composite's beta is the value-weighted average of its components' betas (eq. 21).
+  - With two constant-β components, the composite's beta falls with life because PV weights tilt to the low-β stream (Table 2). This is the pricing-measure counterpart of the P-measure tilt toward high β noted under Kardaras–Platen; it is not used in the tex.
+  - Growth options make stock β overstate asset β (p. 332). Footnote 20 notes that Brennan found options can be safer than their underlying, so the sign is model-dependent; R.4's table signs hold in the Black–Scholes economy only.
+- **Dybvig–Ingersoll (1982), J. Business 55, 233–251.**
+  - Thm 1 and Section IV as in the audit table above.
+  - Cited as the theoretical root of the DGJ12 sentence in the alphabet paragraph.
+  - Not added elsewhere. Its contrast between linear and positive deflators fits the positivity trilemma (cor:r_trilemma), but the user asked for minimal change.
+
