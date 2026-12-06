@@ -1,0 +1,88 @@
+# Public Non-Traded Cash-Flow Benchmarks: Architecture & Onboarding Guide
+
+This guide documents the **dataset-agnostic cash-flow pricing pipeline** in `r_project/`, designed so that any publicly available panel of cohort-grouped non-traded cash flows (insurance claim pools, consumer/SME loans, residential or commercial mortgages, offshore energy fields, etc.) can be analyzed, diagnosed, and compiled into publication-ready LaTeX exhibits with the **exact same econometric machinery** as the main Private Equity application.
+
+---
+
+## 1. Architecture Overview
+
+| Layer | File | Responsibility | Dataset-specific? |
+|---|---|---|---|
+| **Core econometrics** | `helper/objective.R`, `helper/admissible.R`, `helper/fixedb.R`, `helper/inference.R`, `helper/pool_vintage.R`, `helper/jive_pathiv_extensions.R` | Monthly grid padding, `fast.unit.errors`, compact domain $\Theta$, $U_{v,H}$, $\breve{U}_{v,H}$, fixed-$b$ Bartlett inference, direct $c_v$ test, plug-in $\widehat{H}_0^\ast$, Path-IV, log-linear deflator | No (shared with main paper) |
+| **Benchmark engine** | `helper/public_cf_engine.R` | Schema validator (`validate_cf_panel`), EW $\to$ (EW, FW, VYP) builder (`build_cf_panel_quad`), annual/quarterly lattice Bartlett kernel, unified estimator & diagnostic runner (`run_cf_benchmark`) | No (reusable across all datasets) |
+| **Exhibit generator** | `helper/public_cf_exhibits.R` | Auto-generates `booktabs` LaTeX tables (`write_cf_main_table_tex`, `write_cf_horizon_rob_table_tex`, `write_cf_prem_table_tex`) and multi-panel trade-off curve PDF + `.tex` wrapper (`write_cf_tradeoff_figure`) with git commit provenance | No (reusable across all datasets) |
+| **Dataset adapter** | `empirical/prep_<dataset>.R` (e.g. `prep_cas_schedule_p.R`) | Reads raw source files under `empirical/data_in/public_datasets/<dataset>/`, applies **strictly ex-ante ($\mathcal{W}_v$-measurable)** filters, maps dates to month-ends, and writes canonical EW/FW unit & VYP CSVs | **Yes (only ~120 lines)** |
+| **Dataset driver** | `empirical/run_<dataset>_benchmark.R` (e.g. `run_cas_benchmark.R`) | Declares benchmark factors, `beta_null`, `alpha_anchor`, robustness variants, calls `run_cf_benchmark()`, writes summary CSVs & `.tex`/`.pdf` exhibits to `results/figures_public_<dataset>/` | **Yes (only ~150 lines)** |
+
+---
+
+## 2. Canonical Cash-Flow Schema Contract
+
+Every dataset adapter must produce an **equal-weighted (EW) unit-level** data frame containing the exact 9 columns below, validated via `validate_cf_panel(df_ew, factors)`:
+
+| Column | Type | Contract & Econometric Requirement |
+|---|---|---|
+| `Fund.ID` | `character` | Unique unit identifier (`<type>_<unit_id>_<cohort>`). |
+| `Date` | `Date` | Strictly **month-end** (`YYYY-MM-DD`, so `Date + 1` is day `01`) lying inside the factor calendar. Map daily/quarterly/annual events to month-end (e.g. mid-year `YYYY-06-30` for annual mid-year centroids, `YYYY-12-31` for year-end inception/terminal dates). |
+| `CON` | `numeric` ($\le 0$) | Outflows per unit of inception outlay (e.g. `-1.0` at $t_i^0$, or staggered negative capital calls summing to `-1.0`). |
+| `DIS` | `numeric` ($\ge 0$) | Inflows per unit of inception outlay (realized repayments, distributions, claim payouts, revenues, plus any booked terminal residual value on the final date). |
+| `CF` | `numeric` | Must satisfy `CF == CON + DIS` exactly on every row. |
+| `NAV` | `numeric` | Residual valuation stock at each reporting date (0 once liquidated; equals terminal residual value on the final date when booked). |
+| `Vintage` | `numeric` | Calendar cohort index $y_v$: integer year (`1988, 1989, ..., 2007`) for annual cohorts (`vintage_step = 1.0`), or fractional calendar year (`2009.00, 2009.25, 2009.50, ...`) for quarterly cohorts (`vintage_step = 0.25`). All units sharing a `(type, Vintage)` must share the same cohort origin $t_v^0$. |
+| `type` | `character` | Sub-class, strategy, insurance line, credit grade, or asset sector. |
+| `Size` | `numeric` ($> 0$) | Strictly **$\mathcal{F}_{t_v^0}$-measurable** positive unit size (e.g., loan principal, inception reserve $R_1$, net earned premium, or project commitment, scaled to e.g. `$M` to avoid floating-point overflow in `sum(Size)^2`). |
+
+### Sign Convention for Liabilities (e.g., Insurance Claims)
+For liability streams (inflow at inception, uncertain outflows later), flip signs to `CON = -1` at inception and `DIS = +payout / base`. Because $PV_i(\theta)$ is linear in $CF$, flipping all signs leaves $PV_i^2$, $U_{v,H}$, $\breve{U}_{v,H}$, scores, and $\hat\beta(\alpha)$ strictly invariant while preserving positive inflow weights in `empirical.div.sensitivity()` (`cf.val > 0`).
+
+### Size-Weighting (`FW`) Convention
+Never pass unscaled `CF` with `sizes = fp$size` to `u.pair()`. Always generate the four files via `build_cf_panel_quad(ew_df)`, which multiplies `CF`, `CON`, `DIS`, `NAV` by `Size` in the FW unit file and computes constant-composition EW/FW VYPs via `helper/pool_vintage.R`, matching `helper/objective.R` verbatim.
+
+---
+
+## 3. Onboarding a New Public Dataset (3-Step Checklist)
+
+1. **Write `empirical/prep_<name>.R`:**
+   - Place raw downloads in the git-ignored folder `empirical/data_in/public_datasets/<name>/`.
+   - Enforce **ex-ante ($\mathcal{W}_v$-measurable) filters only** (e.g. minimum inception size, seasoned origination cutoff so cohorts have matured, excluding known raw-file extraction glitches). **Never filter or trim on ex-post realized returns/loss ratios**, which violates Conditions (P) and (X).
+   - Where a terminal residual value exists (lag-10 unpaid reserve, remaining mortgage balance, remaining oil reserves), emit `NAV100`, `NC50` (50% haircut), and `NC0` (cash-only write-off) variants for nonparametric terminal-value robustness.
+   - Call `validate_cf_panel(ew_df, factors)` and `build_cf_panel_quad(ew_df)` to save prepared CSVs under `empirical/data_in/public_datasets/<name>/prepared/`.
+2. **Write `empirical/run_<name>_benchmark.R`:**
+   - Choose the matching monthly benchmark factor file (`q_factors.csv`, `ff5_factors.csv`, or `Europe_5_Factors_CSV.zip` for EUR datasets).
+   - Set the dataset's economic parameters:
+     - `beta_null`: `0.0` for insurance liabilities / fixed-income / consumer loans; `1.0` for equity / PE / risky real assets.
+     - `alpha_anchor`: `0.0` for fair-value priced assets; `-mean(RF)` for undiscounted statutory reserves.
+     - `vintage_step`: `1.0` for annual cohorts (CAS, Sodir, Preqin); `0.25` for quarterly cohorts (Bondora, Prosper, Freddie Mac).
+     - `H_override_yr = NULL` to use the Proposition 2 plug-in duration-matched horizon $\widehat{H}_0^\ast$ (rounded to half-years), plus a robustness check against a mismatched horizon (e.g., PE's `12.5` yr).
+     - `do_fixed_beta = TRUE` whenever $\mathrm{CV} > 1$ (Online Supplement Remark B.8: when cross-cohort dispersion is high, $\beta$-score sets for $\alpha_{\mathrm{be}}$ are wide/one-sided while the fixed-$\beta$ abnormal-return estimator $\hat\alpha|_{\beta = \beta_{\mathrm{null}}}$ is sharply bounded).
+   - Export summary CSVs and auto-generated `.tex` / `.pdf` exhibits via `helper/public_cf_exhibits.R` into `results/figures_public_<name>/`.
+3. **Document & Verify:**
+   - Add `results/figures_public_<name>/` to `\graphicspath` in `2025 sdf paper/tex/additional_results.tex` and `cash_flow_pricing_complete.tex`.
+   - `\input` the auto-generated `.tex` tables/figures (zero hand-copied numbers!) and compile with `pdflatex` + `bibtex`.
+
+---
+
+## 4. Reference Parameter Map for Ready-to-Onboard Public Datasets
+
+All raw datasets below are already downloaded under `empirical/data_in/public_datasets/` (see its `README.md`):
+
+| Dataset | Status | Cohort Lattice (`vintage_step`) | Benchmark Factors | `beta_null` | `alpha_anchor` | Typical $T_{\mathrm{eff}}$ / $H^\ast$ | Main Caveat to Document |
+|---|---|---|---|---:|---:|---|---|
+| **CAS / NAIC Schedule P** (`cas_schedule_p/`) | **Implemented** (`prep_cas_schedule_p.R`, `run_cas_benchmark.R`) | Annual 1988–2007 (`1.0`, $V=20$) | U.S. $q^5$ (rob: FF5) | `0.0` | `-mean(RF)` (`RES`) / `0` (`PREM` net of $e$) | 1.5–4.1 yr / 3.5–8.5 yr | Statutory non-discounting (`RES`); omitted expenses (`PREM`); CAS 98–07 `WKCOMP` AY 2001 premium glitch |
+| **Bondora Exact Repayments** (`bondora_repayments/`) | Ready to onboard | Quarterly 2009Q1–2019Q4 (`0.25`, $V=44$) | Europe FF5 (converted to EUR via `fred_usd_per_eur`) | `0.0` | `0.0` | 1.4–2.2 yr / 3.0–4.0 yr | Seasoned cutoff `<= 2018` or `<= 2019` (`<2%` current for `<= 2016`); exact transaction dates from `RepaymentsData.zip` |
+| **Sodir NCS Oil & Gas Fields** (`sodir_ncs_fields/`) | Ready to onboard | Annual first-CAPEX 1970–2015 (`1.0`, $V \approx 30$ eligible) | Global/Europe equity + Brent oil factor | `1.0` | `0.0` | 6–10 yr / 12–18 yr | Missing field-level OPEX & Norwegian petroleum tax (gross pre-OPEX project CFs); small $n_v = 2\text{--}6$ |
+| **SEC EDGAR CMBS `ABS-EE`** (`sec_cmbs_absee/`) | Ready to expand (`fetch_cmbs_absee.py`) | Quarterly/Annual 2017–2021 (`0.25`/`1.0`) | U.S. $q^5$ + 10Y Treasury/credit | `0.0` | `0.0` | 5–8 yr / 10–14 yr | Short Reg AB II history (since Nov 2016); large remaining balances (terminal NAV) for 10-yr loans |
+| **Prosper U.S. P2P** (`prosper_p2p/`) | Ready to onboard | Quarterly 2005Q4–2010Q4 (`0.25`, $V=21$) | U.S. $q^5$ / FF5 | `0.0` | `0.0` | 1.5–2.0 yr / 3.0–4.0 yr | Contractual monthly amortization reconstructed up to exact `ClosedDate`/default cycle |
+| **SBA 7(a) Fixed-Rate Term** (`sba_7a/`) | Ready to onboard | Annual/Quarterly FY2010–2019 (`1.0`/`0.25`) | U.S. $q^5$ / FF5 | `0.0` | `0.0` | 3–5 yr / 6–9 yr | Filter `FixedorVariableInterestInd == 'F' & RevolverStatus == 0`; contractual schedule up to `PaidInFullDate`/`ChargeOffDate` |
+
+---
+
+## 5. Reproducing the CAS / NAIC Schedule P Exhibits
+
+```bash
+cd r_project
+Rscript empirical/prep_cas_schedule_p.R
+Rscript empirical/run_cas_benchmark.R
+```
+
+This writes all summary CSVs, LaTeX tables (`table_CAS_res_main.tex`, `table_CAS_horizon_rob.tex`, `table_CAS_prem.tex`), and trade-off figure (`figure_CAS_tradeoff.pdf`, `figure_CAS_tradeoff.tex`) to `r_project/results/figures_public_cas/`.

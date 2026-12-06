@@ -297,6 +297,20 @@ Time-series of idiosyncratic returns are saved to `results/data_idi*/`:
 
 ---
 
+## Public Non-Traded Cash-Flow Benchmarks
+
+To test the cash-flow pricing estimators (`L2`, $U_{v,0}$, scale-normalized $\breve{U}_{v,H^\ast}$, Path-IV, direct shared-shock test, trade-off curve $\hat\beta(\alpha)$, and Remark B.8 fixed-$\beta$ inference) on publicly available datasets outside proprietary private equity panels, see **[empirical/PUBLIC_DATASETS_GUIDE.md](empirical/PUBLIC_DATASETS_GUIDE.md)**.
+
+- Reusable engine: `helper/public_cf_engine.R` and `helper/public_cf_exhibits.R`
+- Reference implementation (CAS / NAIC Schedule P, 1988–2007):
+  ```bash
+  Rscript empirical/prep_cas_schedule_p.R
+  Rscript empirical/run_cas_benchmark.R
+  ```
+- Auto-generated tables and figure: `results/figures_public_cas/` (included in `2025 sdf paper/tex/additional_results.tex`, Section S.8).
+
+---
+
 ## Citation
 
 If using the residual estimation methodology, please cite:
