@@ -323,7 +323,7 @@ Given how closely the market and risk-free series agree, we expect those diagnos
 
 Our main application uses licensed private equity data.
 This section applies the same estimators to a public dataset with very different cash flows: the claim payments of U.S.\ property--casualty insurers, compiled from statutory filings (Schedule~P) and released by the Casualty Actuarial Society \citep{meyers2011loss}.
-It illustrates pairing, the direct test, and duration matching.
+Its main purpose is to show, with actual payoffs, what pairing does when each cohort holds only a few units.
 It does not estimate the price of insurance risk, for the reasons given below.
 
 \paragraph{Cash flows.}
@@ -349,28 +349,27 @@ From accident year 2000 the file appears to switch from claims-made to occurrenc
 Cash flows that start from the insurance premium would begin with a price \citep{myers1987discounted}, but the files omit underwriting expenses, and most workers' compensation premiums for 2001 are corrupted.
 
 \paragraph{Pairing.}
-Panel~B of Table~\ref{tab:cas_res_main} shows what squared loss would estimate if each cohort held only $n$ insurers.
-With two insurers per cohort, it would exceed the pair-product estimate in every line, by $0.2$ to $0.7$.
-The gap shrinks as cohorts grow, and with all insurers it is below $0.04$ in the four lines with large cohorts.
-This is the finite-pool bias of Theorem~\ref{thm:finite_pool}, with the dispersion of actual payoffs rather than a simulated one.
-The expected pair product is the same for any $n \ge 2$ (Theorem~\ref{thm:u_pair}(a)).
-
-In Product Liability, with 8 to 17 insurers per cohort, a gap of $0.15$ remains in the full sample.
-Path-IV does not settle which estimate is closer: it equals the squared-loss estimate in the table but moves between $-0.56$ and $-0.36$ when the assumed payout profile is slower or faster.
+Panel~B of Table~\ref{tab:cas_res_main} averages squared-loss and pair-product estimates over the same random draws of $n$ insurers per cohort.
+Squared loss is biased upward in small cohorts: its average exceeds the full-sample pair-product estimate in every line, by $0.2$ to $0.6$ with two insurers and by $0.1$ to $0.3$ with five.
+The pair product is not: even with two insurers, its average stays within $0.1$ of the full-sample value.
+The price is noise: with two insurers, its standard deviation across draws is $0.5$ to $0.8$, against $0.3$ to $0.5$ for squared loss; with five, the two are about equally precise.
+This is the finite-pool bias of Theorem~\ref{thm:finite_pool} and its removal by pairing (Theorem~\ref{thm:u_pair}(a)).
+In Product Liability, with 8 to 17 insurers per cohort, the two estimates differ by $0.15$ even in the full sample.
 
 \paragraph{Shared shocks and duration matching.}
 Workers' Compensation shows strong shared shocks: the direct test rejects under both weightings ($p = 0.011$ and $0.002$).
 Payments per dollar reserved range from $0.79$ to $1.18$ across its equal-weighted cohorts and are strongly autocorrelated, consistent with an underwriting cycle.
-As the theory predicts under shared shocks, the estimate falls with the horizon, from $-0.12$ at inception to $-0.18$ at the duration-matched horizon, where it agrees with Path-IV, but the standard error is $0.19$.
+From inception to the duration-matched horizon, its equal-weighted estimate falls from $-0.12$ to $-0.18$, the direction that theory predicts, but the change is small next to the standard error of $0.19$.
 In Commercial Auto, the test finds no shared shocks ($p = 0.269$ and $0.696$), and the equal-weighted estimate hardly moves.
-Across lines, the duration-matched horizon rises from $3.5$ to $7.5$ years and stays roughly twice the effective duration, as Proposition~\ref{prop:optimal_H} implies.
+Because claims are paid quickly, the duration-matched horizons are only $3.5$ to $7.5$ years, against $12.5$ years for private equity.
 
 \paragraph{What the loadings say.}
-Equal-weighted loadings are near zero in the auto lines and negative in the two liability lines, but we do not read them as insurance betas.
-The score tests have little power here: across the ten rows of Panel~A, they never reject $\beta = 1$ at the 5\% level and reject $\beta = 0$ only once.
-Average reserve bias and market loading are also hard to separate: freeing $\alpha$ moves the equal-weighted loading in Other Liability from $-0.41$ to $-0.23$.
-In reserve-weighted Personal Auto, one insurer holds about three quarters of all reserves.
-Finally, setting the last booked reserve to zero lowers the equal-weighted estimates by at most $0.05$ in the auto lines, but by $0.15$ to $0.38$ in the other three.
+Equal-weighted loadings are near zero in the auto lines and negative in the two liability lines, but these are not insurance betas.
+The score tests have little power: in Panel~A's ten rows, they reject $\beta = 0$ once and $\beta = 1$ never at the 5\% level.
+Reserve bias and market loading are hard to separate: freeing $\alpha$ moves the equal-weighted loading in Other Liability from $-0.41$ to $-0.23$.
+Two reserve-weighted rejections rest on few insurers: the direct test in Personal Auto ($p = 0.012$; one insurer holds about three quarters of reserves) and $\beta = 0$ in Product Liability.
+The second is weaker still: claims inflation hits all open cohorts at once, which can make the score test over-reject (Online Supplement Table~\ref{tab:supp_g1_size}).
+Setting the last booked reserve to zero lowers equal-weighted estimates by up to $0.05$ in the auto lines and $0.15$ to $0.38$ elsewhere.
 
 \ifdefined\CombinedBuild\else
 \clearpage

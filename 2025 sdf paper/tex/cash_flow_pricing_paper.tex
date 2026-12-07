@@ -192,7 +192,7 @@ This turns inference into a sequence of one-dimensional problems.
 For these we develop fixed-bandwidth inference that allows for dependence between cohorts overlapping in calendar time (Proposition~\ref{prop:consistency_clt} and Corollary~\ref{cor:fixed_b_ar}; \citealp{KV05,LLSW18}), using score tests for hypotheses and break-even bounds and approximate Wald intervals to report widths.
 
 Closed-end private equity funds provide a natural laboratory, delivering long, seasoned cash-flow histories across modest-dispersion Buyout and skewed Venture Capital cohorts.
-In calibrated simulations, pair products remove idiosyncratic bias, scale-normalized duration matching offsets shared shocks, and one-dimensional score tests hold their size, while highlighting sensitivity to deal-schedule shifts and leveraged buy-and-hold payoffs.
+In calibrated simulations, pair products remove idiosyncratic bias, scale-normalized duration matching offsets shared shocks, and one-dimensional score tests hold their size unless strong calendar-time shocks span cohorts, while highlighting sensitivity to deal-schedule shifts and leveraged buy-and-hold payoffs.
 Empirically, North American Preqin Buyout and Venture Capital funds contrast sharply across all three questions.
 In Buyout, the direct test finds no evidence of shared shocks or cohort heterogeneity, and all estimators agree closely at zero abnormal return.
 Its trade-off curve shows that Buyout's market loading exceeds one unless abnormal returns are meaningfully positive.
@@ -600,7 +600,7 @@ with bandwidth ratio $b = S/V$ ($7/25$ for Buyout, $7/23$ for Venture Capital pa
 Our inference rule pairs two one-dimensional fixed-$b$ constructions.
 First, \emph{null-evaluated fixed-$b$ score tests} carry all formal hypotheses and break-even bounds.
 To test $H_0\!: \beta = \beta_{\mathrm{null}}$ at fixed $\alpha$, we evaluate both $\bar{c}_H$ and $\hat\Lambda_H$ directly at $\beta_{\mathrm{null}}$ and compare $\sqrt{V}\,\bar{c}_H(\beta_{\mathrm{null}};\,\alpha)/\sqrt{\hat\Lambda_H(\beta_{\mathrm{null}};\,\alpha;\,b)}$ against the fixed-$b$ critical value $c^{\mathrm{fb}}(b)$.
-Evaluating at the null avoids plug-in leverage shrinkage and Hessian noise, keeping size controlled under skewness and strong shocks (Section~\ref{sec:simulation_study}).
+Evaluating at the null avoids plug-in leverage shrinkage and Hessian noise, keeping size controlled under skewness and strong cohort shocks (Section~\ref{sec:simulation_study}).
 Inverting this scalar test of $\beta = 1$ across $\alpha$ yields a one-dimensional break-even set without a two-dimensional sandwich matrix.
 Averaged over new factor paths, the set we report covers the break-even of the population criterion asymptotically, under mean homogeneity of the vintage scores and a fixed bandwidth ratio; under a unit loading that break-even is the true abnormal return if there are no shared shocks or the duration score vanishes at the chosen horizon (Online Supplement Proposition~\ref{prop:breakeven_coverage}, which also gives a variant that is exact conditional on the realized path).
 When the loading differs from one, the set targets a pseudo-true break-even, and we use only its lower end, a one-sided bound that errs on the safe side in all our simulations.
@@ -667,8 +667,8 @@ This coverage comes with low power: with $25$ vintages, the score test rejects a
 
 \paragraph{Inference calibration and functional-form robustness.}
 \label{sec:mc_hardening}
-Across all ten Condition-(X) designs, the null-evaluated fixed-$b$ score test for $\breve{U}_{v,12.5}$ keeps $5\%$ size at or below $5.6\%$ (Online Supplement Table~\ref{tab:supp_g1_size}).
-Corrected Wald tests, by contrast, over-reject under strong, high-loading, persistent, and calendar shocks (up to $26.8\%$, though still improving on $U_{v,0}$).
+In nine of the ten Condition-(X) designs, the null-evaluated fixed-$b$ score test for $\breve{U}_{v,12.5}$ keeps $5\%$ size at or below $4.1\%$; a strong calendar-time shock that spans neighboring cohorts raises it to $9.2\%$ (Online Supplement Table~\ref{tab:supp_g1_size}).
+Corrected Wald tests, by contrast, over-reject under strong, high-loading, persistent, and calendar shocks (up to $28.7\%$, against $30.7\%$ for $U_{v,0}$).
 Section~\ref{sec:empirical_results_bovc} therefore relies on null-score tests for formal hypotheses and break-even bounds, using corrected Wald intervals for approximate widths.
 Finally, functional-form misspecification can rival finite-pool and shared-shock biases (Table~\ref{tab:functional_form}, Panel~A).
 Arithmetic and log-linear deflators each match their monthly-rebalanced power-law benchmark, whereas buy-and-hold levered equity---closest to static private-equity leverage---biases both downward substantially (for arithmetic $U_{v,0}$, $-0.149$ at $\beta_0 = 1.5$ and $-0.348$ at $\beta_0 = 2.0$).
@@ -700,7 +700,8 @@ Comparing squared loss with $U_{v,0}$ isolates the finite-pool bias of our first
 In Buyout, the direct test finds no evidence of shared shocks or vintage heterogeneity ($p = 0.253$ equal-weighted and $0.311$ fund-size-weighted), and the four estimators agree within about one standard error, between $1.15$ and $1.35$.
 For the two-step $\breve{U}_{v,12.5}$, the null-evaluated score test rejects a unit loading at the $5\%$ level ($p = 0.023$ and $0.015$), while the approximate Wald intervals just cover one.
 Neither the Condition-(P) inception moment nor Path-IV rejects a unit loading (Online Supplement Section~\ref{sec:appendix_empirical_exhibits}), so this rejection rests on Condition~(X) and the sharper pair-product estimators.
-We take the score test as the stronger evidence, because it evaluates the variance under the null and stayed conservative in our simulations on the historical market path; the trade-off curve below turns this finding into a break-even statement.
+We take the score test as the stronger evidence, because it evaluates the variance under the null and stayed conservative in our simulations except under calendar-time shocks; even there, $p$-values this small occur in less than $4\%$ of draws.
+The trade-off curve below turns this finding into a break-even statement.
 
 In Venture Capital, removing own-fund squares lowers the inception estimate by $0.43$ with equal weights and $0.55$ with fund-size weights, two to two and a half times what the variance trap alone produces in our simulations, but with jackknife standard errors of $0.33$ and $0.43$ (Online Supplement Section~\ref{sec:appendix_empirical_exhibits}).
 Separately, and unlike in Buyout, the direct test rejects strongly ($p = 0.007$ in both series).
