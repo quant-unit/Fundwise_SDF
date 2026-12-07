@@ -77,14 +77,15 @@ one <- function(s, sp) {
   as.data.frame(r)
 }
 
-# Stored replications of the earlier studies, as design, rep, then this script's column names
-old <- function(file, cols) { z <- read.csv(file.path(mc.dir, file), stringsAsFactors = FALSE); setNames(z[, c("design", "rep", cols)], c("design", "rep", names(cols))) }
+# Stored replications of the earlier studies, as design, rep, then this script's column names (a missing file is skipped)
+old <- function(file, cols) { if (!file.exists(file.path(mc.dir, file))) return(NULL); z <- read.csv(file.path(mc.dir, file), stringsAsFactors = FALSE); setNames(z[, c("design", "rep", cols)], c("design", "rep", names(cols))) }
 stored <- list(
   G1   = old("G1_feasible_unorm_draws.csv", c(U.0 = "U.0", U.125 = "U.125", Ufix = "Utwo.H125", Ufix.p.wald = "Utwo.H125.p.wald.hac.c", Ufix.p.score = "Utwo.H125.p.scr.hac.c", PathIV = "PathIV", PathIV.ar = "PathIV.ar.rej", NaiveIV.ar = "NaiveAR.rej")),
   G3   = old("G3_plugin_H_draws.csv", c(Uplug = "Uplug", Uplug.H = "H.star", Uplug.p.score = "p.scr.hac.c")),
   R211 = old("R211_jcurve_mismatch_draws.csv", c(U.0 = "U.0", Ufix = "Utwo.125", Ufix.p.score = "Utwo.p.scr.hac.c", Uplug = "Uplug", Uplug.p.score = "Uplug.p.scr.hac.c", PathIV = "PathIV", PathIV.matched = "PathIV.oracle", PathIV.matched.ar = "PathIV.oracle.ar.rej")),
   HGc  = old("HG1_horizon_variants_draws.csv", c(Ualp = "Uc", Ualp.H = "H.c", Ualp.p.score = "Uc.p.scr.hac.c")),
   HGe  = old("HG1_horizon_variants_e_draws.csv", c(Ubet = "Ue", Ubet.H = "H.e", Ubet.p.score = "Ue.p.scr.hac.c")))
+stored <- Filter(Negate(is.null), stored)
 a1 <- read.csv(file.path(mc.dir, "A1_horse_race.csv"), stringsAsFactors = FALSE)
 check <- function(nm, r) {
   d <- vapply(stored, function(z) { z <- z[z$design == nm & z$rep <= reps, ]; if (!nrow(z)) return(NA_real_)

@@ -1,5 +1,5 @@
 ######################
-### Remark C.3 (Online Supplement): one illustrative draw of the cross-vintage criterion.
+### Remark B.5 (Online Supplement): one illustrative draw of the cross-vintage criterion.
 ### Design optH_cross_R1_BO (Regime 1, i.i.d. deal noise, Buyout calendar), replication 1 (seed 1),
 ### single-factor model, inception horizon H = 0, evaluated at beta = 3.99 (near the upper bound of
 ### the parameter domain, where U.cross collapses in Supplement Table tab:mc_regimes_verification, Panel C).
