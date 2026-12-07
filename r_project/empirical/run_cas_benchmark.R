@@ -30,6 +30,7 @@ dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 LINES <- c(PPAUTO = "Personal Auto", COMAUTO = "Commercial Auto", WKCOMP = "Workers' Comp",
            OTHLIAB = "Other Liability", PRODLIAB = "Product Liability")
 H_SWEEP <- c(0, 2, 4, 8, 12.5)
+H_SHOW  <- c(4, 8, 12.5)   # Panel B; H = 0 is the pair product with all insurers
 N_SUB   <- c(2, 5, 20)
 
 factors <- load_benchmark_factors("empirical/data_prepared_2026/q_factors.csv")
@@ -67,21 +68,26 @@ payout_ratio <- function(tp, weighting) {
              ratio_max = max(d$r), ratio_max_year = d$Vintage[which.max(d$r)])
 }
 
-# L2 loading if every cohort held a random subset of n insurers. Over all subsets of size n,
-# the squared equal-weighted average has mean (1 - 1/n) U_v + mean_i(PV_i^2) / n, so no draws are
-# needed; the pair product has mean U_v at every n >= 2.
-l2_subset_beta <- function(tp, n) {
+# Average L2 and U_{v,0} loadings over the same random draws of n insurers per cohort (all insurers in
+# smaller cohorts). The minimizer of the expected L2 criterion would be larger: the minimizer is nonlinear in the draw.
+subset_betas <- function(tp, n, draws = 5000L) {
   fp <- prepare_benchmark_fast(read_res("EW", "NAV100"), read_res("EW", "NAV100", vyp = TRUE), factors, tp)$fp_u
-  Q <- function(b) {
-    e <- fast.unit.errors(c(MKT = b, Alpha = 0), fp, 0L)
-    m <- tapply(e, fp$group, mean); s2 <- tapply(e^2, fp$group, mean); k <- as.numeric(table(fp$group))
-    U <- (m^2 - s2 / k) / (1 - 1 / k)
-    nn <- pmin(n, k)
-    mean((1 - 1 / nn) * U + s2 / nn)
+  grid <- seq(-1.9, 3, by = 0.02); g <- length(grid)
+  E <- vapply(grid, function(b) fast.unit.errors(c(MKT = b, Alpha = 0), fp, 0L), numeric(fp$n.units))
+  units <- split(seq_len(fp$n.units), fp$group)
+  argmin <- function(y) {   # grid minimum, refined by a parabola through its neighbors
+    i <- which.min(y); if (i == 1L || i == g) return(grid[i])
+    grid[i] + 0.01 * (y[i - 1L] - y[i + 1L]) / (y[i - 1L] - 2 * y[i] + y[i + 1L])
   }
-  grid <- seq(-1.9, 3, by = 0.05)
-  i <- which.min(vapply(grid, Q, 0))
-  stats::optimize(Q, grid[pmin(pmax(i + c(-1, 1), 1), length(grid))], tol = 1e-8)$minimum
+  set.seed(1)
+  b <- replicate(draws, {
+    q <- rowSums(vapply(units, function(i) {
+      e <- E[if (length(i) > n) sample(i, n) else i, , drop = FALSE]; k <- nrow(e); m2 <- colSums(e)^2
+      c(m2 / k^2, (m2 - colSums(e^2)) / (k * (k - 1)))
+    }, numeric(2L * g)))
+    c(argmin(q[seq_len(g)]), argmin(q[g + seq_len(g)]))
+  })
+  list(l2 = mean(b[1, ]), u0 = mean(b[2, ]), l2_sd = stats::sd(b[1, ]), u0_sd = stats::sd(b[2, ]))
 }
 
 rows <- list(); sweeps <- list()
@@ -89,7 +95,10 @@ for (tp in names(LINES)) for (w in c("EW", "FW")) {
   out <- run_line(tp, w, sweep = (w == "EW"))
   r <- cbind(out$summary, cohort_size(tp, w), payout_ratio(tp, w))
   r$b1d_unorm_paid_only <- run_line(tp, w, "NC0")$summary$b1d_unorm
-  for (n in N_SUB) r[[paste0("l2_n", n)]] <- if (w == "EW") l2_subset_beta(tp, n) else NA_real_
+  for (n in N_SUB) {
+    b <- if (w == "EW") subset_betas(tp, n) else list(l2 = NA_real_, u0 = NA_real_, l2_sd = NA_real_, u0_sd = NA_real_)
+    for (k in names(b)) r[[paste0(k, "_n", n)]] <- b[[k]]
+  }
   rows[[length(rows) + 1L]] <- r
   if (w == "EW") sweeps[[length(sweeps) + 1L]] <- out$sweep
   cat(sprintf("%-8s %s L2 %+.2f U0 %+.2f Un %+.2f p0 %.3f p1 %.3f direct p %.3f\n",
@@ -112,8 +121,8 @@ panel_a <- unlist(lapply(names(LINES), function(tp) vapply(c("EW", "FW"), functi
 }, "")))
 panel_b <- vapply(names(LINES), function(tp) {
   r <- res[res$type == tp & res$weighting == "EW", ]; s <- swp[swp$type == tp, ]
-  paste0(paste(c(r$label, fmt_num(unlist(r[paste0("l2_n", N_SUB)])), fmt_num(r$b1d_l2), fmt_num(r$T_eff_yr, 1),
-                 fmt_num(r$H_used_yr, 1), fmt_num(s$b_unorm[match(H_SWEEP, s$H_yr)])), collapse = " & "), " \\\\")
+  paste0(paste(c(r$label, fmt_num(unlist(r[paste0("l2_n", N_SUB)])), fmt_num(r$b1d_l2), fmt_num(unlist(r[paste0("u0_n", N_SUB)])), fmt_num(r$b1d_u0),
+                 fmt_num(r$T_eff_yr, 1), fmt_num(r$H_used_yr, 1), fmt_num(s$b_unorm[match(H_SHOW, s$H_yr)])), collapse = " & "), " \\\\")
 }, "")
 
 writeLines(c(
@@ -129,12 +138,12 @@ writeLines(c(
   "Line & Wt. & insurers & $\\hat\\beta$ & $\\hat\\beta$ & $\\hat\\beta$ (SE) & $\\beta=0$ & $\\beta=1$ & $\\hat\\beta$ & ($\\hat\\alpha$ \\%/yr, $\\hat\\beta$) & $\\sqrt{\\widehat U_0}$ ($p$) \\\\",
   "\\midrule", panel_a, "\\bottomrule", "\\end{tabular}%", "}", "", "\\vspace{6pt}",
   "\\resizebox{\\linewidth}{!}{%",
-  "\\begin{tabular}{@{}l cccc cc ccccc@{}}", "\\toprule",
-  "\\multicolumn{12}{@{}l}{\\textit{Panel B: Pool size and horizon (EW, $\\alpha = 0$)}} \\\\", "\\addlinespace[2pt]",
-  " & \\multicolumn{4}{c}{L2 with $n$ insurers per cohort} & $T_{\\mathrm{eff}}$ & $H^\\ast$ & \\multicolumn{5}{c}{$\\breve U_{v,H}$ at $H$ (yr)} \\\\",
-  "\\cmidrule(lr){2-5}\\cmidrule(lr){8-12}",
-  paste0("Line & ", paste(sprintf("$n=%d$", N_SUB), collapse = " & "), " & All & (yr) & (yr) & ",
-         paste(sprintf("$%g$", H_SWEEP), collapse = " & "), " \\\\"),
+  "\\begin{tabular}{@{}l cccc cccc cc ccc@{}}", "\\toprule",
+  "\\multicolumn{14}{@{}l}{\\textit{Panel B: Pool size and horizon (EW, $\\alpha = 0$)}} \\\\", "\\addlinespace[2pt]",
+  " & \\multicolumn{4}{c}{L2, $n$ insurers per cohort} & \\multicolumn{4}{c}{$U_{v,0}$, $n$ insurers per cohort} & $T_{\\mathrm{eff}}$ & $H^\\ast$ & \\multicolumn{3}{c}{$\\breve U_{v,H}$ at $H$ (yr)} \\\\",
+  "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\\cmidrule(lr){12-14}",
+  paste0("Line & ", strrep(paste0(paste(sprintf("$n=%d$", N_SUB), collapse = " & "), " & All & "), 2L), "(yr) & (yr) & ",
+         paste(sprintf("$%g$", H_SHOW), collapse = " & "), " \\\\"),
   "\\midrule", panel_b, "\\bottomrule", "\\end{tabular}%", "}",
   "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Accident-year cohorts 1988--2007 ($V=20$). Each insurer's outlay is its booked unpaid loss reserve at the end of the accident year; ",
@@ -144,6 +153,6 @@ writeLines(c(
          "Standard errors (first-step corrected), score tests, and the one-sided direct test of Theorem~\\ref{thm:u_pair}(b), evaluated at $\\alpha=0$ as in the main paper, use fixed-$b$ inference ($b=0.30$). ",
          "Path-IV uses public returns and a fixed payout profile that declines by a factor $e^{-0.5}$ a year. ",
          "$T_{\\mathrm{eff}}$: effective duration; $H^\\ast$: plug-in duration-matched horizon (Proposition~\\ref{prop:optimal_H}), rounded to half-years. ",
-         "L2 with $n$ insurers minimizes the expected criterion over all random subsets of $n$ insurers per cohort (all insurers in cohorts with fewer than $n$).}"),
+         "L2 and $U_{v,0}$ with $n$ insurers: average estimates over the same 5{,}000 random draws of $n$ insurers per cohort (all insurers in cohorts with fewer than $n$).}"),
   "\\end{table}"), file.path(OUT_DIR, "table_CAS_res_main.tex"))
 cat("Wrote", file.path(OUT_DIR, "table_CAS_res_main.tex"), "\n")

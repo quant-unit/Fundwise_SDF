@@ -102,7 +102,8 @@ return_fit <- function(e, g, vs, w) {
   c(alpha = f[[1]], beta = f[[2]])
 }
 
-# L2 if every cohort held a random subset of n industries (see run_cas_benchmark.R)
+# Minimizer of the expected L2 criterion over random subsets of n industries: the squared mean has
+# expectation (1 - 1/n) U_v + mean(PV_i^2) / n. This is not the average L2 estimate over draws.
 l2_subset_beta <- function(fp, n, alpha) {
   Q <- function(b) {
     e <- fast.unit.errors(c(MKT = b, Alpha = alpha), fp, 0L)

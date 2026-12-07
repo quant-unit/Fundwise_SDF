@@ -7,11 +7,11 @@
 ###                              the alpha root against the beta root at the true loading, and the bias of
 ###                              \breve{U}_{v,12.5}-type estimation at each (H-G1 variants (c) and (e));
 ###   figure_prop2_panelC.tex       wrapper for figure_optimal_H_theory_C.pdf (Proposition 2, finite-V RMSE by regime);
-###   table_supp_g1_size.tex        feasible two-step \breve{U}_{v,12.5} vs oracle and U_{v,0}: bias, RMSE, Wald and null-score size (G1);
+###   table_supp_g1_size.tex        feasible two-step \breve{U}_{v,12.5} vs oracle and U_{v,0}: bias, RMSE, Wald and null-score size (G1 designs, 10,000 draws);
 ###   table_supp_g2_heterogeneity.tex  shared shocks vs vintage loading heterogeneity: direct test and estimator targets (G2);
 ###   table_supp_propA_check.tex    Proposition A first-order geometry vs sample criteria on Preqin (A1 + A-G3);
 ###   table_supp_rperp.tex          Monte Carlo spread and 2D sandwich coverage of r_perp (AG3).
-### Sources: results/mc_extensions/{R211_jcurve_mismatch,HG1_horizon_variants_six,G1_feasible_unorm,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
+### Sources: results/mc_extensions/{R211_jcurve_mismatch,HG1_horizon_variants_six,size_market_paths,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
 ###          results/figures_bovc_us_g1/{extensions/A1_propA_check,pillar3/pillar3_summary}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R
 ######################
@@ -83,7 +83,8 @@ f2 <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)
 fs2 <- function(x) sprintf("$%s%s$", if (round(x, 2) > 0) "+" else if (round(x, 2) < 0) "-" else "", formatC(abs(round(x, 2)), format = "f", digits = 2))
 
 # ---- G1: feasible two-step \breve{U}_{v,12.5} bias, RMSE and test size across all 12 designs ----
-g1 <- read.csv(file.path(mc.dir, "G1_feasible_unorm.csv"), stringsAsFactors = FALSE)
+# 10,000 replications per design from simulation/mc_size_market_paths.R, which continues the G1 seeds
+sz <- read.csv(file.path(mc.dir, "size_market_paths.csv"), stringsAsFactors = FALSE); sz <- sz[sz$path != "resampled", ]
 g1.des <- c(core_BO = "Buyout core, no shock", core_VC = "VC core, no shock", het_time_BO = "Buyout, mixed schedules",
             m7_beta2 = "Buyout, no shock ($\\beta_0=2$)", m4_shared = "Buyout, shared shock $c$",
             m4_shared2 = "Buyout, shared shock $2c$", u_vc_shared = "VC, strong shared shock",
@@ -91,13 +92,13 @@ g1.des <- c(core_BO = "Buyout core, no shock", core_VC = "VC core, no shock", he
             cal_R3b_BO = "Buyout, calendar shock", pd_V25_2c = "Design~A$'$ ($V=25$, (X) fails)",
             pd_V100_2c = "Design~A$'$ ($V=100$, (X) fails)")
 g1.rows <- vapply(names(g1.des), function(d) {
-  u0 <- g1[g1$design == d & g1$estimator == "U.0", ]; uf <- g1[g1$design == d & g1$estimator == "Ufix.H125", ]
-  ut <- g1[g1$design == d & g1$estimator == "Utwo.H125", ]
-  stopifnot(nrow(u0) == 1, nrow(uf) == 1, nrow(ut) == 1)
+  z <- sz[sz$design == d, ]; stopifnot(nrow(z) == 1, z$reps == 10000, z$failed == 0)
   sprintf("%s & %g & %s & %s & %s & %s & %s & %s \\\\",
-          g1.des[[d]], ut$truth, br(u0$bias, u0$rmse), fs3(uf$bias), br(ut$bias, ut$rmse),
-          f1(ut$wald.hac.c), f1(ut$scr.hac.c), f1(u0$wald.hac))
+          g1.des[[d]], z$truth, br(z$bias.U0, z$rmse.U0), fs3(z$bias.Ufix), br(z$bias.Utwo, z$rmse.Utwo),
+          f1(z$wald), f1(z$score), f1(z$wald.U0))
 }, "")
+g1.v <- function(d, col) sz[[col]][sz$design == d]
+g1.max9 <- max(sz$score[sz$path == "historical" & sz$design != "cal_R3b_BO"])
 write.tex("table_supp_g1_size.tex", c(
   "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\caption{Feasible two-step $\\breve{U}_{v,12.5}$: bias, RMSE, and 5\\% rejection rates of corrected fixed-$b$ Wald and null-score tests}",
@@ -109,7 +110,9 @@ write.tex("table_supp_g1_size.tex", c(
   "Design & $\\beta_0$ & Bias / RMSE & Bias & Bias / RMSE & Wald (corr.) & Null-score (corr.) & Wald (\\%) \\\\", "\\midrule",
   g1.rows[1:4], "\\addlinespace[2pt]", g1.rows[5:10], "\\addlinespace[2pt]", g1.rows[11:12],
   "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  "\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws (200--300 replications per design). Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. Across all ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $5.6\\%$, whereas the Wald test over-rejects under strong shared shocks ($13.2\\%$), at $\\beta_0=1.5$ ($11.3\\%$, where fixed $12.5$~yr also leaves a $-0.040$ bias because a higher loading shortens $H_0^\\ast$), and under calendar shocks ($26.8\\%$).}",
+  sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws, 10,000 replications per design. Tables~\\ref{tab:mc_horse_race} and~\\ref{tab:supp_horizon_rules} and main Table~\\ref{tab:mc_three_panel} use the first 200--300 of these draws, so their entries for the same designs differ by simulation error. Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. In nine of the ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $%s\\%%$; a calendar shock, which spans neighboring cohorts, raises it to $%s\\%%$. The Wald test over-rejects under strong shared shocks ($%s\\%%$), at $\\beta_0=1.5$ ($%s\\%%$, where fixed $12.5$~yr also leaves a %s bias because a higher loading shortens $H_0^\\ast$), and under persistent ($%s\\%%$) and calendar shocks ($%s\\%%$).}",
+          f1(g1.max9), f1(g1.v("cal_R3b_BO", "score")), f1(g1.v("u_vc_shared", "wald")), f1(g1.v("b15_shared2", "wald")), fs3(g1.v("b15_shared2", "bias.Utwo")),
+          f1(g1.v("m4p_shared2", "wald")), f1(g1.v("cal_R3b_BO", "wald"))),
   "\\end{table}"))
 
 # ---- G2: shared shocks vs vintage loading heterogeneity ----
