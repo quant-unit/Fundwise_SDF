@@ -69,7 +69,7 @@ A large share of real-world capital allocation---private equity, venture capital
   \item \emph{General misspecification and diagnostics (Section~\ref{sec:r_cocycle_martingale}):} Through which exact channels do nonlinear contingent claims, portfolio mixtures, and balance-sheet financing (credit lines, NAV facilities, and tranching) depart from a constant-$\beta$ benchmark, how can those departures be diagnosed, and why does the benchmark deflator nonetheless serve as a practical Swiss Army knife for black-box cash-flow pricing---together with its exact structural boundary?
   \item \emph{Atomic economic units (Section~\ref{sec:r_atoms}):} How far must the theory drill down inside a pool---which properties define an atomic economic unit, what characterizes atoms, how many types a horizon can reveal and pricing needs, and how do populations of units that are born and die behave?
 \end{enumerate}
-Section~\ref{sec:s_recent_lit} then situates these results within the recent private-market and econometric literature, and Section~\ref{sec:r_open_questions} closes with open questions. Throughout, the main paper's empirical estimator adds a per-period shift $\alpha$ directly to the one-period gross benchmark return ($G_u(\theta) = R_{f,u} + \alpha + \beta^\top F_u$; annualized $\alpha\Delta$ in monthly steps), whereas closed-form terminal comparisons occasionally use a separable multiplicative shift $e^{-\alpha T}$ (Remark~\ref{rem:r_alpha_form}); we distinguish the two explicitly whenever they differ. Prefixes~R and~S refer to these Additional Remarks and the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper. Table~\ref{tab:r_results_map} maps every theorem and exhibit by level of generality, and Table~\ref{tab:r_notation} collects unified notation.
+Section~\ref{sec:r_limits} collects the assumptions behind these results and shows where they stop. Section~\ref{sec:s_recent_lit} then situates the results within the recent private-market and econometric literature, and Section~\ref{sec:r_open_questions} closes with open questions. Throughout, the main paper's empirical estimator adds a per-period shift $\alpha$ directly to the one-period gross benchmark return ($G_u(\theta) = R_{f,u} + \alpha + \beta^\top F_u$; annualized $\alpha\Delta$ in monthly steps), whereas closed-form terminal comparisons occasionally use a separable multiplicative shift $e^{-\alpha T}$ (Remark~\ref{rem:r_alpha_form}); we distinguish the two explicitly whenever they differ. Prefixes~R and~S refer to these Additional Remarks and the Additional Results, lettered labels to the Online Supplementary Material, and plain numbers to the main paper. Table~\ref{tab:r_results_map} maps every theorem and exhibit by level of generality, and Table~\ref{tab:r_notation} collects unified notation.
 
 \begin{table}[tbp]
 \centering
@@ -106,10 +106,12 @@ Def.~\ref{def:r_atom}, Props.~\ref{prop:r_atom_char}--\ref{prop:r_ageless_pool} 
 Props.~\ref{prop:r_type_count}--\ref{prop:r_one_or_all}, Cor.~\ref{cor:r_alphabet} \& Table~\ref{tab:r_atoms} & How many types can a horizon reveal and does pricing need, and which payoff letters sign the bias? & Pathwise / no-arbitrage; 1-factor BS \\
 \addlinespace[1.5pt]
 Props.~\ref{prop:r_atom_aggregation}--\ref{prop:r_universal_pool} & How does a population's loading move under growth, deaths, and births, and what does an unrebalanced pool learn? & Pathwise / no-arbitrage \\
+\addlinespace[1.5pt]
+Prop.~\ref{prop:r_owner_value} \& Table~\ref{tab:r_assumptions} & Which assumptions carry the theory, and what is a claim worth to one owner without A1? & No-arbitrage / any risk-averse utility \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
-\parbox{\linewidth}{\scriptsize\textit{Notes:} Organization of results in Sections~\ref{sec:appendix_sdf}--\ref{sec:r_atoms} by economic question and level of mathematical generality.}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Organization of results in Sections~\ref{sec:appendix_sdf}--\ref{sec:r_limits} by economic question and level of mathematical generality.}
 \caption{\textbf{Roadmap of theoretical results and numerical illustrations.}}
 \label{tab:r_results_map}
 \end{table}
@@ -873,7 +875,7 @@ The answers rest on a contrast that runs through these Additional Remarks. The g
 \subsection{What an atom must do}
 \label{sec:r_atoms_def}
 
-Under a common deflator, valuation is additive at every level (Axiom~A1 and Proposition~\ref{prop:r_balance_sheet}(a)): splitting a stream into units, divisions, projects, or single dated payments changes no present value. Valuation alone therefore singles out no smallest unit. What depends on the level is whether one benchmark with few parameters prices the units exactly. We therefore define atoms by what they must do, state the requirements as invariances, and derive their form.
+Under a common deflator, valuation is additive at every level (Axiom~A1 and Proposition~\ref{prop:r_balance_sheet}(a)): splitting a stream into units, divisions, projects, or single dated payments changes no present value. (Section~\ref{sec:r_limits} asks when one deflator can stand for all pieces and owners.) Valuation alone therefore singles out no smallest unit. What depends on the level is whether one benchmark with few parameters prices the units exactly. We therefore define atoms by what they must do, state the requirements as invariances, and derive their form.
 
 Time is discrete. Write $\mathcal{F}_u^{\mathrm{pub}}$ for the public information at date $u$ ($R_{f,u}$ is known at $u-1$), $\mathcal{F}^{\mathrm{pub}}$ for the whole public path, $\mathcal{F}_u \supseteq \mathcal{F}_u^{\mathrm{pub}}$ for the owners' information, and $\bar{\mathcal{F}}_u := \mathcal{F}_u \vee \mathcal{F}^{\mathrm{pub}}$. A \emph{unit} is born at date $a$ with outlay one and dies at an exit date $\tau > a$ chosen by its owner. Let $X_{a,t} > 0$ be the $\mathcal{F}_t$-measurable exit value it would deliver if it died at $t \ge a$, with $X_{a,a} = 1$ and finite conditional expectation $\bar X_{a,t} := \mathbb{E}[X_{a,t} \mid \bar{\mathcal{F}}_a] < \infty$; exit values are latent except at the realized exit. As in Proposition~\ref{prop:r_blackbox_char}(b), $\bar X_{a,t}$ is the unit's \emph{spanned} exit value and $\xi_{a,t} := X_{a,t}/\bar X_{a,t}$ is its residual, so that $\mathbb{E}[\xi_{a,t} \mid \bar{\mathcal{F}}_a] = 1$. A \emph{type} is a rule that assigns such a unit to every birth date; units of one type born at the same date share $\bar X_{a,\cdot}$ and may differ in their residuals. A cash-flow stream is then a population of units of one or several types, and the question of the smallest unit becomes which types a theory should treat as elementary. Some results need one condition on the public path: it is \emph{rich} if, for every $u$, the conditional support of $F_u$ given $\mathcal{F}_{u-1}^{\mathrm{pub}}$ is not contained in an affine hyperplane of $\mathbb{R}^k$.
 
@@ -1168,6 +1170,65 @@ Probability enters only when one asks where the loading goes. Path by path, $\lo
 Two universal objects are thus dual. The universal pool learns the best type path by path (Proposition~\ref{prop:r_universal_pool}). The conditional growth-optimal deflator prices every type in expectation (Proposition~\ref{prop:r_one_or_all}). They meet in ergodic markets. If a finite public state drives the factor law, the ergodic theorem makes each state's realized mean log growth converge to its conditional expectation, uniformly on compact sets of loadings because both are concave, so the best loading map in hindsight tends to the conditional growth-optimal one whenever $\mathcal{B}$ contains it and the factor law in each state is nondegenerate. Outside such markets nothing forces the two together.
 
 How far, then, should the theory drill down? Only as far as types differ. Atoms of one kernel can be merged without loss (Proposition~\ref{prop:r_atom_char}(b)). Across kernels, two pool-level quantities matter, and Proposition~\ref{prop:r_port_cancel} adds them up: the value-weighted intrinsic curvature of the units, $\sum_j\tilde w_j D_{\log S}\beta_j$ (the letters inside each unit), and the dispersion of loadings across units, $\operatorname{Cov}_{\tilde w}(\beta_j)$, whose exact one-period increment is Equation~\eqref{eq:r_atom_drift}. For a listed stock, interim prices measure both every period. Inside a black box they stay latent, and only their consequences---the IV-versus-$U_{v,0}$ gap and the horizon contrasts of Table~\ref{tab:r_diagnostic_map}---are observable. Proposition~\ref{prop:r_type_count} bounds what a horizon can reveal about them.
+
+\clearpage
+% ------------------------------------------------------------------------------
+\section{What the Theory Rests On and Where It Stops}
+\label{sec:r_limits}
+
+Five assumptions carry Sections~\ref{sec:appendix_sdf}--\ref{sec:r_atoms}. Table~\ref{tab:r_assumptions} states what rests on each, where it fails, and what is then left. The path algebra of Section~\ref{sec:r_atoms} needs none of them: the aging of static pools, the type counts, the law of motion of the loading, and the universal pool (Propositions~\ref{prop:r_ageless_pool}, \ref{prop:r_type_count}, \ref{prop:r_atom_aggregation}(a), (b), (d), and~\ref{prop:r_universal_pool}(a)--(d)) describe growth along a path, not prices.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Assumption & What rests on it & Where it fails & What is left \\
+\midrule
+\textbf{Public no-arbitrage without frictions:} some $\Psi^\ast > 0$ prices $(R_{f,u}, F_u)$ & Unit cost of the benchmark (Prop.~\ref{prop:r_arith_unique}); num\'eraire decomposition (Prop.~\ref{prop:r_numeraire}); one deflator in expectation (Prop.~\ref{prop:r_one_or_all}(a)) & Trading costs; limits on borrowing or shorting when $\beta \notin [0,1]$ & Path algebra; estimation, which is statistical \\
+\addlinespace[2pt]
+\textbf{A1, one linear deflator:} the same $\Psi$ values every piece, stake, and owner & Pooling (with A2); Modigliani--Miller and the tranche rules (Prop.~\ref{prop:r_balance_sheet}(a), (c)); one meaning of $\alpha$ for all owners & Stakes that are large for their owner; other holdings that share the residual; benefits that are not cash, such as control & Owner-specific values, linear for the replicable part and at the margin (Prop.~\ref{prop:r_owner_value}) \\
+\addlinespace[2pt]
+\textbf{A2, cocycle:} discounting from $a$ to $c$ equals discounting through $b$ & Pools without observed pairings; horizon revaluation (main Thm.~\ref{thm:finite_pool}(a)); ageless units (I1) & Exposure that depends on age or own history & One deflator per birth cohort, if birth dates are known \\
+\addlinespace[2pt]
+\textbf{Condition~(X):} deflated NPV has mean zero given the public path & Pairing (main Thm.~\ref{thm:u_pair}), horizon choice, and Path-IV & Curved payoffs; residuals that move with the public path & Condition~(P), if it holds: the inception mean, with wide confidence sets \\
+\addlinespace[2pt]
+\textbf{Unpriced residual:} given the public path, the residual is uncorrelated with $\Psi^\ast$ & Reading the benchmark PV at $\alpha = 0$ as a price (item~1 after Prop.~\ref{prop:r_numeraire}) & Priced liquidity or shared private shocks & A comparison with the public market; estimation is unaffected \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Axioms~A3--A4 then select the functional form; Table~\ref{tab:r_trilemma} lists the alternatives.}
+\caption{\textbf{The five load-bearing assumptions.}}
+\label{tab:r_assumptions}
+\end{table}
+
+\paragraph{Axiom A1 is to the private side what no-arbitrage is to the public side.}
+As arithmetic, A1 cannot fail: for a fixed $\Psi$, discounted sums add on every path. As economics, it says that one $\Psi$ gives value for every piece, every stake, and every owner. Type-specific benchmark deflators are no exception: at $\alpha = 0$ and with unpriced residuals, one $\Psi^\ast$ stands behind all of them (Section~\ref{sec:appendix_sdf_public}, item~3). Where the whole and its pieces trade without frictions, no-arbitrage enforces this, because anyone can buy the cheaper side and sell the dearer one \citep{HK79}. Nobody can do so with a non-traded pool, so there A1 is an assumption. Without it, value belongs to an owner, and the natural replacement is the most that owner would pay \citep{HN89}.
+
+\begin{proposition}[Value to one owner: what survives without A1]
+\label{prop:r_owner_value}
+Let there be finitely many states, and let payments before date $T$ be held in the bond until $T$. An owner with information $(\mathcal{F}_t)$ trades the bond and the factors without frictions or arbitrage, starting from wealth $W_0 > 0$ and other holdings that pay $Y \ge 0$. Utility $\mathcal{U}$ of nonnegative date-$T$ wealth is strictly increasing, strictly concave, and continuously differentiable on $(0,\infty)$, with $\mathcal{U}'(0+) = \infty$. Let $W^\ast$ be optimal total wealth, $\Psi^{\mathrm{own}} := \mathcal{U}'(W^\ast)/\mathbb{E}[\mathcal{U}'(W^\ast)B_T]$, and $\mathcal{V}(C)$ the most the owner would pay at date $0$ for a payoff $C$ without losing expected utility.
+\begin{enumerate}
+  \item[\textbf{(a)}] \emph{(Replicable part.)} $\mathcal{V}(C + H) = \mathcal{V}(C) + c_H$ for every payoff $H$ that a public strategy replicates at cost $c_H$.
+  \item[\textbf{(b)}] \emph{(Size.)} $\mathcal{V}$ is concave, and $\mathcal{V}(C) \le \mathbb{E}[\Psi^{\mathrm{own}}C]$ with equality if and only if $C$ is replicable. As $q \downarrow 0$, $\mathcal{V}(qC)/q$ rises to $\mathbb{E}[\Psi^{\mathrm{own}}C]$.
+  \item[\textbf{(c)}] \emph{(Atoms.)} Let $X$ be the payoff of one dollar in an atom with $\alpha_u = 0$, born at date $0$ and ended by an $(\mathcal{F}_t)$-stopping time $\tau \le T$. If $W^\ast$ depends on the public path only, then $\mathcal{V}(qX) \le q$ for $q > 0$, and $\mathcal{V}(qX)/q$ rises to $1$ as $q \downarrow 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{A}(y)$ be the date-$T$ wealths attainable from $y$. With finitely many states and no arbitrage, all optima are attained, and $W^\ast > 0$ because $\mathcal{U}'(0+) = \infty$. The first-order condition gives $\mathbb{E}[\Psi^{\mathrm{own}}W] = y$ for $W \in \mathcal{A}(y)$.
+(a) $\mathcal{A}(y - c_H) + H = \mathcal{A}(y)$.
+(b) Mixing two payoffs, the prices paid, and the strategies shows that $\mathcal{V}$ is concave; with $\mathcal{V}(0) = 0$, $\mathcal{V}(qC)/q$ is nonincreasing in $q > 0$. Let $\kappa := \mathbb{E}[\mathcal{U}'(W^\ast)B_T]$. For a price $v$ and $W \in \mathcal{A}(W_0 - v)$, concavity of $\mathcal{U}$ gives $\mathbb{E}[\mathcal{U}(W + Y + C)] \le \mathbb{E}[\mathcal{U}(W^\ast)] + \kappa(\mathbb{E}[\Psi^{\mathrm{own}}C] - v)$, with equality only if $W + Y + C = W^\ast$, which makes $C$ replicable. This is the bound, and (a) gives equality for replicable $C$. For the limit, paying $v = q(\mathbb{E}[\Psi^{\mathrm{own}}C] - \varepsilon)$ out of the bond changes expected utility by $q\kappa\varepsilon + o(q) > 0$.
+(c) Moving the proceeds from the bond into the atom's public strategy at $\tau$ costs nothing, so $\mathbb{E}[\Psi^{\mathrm{own}}X] = \mathbb{E}[\Psi^{\mathrm{own}}\xi_{0,\tau}\prod_{u=1}^T G_u]$. Since $\Psi^{\mathrm{own}}$ and $G_u$ depend on the public path only and $\mathbb{E}[\xi_{0,\tau} \mid \mathcal{F}^{\mathrm{pub}}] = 1$ by I3, this equals $\mathbb{E}[\Psi^{\mathrm{own}}\prod_{u=1}^T G_u] = 1$. Apply~(b).
+\end{proof}
+
+Parts~(a) and~(b) are standard (on the marginal price, see \citealp{Davis97}); part~(c) applies them to atoms. Utility never touches the replicable part of a claim. For an atom with $\alpha_u = 0$, that leaves only the residual. A ban on borrowing against the claim, for an owner with $Y = 0$, shrinks the choices with the claim but not without it, so it can only lower $\mathcal{V}$, and the ceiling in~(c) stands.
+
+\paragraph{When is utility-based pricing the right tool?}
+When the owner's exposure to the residual is large relative to the owner's wealth; the size of the asset itself does not matter. A small firm that is most of its owner's wealth is a large exposure. A small stake restores linear pricing, with the owner's own deflator $\Psi^{\mathrm{own}}$, as in the investor-specific SDF of \citet{korteweg2024private}. By~(c), all owners whose wealth depends on the public path only then agree on atoms with $\alpha_u = 0$, and A1 is back. Owners whose other holdings share the residual value even a small stake below~$1$ per dollar; owners whose holdings hedge it, above~$1$. In the simplest case (a bond with $R_f = 1$ as the only public asset, $Y = 0$, constant relative risk aversion $\gamma$, residual variance $\sigma_\xi^2$), $\mathcal{V}(qX)/q = 1 - \tfrac12\gamma\sigma_\xi^2\,q/W_0 + o(q)$, and spreading $q$ equally over $n$ units with independent residuals divides the leading discount by $n$. Small stakes and diversification are thus two ways back to A1; a shock shared by all units cannot be diversified away.
+
+Two limits follow. First, $\alpha$ is not always skill. An owner who pays only $\mathcal{V}(qX) < q$ earns the benchmark NPV $q - \mathcal{V}(qX) > 0$, and a benchmark with the true loading fits $\alpha > 0$, although the owner is only compensated for undiversified risk. Whether owners receive such pay is an open empirical question: \citet{MV02} find that concentrated entrepreneurial holdings earn no more than public equity, whereas \citet{Kartashova14} finds a large premium in 1999--2007. Second, $\mathcal{V}$ needs the owner's wealth, risk aversion, and other holdings, none of which the black box reveals, and it does not add up across pieces. The benchmark deflator answers what the same public exposure costs; utility-based pricing answers what the claim is worth to one owner.
 
 \clearpage
 % ------------------------------------------------------------------------------
