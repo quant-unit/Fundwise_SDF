@@ -1,4 +1,5 @@
 # Pointers for AI assistants
 
-- Public private equity and venture capital data (what exists, what was rejected, open tasks): [`r_project/empirical/public_pe_sources/README.md`](r_project/empirical/public_pe_sources/README.md). Read it before searching for data, and add new findings there.
-- Other public cash-flow datasets and how to add one: [`r_project/empirical/PUBLIC_DATASETS_GUIDE.md`](r_project/empirical/PUBLIC_DATASETS_GUIDE.md).
+- Empirical data and code, what belongs where: [`r_project/empirical/README.md`](r_project/empirical/README.md). Start here.
+- Public datasets, status and commands: [`r_project/empirical/public/README.md`](r_project/empirical/public/README.md).
+- Public private equity and venture capital sources (what exists, what was rejected, open requests): [`r_project/empirical/public/sources/README.md`](r_project/empirical/public/sources/README.md). Read it before searching for data, and add new findings there.

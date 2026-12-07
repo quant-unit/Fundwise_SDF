@@ -6,7 +6,7 @@ distributions (C), total value (B+C), multiple, gain and IRR, all since inceptio
 strategy block ends with a printed subtotal, which names the strategy. Checks: B + C = total value in
 each row; rows add up to each printed subtotal; rows add up to the printed grand total.
 
-Usage (from r_project/):  python3 empirical/parse_wsib.py
+Usage (from r_project/):  python3 empirical/public/wsib/parse_wsib.py
 Writes wsib_snapshots.csv, wsib_links.csv and wsib_reconciliation.csv to empirical/data_in/public_datasets/wsib_pe/.
 """
 import collections, csv, difflib, logging, pathlib, re, zlib

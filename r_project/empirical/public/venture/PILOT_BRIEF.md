@@ -1,8 +1,10 @@
 # Task: a public venture capital panel from SERS and Minnesota (pilot)
 
-Written 2026-12-07. Read [`README.md`](README.md) first (sources, traps, what counts as usable), then
-[`../PUBLIC_DATASETS_GUIDE.md`](../PUBLIC_DATASETS_GUIDE.md) (data schema, engine).
-Model to follow: the WSIB pipeline (`fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`, `run_wsib_benchmark.R` in `empirical/`).
+**Done on 2026-12-07; results in [`pilot_results.md`](pilot_results.md).** Kept as the specification.
+
+Written 2026-12-07. Read [`../sources/README.md`](../sources/README.md) first (sources, traps, what counts as usable), then
+[`../ADDING_A_DATASET.md`](../ADDING_A_DATASET.md) (data schema, engine).
+Model to follow: the WSIB pipeline (`fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`, `run_wsib_benchmark.R` in [`../wsib/`](../wsib)).
 
 ## Goal
 We estimate the market beta of private funds from their cash flows. Preqin data cannot be shared. Can public documents
@@ -100,7 +102,7 @@ Pro rata gives old funds too much, because most of the total belongs to younger 
 - Do not change samples, cases or gates after seeing a beta. If something forces a change, report both versions.
 
 ## Deliver
-Write `public_pe_sources/pilot_results.md`, at most three pages:
+Write `pilot_results.md`, at most three pages:
 1. Verdict in three sentences, with the outcome of both gates.
 2. Funds per vintage and source: found, usable, left out and why.
 3. Data quality: failed checks, IRR gaps, funds with missing last payments.

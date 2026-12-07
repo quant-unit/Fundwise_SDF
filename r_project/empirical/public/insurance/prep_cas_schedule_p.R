@@ -47,7 +47,7 @@
 #   positive inflows makes empirical.div.sensitivity() (cf.val > 0) work verbatim.
 #
 # Usage (from r_project/):
-#   Rscript empirical/prep_cas_schedule_p.R
+#   Rscript empirical/public/insurance/prep_cas_schedule_p.R
 ###############################################################################
 
 if (sys.nframe() == 0L) rm(list = ls())

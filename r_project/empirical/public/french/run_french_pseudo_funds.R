@@ -1,5 +1,5 @@
 ###############################################################################
-# empirical/run_french_pseudo_funds.R
+# empirical/public/french/run_french_pseudo_funds.R
 # ===================================
 # Validation on traded assets: 49 value-weighted industry portfolios (Ken French)
 # turned into pseudo-funds that buy at year-end v, pay out every dividend, and sell
@@ -17,7 +17,7 @@
 # Reading the output: value-weighted ALL is the market itself, so beta near 1, its tiny standard
 # error and the direct-test p near 1 are mechanical (industry residuals sum to zero).
 #
-# Run from r_project/ (about 55 minutes): Rscript empirical/run_french_pseudo_funds.R
+# Run from r_project/ (about 55 minutes): Rscript empirical/public/french/run_french_pseudo_funds.R
 ###############################################################################
 
 if (sys.nframe() == 0L) rm(list = ls())
@@ -26,7 +26,7 @@ suppressPackageStartupMessages({
   source("helper/public_cf_engine.R")
 })
 
-IN_DIR  <- "empirical/data_in/public_cashflows/french_validation"
+IN_DIR  <- "empirical/data_in/public_datasets/french_validation"
 OUT_DIR <- "results/figures_public_french"
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 LIFE <- 120L; V_FIRST <- 1931L; V_LAST <- 2015L; N_SUB <- c(1, 2, 5)

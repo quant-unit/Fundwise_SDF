@@ -1,5 +1,5 @@
 ###############################################################################
-# empirical/prep_bondora.R
+# empirical/public/bondora/prep_bondora.R
 # ========================
 # Dataset adapter for Bondora European P2P consumer loans (2009-2019, EUR)
 # targeting the canonical cash-flow schema of helper/public_cf_engine.R.
@@ -26,7 +26,7 @@
 #        - WIN60  : equal 60-month (5-yr) observation window per loan
 #
 # Run from r_project/:
-#   Rscript empirical/prep_bondora.R
+#   Rscript empirical/public/bondora/prep_bondora.R
 ###############################################################################
 
 suppressPackageStartupMessages({

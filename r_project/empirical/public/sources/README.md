@@ -6,23 +6,24 @@ State: 2026-12-07. **Add new findings here**, with date, URL and what you saw in
 | File | Content |
 |---|---|
 | `README.md` | Findings (this file) |
-| [`PILOT_BRIEF.md`](PILOT_BRIEF.md) | Pilot specification |
-| [`pilot_results.md`](pilot_results.md) | Coverage, data checks, estimates and both gates |
+| [`../venture/PILOT_BRIEF.md`](../venture/PILOT_BRIEF.md) | Pilot specification |
+| [`../venture/pilot_results.md`](../venture/pilot_results.md) | Coverage, data checks, estimates and both gates |
 | [`search_report_2026-12-07.md`](search_report_2026-12-07.md) | Full report of the second search (another AI), with page-level links and dead ends |
 | [`sample_files_2026-12-07.csv`](sample_files_2026-12-07.csv) | URL, report date and table page of the sample files of that search |
+| [`first_report_test.R`](first_report_test.R) | Test of how early the first report must be (needs the licensed Preqin file) |
 | [`ocr_pdf.swift`](ocr_pdf.swift) | Text recognition for scanned PDFs (macOS, nothing to install) |
 
 Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignored, on the author's machine only).
 
 ## 1. Summary
 
-- **Buyout: solved.** Washington State (WSIB), quarterly from December 2002, vintages 2003–2015. Built and used in Section S.9; see [`PUBLIC_DATASETS_GUIDE.md`](../PUBLIC_DATASETS_GUIDE.md).
+- **Buyout: solved.** Washington State (WSIB), quarterly from December 2002, vintages 2003–2015. Built and used in Section S.9; see [`../wsib/README.md`](../wsib/README.md).
 - **Venture: no single source is enough.** Pennsylvania SERS has the most funds (annual from 1999). Minnesota has the longest history (quarterly from 1984) but few venture funds.
 - **A usable venture sample starts with vintage 1997.** No source found fills 1987–1996; Minnesota adds only three usable venture funds from 1990 and one from 1994.
-- **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](pilot_results.md)
-- **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: stop the public venture search and keep Preqin for venture.**
+- **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](../venture/pilot_results.md)
+- **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
-Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../results/figures_public_vc/fund_counts.csv).
+Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
 
 | Vintage | SERS | Minnesota | Combined usable |
 |---:|---:|---:|---:|
@@ -41,7 +42,7 @@ Linked pilot records by first funding year, **usable venture / all found**. The 
 
 The thin Minnesota extension contributes vintages 1984 (2), 1985 (2), 1990 (3) with two or more usable funds. The single-fund SEC examples remain outside this pilot.
 
-Reproduce from `r_project/` with `python3 empirical/fetch_vc_public.py`, `python3 empirical/parse_vc_public.py --ocr`, `LANG=en_US.UTF-8 Rscript empirical/prep_vc_public.R` and `LANG=en_US.UTF-8 Rscript empirical/run_vc_public.R`. Raw PDFs, source-page checks and fund-level files are git-ignored.
+Reproduce from `r_project/` with `python3 empirical/public/venture/fetch_vc_public.py`, `python3 empirical/public/venture/parse_vc_public.py --ocr`, `LANG=en_US.UTF-8 Rscript empirical/public/venture/prep_vc_public.R` and `LANG=en_US.UTF-8 Rscript empirical/public/venture/run_vc_public.R`. Raw PDFs, source-page checks and fund-level files are git-ignored.
 
 ## 2. What makes a source usable
 
@@ -80,7 +81,7 @@ The method discounts every payment with the market return up to its date. Report
 - **The cash-flow date is in the footnote, not in the page title.** September 30 in the 1999, 2008, 2013 and 2017 reports; December 31 in 2002 and 2004. Intervals between reports are therefore 9, 12 or 15 months.
 - **Inactive funds:** named in 1999, 2002 and 2004, only a total in 2008 and 2013, no total found in 2017. The change in the total gives the lifetime drawn and distributed amounts of the funds that became inactive in between (checked 2002 to 2004: the change equals Point Ventures II).
 - "T. Rowe Price Stock Distribution" is a stock liquidation account (footnote, 2013 and 2017). Exclude it. In 2008 it is part of the printed venture total. Distributions to SERS include stock, and fees can appear as negative distributions (2013 and 2017 footnotes).
-- **Misprinted rows:** the 2002 and 2011 reports print amounts of sister funds in the wrong rows (NEA, Austin, InterWest, Morgenthaler). Cumulative amounts that fall are the warning sign. Corrected in `prep_vc_public.R`; details in [pilot_results.md](pilot_results.md).
+- **Misprinted rows:** the 2002 and 2011 reports print amounts of sister funds in the wrong rows (NEA, Austin, InterWest, Morgenthaler). Cumulative amounts that fall are the warning sign. Corrected in `prep_vc_public.R`; details in [pilot_results.md](../venture/pilot_results.md).
 - **Renamed funds:** Ignition II and III became IP II and III, and PA Early Stage III became Novitas III. Match by start date and commitment, then check that the amounts run on: Grotech V and Polaris II share both but are different funds.
 - **Fund values are withheld.** The [June 2018 board report](https://sers.pa.gov/pdf/Investments/2018-06-30-Private-Equity-Semi-Annual-Board.pdf) (scan, PDF pp. 43–47) blacks out market value, IRR and multiple per fund. It does show lifetime contributions and distributions, finished funds included.
 - First funding dates and commitments are sometimes restated. From 2018 most old funds are merged into the "Keystone Legacy Fund".
@@ -107,7 +108,43 @@ Single funds, mostly sold to private investors, with very different outcomes. Ad
 
 Not checked for stated payment dates: ML Venture Partners II (1987), Westford Technology Ventures (1988), Technology Funding III, IV and V (1987, 1989, 1991). sec.gov refuses download tools that do not identify themselves (error 403).
 
-## 4. Rejected or incomplete
+## 4. Can several pension funds be combined?
+
+Yes, and the 1990s are the right target. Tested on 2026-12-07 with Preqin venture funds, data to December 2021, normalized U, alpha = 0, H = 12.5 ([`first_report_test.R`](first_report_test.R)).
+
+**Older vintages remove the final-value problem.** Beta when the remaining NAV is counted 0, 1 and 2 times:
+
+| Vintages | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| 1997–2005 | 0.21 | 0.88 | 1.58 |
+| 1985–2005 | 1.48 | 1.54 | 1.60 |
+
+**The first report must be from 2000 or earlier.** Beta (SE) for vintages 1985–2005 if all earlier flows are known only as totals. With all dates known it is 1.54 (0.50).
+
+| First report | Early flows spread evenly | Early payouts timed to match the fund's IRR |
+|---|---:|---:|
+| Sept 1997 | 2.51 (0.41) | 1.55 (0.54) |
+| Sept 1999 | 1.13 (0.96) | 1.52 (0.52) |
+| Dec 2000 | -0.07 (0.24) | 1.44 (0.56) |
+| Dec 2002 | -0.07 (0.22) | 0.72 (0.32) |
+| March 2003 | -0.06 (0.22) | 0.63 (0.29) |
+
+So one report from 2000 or earlier, the IRR and yearly reports afterwards are enough. The test uses exact IRRs and flows; published ones are rounded.
+
+**Combine by fund, not by pension.** All investors in a fund receive nearly the same cash flows per dollar. One can supply the flows, another the IRR or the final value. This needs shared funds: only 15 of the 76 active SERS venture funds (vintages 1997–2008) matched WSIB or UC.
+
+**The funds exist, the dates are missing.** WSIB (December 2002), UC (March 2003), SERS and Minnesota together hold roughly 65 different venture funds of vintages 1985–1996 (count by hand), at least three in every year except 1991. Preqin has 57 in the vintages with two or more funds. But WSIB and UC, which hold most of them, start too late. UC's funds are unusually good (Kleiner Perkins, Sequoia), many SERS funds of that time are small and regional.
+
+Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–1996, not cleaned (at least two funds are in it twice). Normalized U is about 1.3, but L2 moves from 3.0 to 0.9 with the timing rule. Not usable without IRRs.
+
+**Request sent to WSIB on 2026-12-07** (by the author, by email): dated contributions and distributions of all private equity and venture funds that started before 2003 or, if not available, the portfolio reports before December 2002. First reply due within five business days. Nothing sent to California yet.
+
+**Why ask for the old cash flows.** WSIB's June 2026 report still lists 30 of its 31 venture funds from 1981–1996, so the flows behind their IRRs may still be on file.
+- **WSIB:** request by email, no form needed, answer within five business days ([rules](https://www.sib.wa.gov/docs/info/records_request_info.pdf)). It must release existing records but does not have to create new ones, and it can withhold data that would harm the fund or the manager ([policy](https://www.sib.wa.gov/docs/policies/2_00_250.pdf)). Paper files and consultant reports may be destroyed after six years ([schedule](https://www.sos.wa.gov/sites/default/files/2025-06/state-investment-board-records-retention-schedule.docx)), so ask for an export from the system that computes the IRRs.
+- **California (UC, CalPERS, CalSTRS):** [section 7928.710(c)](https://california.public.law/codes/government_code_section_7928.710) makes contributions since inception, distributions "on a fiscal year-end basis" and IRR per fund public. Capital call and distribution notices are exempt, so ask for yearly totals. Whether old years are still on file is unknown.
+- **Who may ask (the author is not a US citizen):** Washington may [not distinguish among requesters](https://app.leg.wa.gov/RCW/default.aspx?cite=42.56.080). California is [open to non-residents](https://www.dmlp.org/node/1417); no source found states the rule for foreigners. Minnesota has [no citizenship rule](https://www.muckrock.com/place/united-states-of-america/minnesota/). **Pennsylvania (SERS) only answers [legal residents of the United States](https://www.openrecords.pa.gov/rtkl/about.cfm).** Check this first for any other state.
+
+## 5. Rejected or incomplete
 
 | Source | Finding |
 |---|---|
@@ -127,7 +164,7 @@ Not checked for stated payment dates: ML Venture Partners II (1987), Westford Te
 
 **No audit of early fund tables yet:** Michigan, Illinois, Iowa, Ohio, Virginia, Kansas, Florida, Alaska, New York State and City, Texas Teachers, CalSTRS, Los Angeles Fire and Police, PSERS.
 
-## 5. Search tips
+## 6. Search tips
 - Go to an agency's own "historical" or "board meeting materials" page. Minnesota's scans were missed by a first search for fund-level spreadsheets.
 - Tables are called "alternative investments", "venture capital", "private equity" or "limited partnerships". Look for "funded", "drawn", "distributions".
 - Open the file before you believe a search summary. Read the footnotes: dates and special lines hide there.

@@ -598,7 +598,7 @@ def generate_ocr():
     out.mkdir(exist_ok=True)
     swift = out / "ocr_coordinates.swift"
     binary = out / "ocr_coordinates"
-    template = Path("empirical/public_pe_sources/ocr_pdf.swift").read_text()
+    template = Path("empirical/public/sources/ocr_pdf.swift").read_text()
     template = template.replace(
         'map { $0.text }.joined(separator: " | ")',
         'map { String(format: "%.4f,%.4f,%.4f", $0.box.minX, $0.box.maxX, $0.box.midY) + ":" + $0.text }.joined(separator: " | ")',

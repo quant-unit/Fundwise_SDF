@@ -6,7 +6,7 @@ library(here)
 setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 getwd()
 
-# source(knitr::purl("empirical/prep_preqin.Rmd", output = tempfile(), quiet = TRUE))
+# source(knitr::purl("empirical/archive/prep_preqin.Rmd", output = tempfile(), quiet = TRUE))
 
 data.out.folder <- "results/data_out_2026_02_18"
 

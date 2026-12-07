@@ -1,12 +1,12 @@
 ###############################################################################
-# empirical/prep_wsib.R
+# empirical/public/wsib/prep_wsib.R
 # =====================
 # Public private equity benchmark: fund cash flows of the Washington State
 # Investment Board (WSIB), rebuilt from its quarterly portfolio reports.
 #
-#   python3 empirical/fetch_wsib.py    # report PDFs
-#   python3 empirical/parse_wsib.py    # wsib_snapshots.csv
-#   Rscript empirical/prep_wsib.R      # this file
+#   python3 empirical/public/wsib/fetch_wsib.py    # report PDFs
+#   python3 empirical/public/wsib/parse_wsib.py    # wsib_snapshots.csv
+#   Rscript empirical/public/wsib/prep_wsib.R      # this file
 #
 # Flows are changes in cumulative paid-in and distributed capital between two
 # reports, in USD, dated at quarter-ends as in prep_preqin.R. Two gaps in the

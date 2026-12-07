@@ -1,5 +1,5 @@
 ###############################################################################
-# empirical/match_wsib_preqin.R
+# empirical/public/wsib/match_wsib_preqin.R
 # =============================
 # Find the WSIB buyout funds (vintages 2003-2015) in the licensed Preqin export
 # by name. Writes wsib_preqin_map.csv to the git-ignored prepared/ folder of

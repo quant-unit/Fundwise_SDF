@@ -5,7 +5,7 @@ WSIB posts one PDF per quarter-end, ir{MMDDYY}.pdf ("Portfolio Overview by Strat
 keeps about three years; older reports come from the Wayback Machine. Where the archive holds
 several versions of a report, the last captured one is used.
 
-Usage (from r_project/):  python3 empirical/fetch_wsib.py
+Usage (from r_project/):  python3 empirical/public/wsib/fetch_wsib.py
 Writes empirical/data_in/public_datasets/wsib_pe/raw/ir_YYYY-MM-DD.pdf (git-ignored) and sources.csv.
 """
 import csv, pathlib, re, subprocess, time, urllib.parse

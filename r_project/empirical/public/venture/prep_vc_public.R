@@ -1,5 +1,5 @@
 # Link the public snapshots and audit coverage before estimating any beta.
-# From r_project/: LANG=en_US.UTF-8 Rscript empirical/prep_vc_public.R
+# From r_project/: LANG=en_US.UTF-8 Rscript empirical/public/venture/prep_vc_public.R
 suppressPackageStartupMessages(library(data.table))
 root <- "empirical/data_in/public_datasets/vc_public"
 out <- "results/figures_public_vc"

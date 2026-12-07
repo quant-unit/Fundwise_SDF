@@ -1,5 +1,5 @@
 ###############################################################################
-# empirical/run_bondora_benchmark.R
+# empirical/public/bondora/run_bondora_benchmark.R
 # =================================
 # Exploratory benchmark driver for Bondora European P2P consumer loans
 # (2009-2019, EUR) reusing helper/public_cf_engine.R.
@@ -18,11 +18,11 @@
 #      diagnostics (cor(r,F), cor(r,t), cor(F,t)), and horizon sweeps with
 #      alpha fixed at hat_alpha_2D.
 #
-# Full findings and caveats are documented in empirical/BONDORA_NOTES.md.
+# Full findings and caveats are documented in empirical/public/bondora/BONDORA_NOTES.md.
 #
 # Run from r_project/:
-#   1. Rscript empirical/prep_bondora.R
-#   2. Rscript empirical/run_bondora_benchmark.R
+#   1. Rscript empirical/public/bondora/prep_bondora.R
+#   2. Rscript empirical/public/bondora/run_bondora_benchmark.R
 ###############################################################################
 
 if (sys.nframe() == 0L) rm(list = ls())

@@ -42,15 +42,12 @@ r_project/
 │   ├── load_data.R                # Data loading utilities
 │   └── plot_npvs.R                # NPV visualization functions
 │
-├── empirical/                     # Empirical data processing
-│   ├── data_in/                   # Raw input data
-│   ├── data_prepared/             # Processed/cleaned data
-│   ├── data_prepared_cutoff_*/    # Data with different cutoff dates
-│   ├── data_private_public/       # Merged private-public datasets
-│   ├── nav_returns/               # NAV return data
-│   ├── prep_pitchbook.R           # PitchBook data preparation
-│   ├── prep_preqin.R              # Preqin data preparation
-│   └── prep_public.R              # Public market data preparation
+├── empirical/                     # Data preparation, see empirical/README.md
+│   ├── prep_*.R                   # Main paper: Preqin sample and factor files
+│   ├── data_in/                   # Raw data (git-ignored)
+│   ├── data_prepared_*/           # Prepared inputs
+│   ├── public/                    # Public datasets, one folder each
+│   └── archive/                   # Old scripts and figures
 │
 ├── simulation/                    # Monte Carlo simulation framework
 │   ├── simulation_improved.R      # Main simulation script
@@ -188,7 +185,7 @@ Run all scripts from `r_project/` with `LANG=en_US.UTF-8`:
 The following older scripts are retained for historical reference only and are **deprecated** for the 2026 revision:
 - `estim_model_empirical_runner.R` — replaced by `run_empirical_study.R` + `config/empirical_scenarios.yaml`
 - `estim_model_simulation_runner.R` — replaced by `run_simulation_study.R` + `config/simulation_scenarios.yaml` (for G1/Appendix D) and `simulation/mc_production.R` + `config/mc_designs.yaml` (for Step 4 MC)
-- `empirical/prep_preqin.Rmd` — replaced by `empirical/prep_preqin.R`
+- `empirical/archive/prep_preqin.Rmd` — replaced by `empirical/prep_preqin.R`
 - `simulation/simulation_improved.R` — replaced by `simulation/simulation_multifactor.R` (G1/B1) and `simulation/mc_generate.R` (Step 4 MC)
 
 ### Running Legacy Empirical / Simulation Runners (Deprecated)
@@ -299,16 +296,8 @@ Time-series of idiosyncratic returns are saved to `results/data_idi*/`:
 
 ## Public Non-Traded Cash-Flow Benchmarks
 
-To test the cash-flow pricing estimators (`L2`, $U_{v,0}$, scale-normalized $\breve{U}_{v,H^\ast}$, Path-IV, direct shared-shock test, trade-off curve $\hat\beta(\alpha)$, and Remark B.8 fixed-$\beta$ inference) on publicly available datasets outside proprietary private equity panels, see **[empirical/PUBLIC_DATASETS_GUIDE.md](empirical/PUBLIC_DATASETS_GUIDE.md)**.
-
-- Reusable engine: `helper/public_cf_engine.R` and `helper/public_cf_exhibits.R`
-- Reference implementation (CAS / NAIC Schedule P, 1988–2007):
-  ```bash
-  Rscript empirical/prep_cas_schedule_p.R
-  Rscript empirical/run_cas_benchmark.R
-  ```
-- Auto-generated table: `results/figures_public_cas/` (included in `2025 sdf paper/tex/additional_results.tex`, Section S.8).
-- Exploratory quarterly consumer-loan benchmark (Bondora, 2009Q1–2019Q4, kept in archive rather than the paper): `empirical/prep_bondora.R`, `empirical/run_bondora_benchmark.R`, outputs in `results/figures_public_bondora/`, and full audit/lessons in **[empirical/BONDORA_NOTES.md](empirical/BONDORA_NOTES.md)**.
+The same estimators on public data outside the licensed private equity sample. Datasets, status and commands:
+**[empirical/public/README.md](empirical/public/README.md)**. Shared code: `helper/public_cf_engine.R` and `helper/public_cf_exhibits.R`.
 
 ---
 

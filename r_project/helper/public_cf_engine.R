@@ -29,7 +29,7 @@
 #     type    : character sub-class / strategy / line / credit-grade label
 #     Size    : numeric > 0 strictly F_{t_v^0}-measurable unit size (for FW)
 #
-# See empirical/PUBLIC_DATASETS_GUIDE.md for the full onboarding recipe.
+# See empirical/public/ADDING_A_DATASET.md for the full onboarding recipe.
 ###############################################################################
 
 suppressPackageStartupMessages({

@@ -28,7 +28,7 @@ fmt_p <- function(p) {
 #' Emit the headline single-factor + 2D + fixed-beta LaTeX table matching
 #' main Table 1 (table5_alpha0.tex) & Table 2 (table_pillar3.tex) styling.
 write_cf_main_table_tex <- function(df_fw, df_ew, out_path, caption, label, notes,
-                                    script_name = "empirical/run_cas_benchmark.R",
+                                    script_name = "empirical/public/insurance/run_cas_benchmark.R",
                                     beta_null_str = "0", include_fixed_beta = TRUE) {
   rev <- git_short_rev()
   hdr <- c(
@@ -111,7 +111,7 @@ write_cf_tradeoff_figure <- function(df_curves, df_fw, out_pdf, out_tex,
                                      xlim = c(-16, 4), beta_null = 0.0,
                                      v_ref_pct_yr = NULL, mfrow = c(2, 3),
                                      width = 11.2, height = 7.4,
-                                     script_name = "empirical/run_cas_benchmark.R") {
+                                     script_name = "empirical/public/insurance/run_cas_benchmark.R") {
   types <- df_fw$type
   grDevices::pdf(out_pdf, width = width, height = height)
   par(mfrow = mfrow, mar = c(4.1, 4.1, 2.7, 1.1), oma = c(0.4, 0.4, 2.0, 0.4))

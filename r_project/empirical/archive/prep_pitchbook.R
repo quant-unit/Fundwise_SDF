@@ -4,7 +4,7 @@ library(readxl)
 
 if(sys.nframe() == 0L) rm(list = ls())
 
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
+setwd(file.path(dirname(rstudioapi::getActiveDocumentContext()$path), ".."))  # empirical/
 getwd()
 if(!dir.exists("data_prepared")) dir.create("data_prepared")
 
