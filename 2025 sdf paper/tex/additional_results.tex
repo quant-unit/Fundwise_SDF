@@ -56,7 +56,7 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Results to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Additional Results extend the simulation and empirical analysis of ``Cash-Flow Pricing of Non-Traded Assets'' across eight sections: the unpooled single-asset baseline and multi-period return estimators (Section~\ref{sec:s_unpooled}), the large-$V$ studentization diagnosis (Section~\ref{sec:v400}), auxiliary Monte Carlo exhibits (Section~\ref{sec:mc_aux}), the \citet{DLP12} simulation comparison (Section~\ref{sec:dlp_results_comparison}), calendar-lag versus index-lag Bartlett weighting (Section~\ref{sec:calendar_vs_index}), extended Preqin robustness and diagnostics (Section~\ref{sec:s_empirical}), Fama--French factor estimates (Section~\ref{sec:appendix_ff}), and a public out-of-private-equity application to property--casualty insurance claim pools (Section~\ref{sec:appendix_cas}). Prefix~S labels results here; lettered labels refer to the Online Supplementary Material, and plain numbers refer to the main paper.
+These Additional Results extend the simulation and empirical analysis of ``Cash-Flow Pricing of Non-Traded Assets'' across eight sections: the unpooled single-asset baseline and multi-period return estimators (Section~\ref{sec:s_unpooled}), the large-$V$ studentization diagnosis (Section~\ref{sec:v400}), auxiliary Monte Carlo exhibits (Section~\ref{sec:mc_aux}), the \citet{DLP12} simulation comparison (Section~\ref{sec:dlp_results_comparison}), calendar-lag versus index-lag Bartlett weighting (Section~\ref{sec:calendar_vs_index}), extended Preqin robustness and diagnostics (Section~\ref{sec:s_empirical}), Fama--French factor estimates (Section~\ref{sec:appendix_ff}), and a public application to insurance reserve run-off (Section~\ref{sec:appendix_cas}). Prefix~S labels results here; lettered labels refer to the Online Supplementary Material, and plain numbers refer to the main paper.
 
 % ------------------------------------------------------------------------------
 \section{The Unpooled Baseline and Multi-Period Returns}
@@ -318,47 +318,59 @@ Given how closely the market and risk-free series agree, we expect those diagnos
 
 \clearpage
 % ------------------------------------------------------------------------------
-\section{Application to Public Non-Traded Cash Flows: Property--Casualty Insurance Claim Pools}
+\section{A Public Application: Insurance Reserve Run-Off}
 \label{sec:appendix_cas}
 
-To demonstrate that our cash-flow pricing framework extends directly beyond proprietary closed-end private capital funds---and to provide a fully public, end-to-end reproducible empirical benchmark---this section applies the exact estimation and inference pipeline to U.S.\ property--casualty (P\&C) insurance claim pools from the Casualty Actuarial Society (CAS) / NAIC Schedule~P database \citep{meyers2011loss}.
-Insurance claim books are natively pooled non-traded cash flows (cf.\ main Section~\ref{sec:introduction} and \citealp{BGS12}) that differ sharply from private equity along three informative dimensions: effective cash-flow durations span $1.5$ to $4.1$ years rather than $6$ to $8$ years (testing Proposition~\ref{prop:optimal_H}'s duration-matched horizon across lines), the natural economic benchmark is zero systematic market loading ($\beta = 0$, risk-free discounting of claims; \citealp{fairley1979investment,myers1987discounted}) rather than $\beta = 1$, and short-duration cohorts overlap far less across market cycles, raising cross-cohort dispersion $\mathrm{CV}$.
+Our main application uses licensed private equity data.
+This section applies the same estimators to a public dataset with very different cash flows: the claim payments of U.S.\ property--casualty insurers, compiled from statutory filings (Schedule~P) and released by the Casualty Actuarial Society \citep{meyers2011loss}.
+It illustrates pairing, the direct test, and duration matching.
+It does not estimate the price of insurance risk, for the reasons given below.
 
-\paragraph{Data and cash-flow specifications.}
-Combining the original 1988--1997 release with the 1998--2007 update yields $V = 20$ consecutive annual accident-year cohorts (1988--2007) across six lines of business---Personal Auto, Commercial Auto, Workers' Compensation, Other Liability, Medical Malpractice, and Product Liability---each observed over ten complete annual development lags (cash flows spanning 1988--2016, embedded on the U.S.\ $q^5$ monthly factor calendar, mean $r_f = 3.06\%$/yr).
-For liability streams, sign-flipping inception receipts to negative outlays and subsequent claim payouts to positive inflows leaves $PV_i^2$, $U_{v,H}$, $\breve{U}_{v,H}$, and $\hat\beta(\alpha)$ strictly invariant while preserving positive distribution weights.
-We examine two complementary specifications, both screened strictly on ex-ante ($\mathcal{W}_v$-measurable) inception size to exclude tiny run-off shells without look-ahead bias:
-\begin{enumerate}
-  \item \emph{Reserve run-off (primary, zero external parameters).} At the end of accident year $y$ ($t_v^0 = \text{Dec~31}$ of $y$), each insurer $i$ with booked unpaid loss reserve $R_{i,y}^{(1)} := \text{Incurred}_1 - \text{CumPaid}_1 \ge \$500\text{k}$ ($254$ to $1{,}831$ insurer-year pools per line, $n_v = 8$ to $107$ per cohort) places an inception outlay of $-1$ per dollar of $R_1$, followed by realized incremental paid losses at mid-year across lags $k = 2, \dots, 10$ and the lag-10 unpaid reserve $R_{10}$ booked at year-end $y+9$ (mirroring Preqin's terminal NAV: $<1\%$ of total value in Auto, $5.8\%$ in Other Liability and MedMal, and $14.8\%$--$17.1\%$ in Workers' Comp and Product Liability). Because U.S.\ statutory reserves are undiscounted, unbiased zero-beta reserves imply a per-year return wedge of $\alpha = -\bar r_f = -3.06\%$/yr rather than zero.
-  \item \emph{Underwriting premium-to-claims (\citealp{myers1987discounted}).} Inception at Dec~31 of $y-1$ with net earned premium $P_{i,y} \ge \$1\text{M}$ ($272$ to $1{,}933$ pools), paid losses across lags $k = 1, \dots, 10$, and terminal $R_{10}$. Because Schedule~P omits underwriting expenses $e$ (commissions, taxes, and general expenses), we evaluate raw premiums ($e = 0$) alongside net-of-expense outlays $-(1-e)$ for $e \in \{25\%, 30\%\}$. In the March~2026 CAS \texttt{wkcomp} 1998--2007 file, net earned premium drops by $87\%$--$99\%$ specifically in accident year 2001 for several major carriers while loss triangles remain intact; reserve run-off is completely unaffected, and our underwriting specification drops Workers' Comp AY~2001 ($V = 19$; retaining AY~2001 leaves FW point estimates identical to three decimals at $e=25\%$, $-0.710$ vs.\ $-0.711$, while inflating the direct-test HAC variance from $p = 0.008$ to $0.117$).
-\end{enumerate}
+\paragraph{Cash flows.}
+At the end of each accident year, an insurer books a reserve for claims that it has not yet paid.
+This reserve is the outlay; the claim payments of the next nine years, plus the reserve still booked in the tenth year, are the payoffs.
+This reverses the insurer's signs, which leaves every estimator unchanged.
+Payments are dated at mid-year, and an insurer enters a cohort if its reserve is at least \$500{,}000.
+The sample has 20 annual cohorts (accident years 1988--2007) in each of five lines of business, with a median of 13 (Product Liability) to 93 insurers per cohort.
 
-\paragraph{Pairing, shared shocks, and duration matching.}
-Table~\ref{tab:cas_res_main} reports the reserve run-off estimates across all six lines and both weightings (equal-weighted EW and reserve-weighted FW), and Table~\ref{tab:cas_horizon_rob} reports the FW horizon sweep and robustness checks.
-Three theoretical predictions of the main text appear directly in the data:
-\begin{itemize}
-  \item \emph{Finite-pool variance trap (Theorems~\ref{thm:finite_pool} and~\ref{thm:u_pair}(a)).} In large, diversified Auto cohorts ($n_v = 49$--$107$), L2 and $U_{v,0}$ agree within $0.01$--$0.02$. In concentrated, skewed long-tail cohorts, squared loss pulls $\hat\beta$ sharply upward: $+0.32$ in Product Liability FW ($-0.30$ vs.\ $-0.62$), $+0.10$ in Other Liability FW ($-0.28$ vs.\ $-0.38$), and $+0.08$ in MedMal FW ($-0.83$ vs.\ $-0.91$), with the same gap recurring in underwriting cash flows (Table~\ref{tab:cas_prem}).
-  \item \emph{Direct shared-shock test and horizon behavior (Theorem~\ref{thm:u_pair}(b)).} Commercial Auto ($p = 0.786$ FW, $0.475$ EW) mirrors Private Equity Buyout: the direct test finds no shared shock, L2, $U_{v,0}$, $\breve{U}_{v,H^\ast}$, and Path-IV agree within $0.02$ ($-0.15$ to $-0.17$ FW), and the FW horizon sweep is completely flat from $H = 0$ to $12.5$ years ($-0.16$ to $-0.15$; Table~\ref{tab:cas_horizon_rob}, Panel~A). Workers' Compensation ($p = 0.001$ FW, $0.003$ EW; lag-1 cohort PV autocorrelation $0.59$--$0.62$) mirrors Venture Capital: strong underwriting-cycle shocks produce a monotonic downward slope in $H$ ($-0.32$ at $H = 0$ to $-0.36$ at the duration-matched $H^\ast = 6.5$~yr, matching Path-IV's $-0.37$, before over-correcting to $-0.39$ at $H = 12.5$~yr).
-  \item \emph{Duration matching and scale normalization (Proposition~\ref{prop:optimal_H}).} Across lines, plug-in $\widehat{H}_0^\ast$ rises monotonically with cash-flow timing from $3.5$~yr (Personal Auto, $T_{\mathrm{eff}} = 1.56$~yr) to $8.5$~yr (Product Liability, $4.14$~yr), and in MedMal FW scale-normalized $\breve{U}_{v,H}$ remains flat ($-0.91$ to $-0.92$) while raw $U_{v,H}$ exhibits a non-monotonic hump ($-0.91 \to -0.88 \to -0.95 \to -0.90$).
-\end{itemize}
+Statutory reserves are largely undiscounted.
+We therefore use the benchmark return $G_u(\theta) = 1 + \alpha + \beta F_u$ without the risk-free rate: $\alpha = \beta = 0$ means that payments add up to the reserve on average.
 
 \input{../../r_project/results/figures_public_cas/table_CAS_res_main.tex}
 
-\paragraph{Identification geometry, trade-off curves, and Remark~\ref{rem:fixed_beta_vs_breakeven}.}
-Because short-duration accident-year cohorts overlap far less across market regimes (1990, 1995--1999, 2000--2002, and 2008--2009) than 12-year private equity vintages, inception $\mathrm{CV}$ ranges from $1.07$ to $2.07$ (Table~\ref{tab:cas_res_main}).
-Correspondingly, the trade-off curves $\hat\beta(\alpha)$ in Figure~\ref{fig:cas_tradeoff} are flatter than in Buyout ($-0.05$ to $-0.09$ per $+1\%$/yr in $\alpha$), and Proposition~\ref{prop:identification_geometry}(c)'s first-order slope $-1/\bar F^\ast$ matches the empirical slope to within $0.001$--$0.009$ on every line (Table~\ref{tab:cas_horizon_rob}, Panel~B).
-Economically, EW Auto reserve run-off lands at essentially zero market beta in the joint fit ($+0.06$ Personal Auto, $+0.01$ Commercial Auto), consistent with \citet{fairley1979investment} and \citet{myers1987discounted}; long-tail lines show negative point loadings ($-0.19$ to $-0.85$ in 2D FW, reflecting countercyclical adverse claim development during the 2000--2002 downturn), though null-evaluated fixed-$b$ score tests do not reject $\beta = 0$ at the $5\%$ level in any line ($p = 0.062$ to $0.450$).
-High $\mathrm{CV}$ also brings Online Supplement Remark~\ref{rem:fixed_beta_vs_breakeven} into sharp relief: because cohort sensitivities $J_{v,\beta}$ switch sign between bull and bear markets when $\mathrm{CV} > 1$, the $\beta$-score confidence set for the break-even $\hat\alpha_{\mathrm{be}}(\beta = 0)$ remains one-sided/open to the right (Figure~\ref{fig:cas_tradeoff}), whereas fixing $\beta = 0$ and minimizing over $\alpha$ yields sharply bounded 95\% fixed-$b$ score intervals for $\hat\alpha|_{\beta=0}$ (Table~\ref{tab:cas_res_main}, last column).
-These fixed-$\beta$ estimates reject fair-value discounting ($\alpha = 0$) in four of six FW lines ($p = 0.007$ to $0.044$; $p = 0.054$--$0.066$ in the remaining two), confirm unbiased undiscounted reserves in Commercial Auto FW ($-3.43\%$/yr, $p = 0.806$ vs.\ $-\bar r_f$), and detect statistically significant statutory reserve conservatism in Personal Auto ($-9.04\%$/yr, $p = 0.035$) and Medical Malpractice ($-9.18\%$/yr, $p = 0.051$).
+\paragraph{Limits of the data.}
+First, a booked reserve is an accounting estimate, not a transaction price.
+The loading $\beta$ measures how errors in reserves move with the market, and $\alpha$ measures their average bias; neither is a risk premium.
+Second, the sample contains only survivors: the source keeps an insurer only if its later filings are complete, and every insurer in the second decade also appears in the first.
+Failed insurers, whose reserves may well have been too low, are missing.
+Third, we exclude medical malpractice.
+From accident year 2000 the file appears to switch from claims-made to occurrence policies: the reserves of most sizeable insurers change more than fivefold, and the share of ten-year payments made by the second year falls from about a quarter to less than a tenth.
 
-\input{../../r_project/results/figures_public_cas/figure_CAS_tradeoff.tex}
+Cash flows that start from the insurance premium would begin with a price \citep{myers1987discounted}, but the files omit underwriting expenses, and most workers' compensation premiums for 2001 are corrupted.
 
-\paragraph{Underwriting cash flows and robustness.}
-Table~\ref{tab:cas_horizon_rob} (Panel~B) confirms that replacing U.S.\ $q^5$ with Fama--French factors shifts every FW estimate by at most $0.01$, switching to the log-linear deflator moves Auto, Workers' Comp, and Other Liability by at most $0.05$ (Product Liability shifts $-0.55 \to -0.65$ and MedMal $-0.92 \to -1.12$), and writing off lag-10 unpaid reserves (\texttt{NC0}) leaves short-tail Auto virtually unchanged ($-0.61 \to -0.63$, $-0.16 \to -0.19$) while pulling long-tail Workers' Comp and Product Liability lower ($-0.36 \to -0.86$ and $-0.55 \to -0.92$), directly paralleling Preqin's terminal-NAV sensitivity.
-Finally, Table~\ref{tab:cas_prem} shows that in premium-to-claims underwriting cash flows, shifting the assumed expense ratio across $e \in \{0, 25\%, 30\%\}$ leaves the joint 2D market loading $\hat\beta$ remarkably stable across all lines while $\hat\alpha$ cleanly absorbs the underwriting expense wedge.
+\paragraph{Pairing.}
+Panel~B of Table~\ref{tab:cas_res_main} shows what squared loss would estimate if each cohort held only $n$ insurers.
+With two insurers per cohort, it would exceed the pair-product estimate in every line, by $0.2$ to $0.7$.
+The gap shrinks as cohorts grow, and with all insurers it is below $0.04$ in the four lines with large cohorts.
+This is the finite-pool bias of Theorem~\ref{thm:finite_pool}, with the dispersion of actual payoffs rather than a simulated one.
+The expected pair product is the same for any $n \ge 2$ (Theorem~\ref{thm:u_pair}(a)).
 
-\input{../../r_project/results/figures_public_cas/table_CAS_horizon_rob.tex}
-\input{../../r_project/results/figures_public_cas/table_CAS_prem.tex}
+In Product Liability, with 8 to 17 insurers per cohort, a gap of $0.15$ remains in the full sample.
+Path-IV does not settle which estimate is closer: it equals the squared-loss estimate in the table but moves between $-0.56$ and $-0.36$ when the assumed payout profile is slower or faster.
+
+\paragraph{Shared shocks and duration matching.}
+Workers' Compensation shows strong shared shocks: the direct test rejects under both weightings ($p = 0.011$ and $0.002$).
+Payments per dollar reserved range from $0.79$ to $1.18$ across its equal-weighted cohorts and are strongly autocorrelated, consistent with an underwriting cycle.
+As the theory predicts under shared shocks, the estimate falls with the horizon, from $-0.12$ at inception to $-0.18$ at the duration-matched horizon, where it agrees with Path-IV, but the standard error is $0.19$.
+In Commercial Auto, the test finds no shared shocks ($p = 0.269$ and $0.696$), and the equal-weighted estimate hardly moves.
+Across lines, the duration-matched horizon rises from $3.5$ to $7.5$ years and stays roughly twice the effective duration, as Proposition~\ref{prop:optimal_H} implies.
+
+\paragraph{What the loadings say.}
+Equal-weighted loadings are near zero in the auto lines and negative in the two liability lines, but we do not read them as insurance betas.
+The score tests have little power here: across the ten rows of Panel~A, they never reject $\beta = 1$ at the 5\% level and reject $\beta = 0$ only once.
+Average reserve bias and market loading are also hard to separate: freeing $\alpha$ moves the equal-weighted loading in Other Liability from $-0.41$ to $-0.23$.
+In reserve-weighted Personal Auto, one insurer holds about three quarters of all reserves.
+Finally, setting the last booked reserve to zero lowers the equal-weighted estimates by at most $0.05$ in the auto lines, but by $0.15$ to $0.38$ in the other three.
 
 \ifdefined\CombinedBuild\else
 \clearpage

@@ -10,7 +10,7 @@ This guide documents the **dataset-agnostic cash-flow pricing pipeline** in `r_p
 |---|---|---|---|
 | **Core econometrics** | `helper/objective.R`, `helper/admissible.R`, `helper/fixedb.R`, `helper/inference.R`, `helper/pool_vintage.R`, `helper/jive_pathiv_extensions.R` | Monthly grid padding, `fast.unit.errors`, compact domain $\Theta$, $U_{v,H}$, $\breve{U}_{v,H}$, fixed-$b$ Bartlett inference, direct $c_v$ test, plug-in $\widehat{H}_0^\ast$, Path-IV, log-linear deflator | No (shared with main paper) |
 | **Benchmark engine** | `helper/public_cf_engine.R` | Schema validator (`validate_cf_panel`), EW $\to$ (EW, FW, VYP) builder (`build_cf_panel_quad`), annual/quarterly lattice Bartlett kernel, unified estimator & diagnostic runner (`run_cf_benchmark`) | No (reusable across all datasets) |
-| **Exhibit generator** | `helper/public_cf_exhibits.R` | Auto-generates `booktabs` LaTeX tables (`write_cf_main_table_tex`, `write_cf_horizon_rob_table_tex`, `write_cf_prem_table_tex`) and multi-panel trade-off curve PDF + `.tex` wrapper (`write_cf_tradeoff_figure`) with git commit provenance | No (reusable across all datasets) |
+| **Exhibit generator** | `helper/public_cf_exhibits.R` | Auto-generates a `booktabs` LaTeX table (`write_cf_main_table_tex`) and a multi-panel trade-off curve PDF + `.tex` wrapper (`write_cf_tradeoff_figure`) with git commit provenance | No (reusable across all datasets) |
 | **Dataset adapter** | `empirical/prep_<dataset>.R` (e.g. `prep_cas_schedule_p.R`) | Reads raw source files under `empirical/data_in/public_datasets/<dataset>/`, applies **strictly ex-ante ($\mathcal{W}_v$-measurable)** filters, maps dates to month-ends, and writes canonical EW/FW unit & VYP CSVs | **Yes (only ~120 lines)** |
 | **Dataset driver** | `empirical/run_<dataset>_benchmark.R` (e.g. `run_cas_benchmark.R`) | Declares benchmark factors, `beta_null`, `alpha_anchor`, robustness variants, calls `run_cf_benchmark()`, writes summary CSVs & `.tex`/`.pdf` exhibits to `results/figures_public_<dataset>/` | **Yes (only ~150 lines)** |
 
@@ -40,23 +40,31 @@ Never pass unscaled `CF` with `sizes = fp$size` to `u.pair()`. Always generate t
 
 ---
 
-## 3. Onboarding a New Public Dataset (3-Step Checklist)
+## 3. Onboarding a New Public Dataset (4-Step Checklist)
 
-1. **Write `empirical/prep_<name>.R`:**
+1. **Check the raw data first:**
+   - Is the outlay a transaction price? If it is an accounting value, the estimates do not measure priced risk.
+   - Does the source keep only survivors? An ex-ante size filter does not repair that.
+   - Compare unit sizes and payment patterns between adjacent cohorts to find breaks in definitions.
+   - Compute the effective number of units (inverse Herfindahl index) before using size weights.
+2. **Write `empirical/prep_<name>.R`:**
    - Place raw downloads in the git-ignored folder `empirical/data_in/public_datasets/<name>/`.
    - Enforce **ex-ante ($\mathcal{W}_v$-measurable) filters only** (e.g. minimum inception size, seasoned origination cutoff so cohorts have matured, excluding known raw-file extraction glitches). **Never filter or trim on ex-post realized returns/loss ratios**, which violates Conditions (P) and (X).
    - Where a terminal residual value exists (lag-10 unpaid reserve, remaining mortgage balance, remaining oil reserves), emit `NAV100`, `NC50` (50% haircut), and `NC0` (cash-only write-off) variants for nonparametric terminal-value robustness.
    - Call `validate_cf_panel(ew_df, factors)` and `build_cf_panel_quad(ew_df)` to save prepared CSVs under `empirical/data_in/public_datasets/<name>/prepared/`.
-2. **Write `empirical/run_<name>_benchmark.R`:**
+3. **Write `empirical/run_<name>_benchmark.R`:**
    - Choose the matching monthly benchmark factor file (`q_factors.csv`, `ff5_factors.csv`, or `Europe_5_Factors_CSV.zip` for EUR datasets).
    - Set the dataset's economic parameters:
      - `beta_null`: `0.0` for insurance liabilities / fixed-income / consumer loans; `1.0` for equity / PE / risky real assets.
-     - `alpha_anchor`: `0.0` for fair-value priced assets; `-mean(RF)` for undiscounted statutory reserves.
+     - `alpha_anchor`: `0.0` for fair-value priced assets. For undiscounted accounting values, set `factors$RF <- 0` and keep `alpha_anchor = 0`; `-mean(RF)` is not zero discounting when the risk-free rate trends.
      - `vintage_step`: `1.0` for annual cohorts (CAS, Sodir, Preqin); `0.25` for quarterly cohorts (Bondora, Prosper, Freddie Mac).
      - `H_override_yr = NULL` to use the Proposition 2 plug-in duration-matched horizon $\widehat{H}_0^\ast$ (rounded to half-years), plus a robustness check against a mismatched horizon (e.g., PE's `12.5` yr).
      - `do_fixed_beta = TRUE` whenever $\mathrm{CV} > 1$ (Online Supplement Remark B.8: when cross-cohort dispersion is high, $\beta$-score sets for $\alpha_{\mathrm{be}}$ are wide/one-sided while the fixed-$\beta$ abnormal-return estimator $\hat\alpha|_{\beta = \beta_{\mathrm{null}}}$ is sharply bounded).
-   - Export summary CSVs and auto-generated `.tex` / `.pdf` exhibits via `helper/public_cf_exhibits.R` into `results/figures_public_<name>/`.
-3. **Document & Verify:**
+   - Direct test: the paper evaluates it with `alpha` fixed (`U0_sqrt_1d`, `U0_p_hac_1s_1d`); the `_2d` columns use the joint fit and are a different test.
+     - Path-IV: pass a `path_iv_fn` with a fixed `decay_rate`, and check other rates. The default profile is not the paper's J-curve proxy and does not reproduce its Path-IV on Preqin (L2, $U_{v,0}$, $\breve{U}_{v,12.5}$, its SE and score p-values do reproduce).
+     - Report the score test of `beta = 1` next to `beta = 0`: a non-rejection means little if neither is rejected.
+     - Export summary CSVs and auto-generated `.tex` / `.pdf` exhibits via `helper/public_cf_exhibits.R` into `results/figures_public_<name>/`.
+4. **Document & Verify:**
    - Add `results/figures_public_<name>/` to `\graphicspath` in `2025 sdf paper/tex/additional_results.tex` and `cash_flow_pricing_complete.tex`.
    - `\input` the auto-generated `.tex` tables/figures (zero hand-copied numbers!) and compile with `pdflatex` + `bibtex`.
 
@@ -68,7 +76,7 @@ All raw datasets below are already downloaded under `empirical/data_in/public_da
 
 | Dataset | Status | Cohort Lattice (`vintage_step`) | Benchmark Factors | `beta_null` | `alpha_anchor` | Typical $T_{\mathrm{eff}}$ / $H^\ast$ | Main Caveat to Document |
 |---|---|---|---|---:|---:|---|---|
-| **CAS / NAIC Schedule P** (`cas_schedule_p/`) | **Implemented** (`prep_cas_schedule_p.R`, `run_cas_benchmark.R`) | Annual 1988–2007 (`1.0`, $V=20$) | U.S. $q^5$ (rob: FF5) | `0.0` | `-mean(RF)` (`RES`) / `0` (`PREM` net of $e$) | 1.5–4.1 yr / 3.5–8.5 yr | Statutory non-discounting (`RES`); omitted expenses (`PREM`); CAS 98–07 `WKCOMP` AY 2001 premium glitch |
+| **CAS / NAIC Schedule P** (`cas_schedule_p/`) | **Implemented** (`prep_cas_schedule_p.R`, `run_cas_benchmark.R`) | Annual 1988–2007 (`1.0`, $V=20$) | U.S. $q^5$ with `RF = 0` | `0.0` | `0.0` | 1.5–3.8 yr / 3.5–7.5 yr (EW) | Booked reserves are not prices; survivors only; `medmal` excluded (definition break at AY 2000); `PREM` unused (no expenses; `wkcomp` AY 2001 premiums corrupted) |
 | **Bondora Exact Repayments** (`bondora_repayments/`) | Ready to onboard | Quarterly 2009Q1–2019Q4 (`0.25`, $V=44$) | Europe FF5 (converted to EUR via `fred_usd_per_eur`) | `0.0` | `0.0` | 1.4–2.2 yr / 3.0–4.0 yr | Seasoned cutoff `<= 2018` or `<= 2019` (`<2%` current for `<= 2016`); exact transaction dates from `RepaymentsData.zip` |
 | **Sodir NCS Oil & Gas Fields** (`sodir_ncs_fields/`) | Ready to onboard | Annual first-CAPEX 1970–2015 (`1.0`, $V \approx 30$ eligible) | Global/Europe equity + Brent oil factor | `1.0` | `0.0` | 6–10 yr / 12–18 yr | Missing field-level OPEX & Norwegian petroleum tax (gross pre-OPEX project CFs); small $n_v = 2\text{--}6$ |
 | **SEC EDGAR CMBS `ABS-EE`** (`sec_cmbs_absee/`) | Ready to expand (`fetch_cmbs_absee.py`) | Quarterly/Annual 2017–2021 (`0.25`/`1.0`) | U.S. $q^5$ + 10Y Treasury/credit | `0.0` | `0.0` | 5–8 yr / 10–14 yr | Short Reg AB II history (since Nov 2016); large remaining balances (terminal NAV) for 10-yr loans |
@@ -85,4 +93,4 @@ Rscript empirical/prep_cas_schedule_p.R
 Rscript empirical/run_cas_benchmark.R
 ```
 
-This writes all summary CSVs, LaTeX tables (`table_CAS_res_main.tex`, `table_CAS_horizon_rob.tex`, `table_CAS_prem.tex`), and trade-off figure (`figure_CAS_tradeoff.pdf`, `figure_CAS_tradeoff.tex`) to `r_project/results/figures_public_cas/`.
+This writes `cas_res_summary.csv`, `cas_horizon_sweep.csv`, and `table_CAS_res_main.tex` to `r_project/results/figures_public_cas/`.

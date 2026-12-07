@@ -1,12 +1,20 @@
 ###############################################################################
 # prep_cas_schedule_p.R
 # =====================
-# Convert CAS / NAIC Schedule P (1988-1997 and 1998-2007, 6 P&C lines) into
+# Convert CAS / NAIC Schedule P (1988-1997 and 1998-2007, 5 P&C lines) into
 # unit-level and constant-composition vintage-year portfolio (VYP) cash-flow
 # CSVs matching the exact schema of r_project/empirical/data_prepared_2026_c/:
 #   Fund.ID, Date, CF, NAV, CON, DIS, Vintage, type, Size
 #
-# Two complementary cash-flow specifications (both strictly ex-ante filtered):
+# Limits of the source (see Additional Results, Section S.8):
+#   - Survivors only: CAS keeps an insurer only if its later filings are complete, so
+#     no size filter below can make the sample free of look-ahead.
+#   - Medical malpractice is excluded: from accident year 2000 the raw file appears to
+#     switch from claims-made to occurrence policies (84% of sizeable insurers' lag-1
+#     reserves change more than fivefold and the payment pattern slows sharply).
+#   - A booked reserve is an accounting estimate, not a transaction price.
+#
+# Two cash-flow specifications (Section S.8 uses RES only):
 #   1. RES  (Reserve Run-Off, zero external parameters):
 #      - Origin t0 = YYYY-12-31 (end of Accident Year y).
 #      - Outlay CON = -1 per dollar of lag-1 booked unpaid loss reserve
@@ -26,10 +34,10 @@
 #      - Inflows DIS = realized incremental paid losses at mid-year
 #        (YYYY + k - 1)-06-30 for development lags k = 1..10.
 #      - Terminal valuation NAV = R10 / P booked at (YYYY + 9)-12-31.
-#      - Ex-ante size filter: EarnedPremNet >= 1000 ($1M).
-#      - Flags a known CAS 98-07 release glitch in WKCOMP AY 2001 where
-#        EarnedPremDIR/Net dropped ~99% for several large carriers while losses
-#        remained intact (handled transparently in run_cas_schedule_p.R).
+#      - Size filter: EarnedPremNet >= 1000 ($1M); earned premium is known only at
+#        the end of the accident year, so this filter is not ex ante.
+#      - Do not use WKCOMP AY 2001: net earned premium is more than 80% below its
+#        2000/2002 average for 42 of the 70 insurers with premium above $1M.
 #
 # Sign convention:
 #   Writing outlay as negative (-1) and claim payoffs as positive (+paid/base)
@@ -59,7 +67,6 @@ LINES <- c(
   COMAUTO  = "comauto",
   WKCOMP   = "wkcomp",
   OTHLIAB  = "othliab",
-  MEDMAL   = "medmal",
   PRODLIAB = "prodliab"
 )
 

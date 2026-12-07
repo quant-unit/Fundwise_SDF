@@ -181,7 +181,9 @@ make_benchmark_domain <- function(fp, par_names, fixed = NULL,
 
 #' Default purely F^pub-measurable Path-IV instrument using a deterministic
 #' decaying payout profile calibrated only to the approximate asset-class
-#' duration (never using realized unit payoffs).
+#' duration. Pass a fixed decay_rate to keep realized payoffs out of the instrument; the
+#' run_cf_benchmark() default ties it to T_eff, which is estimated from realized payoffs.
+#' This profile is not the paper's J-curve proxy and does not reproduce its Path-IV on Preqin.
 build_default_path_iv <- function(fp_v, ref_alpha = 0.0, ref_beta = 0.0,
                                   decay_rate = 0.5, max_lags = 9L,
                                   lag_step_months = 12L, first_lag_months = 6L) {
@@ -529,7 +531,8 @@ run_cf_benchmark <- function(df_u, df_v, factors, type_code, label = type_code,
   j_l2 <- fit_benchmark_joint_2d(fp_u, fp_v, sizes, 0L, NULL, "L2", loglin, mkt_bounds, alpha_bounds, gross_floor)
   j_u0 <- fit_benchmark_joint_2d(fp_u, fp_v, sizes, 0L, NULL, "U",  loglin, mkt_bounds, alpha_bounds, gross_floor)
 
-  # 2. Direct shared-shock test (Theorem 2(b)) at 2D inception U_0 fit
+  # 2. Direct shared-shock test (Theorem 2(b)) at the joint (alpha, beta) inception fit. The paper's
+  #    tables evaluate it at the one-parameter fit with alpha fixed: use the *_1d columns for that test.
   cv_2d <- direct.cv.diagnostics(fp_u, j_u0$par, sizes = sizes, loglin = loglin)
 
   # 3. Plug-in duration-matching horizon H_0^* (Proposition 2) at pre-specified benchmark
@@ -607,7 +610,7 @@ run_cf_benchmark <- function(df_u, df_v, factors, type_code, label = type_code,
     mF_pct_yr = 1200 * geo$u0[["mF"]], CV_u0 = geo$u0[["CV"]], CV_unorm = geo$unorm[["CV"]], CV_raw = geo$raw[["CV"]],
     slope_pred_1pct_yr = geo$unorm[["slope_per_1pct_yr"]],
     U0_mean_2d = cv_2d$mean.U, U0_sqrt_2d = cv_2d$sqrt.U, U0_share_pos_2d = cv_2d$share.pos,
-    U0_p_hac_1s_2d = cv_2d$p.hac.1s, acf_pv1_2d = cv_2d$acf.pv1, U0_p_hac_1s_1d = cv_1d$p.hac.1s,
+    U0_p_hac_1s_2d = cv_2d$p.hac.1s, acf_pv1_2d = cv_2d$acf.pv1, U0_p_hac_1s_1d = cv_1d$p.hac.1s, U0_sqrt_1d = cv_1d$sqrt.U,
     j2d_l2_alpha_yr = 1200 * j_l2$par[["Alpha"]], j2d_l2_beta = j_l2$par[["MKT"]],
     j2d_u0_alpha_yr = 1200 * j_u0$par[["Alpha"]], j2d_u0_beta = j_u0$par[["MKT"]],
     j2d_un_alpha_yr = 1200 * j_un$par[["Alpha"]], j2d_un_beta = j_un$par[["MKT"]],
