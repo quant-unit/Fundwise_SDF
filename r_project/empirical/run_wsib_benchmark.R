@@ -7,9 +7,10 @@
 #
 # Run from r_project/ (fetch_wsib.py and parse_wsib.py first):
 #   1. Rscript empirical/prep_wsib.R
-#   2. Rscript empirical/run_wsib_benchmark.R
-# The Preqin rows need the licensed files in empirical/data_prepared_2026_c and
-# are skipped without them.
+#   2. Rscript empirical/match_wsib_preqin.R    (licensed Preqin export)
+#   3. Rscript empirical/run_wsib_benchmark.R
+# table_wsib_main.tex needs public data only. The Preqin comparison
+# (table_wsib_preqin.tex) is skipped without the licensed files.
 ###############################################################################
 
 if (sys.nframe() == 0L) rm(list = ls())
@@ -105,7 +106,7 @@ matched_draws <- function(ew, n_by_vintage) {
     grid[i] + 0.01 * (y[i - 1L] - y[i + 1L]) / (y[i - 1L] - 2 * y[i] + y[i + 1L])
   }
   set.seed(1)
-  out <- t(replicate(DRAWS, {
+  t(replicate(DRAWS, {
     l2 <- u0 <- matrix(0, g, length(units))
     for (v in seq_along(units)) {
       e <- E[sample(units[[v]], n[v]), , drop = FALSE]; m2 <- colSums(e)^2
@@ -115,32 +116,67 @@ matched_draws <- function(ew, n_by_vintage) {
     i0 <- which.min(rowSums(u0))
     c(l2 = argmin(rowSums(l2)), u0 = argmin(rowSums(u0)), un = argmin(rowSums(u0 * A2 / rep(A2[i0, ], each = g))))
   }))
-  as.data.frame(out)
+}
+
+# Same funds in both sources: per unit of commitment, WSIB vintages, funds with a complete Preqin history
+irr <- function(cf, d) tryCatch(100 * uniroot(function(r) sum(cf * (1 + r)^(-as.numeric(d - min(d)) / 365.25)), c(-0.7, 3), tol = 1e-9)$root,
+                                error = function(e) NA_real_)
+compare_records <- function(p, w) {   # w: flows without terminal NAV
+  f <- rbindlist(lapply(unique(p$Fund.ID), function(i) {
+    a <- p[Fund.ID == i]; b <- w[Fund.ID == i & Date <= max(a$Date)]; n <- nrow(b)
+    cf <- b$CF; cf[n] <- cf[n] + b$NAV[n]
+    data.table(currency = a$currency[1], irr_w = irr(cf, b$Date), irr_p = irr(a$CF, a$Date),
+               multiple_w = (sum(b$DIS) + b$NAV[n]) / -sum(b$CON), multiple_p = sum(a$DIS) / -sum(a$CON))
+  }))
+  # net flows by quarter, without Preqin's final NAV date and the gaps in the WSIB reports
+  q <- merge(w[, .(Fund.ID, Date, w = CF)], p[, .(Fund.ID, Date, p = CF, currency)], by = c("Fund.ID", "Date"))
+  q <- merge(q, p[, .(end = max(Date)), by = Fund.ID], by = "Fund.ID")[Date < end & !(Date > "2016-06-30" & Date <= "2019-06-30")]
+  merge(f[, .(funds = .N, irr_cor = cor(irr_w, irr_p), irr_gap_median = median(abs(irr_w - irr_p)), irr_gap_mean = mean(irr_w - irr_p),
+              multiple_cor = cor(multiple_w, multiple_p), multiple_gap_median = median(abs(multiple_w - multiple_p))), by = currency],
+        q[, .(quarters = .N, flow_cor = cor(w, p), share_equal = mean(abs(w - p) < 1e-4),
+              share_equal_active = mean((abs(w - p) < 1e-4)[abs(w) > 1e-3])), by = currency], by = "currency")
 }
 
 cmp <- draws <- NULL
-if (file.exists(sprintf(PREQIN, "EW", ""))) {
+MAP <- file.path(PREP_DIR, "wsib_preqin_map.csv")
+if (file.exists(sprintf(PREQIN, "EW", "")) && file.exists(MAP)) {
+  cols <- c("Fund.ID", "Date", "CF", "NAV", "CON", "DIS", "Vintage", "type", "Size")
   preqin <- function(region) {
     d <- fread(sprintf(PREQIN, "EW", region), data.table = FALSE)
-    d <- d[d$type == "BO", c("Fund.ID", "Date", "CF", "NAV", "CON", "DIS", "Vintage", "type", "Size")]
+    d <- d[d$type == "BO", cols]
     d$Fund.ID <- as.character(d$Fund.ID)
     d
   }
-  cut22 <- cut_panel(END_PREQIN)
-  pairs <- list(list(type = "BO", region = "", w = "WSIB, all regions", p = "Preqin, all regions"),
-                list(type = "US", region = "_North America", w = "WSIB, U.S.\\ managers", p = "Preqin, North America"))
-  for (k in pairs) {
-    w <- run_cell(cut22, k$type, k$w)
-    u <- unique(cut22[cut22$type == k$type & cut22$Vintage %in% VINTAGES, c("Fund.ID", "Vintage")])
-    n_v <- table(u$Vintage); n_v <- n_v[n_v >= 2]
-    p_ew <- preqin(k$region)
-    cmp <- rbind(cmp, w, run_cell(p_ew, "BO", k$p, vintages = as.integer(names(n_v))))
-    d <- matched_draws(p_ew, n_v)
-    est <- c(l2 = w$b1d_l2, u0 = w$b1d_u0, un = w$b1d_unorm)
-    draws <- rbind(draws, data.frame(sample = k$p, estimator = names(est), wsib = est, mean = colMeans(d),
-                                     q05 = apply(d, 2, quantile, 0.05), q95 = apply(d, 2, quantile, 0.95),
-                                     share_below = vapply(names(est), function(j) mean(d[[j]] < est[[j]]), 0)))
+  cut21 <- cut_panel(END_PREQIN)
+
+  map <- fread(MAP)
+  same_p <- merge(fread(sprintf(PREQIN, "EW", ""))[type == "PE"], map[, .(Fund.ID = preqin_id, id, currency, v = Vintage)], by = "Fund.ID")
+  same_p[, `:=`(Fund.ID = paste0("BO_", id), Vintage = v, type = "BO", Size = 1, Date = as.Date(Date), CON = -abs(CON))]
+  same_p[, DIS := CF - CON]           # includes Preqin's final NAV
+  setorder(same_p, Fund.ID, Date)
+  w0 <- as.data.table(wsib("NC0"))[type == "BO" & Fund.ID %in% same_p$Fund.ID]
+  w0[, Date := as.Date(Date)]
+  records <- compare_records(same_p, w0)
+  fwrite(records, file.path(OUT_DIR, "wsib_preqin_records.csv"))
+  print(records)
+
+  draw_stats <- function(d, est, sample) {
+    data.frame(sample = sample, estimator = names(est), wsib = est, mean = colMeans(d), sd = apply(d, 2, sd),
+               q05 = apply(d, 2, quantile, 0.05), q95 = apply(d, 2, quantile, 0.95),
+               share_below = vapply(names(est), function(j) mean(d[, j] < est[[j]]), 0))
   }
+  compare <- function(type, region, labels) {
+    w <- run_cell(cut21, type, labels[1])
+    u <- unique(cut21[cut21$type == type & cut21$Vintage %in% VINTAGES, c("Fund.ID", "Vintage")])
+    n_v <- table(u$Vintage); n_v <- n_v[n_v >= 2]
+    p_ew <- preqin(region)
+    draws <<- rbind(draws, draw_stats(matched_draws(p_ew, n_v), c(l2 = w$b1d_l2, u0 = w$b1d_u0, un = w$b1d_unorm), labels[2]))
+    rbind(w, run_cell(p_ew, "BO", labels[2], vintages = as.integer(names(n_v))))
+  }
+  same <- rbind(run_cell(cut21[cut21$Fund.ID %in% same_p$Fund.ID, ], "BO", "WSIB records"),
+                run_cell(as.data.frame(same_p)[cols], "BO", "Preqin records"))
+  cmp <- rbind(same, compare("BO", "", c("WSIB", "Preqin")),
+               compare("US", "_North America", c("WSIB, U.S.\\ managers", "Preqin, North America")))
   fwrite(cmp, file.path(OUT_DIR, "wsib_vs_preqin.csv"))
   fwrite(draws, file.path(OUT_DIR, "wsib_vs_preqin_draws.csv"))
   print(draws, row.names = FALSE, digits = 3)
@@ -151,41 +187,57 @@ fwrite(piv, file.path(OUT_DIR, "wsib_pathiv.csv"))
 print(piv)
 
 # ------------------------------------------------------------------------------
-# Table
+# Tables
 # ------------------------------------------------------------------------------
-tex_row <- function(r, first) {
-  paste0(paste(c(first, fmt_num(r$V, 0), sprintf("%d (%s)", r$n_units, fmt_num(r$n_med, 0)), fmt_num(r$b1d_l2), fmt_num(r$b1d_u0),
+tex_rows <- function(d, label = d$label, full = TRUE) vapply(seq_len(nrow(d)), function(i) {
+  r <- d[i, ]
+  paste0(paste(c(label[i], r$V, sprintf("%d (%s)", r$n_units, fmt_num(r$n_med, 0)), fmt_num(r$b1d_l2), fmt_num(r$b1d_u0),
                  sprintf("%s (%s)", fmt_num(r$b1d_unorm), fmt_num(r$b1d_unorm_se)), fmt_p(r$p_score_b0), fmt_p(r$b1d_p_score_b1),
-                 fmt_num(r$b1d_pathiv), sprintf("(%s, %s)", fmt_num(r$j2d_un_alpha_yr, 1), fmt_num(r$j2d_un_beta)),
-                 sprintf("%s (%s)", fmt_num(r$U0_sqrt_1d, 2), fmt_p(r$U0_p_hac_1s_1d))), collapse = " & "), " \\\\")
+                 if (full) c(fmt_num(r$b1d_pathiv), sprintf("($%s$, $%s$)", fmt_num(r$j2d_un_alpha_yr, 1), sub("^-(0\\.00)$", "\\1", fmt_num(r$j2d_un_beta))),
+                             sprintf("%s (%s)", fmt_num(r$U0_sqrt_1d, 2), fmt_p(r$U0_p_hac_1s_1d)))), collapse = " & "), " \\\\")
+}, "")
+write_table <- function(file, caption, label, body, notes, full) {
+  k <- if (full) 11L else 8L
+  body <- sub("^PANEL (.*)$", sprintf("\\\\multicolumn{%d}{@{}l}{\\\\textit{\\1}} \\\\\\\\", k), body)
+  writeLines(c(
+    sprintf("%% Auto-generated by r_project/empirical/run_wsib_benchmark.R at commit %s", git_short_rev()), "",
+    "\\begin{table}[!t]", "\\centering", "\\footnotesize", sprintf("\\caption{%s}", caption), sprintf("\\label{%s}", label),
+    if (full) "\\resizebox{\\linewidth}{!}{%",
+    sprintf("\\begin{tabular}{@{}l cc cc c cc%s@{}}", if (full) " c c c" else ""), "\\toprule",
+    paste0(" & & Funds & L2 & $U_{v,0}$ & $\\breve U_{v,H}$ & \\multicolumn{2}{c}{Score $p$}",
+           if (full) " & Path-IV & Joint $\\breve U_{v,H}$ & Direct test", " \\\\"),
+    "\\cmidrule(lr){7-8}",
+    paste0(" & $V$ & (median) & $\\hat\\beta$ & $\\hat\\beta$ & $\\hat\\beta$ (SE) & $\\beta=0$ & $\\beta=1$",
+           if (full) " & $\\hat\\beta$ & ($\\hat\\alpha$ \\%/yr, $\\hat\\beta$) & $\\sqrt{\\widehat U_0}$ ($p$)", " \\\\"),
+    "\\midrule", body, "\\bottomrule", if (full) "\\end{tabular}%" else "\\end{tabular}", if (full) "}", "\\par\\vspace{2pt}",
+    paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} ", notes, "}"), "\\end{table}"), file.path(OUT_DIR, file))
+  cat("Wrote", file.path(OUT_DIR, file), "\n")
 }
-rows <- function(d, label = d$label) vapply(seq_len(nrow(d)), function(i) tex_row(d[i, ], label[i]), "")
-draw_row <- function(s) {
-  d <- draws[draws$sample == s, ]; f <- function(e) sprintf("[%s, %s]", fmt_num(d$q05[d$estimator == e]), fmt_num(d$q95[d$estimator == e]))
-  sprintf("\\quad 5--95\\%% of matched draws & & & %s & %s & %s & & & & & \\\\", f("l2"), f("u0"), f("un"))
+
+write_table("table_wsib_main.tex", "Private equity funds of a public pension investor: market loadings", "tab:wsib_main", c(
+  "PANEL Panel A: Vintages 2003--2015, data to June 2026", tex_rows(main, paste0(main$label, ", ", main$weighting)), "\\addlinespace",
+  "PANEL Panel B: Robustness (buyout, EW)", tex_rows(rob)), paste0(
+  "Quarterly cash flows of the private equity funds of the Washington State Investment Board (WSIB), rebuilt from its public reports. ",
+  "Funds (median): number of funds and median number per vintage; $V$: vintages. EW: equal-weighted; FW: weighted by WSIB's commitment. ",
+  "All estimates but the joint fit set $\\alpha=0$. Unless stated otherwise, the final net asset value (NAV) counts as a distribution, the market factor is Fama--French, and $H=12.5$ years. ",
+  "Standard errors (first-step corrected), score tests, and the one-sided direct test of Theorem~\\ref{thm:u_pair}(b) use fixed-$b$ inference. ",
+  "Path-IV uses public returns and a fixed payout profile that declines by a factor $e^{-0.25}$ a year. ",
+  "U.S.\\ managers: without the two vintages that hold fewer than two such funds."), full = TRUE)
+
+if (!is.null(cmp)) {
+  draw_row <- function(s) {
+    d <- draws[draws$sample == s, ]
+    f <- function(e) sprintf("[%s, %s]", fmt_num(d$q05[d$estimator == e]), fmt_num(d$q95[d$estimator == e]))
+    sprintf("\\quad 5--95\\%% of matched draws & & & %s & %s & %s & & \\\\", f("l2"), f("u0"), f("un"))
+  }
+  rows <- tex_rows(cmp, full = FALSE)
+  write_table("table_wsib_preqin.tex", "Buyout funds in public reports and in Preqin", "tab:wsib_preqin", c(
+    "PANEL Panel A: Same funds, two sources", rows[1:2], "\\addlinespace",
+    "PANEL Panel B: All regions", rows[3:4], draw_row(cmp$label[4]), "\\addlinespace",
+    "PANEL Panel C: United States and North America", rows[5:6], draw_row(cmp$label[6])), paste0(
+    "Vintages 2003--2015, equal-weighted, $\\alpha=0$, Fama--French market factor, $H=12.5$ years; columns as in Table~\\ref{tab:wsib_main}. ",
+    "WSIB data end in December 2021, close to the end of the Preqin export. ",
+    "Panel~A: the 90 WSIB buyout funds with a complete history in Preqin, under WSIB's vintages. ",
+    "Matched draws: estimates from 5{,}000 random samples of Preqin funds with WSIB's number of funds in each vintage. ",
+    "Panel~C leaves out 2009 and 2010, when WSIB started fewer than two funds with U.S.\\ managers."), full = FALSE)
 }
-panel <- function(x) sprintf("\\multicolumn{11}{@{}l}{\\textit{%s}} \\\\", x)
-body_c <- if (!is.null(cmp)) c("\\addlinespace", panel("Panel C: Buyout, WSIB (data cut at December 2021) and Preqin (equal weights)"),
-  rows(cmp[1:2, ]), draw_row(cmp$label[2]), rows(cmp[3:4, ]), draw_row(cmp$label[4]))
-writeLines(c(
-  sprintf("%% Auto-generated by r_project/empirical/run_wsib_benchmark.R at commit %s", git_short_rev()), "",
-  "\\begin{table}[!t]", "\\centering", "\\footnotesize",
-  "\\caption{Private equity funds of a public pension investor: market loadings from public records}",
-  "\\label{tab:wsib_main}", "\\resizebox{\\linewidth}{!}{%",
-  "\\begin{tabular}{@{}l cc cc c cc c c c@{}}", "\\toprule",
-  " & & Funds & L2 & $U_{v,0}$ & $\\breve U_{v,H}$ & \\multicolumn{2}{c}{Score $p$} & Path-IV & Joint $\\breve U_{v,H}$ & Direct test \\\\",
-  "\\cmidrule(lr){7-8}",
-  " & $V$ & (median) & $\\hat\\beta$ & $\\hat\\beta$ & $\\hat\\beta$ (SE) & $\\beta=0$ & $\\beta=1$ & $\\hat\\beta$ & ($\\hat\\alpha$ \\%/yr, $\\hat\\beta$) & $\\sqrt{\\widehat U_0}$ ($p$) \\\\",
-  "\\midrule", panel("Panel A: WSIB funds, vintages 2003--2015, data to June 2026"),
-  rows(main, paste0(main$label, ", ", main$weighting)), "\\addlinespace",
-  panel("Panel B: Robustness (buyout, equal weights)"), rows(rob), body_c,
-  "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Quarterly cash flows of the private equity funds of the Washington State Investment Board (WSIB), ",
-         "rebuilt from changes in cumulative paid-in and distributed capital in 85 public quarterly reports. Vintage: year of WSIB's first investment. ",
-         "EW: equal weights; FW: weights by WSIB's commitment. The final NAV counts as a distribution unless stated otherwise. ",
-         "Funds (median): number of funds and median number per vintage. Estimates set $\\alpha=0$, except for the joint fit, and use the Fama--French market factor unless stated otherwise. ",
-         "$H=12.5$ years unless stated otherwise. Standard errors, score tests and the one-sided direct test use fixed-$b$ inference. ",
-         "Path-IV uses a fixed payout profile that declines by a factor $e^{-0.25}$ a year. ",
-         "Matched draws: estimates from 5{,}000 random samples of Preqin funds with WSIB's number of funds in each vintage.}"),
-  "\\end{table}"), file.path(OUT_DIR, "table_wsib_main.tex"))
-cat("Wrote", file.path(OUT_DIR, "table_wsib_main.tex"), "\n")

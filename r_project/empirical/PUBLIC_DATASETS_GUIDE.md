@@ -79,7 +79,7 @@ All raw datasets below are already downloaded under `empirical/data_in/public_da
 |---|---|---|---|---:|---:|---|---|
 | **CAS / NAIC Schedule P** (`cas_schedule_p/`) | **Implemented** (`prep_cas_schedule_p.R`, `run_cas_benchmark.R`) | Annual 1988–2007 (`1.0`, $V=20$) | U.S. $q^5$ with `RF = 0` | `0.0` | `0.0` | 1.5–3.8 yr / 3.5–7.5 yr (EW) | Booked reserves are not prices; survivors only; `medmal` excluded (definition break at AY 2000); `PREM` unused (no expenses; `wkcomp` AY 2001 premiums corrupted) |
 | **Bondora Exact Repayments** (`bondora_repayments/`) | **Implemented (archive/exploratory)** (`prep_bondora.R`, `run_bondora_benchmark.R`, [`BONDORA_NOTES.md`](BONDORA_NOTES.md)) | Quarterly 2009Q1–2019Q4 (`0.25`, $V=44$) | Europe FF5 converted to EUR (`DEXUSEU` + `IR3TIB01EZM156N`) | `0.0` | `0.0` | 1.5–2.2 yr / 3.5–4.5 yr | Kept out of paper: low `CV` (`0.31–0.50`) confounds $\alpha{=}0$ $\hat\beta$, and 5–10 yr span + secular underwriting trend (`cor(r,t) = -0.70` to `-0.96`) confound 2D $(\alpha,\beta)$ & horizon drift. Individual-loan small-$n$ pairing confirms $U_{v,0}$ bias removal (`+0.21` to `+0.89` `L2` bias at $n{=}2$). |
-| **WSIB private equity funds** (`wsib_pe/`) | **Implemented, not in the paper** (`fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`, `run_wsib_benchmark.R`) | Annual 2003–2015 (`1.0`, $V=13$; 92 buyout funds, 3–11 per vintage) | U.S. FF5 market (data to 2026-06); $q^5$ to 2024 as a check | `1.0` | `0.0` | 7.6 yr / 12.3 yr (EW buyout) | One investor's fund choices; ten quarterly reports missing between 2016-09 and 2019-03 (flows spread evenly); too few venture funds for a separate estimate |
+| **WSIB private equity funds** (`wsib_pe/`) | **Implemented, Section S.9** (`fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`, `run_wsib_benchmark.R`) | Annual 2003–2015 (`1.0`, $V=13$; 92 buyout funds, 3–11 per vintage) | U.S. FF5 market (data to 2026-06); $q^5$ to 2024 as a check | `1.0` | `0.0` | 7.6 yr / 12.3 yr (EW buyout) | One investor's fund choices; ten quarterly reports missing between 2016-09 and 2019-03 (flows spread evenly); too few venture funds for a separate estimate |
 | **Sodir NCS Oil & Gas Fields** (`sodir_ncs_fields/`) | Ready to onboard | Annual first-CAPEX 1970–2015 (`1.0`, $V \approx 30$ eligible) | Global/Europe equity + Brent oil factor | `1.0` | `0.0` | 6–10 yr / 12–18 yr | Missing field-level OPEX & Norwegian petroleum tax (gross pre-OPEX project CFs); small $n_v = 2\text{--}6$ |
 | **SEC EDGAR CMBS `ABS-EE`** (`sec_cmbs_absee/`) | Ready to expand (`fetch_cmbs_absee.py`) | Quarterly/Annual 2017–2021 (`0.25`/`1.0`) | U.S. $q^5$ + 10Y Treasury/credit | `0.0` | `0.0` | 5–8 yr / 10–14 yr | Short Reg AB II history (since Nov 2016); large remaining balances (terminal NAV) for 10-yr loans |
 | **Prosper U.S. P2P** (`prosper_p2p/`) | Ready to onboard | Quarterly 2005Q4–2010Q4 (`0.25`, $V=21$) | U.S. $q^5$ / FF5 | `0.0` | `0.0` | 1.5–2.0 yr / 3.0–4.0 yr | Contractual monthly amortization reconstructed up to exact `ClosedDate`/default cycle |
@@ -109,16 +109,17 @@ LANG=en_US.UTF-8 Rscript empirical/run_bondora_benchmark.R
 
 This writes aggregate summary and 2D diagnostic CSVs to `r_project/results/figures_public_bondora/` (borrower-level raw and prepared files stay inside git-ignored `empirical/data_in/`).
 
-### WSIB private equity funds (open counterpart to Preqin; not in the paper)
+### WSIB private equity funds (included in `additional_results.tex`, Section S.9)
 
 ```bash
 cd r_project
 python3 empirical/fetch_wsib.py
 python3 empirical/parse_wsib.py
 LANG=en_US.UTF-8 Rscript empirical/prep_wsib.R
+LANG=en_US.UTF-8 Rscript empirical/match_wsib_preqin.R   # licensed Preqin export
 LANG=en_US.UTF-8 Rscript empirical/run_wsib_benchmark.R
 ```
 
 Source: quarterly PDF reports of the Washington State Investment Board, from its website and the Internet Archive (85 of the 95 quarter-ends from 2002-12 to 2026-06). Cash flows are changes in cumulative paid-in and distributed capital. `parse_wsib.py` checks every report against its printed totals (two misprinted totals remain: 2005-06 and 2007-09). `prep_wsib.R` checks the rebuilt flows against the printed fund IRRs (203 funds: median gap 0.14 percentage points, largest 1.55). Liquidated funds stay in the reports, so there is no survivorship within the portfolio. U.S. buyout uses WSIB's "International" label until 2010 and manager names afterwards.
 
-This writes `wsib_main.csv`, `wsib_robustness.csv`, `wsib_pathiv.csv`, `wsib_vs_preqin.csv`, `wsib_vs_preqin_draws.csv` and `table_wsib_main.tex` to `r_project/results/figures_public_wsib/`. The Preqin comparison needs the licensed files and is skipped without them.
+This writes `wsib_main.csv`, `wsib_robustness.csv`, `wsib_pathiv.csv`, `wsib_vs_preqin.csv`, `wsib_vs_preqin_draws.csv`, `wsib_preqin_records.csv`, `table_wsib_main.tex` and `table_wsib_preqin.tex` to `r_project/results/figures_public_wsib/`. The Preqin comparison needs the licensed files and is skipped without them.
