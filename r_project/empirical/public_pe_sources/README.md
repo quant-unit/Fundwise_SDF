@@ -6,7 +6,8 @@ State: 2026-12-07. **Add new findings here**, with date, URL and what you saw in
 | File | Content |
 |---|---|
 | `README.md` | Findings (this file) |
-| [`PILOT_BRIEF.md`](PILOT_BRIEF.md) | Task: build and test a public venture capital panel from SERS and Minnesota |
+| [`PILOT_BRIEF.md`](PILOT_BRIEF.md) | Pilot specification |
+| [`pilot_results.md`](pilot_results.md) | Coverage, data checks, estimates and both gates |
 | [`search_report_2026-12-07.md`](search_report_2026-12-07.md) | Full report of the second search (another AI), with page-level links and dead ends |
 | [`sample_files_2026-12-07.csv`](sample_files_2026-12-07.csv) | URL, report date and table page of the sample files of that search |
 | [`ocr_pdf.swift`](ocr_pdf.swift) | Text recognition for scanned PDFs (macOS, nothing to install) |
@@ -17,18 +18,30 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 
 - **Buyout: solved.** Washington State (WSIB), quarterly from December 2002, vintages 2003–2015. Built and used in Section S.9; see [`PUBLIC_DATASETS_GUIDE.md`](../PUBLIC_DATASETS_GUIDE.md).
 - **Venture: no single source is enough.** Pennsylvania SERS has the most funds (annual from 1999). Minnesota has the longest history (quarterly from 1984) but few venture funds.
-- **A solid venture sample starts with vintage 1997**, with a thin extension back to 1984. No source found fills 1987–1996.
-- **Next step:** the pilot in `PILOT_BRIEF.md`. Not started on 2026-12-07.
+- **A usable venture sample starts with vintage 1997.** No source found fills 1987–1996; Minnesota adds only three usable venture funds from 1990 and one from 1994.
+- **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](pilot_results.md)
+- **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: stop the public venture search and keep Preqin for venture.**
 
-Venture funds by start year. Counts come from a few sample reports, not from the full archives:
+Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../results/figures_public_vc/fund_counts.csv).
 
-| Started | Minnesota | SERS | SEC filings |
-|---|---|---|---|
-| 1984–1986 | 8 | – | – |
-| 1987–1993 | 4 | – | 2 (ML Oklahoma 1989, Technology Funding Medical Partners I 1993), perhaps a few more |
-| 1994–1996 | 1 | 8, payouts before September 1999 not dated | – |
-| 1997–1999 | at least 5 | at least 21, including funds of funds | 1 (FBR 1997) |
-| 2000–2002 | at least 1 | many, not counted | 1 (Excelsior III 2001) |
+| Vintage | SERS | Minnesota | Combined usable |
+|---:|---:|---:|---:|
+| 1997 | 4/8 | 2/6 | 6 |
+| 1998 | 2/6 | 2/18 | 4 |
+| 1999 | 9/13 | 1/10 | 10 |
+| 2000 | 16/27 | 1/9 | 17 |
+| 2001 | 11/13 | 0/12 | 11 |
+| 2002 | 5/5 | 1/8 | 6 |
+| 2003 | 6/7 | 1/3 | 7 |
+| 2004 | 7/11 | 1/6 | 8 |
+| 2005 | 7/11 | 1/25 | 8 |
+| 2006 | 5/12 | 3/9 | 8 |
+| 2007 | 7/12 | 0/14 | 7 |
+| 2008 | 5/7 | 2/16 | 7 |
+
+The thin Minnesota extension contributes vintages 1984 (2), 1985 (2), 1990 (3) with two or more usable funds. The single-fund SEC examples remain outside this pilot.
+
+Reproduce from `r_project/` with `python3 empirical/fetch_vc_public.py`, `python3 empirical/parse_vc_public.py --ocr`, `LANG=en_US.UTF-8 Rscript empirical/prep_vc_public.R` and `LANG=en_US.UTF-8 Rscript empirical/run_vc_public.R`. Raw PDFs, source-page checks and fund-level files are git-ignored.
 
 ## 2. What makes a source usable
 
@@ -53,9 +66,10 @@ The method discounts every payment with the market return up to its date. Report
 | [December 1995](https://www.msbi.us/sites/default/files/2022-06/sbi_board_iac_meeting_materials_december_1995.pdf) | Sept 1995 | 198, 200 | Start month, commitment, funded, market value, distributions, unfunded, IRR, years |
 | [December 2009](https://www.msbi.us/sites/default/files/2022-05/3q2009_sbi_board_meeting_materials_december_14_2009.pdf) | Sept 2009 | 239–242 | As 1995 without start month, plus multiple |
 
-- **Not checked:** when the distributions column first appears (between 1985 and 1995).
+- The pilot verified a portfolio distributions column in the [June 1990 packet, PDF p. 199](https://www.msbi.us/sites/default/files/2022-06/sbi_board_iac_meeting_materials_june_1990.pdf#page=199). The December 1990 packet combines different manager review dates, and the first common-date flow schedule extracted is September 1991.
 - About 13 venture funds in 1995 (own classification), at most four per start year. KKR buyout funds from 1984.
 - Finished funds drop off the list, apparently only when almost nothing is left (DSV Partners IV was still listed after 24 years with $33,000).
+- Renamed funds: Piper Jaffray Healthcare II, III and IV became Sightline Healthcare II, III and IV.
 - Traps: the 1995 packet has two tables (Basic Funds, p. 198; Post Fund, p. 200), and a fund can be in both. "Total venture capital" in 1995 includes KKR. The "T. Rowe Price" line appears to be an account that sells distributed shares, not a fund. Scans: the 1985 and 2009 packets have no text layer. Size 6–41 MB each, the whole archive roughly 3–4 GB.
 
 ### Pennsylvania SERS: most venture funds
@@ -66,6 +80,9 @@ The method discounts every payment with the market return up to its date. Report
 - **The cash-flow date is in the footnote, not in the page title.** September 30 in the 1999, 2008, 2013 and 2017 reports; December 31 in 2002 and 2004. Intervals between reports are therefore 9, 12 or 15 months.
 - **Inactive funds:** named in 1999, 2002 and 2004, only a total in 2008 and 2013, no total found in 2017. The change in the total gives the lifetime drawn and distributed amounts of the funds that became inactive in between (checked 2002 to 2004: the change equals Point Ventures II).
 - "T. Rowe Price Stock Distribution" is a stock liquidation account (footnote, 2013 and 2017). Exclude it. In 2008 it is part of the printed venture total. Distributions to SERS include stock, and fees can appear as negative distributions (2013 and 2017 footnotes).
+- **Misprinted rows:** the 2002 and 2011 reports print amounts of sister funds in the wrong rows (NEA, Austin, InterWest, Morgenthaler). Cumulative amounts that fall are the warning sign. Corrected in `prep_vc_public.R`; details in [pilot_results.md](pilot_results.md).
+- **Renamed funds:** Ignition II and III became IP II and III, and PA Early Stage III became Novitas III. Match by start date and commitment, then check that the amounts run on: Grotech V and Polaris II share both but are different funds.
+- **Fund values are withheld.** The [June 2018 board report](https://sers.pa.gov/pdf/Investments/2018-06-30-Private-Equity-Semi-Annual-Board.pdf) (scan, PDF pp. 43–47) blacks out market value, IRR and multiple per fund. It does show lifetime contributions and distributions, finished funds included.
 - First funding dates and commitments are sometimes restated. From 2018 most old funds are merged into the "Keystone Legacy Fund".
 - Before 1999: the Pennsylvania State Library catalogs SERS annual reports from 1981 and PSERS "Investment portfolio" 1990–94 on paper. Contents not checked.
 
