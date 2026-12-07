@@ -85,6 +85,8 @@ All raw datasets below are already downloaded under `empirical/data_in/public_da
 | **Prosper U.S. P2P** (`prosper_p2p/`) | Ready to onboard | Quarterly 2005Q4–2010Q4 (`0.25`, $V=21$) | U.S. $q^5$ / FF5 | `0.0` | `0.0` | 1.5–2.0 yr / 3.0–4.0 yr | Contractual monthly amortization reconstructed up to exact `ClosedDate`/default cycle |
 | **SBA 7(a) Fixed-Rate Term** (`sba_7a/`) | Ready to onboard | Annual/Quarterly FY2010–2019 (`1.0`/`0.25`) | U.S. $q^5$ / FF5 | `0.0` | `0.0` | 3–5 yr / 6–9 yr | Filter `FixedorVariableInterestInd == 'F' & RevolverStatus == 0`; contractual schedule up to `PaidInFullDate`/`ChargeOffDate` |
 
+**Private equity and venture capital sources:** [`public_pe_sources/README.md`](public_pe_sources/README.md) lists every public source checked so far, what was rejected and why, and the open venture capital pilot.
+
 ---
 
 ## 5. Reproducing the Public Benchmarks
