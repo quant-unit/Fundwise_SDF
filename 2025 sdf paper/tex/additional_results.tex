@@ -56,7 +56,7 @@
 
 \section*{\raggedright\hyphenpenalty=10000 Additional Results to ``Cash-Flow Pricing of \mbox{Non-Traded} Assets''}
 
-These Additional Results extend the simulation and empirical analysis of ``Cash-Flow Pricing of Non-Traded Assets'' across eight sections: the unpooled single-asset baseline and multi-period return estimators (Section~\ref{sec:s_unpooled}), the large-$V$ studentization diagnosis (Section~\ref{sec:v400}), auxiliary Monte Carlo exhibits (Section~\ref{sec:mc_aux}), the \citet{DLP12} simulation comparison (Section~\ref{sec:dlp_results_comparison}), calendar-lag versus index-lag Bartlett weighting (Section~\ref{sec:calendar_vs_index}), extended Preqin robustness and diagnostics (Section~\ref{sec:s_empirical}), Fama--French factor estimates (Section~\ref{sec:appendix_ff}), and a public application to insurance reserve run-off (Section~\ref{sec:appendix_cas}). Prefix~S labels results here; lettered labels refer to the Online Supplementary Material, and plain numbers refer to the main paper.
+These Additional Results extend the simulation and empirical analysis of ``Cash-Flow Pricing of Non-Traded Assets'' across nine sections: the unpooled single-asset baseline and multi-period return estimators (Section~\ref{sec:s_unpooled}), the large-$V$ studentization diagnosis (Section~\ref{sec:v400}), auxiliary Monte Carlo exhibits (Section~\ref{sec:mc_aux}), the \citet{DLP12} simulation comparison (Section~\ref{sec:dlp_results_comparison}), calendar-lag versus index-lag Bartlett weighting (Section~\ref{sec:calendar_vs_index}), extended Preqin robustness and diagnostics (Section~\ref{sec:s_empirical}), Fama--French factor estimates (Section~\ref{sec:appendix_ff}), and two applications to public data: insurance reserve run-off (Section~\ref{sec:appendix_cas}) and the private equity funds of a public pension investor (Section~\ref{sec:appendix_wsib}). Prefix~S labels results here; lettered labels refer to the Online Supplementary Material, and plain numbers refer to the main paper.
 
 % ------------------------------------------------------------------------------
 \section{The Unpooled Baseline and Multi-Period Returns}
@@ -371,6 +371,73 @@ The score tests have little power: in Panel~A's ten rows, they reject $\beta = 0
 Reserve bias and market loading are hard to separate: freeing $\alpha$ moves the equal-weighted loading in Other Liability from $-0.41$ to $-0.23$.
 Two reserve-weighted rejections rest on few insurers: the direct test in Personal Auto ($p = 0.012$; one insurer holds three quarters of reserves, and $p = 0.154$ with $\alpha$ free) and $\beta = 0$ in Product Liability ($p = 0.024$; $3.3$ effective insurers, nearly half in one carrier, and one rejection in ten tests; even with $p = 0.959$ on the direct test, unobserved claims inflation across open cohorts can also inflate score-test size, Online Supplement Table~\ref{tab:supp_g1_size}).
 Setting the last booked reserve to zero lowers equal-weighted estimates by up to $0.05$ in the auto lines and $0.15$ to $0.38$ elsewhere.
+\endgroup
+
+\clearpage
+% ------------------------------------------------------------------------------
+\section{A Small Portfolio: Private Equity Funds of a Public Pension Investor}
+\label{sec:appendix_wsib}
+
+Our main application uses a commercial dataset that pools the funds of many investors.
+A single investor who asks how much market risk its own portfolio carries has different data: it knows its own cash flows, but holds only a few funds per vintage.
+This section takes that view for the Washington State Investment Board (WSIB), which invests for public pension plans in the United States and publishes the record of every private equity fund it holds.
+The estimates in Table~\ref{tab:wsib_main} rest on public data only.
+
+\begingroup
+\renewcommand{\paragraph}[1]{\par\vspace{6pt}\noindent\textbf{#1}\quad}
+\paragraph{Cash flows.}
+The WSIB's quarterly reports list, for each fund, the commitment, the capital paid in and distributed since inception, and the current net asset value (NAV), all in U.S.\ dollars and after the fund's fees.\footnote{Current reports: \url{https://www.sib.wa.gov/reports.html}; earlier reports: Internet Archive.}
+We found 85 of the 95 reports from December 2002 to June 2026.
+Changes between two reports give the cash flows, dated at quarter-ends and expressed per unit of commitment.
+Ten reports between 2016 and 2019 are missing; we spread the flows of these two gaps evenly over the quarters.
+The vintage is the year of the WSIB's first investment in the fund.
+We drop secondary purchases, co-investments, and side vehicles, but no fund because of its performance, and fully liquidated funds stay in the reports.
+For vintages 2003--2015, this leaves 92 buyout funds, with 3 to 11 per vintage, and 113 funds once growth and venture capital are added.
+Venture capital alone has too few funds.
+
+The reports also print each fund's internal rate of return (IRR), which we do not use in estimation.
+The IRRs of our rebuilt cash flows differ from the printed ones by $0.09$ percentage points at the median and by at most $1.55$.
+
+\input{../../r_project/results/figures_public_wsib/table_wsib_main.tex}
+
+\paragraph{Market loadings.}
+The portfolio carries about the risk of the stock market.
+With $\alpha = 0$, the duration-matched estimates in Panel~A of Table~\ref{tab:wsib_main} lie between $0.94$ and $1.00$, with standard errors of $0.09$ to $0.14$.
+The score tests reject $\beta = 0$ and are far from rejecting $\beta = 1$.
+The commitment-weighted rows answer the investor's own question, because they weight each fund by the money at stake; here they differ little from the equal-weighted ones.
+The plug-in duration-matched horizons (Proposition~\ref{prop:optimal_H}) are $12.3$ to $12.7$ years, next to the $12.5$ years used throughout.
+In Panel~B, the estimate ranges from $0.81$ (vintages 2003--2010 only) to $1.11$ (U.S.\ managers only); writing off every remaining NAV lowers it from $0.94$ to $0.87$.
+
+As in the main application, the data say much less about $\alpha$ and $\beta$ separately.
+The joint fit moves to loadings of $0.1$ to $0.4$ with $\alpha$ of $6$ to $9$ percent a year.
+With $\beta$ fixed at one, the estimated $\alpha$ is $0.7$ to $0.9$ percent a year, with standard errors of $1.2$ to $1.6$.
+
+\paragraph{Pairing with few funds.}
+Squared loss exceeds the pair product in all four rows of Panel~A, by $0.05$ to $0.12$.
+One portfolio cannot show whether this gap is bias or chance, so we draw 5{,}000 random samples of Preqin buyout funds with the WSIB's number of funds in each vintage.
+Across these draws, squared loss averages $1.27$, against $1.21$ with all 574 funds; the pair product averages $1.18$, against $1.19$.
+North American funds show the same pattern: $1.40$ against $1.33$ for squared loss, and $1.30$ against $1.31$ for the pair product.
+Pairing costs no precision here: its standard deviation across draws is slightly below that of squared loss ($0.13$ against $0.15$, and $0.16$ against $0.18$).
+An investor with this many funds can thus remove the finite-pool bias of Theorem~\ref{thm:finite_pool} with its own data.
+
+\input{../../r_project/results/figures_public_wsib/table_wsib_preqin.tex}
+
+\paragraph{Public reports and commercial data.}
+Preqin gathers fund data from public sources, information requests to investors, and voluntary submissions \citep{brown2015different}, so the two sources are not independent.
+Indeed, 91 of the 92 buyout funds appear in our Preqin export, ten of them under a growth or balanced label.
+One of the 91 has a single record in Preqin, from 2006, but a full history in the public reports.
+For the other 90, the two sources tell the same story.
+Among the 65 funds in U.S.\ dollars, IRRs have a correlation of $0.995$ and a median gap of $0.25$ percentage points; in half of the quarters with a net cash flow above $0.1$ percent of commitment, the two records agree to within one basis point of commitment.
+Panel~A of Table~\ref{tab:wsib_preqin} shows that the choice of source moves no loading by more than $0.02$.
+
+The remaining difference is therefore one of fund selection.
+With all regions and similar end dates, the duration-matched estimate is $1.04$ for the WSIB and $1.12$ for Preqin, but a quarter of the matched draws fall below the WSIB's value.
+Among North American funds, Preqin rejects $\beta = 1$ ($p = 0.034$); the WSIB's 54 funds with U.S.\ managers give a similar estimate ($1.19$ against $1.23$) but cannot reject ($p = 0.207$).
+
+\paragraph{Limits.}
+The estimates describe one large investor's choice of funds, not private equity as a whole.
+Thirteen vintages that share much of their market history are a short sample: ending the data in December 2021 instead of June 2026 raises the equal-weighted buyout estimate from $0.94$ to $1.04$.
+Two fifths of the buyout funds have managers outside the United States, while the benchmark is the U.S.\ market.
 \endgroup
 
 \ifdefined\CombinedBuild\else
