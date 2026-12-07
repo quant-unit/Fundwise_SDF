@@ -308,6 +308,7 @@ To test the cash-flow pricing estimators (`L2`, $U_{v,0}$, scale-normalized $\br
   Rscript empirical/run_cas_benchmark.R
   ```
 - Auto-generated table: `results/figures_public_cas/` (included in `2025 sdf paper/tex/additional_results.tex`, Section S.8).
+- Exploratory quarterly consumer-loan benchmark (Bondora, 2009Q1–2019Q4, kept in archive rather than the paper): `empirical/prep_bondora.R`, `empirical/run_bondora_benchmark.R`, outputs in `results/figures_public_bondora/`, and full audit/lessons in **[empirical/BONDORA_NOTES.md](empirical/BONDORA_NOTES.md)**.
 
 ---
 

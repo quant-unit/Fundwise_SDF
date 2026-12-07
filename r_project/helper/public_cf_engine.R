@@ -524,6 +524,14 @@ run_cf_benchmark <- function(df_u, df_v, factors, type_code, label = type_code,
   prep <- prepare_benchmark_fast(df_u, df_v, factors, type_code,
                                  drop_vintages = drop_vintages, outlay_scale = outlay_scale)
   fp_u <- prep$fp_u; fp_v <- prep$fp_v
+  # Rescale fractional cohort coordinates (e.g. quarterly vintage_step = 0.25) to unit
+  # lattice steps so downstream Bartlett HAC calls in direct.cv.diagnostics / fit.path.iv.1d
+  # / eval.linear.ar match cohort_bartlett_kernel's S = ceil(1.3*sqrt(V)) in cohort units.
+  if (vintage_step != 1.0) {
+    fp_u$vintage <- fp_u$vintage / vintage_step
+    fp_v$vintage <- fp_v$vintage / vintage_step
+    vintage_step <- 1.0
+  }
   sizes <- if (weighting == "FW") fp_u$size else rep(1, fp_u$n.units)
   V <- fp_v$n.units
 
