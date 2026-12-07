@@ -33,14 +33,11 @@ f1  <- function(x) if (is.na(x)) "--" else formatC(round(x, 1) + 0, format = "f"
 # ==============================================================================
 # 1. A1: Unified Estimator Horse Race (Main Text & Online Supplement)
 # ==============================================================================
-if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
-  a1 <- read.csv(file.path(mc.dir, "A1_horse_race.csv"), stringsAsFactors = FALSE)
+if (file.exists(file.path(mc.dir, "main_tables.csv"))) {
+  a1 <- read.csv(file.path(mc.dir, "main_tables.csv"), stringsAsFactors = FALSE)  # rates in percent
   # 2026-11-29: the feasible two-step \breve{U}_{v,12.5} (reference beta_hat_{U,0}, as on the data)
-  # from the G1 draws (same seeds as A1) replaces the oracle Unorm.125 (reference = truth), and raw U_{v,12.5}
-  # (A1 "U.125") is added; note numbers are computed, not hard-coded.
-  g1d <- read.csv(file.path(mc.dir, "G1_feasible_unorm_draws.csv"), stringsAsFactors = FALSE)
-  feas <- function(d) { z <- g1d[g1d$design == d, ]; e <- z$Utwo.H125[is.finite(z$Utwo.H125)] - z$truth[1]
-                        data.frame(bias = mean(e), rmse = sqrt(mean(e^2))) }
+  # ("Ufix") replaces the oracle Unorm.125 (reference = truth), and raw U_{v,12.5} ("U.125") is added;
+  # note numbers are computed, not hard-coded.
   des.labels <- c(
     core_BO     = "Buyout core ($c_v=0$, $V=25$)",
     core_VC     = "VC core ($c_v=0$, $V=27$/$23$)",
@@ -55,7 +52,7 @@ if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
   )
   get.c <- function(d, e) {
     r <- a1[a1$design == d & a1$estimator == e, ]
-    stopifnot(nrow(r) == 1L)
+    stopifnot(nrow(r) == 1L, r$reps == 10000, r$failed == 0, r$truth == 1)
     r
   }
   fmt.br <- function(r, bold.rmse = FALSE) {
@@ -64,31 +61,33 @@ if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
     sprintf("%s / %s", fs3(r$bias), rm)
   }
   make.row <- function(d) {
-    ests <- c("L2.0", "U.0", "U.125", "PathIV", "PathCUE", "NaiveIV")
+    ests <- c("L2.0", "U.0", "U.125", "Ufix", "PathIV", "PathCUE", "NaiveIV")
     rs <- lapply(ests, function(e) get.c(d, e))
     names(rs) <- ests
-    rs$Utwo <- feas(d)
     rmses <- vapply(rs, `[[`, 0, "rmse")
     best <- names(which.min(rmses))
-    c.piv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$PathIV, best == "PathIV"), 100 * rs$PathIV$ar.rej5)
-    c.cue <- sprintf("%s (%.1f/%.1f\\%%)", fmt.br(rs$PathCUE, best == "PathCUE"), 100 * rs$PathCUE$ar.rej5, 100 * rs$PathCUE$k.rej5)
-    c.niv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$NaiveIV, best == "NaiveIV"), 100 * rs$NaiveIV$ar.rej5)
+    c.piv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$PathIV, best == "PathIV"), rs$PathIV$ar)
+    c.cue <- sprintf("%s (%.1f/%.1f\\%%)", fmt.br(rs$PathCUE, best == "PathCUE"), rs$PathCUE$ar, rs$PathCUE$k)
+    c.niv <- sprintf("%s (%.1f\\%%)", fmt.br(rs$NaiveIV, best == "NaiveIV"), rs$NaiveIV$ar)
     sprintf("\\quad %s & %s & %s & %s & %s & %s & %s & %s \\\\",
       des.labels[[d]],
       fmt.br(rs$L2.0, best == "L2.0"),
       fmt.br(rs$U.0, best == "U.0"),
       fmt.br(rs$U.125, best == "U.125"),
-      fmt.br(rs$Utwo, best == "Utwo"),
+      fmt.br(rs$Ufix, best == "Ufix"),
       c.piv, c.cue, c.niv)
   }
+  no.est <- function(e) vapply(setdiff(names(des.labels), c("pd_V25_2c", "pd_V100_2c")), function(d) get.c(d, e)$no.estimate, 0)
+  stopifnot(no.est("PathIV") == 0)  # the note says so
+  bias.C <- a1$bias[a1$design %in% c("pd_V25_2c", "pd_V100_2c") & a1$estimator %in% c("L2.0", "U.0", "U.125", "Ufix", "PathIV")]
   lines <- c(
-    "\\multicolumn{8}{l}{\\textit{Panel A: Condition~(X) with no shared shocks ($c_v=0$; 300 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel A: Condition~(X) with no shared shocks ($c_v=0$)}} \\\\",
     make.row("core_BO"), make.row("core_VC"), make.row("het_time_BO"),
     "\\addlinespace[3pt]",
-    "\\multicolumn{8}{l}{\\textit{Panel B: Condition~(X) with shared vintage or calendar shocks ($c_v>0$; 250--300 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel B: Condition~(X) with shared vintage or calendar shocks ($c_v>0$)}} \\\\",
     make.row("m4_shared"), make.row("m4_shared2"), make.row("m4p_shared2"), make.row("u_vc_shared"), make.row("cal_R3b_BO"),
     "\\addlinespace[3pt]",
-    "\\multicolumn{8}{l}{\\textit{Panel C: Path-correlated payoffs --- Condition~(X) fails, only Condition~(P) holds (200--250 replications)}} \\\\",
+    "\\multicolumn{8}{l}{\\textit{Panel C: Path-correlated payoffs --- Condition~(X) fails, only Condition~(P) holds}} \\\\",
     make.row("pd_V25_2c"), make.row("pd_V100_2c")
   )
   wr("table_mc_horse_race.tex", c(
@@ -102,17 +101,13 @@ if (file.exists(file.path(mc.dir, "A1_horse_race.csv"))) {
     "\\midrule",
     lines,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws across all estimators (true $\\beta_0=1$, $\\alpha\\equiv 0$); bold marks the lowest RMSE per design. ",
+    paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws across all estimators, 10,000 replications per design (true $\\beta_0=1$, $\\alpha\\equiv 0$); bold marks the lowest RMSE per design. ",
       "Raw $U_{v,12.5}$ compounds to 12.5 years without scale normalization; $\\breve{U}_{v,12.5}$ is the feasible two-step scale-normalized estimator with reference $\\hat\\beta_{U,0}$, as applied to the data. ",
-      "Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ with the $\\mathcal{F}^{\\mathrm{pub}}$-measurable J-curve proxy $z_v^{\\mathrm{J}}(1)$; it finds no root in at most ",
-      sprintf("%.1f\\%%", 100 * max(a1$no.root.share[a1$estimator == "PathIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")])),
-      " of draws in Panels~A--B, against ",
-      sprintf("%.1f\\%%--%.1f\\%%", 100 * min(a1$no.root.share[a1$estimator == "NaiveIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")]),
-              100 * max(a1$no.root.share[a1$estimator == "NaiveIV" & a1$design %in% c("core_BO", "core_VC", "het_time_BO", "m4_shared", "m4_shared2", "m4p_shared2", "u_vc_shared", "cal_R3b_BO")])),
-      " for inception IV ($z_v\\equiv 1$). Path-CUE minimizes the two-moment fixed-$b$ continuously-updated GMM objective with $Z_v=(1,z_v^{\\mathrm{J}})$; parentheses report 5\\% rejection of $\\beta_0=1$ by centered fixed-$b$ AR tests (and Kleibergen $K$-tests for Path-CUE). ",
+      "Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ with the $\\mathcal{F}^{\\mathrm{pub}}$-measurable J-curve proxy $z_v^{\\mathrm{J}}(1)$; it finds a root in every draw of Panels~A--B, whereas inception IV ($z_v\\equiv 1$) finds none in ",
+      sprintf("%.1f\\%%--%.1f\\%%", min(no.est("NaiveIV")), max(no.est("NaiveIV"))),
+      ". Path-CUE minimizes the two-moment fixed-$b$ continuously-updated GMM objective with $Z_v=(1,z_v^{\\mathrm{J}})$; parentheses report 5\\% rejection of $\\beta_0=1$ by centered fixed-$b$ AR tests (and Kleibergen $K$-tests for Path-CUE). ",
       "When Condition~(X) fails (Panel~C, Design~A$'$), L2, $U_{v,0}$, raw and scale-normalized compounding, and Path-IV are biased by ",
-      sprintf("$%+.2f$ to $%+.2f$", min(c(a1$bias[a1$design %in% c("pd_V25_2c", "pd_V100_2c") & a1$estimator %in% c("L2.0", "U.0", "U.125", "PathIV")], feas("pd_V25_2c")$bias, feas("pd_V100_2c")$bias)),
-              max(c(a1$bias[a1$design %in% c("pd_V25_2c", "pd_V100_2c") & a1$estimator %in% c("L2.0", "U.0", "U.125", "PathIV")], feas("pd_V25_2c")$bias, feas("pd_V100_2c")$bias))),
+      sprintf("$%+.2f$ to $%+.2f$", min(bias.C), max(bias.C)),
       ", while the Condition-(P) inception moment ($z_v\\equiv 1$) remains consistent.}"),
     "\\end{table}"
   ))

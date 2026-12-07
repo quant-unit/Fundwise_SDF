@@ -1,17 +1,17 @@
 ######################
 ### Supplement exhibits. Writes to
 ### results/figures_bovc_us_g1/jbes_supp/:
-###   table_supp_schedule.tex    deal-schedule mismatch (R211): U_{v,0}, \breve{U}_{v,12.5} at fixed 12.5 and at
+###   table_supp_schedule.tex    deal-schedule mismatch: U_{v,0}, \breve{U}_{v,12.5} at fixed 12.5 and at
 ###                              the duration match H0*(theta0), and Path-IV with the paper's and the matched J-curve proxy;
 ###   table_supp_direction.tex   the horizon must be matched in the direction of the loading (Proposition 2(iii)):
 ###                              the alpha root against the beta root at the true loading, and the bias of
-###                              \breve{U}_{v,12.5}-type estimation at each (H-G1 variants (c) and (e));
+###                              \breve{U}_{v,12.5}-type estimation at each;
 ###   figure_prop2_panelC.tex       wrapper for figure_optimal_H_theory_C.pdf (Proposition 2, finite-V RMSE by regime);
 ###   table_supp_g1_size.tex        feasible two-step \breve{U}_{v,12.5} vs oracle and U_{v,0}: bias, RMSE, Wald and null-score size (G1 designs, 10,000 draws);
 ###   table_supp_g2_heterogeneity.tex  shared shocks vs vintage loading heterogeneity: direct test and estimator targets (G2);
 ###   table_supp_propA_check.tex    Proposition A first-order geometry vs sample criteria on Preqin (A1 + A-G3);
 ###   table_supp_rperp.tex          Monte Carlo spread and 2D sandwich coverage of r_perp (AG3).
-### Sources: results/mc_extensions/{R211_jcurve_mismatch,HG1_horizon_variants_six,size_market_paths,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
+### Sources: results/mc_extensions/{main_tables,size_market_paths,G2_heterogeneity,G2_heterogeneity_extra,AG3_rperp,AG3_rperp_draws}.csv,
 ###          results/figures_bovc_us_g1/{extensions/A1_propA_check,pillar3/pillar3_summary}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_supp_exhibits.R
 ######################
@@ -26,15 +26,16 @@ f3 <- function(x) formatC(round(x, 3) + 0, format = "f", digits = 3)
 f1 <- function(x) formatC(round(x, 1) + 0, format = "f", digits = 1)
 fs3 <- function(x) sprintf("$%s%s$", if (round(x, 3) > 0) "+" else if (round(x, 3) < 0) "-" else "", formatC(abs(round(x, 3)), format = "f", digits = 3))
 br <- function(b, r) sprintf("%s / %s", fs3(b), f3(r))
-r2 <- read.csv(file.path(mc.dir, "R211_jcurve_mismatch.csv")); hg <- read.csv(file.path(mc.dir, "HG1_horizon_variants_six.csv"))
-hv <- function(d, v) { z <- hg[hg$design == d & hg$variant == v, ]; stopifnot(nrow(z) == 1); z }
+mt <- read.csv(file.path(mc.dir, "main_tables.csv"))
+# One design and estimator; every draw must have produced an estimate, as the notes state one replication count
+mv <- function(d, e) { z <- mt[mt$design == d & mt$estimator == e, ]; stopifnot(nrow(z) == 1, z$n == 10000); z }
 
 # ---- deal-schedule mismatch ----
 lab <- c(core_BO_short = "Buyout, no shock", core_BO_long = "Buyout, no shock", core_VC_short = "VC, no shock",
          m4_shared2_short = "Buyout, shared shock", m4_shared2_long = "Buyout, shared shock", u_vc_shared_short = "VC, strong shared shock")
-rows <- vapply(names(lab), function(d) { r <- r2[r2$design == d, ]; e <- hv(d, "e"); stopifnot(nrow(r) == 1)
-  sprintf("%s & %g/%g & %s & %s & %s & %s & %s (%s) & %s (%s) \\\\", lab[[d]], r$inv, r$hold, br(r$U0.bias, r$U0.rmse), br(r$Utwo.bias, r$Utwo.rmse),
-          f1(e$H.med), br(e$bias, e$rmse), br(r$PathIV.bias, r$PathIV.rmse), f1(r$PathIV.ar), br(r$PathIV.oracle.bias, r$PathIV.oracle.rmse), f1(r$PathIV.oracle.ar)) }, "")
+rows <- vapply(names(lab), function(d) { u0 <- mv(d, "U.0"); a <- mv(d, "Ufix"); e <- mv(d, "Ubet"); p <- mv(d, "PathIV"); pm <- mv(d, "PathIV.matched")
+  sprintf("%s & %g/%g & %s & %s & %s & %s & %s (%s) & %s (%s) \\\\", lab[[d]], a$inv, a$hold, br(u0$bias, u0$rmse), br(a$bias, a$rmse),
+          f1(e$H.med), br(e$bias, e$rmse), br(p$bias, p$rmse), f1(p$ar), br(pm$bias, pm$rmse), f1(pm$ar)) }, "")
 write.tex("table_supp_schedule.tex", c(
   "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\caption{Deal schedules that differ from the calibration: fixed horizon, duration match and Path-IV}", "\\label{tab:supp_schedule}",
@@ -43,7 +44,7 @@ write.tex("table_supp_schedule.tex", c(
   " & Schedule & $U_{v,0}$ & $\\breve U_{v,12.5}$ & \\multicolumn{2}{c}{$\\breve U_{v,H}$ at $H_0^\\ast(\\theta_0)$} & Path-IV, paper's & Path-IV, matched \\\\", "\\cmidrule(lr){5-6}",
   "Design & (inv./hold, yr) & Bias / RMSE & Bias / RMSE & $H$ (yr) & Bias / RMSE & proxy (AR \\%) & proxy (AR \\%) \\\\", "\\midrule",
   rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Every vintage's deal schedule departs from the 5-year investment period and 11.5-year maximum holding of the core designs in the same direction; true loading 1, 300 replications (250 for the strong-shock design). ",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Every vintage's deal schedule departs from the 5-year investment period and 11.5-year maximum holding of the core designs in the same direction; true loading 1, 10,000 replications. ",
          "$H_0^\\ast(\\theta_0)$ is the duration-matched horizon at the true loading computed from each draw's cash-flow timing (median reported). ",
          "Path-IV uses the J-curve proxy built from the core schedule (paper's proxy) or from the true schedule (matched proxy); AR is the 5\\% rejection rate of the fixed-$b$ Anderson--Rubin test of the true loading. ",
          "A fixed horizon tuned to one schedule over- or under-corrects under another, while the duration match moves with the schedule; Path-IV stays valid and loses precision when its proxy is mismatched.}"),
@@ -55,9 +56,9 @@ dd <- c(core_BO = "Buyout, no shock, 5/11.5", core_VC = "VC, no shock, 5/11.5", 
         u_vc_shared = "VC, strong shared shock", cal_R3b_BO = "Buyout, calendar shock",
         core_BO_short = "Buyout, no shock, 3/8", m4_shared2_short = "Buyout, shared $2c$, 3/8", u_vc_shared_short = "VC, strong shock, 3/8",
         core_BO_long = "Buyout, no shock, 6/14", m4_shared2_long = "Buyout, shared $2c$, 6/14", core_VC_short = "VC, no shock, 3/8")
-rows2 <- vapply(names(dd), function(d) { c <- hv(d, "c"); e <- hv(d, "e"); stopifnot(c$truth == 1)
+rows2 <- vapply(names(dd), function(d) { c <- mv(d, "Ualp"); e <- mv(d, "Ubet"); stopifnot(c$truth == 1)
   sprintf("%s & %s & %s & %s & %s & %s \\\\", dd[[d]], f1(e$H.med), f1(c$H.med), f1(c$H.med - e$H.med), br(e$bias, e$rmse), br(c$bias, c$rmse)) }, "")
-gap <- vapply(names(dd), function(d) hv(d, "c")$H.med - hv(d, "e")$H.med, 0)
+gap <- vapply(names(dd), function(d) mv(d, "Ualp")$H.med - mv(d, "Ubet")$H.med, 0)
 write.tex("table_supp_direction.tex", c(
   "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\caption{The duration match must be taken in the direction of the loading}", "\\label{tab:supp_direction}",
@@ -65,7 +66,7 @@ write.tex("table_supp_direction.tex", c(
   " & \\multicolumn{3}{c}{Duration-matched horizon (yr)} & \\multicolumn{2}{c}{$\\breve U_{v,H}$: bias / RMSE} \\\\", "\\cmidrule(lr){2-4} \\cmidrule(lr){5-6}",
   "Design & $\\beta$ root & $\\alpha$ root & Gap & at $\\beta$ root & at $\\alpha$ root \\\\", "\\midrule",
   rows2, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} True loading 1, 250--300 replications. The $\\beta$ root solves Proposition~\\ref{prop:optimal_H}'s duration-matching condition in the direction of the loading at the true parameter; the $\\alpha$ root solves it in the direction of the abnormal return. ",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} True loading 1, 10,000 replications. The $\\beta$ root solves Proposition~\\ref{prop:optimal_H}'s duration-matching condition in the direction of the loading at the true parameter; the $\\alpha$ root solves it in the direction of the abnormal return. ",
          "Both are computed from each draw's cash-flow timing (medians reported). ",
          sprintf("The $\\alpha$ root is %s to %s years longer, because the loading's bracket weights months by $F_u/G_u$ and the abnormal return's by $1/G_u$ (Proposition~\\ref{prop:optimal_H}(iii)); ", f1(min(gap)), f1(max(gap))),
          "compounding to it over-corrects the loading under strong shared shocks.}"),
@@ -92,7 +93,8 @@ g1.des <- c(core_BO = "Buyout core, no shock", core_VC = "VC core, no shock", he
             cal_R3b_BO = "Buyout, calendar shock", pd_V25_2c = "Design~A$'$ ($V=25$, (X) fails)",
             pd_V100_2c = "Design~A$'$ ($V=100$, (X) fails)")
 g1.rows <- vapply(names(g1.des), function(d) {
-  z <- sz[sz$design == d, ]; stopifnot(nrow(z) == 1, z$reps == 10000, z$failed == 0)
+  z <- sz[sz$design == d, ]; m <- mv(d, "Ufix")
+  stopifnot(nrow(z) == 1, z$reps == 10000, z$failed == 0, abs(c(z$bias.Utwo, z$rmse.Utwo, z$score, z$wald) - c(m$bias, m$rmse, m$score, m$wald)) < 1e-6)  # same draws
   sprintf("%s & %g & %s & %s & %s & %s & %s & %s \\\\",
           g1.des[[d]], z$truth, br(z$bias.U0, z$rmse.U0), fs3(z$bias.Ufix), br(z$bias.Utwo, z$rmse.Utwo),
           f1(z$wald), f1(z$score), f1(z$wald.U0))
@@ -110,7 +112,7 @@ write.tex("table_supp_g1_size.tex", c(
   "Design & $\\beta_0$ & Bias / RMSE & Bias & Bias / RMSE & Wald (corr.) & Null-score (corr.) & Wald (\\%) \\\\", "\\midrule",
   g1.rows[1:4], "\\addlinespace[2pt]", g1.rows[5:10], "\\addlinespace[2pt]", g1.rows[11:12],
   "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws, 10,000 replications per design. Tables~\\ref{tab:mc_horse_race} and~\\ref{tab:supp_horizon_rules} and main Table~\\ref{tab:mc_three_panel} use the first 200--300 of these draws, so their entries for the same designs differ by simulation error. Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. In nine of the ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $%s\\%%$; a calendar shock, which spans neighboring cohorts, raises it to $%s\\%%$. The Wald test over-rejects under strong shared shocks ($%s\\%%$), at $\\beta_0=1.5$ ($%s\\%%$, where fixed $12.5$~yr also leaves a %s bias because a higher loading shortens $H_0^\\ast$), and under persistent ($%s\\%%$) and calendar shocks ($%s\\%%$).}",
+  sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws, 10,000 replications per design. Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. In nine of the ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $%s\\%%$; a calendar shock, which spans neighboring cohorts, raises it to $%s\\%%$. The Wald test over-rejects under strong shared shocks ($%s\\%%$), at $\\beta_0=1.5$ ($%s\\%%$, where fixed $12.5$~yr also leaves a %s bias because a higher loading shortens $H_0^\\ast$), and under persistent ($%s\\%%$) and calendar shocks ($%s\\%%$).}",
           f1(g1.max9), f1(g1.v("cal_R3b_BO", "score")), f1(g1.v("u_vc_shared", "wald")), f1(g1.v("b15_shared2", "wald")), fs3(g1.v("b15_shared2", "bias.Utwo")),
           f1(g1.v("m4p_shared2", "wald")), f1(g1.v("cal_R3b_BO", "wald"))),
   "\\end{table}"))
@@ -244,8 +246,8 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
          sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
   "\\end{table}"))
 # ---- horizon rules across all sixteen designs (2026-12-02): fixed 12.5, the feasible plug-in
-#      duration match re-estimated in every draw (H-G1 variant (b)), the match at reference loading 1 (variant (e)),
-#      and Path-IV; source HG1_horizon_variants_six.csv ----
+#      duration match re-estimated in every draw, the match at reference loading 1,
+#      and Path-IV; source main_tables.csv ----
 hr.lab <- list(core_BO = c("Buyout, no shock", "5/11.5"), core_VC = c("VC, no shock", "5/11.5"),
   het_time_BO = c("Buyout, alternating schedules", "2/4, 6/14"), m7_beta2 = c("Buyout, loading 2", "5/11.5"),
   m4_shared = c("Buyout, shared shock $c$", "5/11.5"), m4_shared2 = c("Buyout, shared shock $2c$", "5/11.5"),
@@ -254,11 +256,11 @@ hr.lab <- list(core_BO = c("Buyout, no shock", "5/11.5"), core_VC = c("VC, no sh
   core_BO_short = c("Buyout, no shock", "3/8"), core_BO_long = c("Buyout, no shock", "6/14"), core_VC_short = c("VC, no shock", "3/8"),
   m4_shared2_short = c("Buyout, shared shock $2c$", "3/8"), m4_shared2_long = c("Buyout, shared shock $2c$", "6/14"),
   u_vc_shared_short = c("VC, strong shared shock", "3/8"))
-stopifnot(setequal(names(hr.lab), unique(hg$design)))
-hr.cell <- function(z) sprintf("%s (%s)", br(z$bias, z$rmse), f1(z$score.c))
-hr.rows <- vapply(names(hr.lab), function(d) { a <- hv(d, "a"); b <- hv(d, "b"); e <- hv(d, "e"); pv <- hv(d, "PathIV")
+stopifnot(setequal(c(names(hr.lab), "pd_V25_2c", "pd_V100_2c"), unique(mt$design)))  # all but Design A'
+hr.cell <- function(z, size = "score") sprintf("%s (%s)", br(z$bias, z$rmse), f1(z[[size]]))
+hr.rows <- vapply(names(hr.lab), function(d) { a <- mv(d, "Ufix"); b <- mv(d, "Uplug"); e <- mv(d, "Ubet"); pv <- mv(d, "PathIV")
   sprintf("%s & %s & %g & %s [%s, %s] & %s & %s & %s & %s & %s \\\\", hr.lab[[d]][1], hr.lab[[d]][2], a$truth, f1(b$H.med), f1(b$H.p10), f1(b$H.p90),
-          hr.cell(a), hr.cell(b), f1(e$H.med), hr.cell(e), hr.cell(pv)) }, "")
+          hr.cell(a), hr.cell(b), f1(e$H.med), hr.cell(e), hr.cell(pv, "ar")) }, "")
 write.tex("table_supp_horizon_rules.tex", c(
   "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
   "\\caption{Horizon rules an analyst can apply: fixed 12.5 years and the feasible duration match $\\hat H$, against the match at loading one and Path-IV}",
@@ -268,7 +270,7 @@ write.tex("table_supp_horizon_rules.tex", c(
   " & Schedule & & $\\hat H$ (yr), median & Fixed 12.5 yr & Feasible $\\hat H$ & \\multicolumn{2}{c}{Matched at loading 1} & Path-IV \\\\", "\\cmidrule(lr){7-8}",
   "Design & (inv./hold, yr) & $\\beta_0$ & [10\\%, 90\\%] & Bias / RMSE (size) & Bias / RMSE (size) & $H$ (yr) & Bias / RMSE (size) & Bias / RMSE (AR) \\\\", "\\midrule",
   hr.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,H}$ with reference $\\hat\\beta_{U,0}$; 300 replications (250 for the strong-shock and calendar-shock designs). ",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,H}$ with reference $\\hat\\beta_{U,0}$; 10,000 replications. ",
          "The feasible $\\hat H$ solves the empirical duration-match equation of main Section~\\ref{sec:optimal_H_theory} at each draw's first-step estimate $\\hat\\beta_{U,0}$, clipped to 5--20 years (12.5 years if no root); it uses only the draw's cash flows and factor path. ",
          "``Matched at loading 1'' solves the same equation at the fixed loading one; when $\\beta_0 = 1$ it is the infeasible duration match $H_0^\\ast(\\theta_0)$ of main Table~\\ref{tab:mc_three_panel}, Panel~B. ",
          "Size: 5\\% rejection rate of the first-step-corrected null-score test of the true loading (for $\\hat H$, ignoring the selection of the horizon); AR: fixed-$b$ Anderson--Rubin test for Path-IV. ",

@@ -2,15 +2,14 @@
 ### Main-text exhibits. Writes to results/figures_bovc_us_g1/jbes_main/:
 ###   table_mc_three_panel.tex  one Monte Carlo table, one panel per question:
 ###     A: what within-vintage pairing fixes (L2 vs U_{v,0} vs two-step \breve{U}_{v,12.5});
-###     B: the optimal horizon (fixed 12.5, the feasible plug-in duration match re-estimated in every draw (H-G1
-###        variant (b)), and the infeasible duration match H0*(theta0), across deal schedules);
+###     B: the optimal horizon (fixed 12.5, the feasible plug-in duration match re-estimated in every draw,
+###        and the infeasible duration match H0*(theta0), across deal schedules);
 ###     (the former Panel C, the trade-off curve at the true alpha, is table_mc_curve.tex in the Online Supplement).
 ###   table5_alpha0.tex          Table 5: the alpha = 0 estimators on Preqin (L2, U_{v,0}, \breve{U}_{v,12.5}
 ###                              with corrected Wald interval and null-score p, Path-IV, direct test).
 ### Table 6 and the trade-off figure come from results/pillar3_figure.R (figures_bovc_us_g1/pillar3/);
 ### the Proposition 2 figure (Panels A-B) from simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex.
-### Sources (all existing outputs): results/mc_extensions/A1_horse_race.csv, G1_feasible_unorm_draws.csv,
-### HG1_horizon_variants_six.csv, AG2_pillar3.csv; results/figures_bovc_us_g1/{empirical,upair}_*_US_*data.csv,
+### Sources (all existing outputs): results/mc_extensions/{main_tables,AG2_pillar3}.csv; results/figures_bovc_us_g1/{empirical,upair}_*_US_*data.csv,
 ### extensions/{B1_unified_comparison,P1_plugin_H_empirical,G1_score_sets}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_main_exhibits.R
 ######################
@@ -30,29 +29,26 @@ fs3 <- function(x) if (is.na(x)) "--" else sprintf("$%s%s$", if (round(x, 3) > 0
 fp <- function(p) if (is.na(p)) "--" else if (p < 0.001) "$<$.001" else sub("^0\\.", ".", formatC(round(p, 3) + 0, format = "f", digits = 3))
 
 # ============================ Monte Carlo, three panels ============================
-a1 <- read.csv(file.path(mc.dir, "A1_horse_race.csv")); g1 <- read.csv(file.path(mc.dir, "G1_feasible_unorm_draws.csv"))
-hg <- read.csv(file.path(mc.dir, "HG1_horizon_variants_six.csv")); ag <- read.csv(file.path(mc.dir, "AG2_pillar3.csv"))
-st <- function(x, tr) { e <- x[is.finite(x)] - tr; c(bias = mean(e), rmse = sqrt(mean(e^2))) }
+mt <- read.csv(file.path(mc.dir, "main_tables.csv")); ag <- read.csv(file.path(mc.dir, "AG2_pillar3.csv"))
+# One design and estimator; every draw must have produced an estimate, as the notes state one replication count
+mv <- function(d, e) { z <- mt[mt$design == d & mt$estimator == e, ]; stopifnot(nrow(z) == 1, z$n == 10000, z$truth == 1); z }
 # Panel A: designs with true beta = 1
 pa.des <- c(core_BO = "Buyout shape, no shared shock", core_VC = "VC shape, no shared shock",
             m4_shared2 = "Buyout shape, shared shock", u_vc_shared = "VC shape, strong shared shock")
 pa <- vapply(names(pa.des), function(d) {
-  l2 <- a1[a1$design == d & a1$estimator == "L2.0", ]; u0 <- a1[a1$design == d & a1$estimator == "U.0", ]
-  un <- st(g1$Utwo.H125[g1$design == d], 1)
-  stopifnot(nrow(l2) == 1, nrow(u0) == 1)
-  sprintf("%s & %s & %s & %s & %s & %s & %s \\\\", pa.des[[d]], fs3(l2$bias), f3(l2$rmse), fs3(u0$bias), f3(u0$rmse), fs3(un[["bias"]]), f3(un[["rmse"]]))
+  l2 <- mv(d, "L2.0"); u0 <- mv(d, "U.0"); un <- mv(d, "Ufix")
+  sprintf("%s & %s & %s & %s & %s & %s & %s \\\\", pa.des[[d]], fs3(l2$bias), f3(l2$rmse), fs3(u0$bias), f3(u0$rmse), fs3(un$bias), f3(un$rmse))
 }, "")
-# Panel B: fixed 12.5 vs H0*(theta0) (variant (e) equals the duration match at the true loading when beta0 = 1)
+# Panel B: fixed 12.5 vs H0*(theta0) (the match at loading 1 is the match at the true loading when beta0 = 1)
 pb.des <- c(core_BO = "Buyout, no shock, 5/11.5", m4_shared2 = "Buyout, shared shock, 5/11.5", u_vc_shared = "VC, strong shock, 5/11.5",
             core_BO_short = "Buyout, no shock, 3/8", m4_shared2_short = "Buyout, shared shock, 3/8", u_vc_shared_short = "VC, strong shock, 3/8",
             core_BO_long = "Buyout, no shock, 6/14", m4_shared2_long = "Buyout, shared shock, 6/14")
 pb <- vapply(names(pb.des), function(d) {
-  a <- hg[hg$design == d & hg$variant == "a", ]; b <- hg[hg$design == d & hg$variant == "b", ]; e <- hg[hg$design == d & hg$variant == "e", ]
-  stopifnot(nrow(a) == 1, nrow(b) == 1, nrow(e) == 1, a$truth == 1)
+  a <- mv(d, "Ufix"); b <- mv(d, "Uplug"); e <- mv(d, "Ubet")
   sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s & %s \\\\", pb.des[[d]], f1(e$H.med), fs3(a$bias), fs3(b$bias), fs3(e$bias),
-          f3(a$rmse), f3(b$rmse), f3(e$rmse), f1(a$score.c), f1(b$score.c))
+          f3(a$rmse), f3(b$rmse), f3(e$rmse), f1(a$score), f1(b$score))
 }, "")
-pb.H <- range(hg$H.med[hg$variant == "b" & hg$design %in% names(pb.des)])
+pb.H <- range(mt$H.med[mt$estimator == "Uplug" & mt$design %in% names(pb.des)])
 # Panel C: curve at the true alpha (evaluation horizon: H0*(theta0) in the two mismatched cells)
 ev <- ag[ag$horizon == "Horacle" | (ag$horizon == "H125" & !(ag$cell %in% ag$cell[ag$horizon == "Horacle"])), ]
 pc.lab <- function(r) sprintf("%s, %s, $V=%d$%s", if (r$a0.pct.mo == 0) "$\\alpha_0=0$" else "$\\alpha_0=6\\%$ a year",
@@ -75,7 +71,7 @@ write.tex("table_mc_three_panel.tex", c(
   "Design, schedule (inv./hold, yr) & $H_0^\\ast(\\theta_0)$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ \\\\", "\\midrule", pb, "\\bottomrule", "\\end{tabular}}",
   "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Simulated funds on the historical factor path (Buyout calendar, 25 vintages); ",
-         "300 replications (250 for the strong-shock designs). ",
+         "10,000 replications. ",
          "Panel B: $H_0^\\ast(\\theta_0)$ is the infeasible duration match at the true loading (median, years); $\\hat H$ re-estimates the duration match at the first-step loading in every draw; size is the 5\\% rejection rate of the null-score test of the true loading.}"),
   "\\end{table}"))
 # Former Panel C (the trade-off curve at the true abnormal return) moved to the Online Supplement (page budget, 2026-12-03)
