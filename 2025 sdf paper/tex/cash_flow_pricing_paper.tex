@@ -216,10 +216,10 @@ Non-traded funds aggregate staggered underlying projects; we use this deal struc
 
 \begin{assume}[Deal-level decomposition]
 \label{ass:deal_level_dgp}
-For each fund $i$, there exist $J_i$ underlying deals (with bounded or integrable adapted participation indicators $\mathbf{1}_{\{j \le J_i\}}$ measurable with respect to $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$) such that:
+For each fund $i$, there exist $J_i$ underlying deals (with $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$-measurable participation indicators $\mathbf{1}_{\{j \le J_i\}}$, and $J_i \le \bar{J}$ deterministic or absolutely summable deal errors) such that:
 \begin{enumerate}
   \item Deal $j$ is acquired at an $\mathcal{F}_t$-stopping time $t_{i,j}^{\mathrm{Inv}} \in \{0,1,\dots,T-1\}$ with a single negative $\mathcal{F}_{t_{i,j}^{\mathrm{Inv}}}$-measurable outlay $\mathrm{Inv}_{i,j} < 0$ (follow-on capital calls simply enter as additional deals).
-  \item Deal $j$ generates a finite stream of positive divestments $(\mathrm{Div}_{i,j,k})_{k=1}^{K_{i,j}}$ with $\mathrm{Div}_{i,j,k} > 0$ and $t_{i,j,k}^{\mathrm{Div}} > t_{i,j}^{\mathrm{Inv}}$.
+  \item Deal $j$ generates a finite stream of positive divestments $(\mathrm{Div}_{i,j,k})_{k=1}^{K_{i,j}}$ with $\mathrm{Div}_{i,j,k} > 0$ and $t_{i,j}^{\mathrm{Inv}} < t_{i,j,k}^{\mathrm{Div}} \le T$.
   \item Observed fund cash flows equal $CF_{i,t} = \sum_{j=1}^{J_i} cf_{i,j,t}$ for all $i,t$, with $CF_{i,t} = 0$ for $t < t_i^0$.
 \end{enumerate}
 \end{assume}
@@ -401,7 +401,7 @@ Maintain the setting of Theorem~\ref{thm:finite_pool} with $\mathcal{W}_v$-measu
   \[
   \mathbb{E}\!\left[q_v\,U_{v,H}(\theta)\right] = \mathbb{E}\!\left[q_v\,A_{v,H}(\theta)^2\bigl(\mu_v(\theta)^2 + c_v(\theta)\bigr)\right].
   \]
-  Within-cohort pairing therefore removes only the $O(h_v)$ idiosyncratic term while retaining the shared-shock score bias of Theorem~\ref{thm:finite_pool}(d), with $c_v$ in place of $\sigma_{\mathrm{eff},v}^2$. At inception ($H = 0$), $\mathbb{E}[U_{v,0}(\theta_0)] = \mathbb{E}[c_v(\theta_0)] =: \bar{c}$. \emph{Test:} the fitted criterion level $\widehat{U}_0(\hat\theta_0^U)$ provides a direct one-sided test of $\bar{c} \le 0$; because heterogeneous parameters or a wrong imposed $\alpha$ also raise it, the test is a joint specification test. \emph{Bias:} under a static multiplicative vintage shock, the first-order displacement of $\hat\theta_0^U$ is $2\mathcal{H}_0^{-1}V^{-1}\sum_v c_v(\theta_0)\,S_v^{\mathrm{div}}(\theta_0)$, with $S_v^{\mathrm{div}}$ the discounted distribution-weighted sensitivity of Section~\ref{sec:optimal_H_theory}. Its sample analogue $2\hat{\mathcal{H}}_0^{-1}V^{-1}\sum_v U_{v,0}(\hat\theta_0^U)\,\widehat{S}_v^{\mathrm{div}}(\hat\theta_0^U)$ computes both factors from the same funds, so it is a diagnostic calibrated by simulation, not a consistent estimate (Online Supplement Section~\ref{sec:proof_T8} and Table~\ref{tab:mc_direct_cv}).
+  Within-cohort pairing therefore removes only the $O(h_v)$ idiosyncratic term while retaining the shared-shock score bias of Theorem~\ref{thm:finite_pool}(d), with $c_v$ in place of $\sigma_{\mathrm{eff},v}^2$. At inception ($H = 0$), $\mathbb{E}[U_{v,0}(\theta_0)] = \mathbb{E}[c_v(\theta_0)] =: \bar{c}$. \emph{Test:} the fitted criterion level $\widehat{U}_0(\hat\theta_0^U)$ provides a direct one-sided test of $\bar{c} \le 0$; because heterogeneous parameters or a wrong imposed $\alpha$ also raise it, the test is a joint specification test. \emph{Bias:} under a static multiplicative vintage shock, the first-order displacement of $\hat\theta_0^U$ is $2\mathcal{H}_0^{-1}V^{-1}\sum_v c_v(\theta_0)\,S_v^{\mathrm{div}}(\theta_0)$ conditional on $\{\mathcal{G}_v\}$ (or its expectation unconditionally), where $S_v^{\mathrm{div}}$ is the distribution-weighted sensitivity of Section~\ref{sec:optimal_H_theory}. Its sample analogue $2\hat{\mathcal{H}}_0^{-1}V^{-1}\sum_v U_{v,0}(\hat\theta_0^U)\,\widehat{S}_v^{\mathrm{div}}(\hat\theta_0^U)$ computes both factors from the same funds, so it is a diagnostic calibrated by simulation, not a consistent estimate (Online Supplement Section~\ref{sec:proof_T8} and Table~\ref{tab:mc_direct_cv}).
 
   \item[\textbf{(c)}] \emph{(Cross-cohort pair impossibility.)} Uninstrumented products of the errors of distinct cohorts converge uniformly to $(\mathbb{E}[\bar\epsilon_{v,H}(\theta)])^2$, whose Hessian at $\theta_0$ has rank at most one; cross-cohort pairing therefore destroys regular identification whenever $p \ge 2$ and admits multiple roots even for a scalar market loading (Online Supplement Lemma~\ref{lem:multiple_roots}).
 \end{enumerate}
@@ -465,7 +465,7 @@ Suppose Condition~(X) and Assumptions~\ref{ass:asymptotics_H}(A1)--(A5) hold.
   \bar\tau(H_0^\ast;\, r) := H_0^\ast - \frac{1}{r} + \frac{H_0^\ast}{e^{r H_0^\ast} - 1} = T_{\mathrm{eff}}
   \qquad\bigl(\bar\tau(H;0) = H/2 \implies H_0^\ast = 2\,T_{\mathrm{eff}}\bigr).
   \end{equation}
-  At fixed $T_{\mathrm{eff}}$, $H_0^\ast$ is strictly decreasing in $r$ (and hence in $\beta$), strictly increasing in $T_{\mathrm{eff}}$, and bounded by
+  At fixed $T_{\mathrm{eff}}$, $H_0^\ast$ is strictly decreasing in $r$ (and hence in $\beta$ whenever $\bar{F} > 0$), strictly increasing in $T_{\mathrm{eff}}$, and for $r > 0$ bounded by
   \begin{equation}
   \label{eq:H_star_bounds}
   T_{\mathrm{eff}} \;<\; H_0^\ast \;<\; \min\!\left(2\,T_{\mathrm{eff}},\; T_{\mathrm{eff}} + \frac{1}{r}\right).
@@ -612,7 +612,7 @@ Because plug-in Wald tests over-reject under strong shocks in short panels (Sect
 \begin{corollary}[One-dimensional fixed-$b$ Wald and null-score asymptotics]
 \label{cor:fixed_b_ar}
 Fix $b \in (0,1]$ with $S = \lfloor b V \rfloor$, and let $t_{\mathrm{KV}}(b) := W_1(1)/\sqrt{\Xi_1(b)}$ denote the pivotal scalar \citet{KV05} Bartlett fixed-$b$ limit (two-sided 5\% critical values $2.790$ at $V=25$, $2.867$ at $V=23$, and $2.722$ at $V=27$).
-Under Assumptions~\ref{ass:asymptotics_H}(A1)--(A5) with scalar $\beta$ (at fixed $\alpha$) and $\mathbb{E}[c_{v,H}(\beta_H^\dagger;\,\alpha)] = 0$ for every $v$, both the first-step-corrected Wald $t$-statistic and the null-evaluated fixed-$b$ score statistic for $H_0\!: \beta_H^\dagger = \beta_{\mathrm{null}}$ converge to $t_{\mathrm{KV}}(b)$.
+Under Assumptions~\ref{ass:asymptotics_H}(A1)--(A5) for scalar $\beta$ at fixed $\alpha$ (with A5 for the population score $c_{v,H}^\ast$ of~\eqref{eq:first_step_score}) and Online Supplement Assumption~\ref{ass:mh}, both the corrected Wald $t$-statistic and the null-evaluated fixed-$b$ score statistic for $H_0\!: \beta_H^\dagger = \beta_{\mathrm{null}}$ converge to $t_{\mathrm{KV}}(b)$.
 \end{corollary}
 
 Scalar linear Anderson--Rubin tests for Path-IV and the Condition-(P) inception moment converge to the same $t_{\mathrm{KV}}(b)^2$ limit without requiring a nonzero Jacobian (Online Supplement Proposition~\ref{prop:proof_fixed_b_ar}(ii)), and \citet{KV05} critical values act as a finite-sample approximation when pool sizes trend upward: across the vintage variance profiles we simulate, the $95\%$ critical value ranges from $2.28$ to $2.82$, against the $2.79$ we use (Online Supplement Appendix~\ref{sec:llsw_bandwidth_app}).
