@@ -7,6 +7,7 @@
   all      the four steps above
   status   counts per source and per table
   fetch    download new documents for one source (e.g. fetch calpers)
+  targets  check registry/targets.csv and list open priority-A targets
 """
 import argparse
 import sys
@@ -90,9 +91,13 @@ def status():
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="fund_library", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["ingest", "check", "link", "build", "all", "status", "fetch"])
+    ap.add_argument("step", choices=["ingest", "check", "link", "build", "all", "status", "fetch", "targets"])
     ap.add_argument("source", nargs="?", help="source_id for fetch")
     a = ap.parse_args(argv)
+    if a.step == "targets":
+        from . import targets
+        targets.report()
+        return
     if a.step == "fetch":
         if a.source != "calpers":
             raise SystemExit("fetch is implemented for: calpers")

@@ -22,6 +22,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 - **A usable venture sample starts with vintage 1997.** No source found fills 1987–1996; Minnesota adds only three usable venture funds from 1990 and one from 1994.
 - **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](../venture/pilot_results.md)
 - **Fund library, 2026-12-10.** All public sources now sit in one Python library with provenance, checks and links across investors: [`fund_library/`](../../../../fund_library/README.md), findings in section 7. CalPERS added (56 quarterly dates, 2003–2025, mostly buyout).
+- **Target registry, 2026-12-10.** Every candidate investor is now a row in `fund_library/registry/targets.csv` (section 8). The first sweep found per-fund venture tables of Pennsylvania SERS for 1992–1995, final IRRs and multiples of 36 PSERS funds of vintages 1985–1996, and New York State partnership lists from 2005 with 37 partnerships begun 1985–1996.
 - **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
 Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
@@ -86,7 +87,7 @@ The method discounts every payment with the market return up to its date. Report
 - **Renamed funds:** Ignition II and III became IP II and III, and PA Early Stage III became Novitas III. Match by start date and commitment, then check that the amounts run on: Grotech V and Polaris II share both but are different funds.
 - **Fund values are withheld.** The [June 2018 board report](https://sers.pa.gov/pdf/Investments/2018-06-30-Private-Equity-Semi-Annual-Board.pdf) (scan, PDF pp. 43–47) blacks out market value, IRR and multiple per fund. It does show lifetime contributions and distributions, finished funds included.
 - First funding dates and commitments are sometimes restated. From 2018 most old funds are merged into the "Keystone Legacy Fund".
-- Before 1999: the Pennsylvania State Library catalogs SERS annual reports from 1981 and PSERS "Investment portfolio" 1990–94 on paper. Contents not checked.
+- Before 1999: the annual reports for 1992–1995 have per-fund venture tables (Internet Archive copies, section 8). 1996–1998 are only on paper (the Pennsylvania State Library catalogs SERS annual reports from 1981 and PSERS "Investment portfolio" 1990–94).
 
 ### Washington State (WSIB)
 - Quarterly reports from December 2002: built, see `fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`. Very few venture funds in vintages from 2003 on.
@@ -163,12 +164,14 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 | Harvard Dataverse, Zenodo | Code with mock or pseudo data only |
 | [GitHub CalPERS compilation](https://github.com/Manceff/calpers-pe-deep-dive) | 20 of 44 quarters 2014–2025, looks scraped; cross-check only |
 
-**No audit of early fund tables yet:** Michigan, Illinois, Iowa, Ohio, Virginia, Kansas, Florida, Alaska, New York State and City, Texas Teachers, CalSTRS, Los Angeles Fire and Police, PSERS.
+**Early fund tables audited on 2026-12-10** (section 8): Illinois, Ohio, Kansas, New York State, PSERS. **Not yet audited:** Michigan, Iowa, Massachusetts, Virginia, Florida, Alaska, New York City, Texas Teachers, CalSTRS, Los Angeles Fire and Police.
 
 ## 6. Search tips
 - Go to an agency's own "historical" or "board meeting materials" page. Minnesota's scans were missed by a first search for fund-level spreadsheets.
 - Tables are called "alternative investments", "venture capital", "private equity" or "limited partnerships". Look for "funded", "drawn", "distributions".
 - Open the file before you believe a search summary. Read the footnotes: dates and special lines hide there.
+- Old annual reports of US plans: the Internet Archive copies of publicplansdata.org (section 8). Scans: [`ocr_pdf.swift`](ocr_pdf.swift) reads them far better than their text layer.
+- The Internet Archive throttles: after a few dozen quick requests it refuses connections or answers "Temporarily Offline" for some minutes. Pause between requests and retry later.
 
 ## 7. Fund library (from 2026-12-10)
 
@@ -217,3 +220,26 @@ CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are 
 2. Review the 42 candidate links (mostly Minnesota scan splits).
 3. Add Oregon (quarterly PDFs 2021–2026 keep finished funds at zero NAV) and the remaining UC dates (about 30).
 4. Export the combined fund panel in the cash-flow format of `helper/public_cf_engine.R`.
+
+## 8. Target registry (from 2026-12-10)
+
+[`fund_library/registry/targets.csv`](../../../../fund_library/registry/targets.csv) has one row per investor that may hold per-fund records: every state, key cities and university funds (72 rows). Each row says whether the investor held venture funds before 1997, the earliest per-fund table online, its format and fields (S start, V vintage, C commitment, P paid-in, D distributed, N NAV, I IRR, M multiple), where it is, who may file a records request, status, priority, the next step, and the file that shows it (evidence, with page). `python3 -m fund_library targets` checks the file and prints status by priority.
+
+Priority A: helps the venture funds of 1985–1996 directly, either with per-fund records from 2000 or earlier (online, or by a request we may file), or with final results of funds whose early reports another investor supplies. B: records after 2000 only, or doubtful. C: little private equity, no per-fund flows, or no right to ask.
+
+### First sweep, 2026-12-10
+
+- **Archive of old annual reports.** publicplansdata.org no longer serves its report PDFs (404), but the Internet Archive kept about 5,800 of them (captured 2022): `https://web.archive.org/web/2022/https://publicplansdata.org/reports/<ST>_<PLAN>_CAFR_<YYYY>_<id>.pdf`. Annual reports before 2001 are there only for Illinois (SERS, SURS, TRS, IMRF), Ohio (PERS, Police & Fire, SERS, STRS) and Pennsylvania (SERS, PSERS, Municipal); all other plans start in 2001. Many are image scans.
+- **Pennsylvania SERS, 1992–1995: per-fund venture tables.** Each annual report has the table "Venture Capital Committed, Drawn and Distributed": first funding date, commitment, drawn and distributions per partnership (20 rows in 1992, 23 in 1993 and 1994, 28 in 1995; PDF pages 23, 16, 29 and 33). From 1993 the same table covers the alternative investments (buyout). The 1995 asset list also values each partnership (estimates, PDF p. 18). Before 1992 there are only totals and manager lists (1987 with a value per partnership, apparently at cost). The 1996–1998 reports are neither in the archive nor on the SERS site. OCR traps: "TDH-11" is TDH-II, "PIA Fund" is the P/A Fund, "CEO Venture Fund-S" ($1m, 1987) is PSERS's "CEO Venture Fund I".
+- **PSERS: final results of 36 funds of vintages 1985–1996.** The archived report "PSERS PE VC PD Data as of 12/31/2013" lists about 210 partnerships with vintage, commitment, contributions, distributions, value, IRR and multiple, finished funds included: 36 of vintages 1985–1996, 22 of them venture. About ten are in the SERS tables (APA/Fostin, CEO I and II, Edison III, Genesis Seed, Grotech IV, Keystone IV, NEPA I and II, P/A Fund), so SERS gives the early path and PSERS the end. The archive has about 30 quarterly reports from 2013-12 to 2022-06; the PSERS site returns a web page instead of the PDF to scripts. The PSERS annual reports of 1990, 1995 and 1999 list advisors and totals only. Pennsylvania answers requests only from US residents.
+- **New York State Common Retirement Fund: partnership lists from 2005.** Archived scans "Alternative Investment Assets as of March 31" (2005 and 2006; the 2003 list is linked from the archived page but was not captured) give inception date, contributions, distributions, remaining value and total value per partnership, no commitment. The 2005 list has about 160 partnerships, 37 begun 1985–1996: mostly buyout (KKR 1987 and 1996, Warburg Pincus, Kelso, Blackstone, Hellman & Friedman), venture Menlo VI, Healthcare Ventures II and III, Warburg Pincus Ventures, TA/Advent VIII. New York's FOIL is open to any person (to verify), so a request for the same list as of March 1995–2004 is the most promising new request. KKR caveat from section 7 applies.
+- **Downgraded:** Ohio PERS (private equity $24.5m in June 2003, a program still being built); Kansas (direct placements in the 1980s, fund commitments from vintage 1997; press only, not checked in files). Illinois TRS, SURS and SERS and Ohio STRS, SERS and Police & Fire: their 1990s annual reports show totals and manager names only, so only a request could give per-fund history (Ohio Police & Fire names five venture partnerships in 1995).
+- **Still unchecked, priority A:** Michigan (no per-fund file before 2006 in the archive of michigan.gov/treasury), Iowa (the 1999 annual report is archived as 71 HTML pages, not read), Massachusetts PRIM (press: IRRs of 103 venture funds of 1986–1998 released in 2004 after Boston Globe requests; file not found), University of Michigan (a 2023 records release showed commitments only; check Michigan's law shielding venture data first).
+
+Downloaded files are in `fund_library/data/raw/ppd/`, `raw/pa_psers/`, `raw/nys_common/` and `raw/ma_prim/` (git-ignored).
+
+### Next steps for the registry
+
+1. Adapters for the SERS 1992–1995 tables and the PSERS quarterly reports; link the shared Pennsylvania funds.
+2. New York: check the later asset listings (2006 on); decide on a FOIL request for 1995–2004.
+3. Iowa's 1999 report and the Massachusetts 2004 release; then the priority-B rows.

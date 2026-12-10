@@ -33,10 +33,16 @@ python3 -m fund_library all
 | `build` | Amounts per dollar committed, agreement between investors, combined fund panel | `per_dollar`, `agreement`, `fund_panel` |
 | `all` | `ingest`, `check`, `link`, `build` (under 30 seconds) | |
 | `status` | Counts per source and per strategy | |
+| `targets` | Checks `registry/targets.csv` and prints status by priority and the unchecked priority-A investors | |
 
 Each table is written as Parquet and, except `per_dollar`, as CSV.
 
 Python 3.11 with pandas, pyarrow, requests, beautifulsoup4 and lxml.
+
+Scanned reports: use the text recognition in
+`r_project/empirical/public/sources/ocr_pdf.swift` (macOS Vision, nothing to
+install; usage in its header). It reads old scans far better than their text
+layer and prints one table row per line, cells separated by ` | `.
 
 ## Layout
 
@@ -50,6 +56,7 @@ Python 3.11 with pandas, pyarrow, requests, beautifulsoup4 and lxml.
 | `strategy.py` | yes | printed strategy labels to classes |
 | `checks.py`, `link.py`, `build.py` | yes | the steps above |
 | `registry/sources.csv` | yes | one row per source: investor, law, coverage, fields, status |
+| `registry/targets.csv`, `targets.py` | yes | candidate investors not yet loaded: what is online, who may file a records request, status, priority, next step, and the file that shows it |
 | `curation/links.csv` | yes | hand-checked links: position -> fund id, with the evidence |
 | `curation/not_linked.csv` | yes | pairs checked and kept apart, with the reason |
 | `data/` | **no** | raw downloads (`raw/<source_id>/`) and built tables (`tables/`) |
