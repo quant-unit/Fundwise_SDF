@@ -1,7 +1,7 @@
 # Public sources of private equity and venture capital fund cash flows
 
 What we know about public, shareable fund-level cash flows, so that nobody searches twice.
-State: 2026-12-07. **Add new findings here**, with date, URL and what you saw in the file itself.
+State: 2026-12-10. **Add new findings here**, with date, URL and what you saw in the file itself.
 
 | File | Content |
 |---|---|
@@ -21,6 +21,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 - **Venture: no single source is enough.** Pennsylvania SERS has the most funds (annual from 1999). Minnesota has the longest history (quarterly from 1984) but few venture funds.
 - **A usable venture sample starts with vintage 1997.** No source found fills 1987–1996; Minnesota adds only three usable venture funds from 1990 and one from 1994.
 - **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](../venture/pilot_results.md)
+- **Fund library, 2026-12-10.** All public sources now sit in one Python library with provenance, checks and links across investors: [`fund_library/`](../../../../fund_library/README.md), findings in section 7. CalPERS added (56 quarterly dates, 2003–2025, mostly buyout).
 - **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
 Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
@@ -148,7 +149,7 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 
 | Source | Finding |
 |---|---|
-| CalPERS | Web tables from 2003 (archive), at most 68 of 91 quarters, active funds only, no strategy labels. 112 of 290 fund names vanish between 2014Q4 and 2016Q2 |
+| CalPERS | **In the fund library since 2026-12-10** (section 7). Web tables from 2003 (archive), active funds only, no strategy labels. 112 of 290 fund names vanish between 2014Q4 and 2016Q2 |
 | LACERS | Excel only from 2017 (PDFs from 2001). The December 2024 file forbids reproduction |
 | CalSTRS, Florida, San Francisco (SFERS), Rhode Island, NYC Comptroller | Fund tables only as PDF; early years not checked |
 | Oregon | Quarterly PDFs 2021–2026 checked, finished funds kept at zero NAV; no early reports found |
@@ -168,3 +169,51 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 - Go to an agency's own "historical" or "board meeting materials" page. Minnesota's scans were missed by a first search for fund-level spreadsheets.
 - Tables are called "alternative investments", "venture capital", "private equity" or "limited partnerships". Look for "funded", "drawn", "distributions".
 - Open the file before you believe a search summary. Read the footnotes: dates and special lines hide there.
+
+## 7. Fund library (from 2026-12-10)
+
+All sources are loaded into one Python library at the repo root, [`fund_library/`](../../../../fund_library/README.md): one table of investor reports with the document behind each number, accounting checks, and links that put the stakes of different investors in the same fund together. Run `python3 -m fund_library all` from the repo root (under 30 seconds). Raw files and built tables are in `fund_library/data/` (git-ignored); hand-checked links are in `fund_library/curation/`.
+
+### Content on 2026-12-10
+
+| Source | Reports | Stakes | Dates | First | Last |
+|---|---:|---:|---:|---|---|
+| WSIB | 25,653 | 492 | 85 | 2002-12 | 2026-06 |
+| CalPERS (new) | 16,944 | 993 | 56 | 2003-09 | 2025-09 |
+| Pennsylvania SERS | 1,954 | 187 | 19 | 1999-09 | 2017-09 |
+| Minnesota SBI | 1,718 | 486 | 27 | 1991-09 | 2017-09 |
+| UC Regents | 186 | 153 | 3 | 2003-03 | 2015-06 |
+
+2,311 stakes form 1,968 funds; 186 funds are held by two investors and 22 by three. By strategy: 342 venture, 312 buyout, 80 growth, 1,092 without a label (CalPERS and Minnesota print none).
+
+Venture funds by vintage, with the first report of any investor:
+
+| Vintage | Funds | First report within 2 years | Held by 2+ investors |
+|---|---:|---:|---:|
+| 1985–89 | 27 | 0 | 0 |
+| 1990–94 | 17 | 3 | 1 |
+| 1995–96 | 9 | 0 | 2 |
+| 1997–99 | 34 | 20 | 3 |
+| 2000–02 | 44 | 42 | 8 |
+| 2003–05 | 28 | 25 | 8 |
+| 2006–10 | 37 | 34 | 11 |
+
+CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are buyout or unlabelled). The venture gap before 1997 stays.
+
+### Findings
+
+- **Investors in the same fund report nearly the same numbers.** In 2,644 pairs of reports on the same fund at the same date, the median gap in DPI (distributed / paid-in) is 0.007 and in IRR 0.1 points; 144 of 215 linked fund pairs agree within 0.02 in DPI. Same-date matching is best: shifting Minnesota's September dates by a quarter against WSIB raises the median DPI gap from 0.009 to 0.033–0.036, so Minnesota does not report with a lag.
+- **Paid-in per dollar committed differs more than DPI**, because investors count commitments differently (Austin Ventures VIII: SERS and WSIB agree on DPI, but SERS's paid-in is 60% of its commitment and WSIB's 106%). Compare funds on DPI and RVPI, not on paid-in per commitment.
+- **CalPERS sold stakes in 2022 and 2024.** The printed commitment falls (Carlyle Partners VII from $600m to $300m, Blackstone Capital Partners VIII from $750m to $262.5m, TPG Partners VIII from $500m to $150m, all 2022) and "cash out" then includes the sale price. A commitment can also fall for other reasons: exchange rates (euro funds shown in dollars), released unused commitments, restatements. The library calls a drop below 90% a **sale** only if the commitment goes to zero or cash out rises by 15% of the old commitment within one or two quarters, and not if paid-in falls with the commitment. Sales: CalPERS 50 stakes (32 in 2022, 17 in 2024, 1 in 2008), WSIB 2, Minnesota 1; reports from the sale on are left out of the fund panel. Other drops (CalPERS 67 stakes, WSIB 22, SERS 21, Minnesota 11) keep their flows. Drops across the 2011–2014 CalPERS gap cannot be classified and are treated as non-sales.
+- **KKR's funds of 1986–1996 are not comparable across investors.** Minnesota and WSIB differ by up to 2.4 in DPI because each investor's share of the deals differed. Do not combine them.
+- **Minnesota scans:** single printed start years are misread (1952 for 2000), so the library uses each stake's most common year. Several buyout funds are split under misread names (Golder Thoma Cressey, Hellman & Friedman); 42 candidate links remain for review in `link_candidates`.
+- **Venture pilot alias missed:** SERS's 1999 row "New Enterprise Assoc. VI" is NEA VI (fixed in `fund_library/curation/links.csv`, not yet in `prep_vc_public.R`).
+- **CalPERS archive coverage:** 56 of 89 quarters from 2003-09 to 2025-09. The 2012–2015 captures of the old address show only a "CalPERS On-Line Has Changed" page; in 2013 the table moved to an address under `index.jsp?bc=/investments/assets/equities/pe/private-equity-review/` that is not fetched yet. The Internet Archive refuses connections after a few dozen quick requests and was offline on 2026-12-10 after the download; the fetcher now pauses 4 seconds and retries after 1, 2 and 4 minutes.
+- **CalPERS fund-of-funds pages** (`aim-detail.xml&FundOfFunds=1..9`, 2004–2014; `fund&id=N` from 2015) list the underlying funds of CalPERS's fund-of-funds and separate accounts. Not fetched yet; they may add smaller venture funds.
+
+### Next steps for the library
+
+1. Find and fetch the 2012–2015 CalPERS table (address above) and the fund-of-funds pages.
+2. Review the 42 candidate links (mostly Minnesota scan splits).
+3. Add Oregon (quarterly PDFs 2021–2026 keep finished funds at zero NAV) and the remaining UC dates (about 30).
+4. Export the combined fund panel in the cash-flow format of `helper/public_cf_engine.R`.
