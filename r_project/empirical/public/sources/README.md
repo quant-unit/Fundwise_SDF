@@ -23,6 +23,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 - **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](../venture/pilot_results.md)
 - **Fund library, 2026-12-10.** All public sources now sit in one Python library with provenance, checks and links across investors: [`fund_library/`](../../../../fund_library/README.md), findings in section 7. CalPERS added (56 quarterly dates, 2003–2025, mostly buyout).
 - **Target registry, 2026-12-10.** Every candidate investor is now a row in `fund_library/registry/targets.csv` (section 8). The first sweep found per-fund venture tables of Pennsylvania SERS for 1992–1995, final IRRs and multiples of 36 PSERS funds of vintages 1985–1996, and New York State partnership lists from 2005 with 37 partnerships begun 1985–1996.
+- **Pennsylvania loaders, 2026-12-10.** The SERS tables of 1992–1995 (read from scans, every column checked against the printed totals) and 48 archived PSERS quarterly reports (2013-12 to 2023-09) are in the fund library. Eleven funds of vintages 1985–1995 now have SERS's early reports and PSERS's final results. For the eight that SERS reported past 2003, SERS's last DPI and PSERS's 2013 figure differ by 0.022 or less (seven funds) or 0.11 (NEPA Venture Fund I, last SERS report 2004). Venture funds of vintages 1990–94: 25 in the library, 11 with a report within two years of the vintage (before: 17 and 3). Details in section 7.
 - **Review of the pilot, same day.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
 Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
@@ -87,7 +88,7 @@ The method discounts every payment with the market return up to its date. Report
 - **Renamed funds:** Ignition II and III became IP II and III, and PA Early Stage III became Novitas III. Match by start date and commitment, then check that the amounts run on: Grotech V and Polaris II share both but are different funds.
 - **Fund values are withheld.** The [June 2018 board report](https://sers.pa.gov/pdf/Investments/2018-06-30-Private-Equity-Semi-Annual-Board.pdf) (scan, PDF pp. 43–47) blacks out market value, IRR and multiple per fund. It does show lifetime contributions and distributions, finished funds included.
 - First funding dates and commitments are sometimes restated. From 2018 most old funds are merged into the "Keystone Legacy Fund".
-- Before 1999: the annual reports for 1992–1995 have per-fund venture tables (Internet Archive copies, section 8). 1996–1998 are only on paper (the Pennsylvania State Library catalogs SERS annual reports from 1981 and PSERS "Investment portfolio" 1990–94).
+- Before 1999: the annual reports for 1992–1995 have per-fund venture tables (Internet Archive copies, section 8), loaded into the fund library on 2026-12-10 (section 7). 1996–1998 are only on paper (the Pennsylvania State Library catalogs SERS annual reports from 1981 and PSERS "Investment portfolio" 1990–94).
 
 ### Washington State (WSIB)
 - Quarterly reports from December 2002: built, see `fetch_wsib.py`, `parse_wsib.py`, `prep_wsib.R`. Very few venture funds in vintages from 2003 on.
@@ -177,31 +178,56 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 
 All sources are loaded into one Python library at the repo root, [`fund_library/`](../../../../fund_library/README.md): one table of investor reports with the document behind each number, accounting checks, and links that put the stakes of different investors in the same fund together. Run `python3 -m fund_library all` from the repo root (under 30 seconds). Raw files and built tables are in `fund_library/data/` (git-ignored); hand-checked links are in `fund_library/curation/`.
 
-### Content on 2026-12-10
+### Content on 2026-12-10 (after the Pennsylvania loaders)
 
 | Source | Reports | Stakes | Dates | First | Last |
 |---|---:|---:|---:|---|---|
 | WSIB | 25,653 | 492 | 85 | 2002-12 | 2026-06 |
-| CalPERS (new) | 16,944 | 993 | 56 | 2003-09 | 2025-09 |
-| Pennsylvania SERS | 1,954 | 187 | 19 | 1999-09 | 2017-09 |
+| CalPERS | 16,944 | 993 | 56 | 2003-09 | 2025-09 |
+| PSERS (new) | 10,039 | 411 | 38 | 2013-12 | 2023-09 |
+| Pennsylvania SERS (1992–1995 new) | 2,094 | 211 | 23 | 1992-12 | 2017-09 |
 | Minnesota SBI | 1,718 | 486 | 27 | 1991-09 | 2017-09 |
 | UC Regents | 186 | 153 | 3 | 2003-03 | 2015-06 |
 
-2,311 stakes form 1,968 funds; 186 funds are held by two investors and 22 by three. By strategy: 342 venture, 312 buyout, 80 growth, 1,092 without a label (CalPERS and Minnesota print none).
+2,746 stakes form 2,281 funds; 232 funds are held by two investors and 45 by three or more. By strategy: 393 venture, 495 buyout, 86 growth, 1,094 without a label (CalPERS and Minnesota print none, nor PSERS in 2020).
 
-Venture funds by vintage, with the first report of any investor:
+Venture funds by vintage, with the first report of any investor (before the Pennsylvania loaders in brackets):
 
 | Vintage | Funds | First report within 2 years | Held by 2+ investors |
 |---|---:|---:|---:|
-| 1985–89 | 27 | 0 | 0 |
-| 1990–94 | 17 | 3 | 1 |
-| 1995–96 | 9 | 0 | 2 |
-| 1997–99 | 34 | 20 | 3 |
-| 2000–02 | 44 | 42 | 8 |
-| 2003–05 | 28 | 25 | 8 |
-| 2006–10 | 37 | 34 | 11 |
+| 1985–89 | 30 (27) | 0 (0) | 4 (0) |
+| 1990–94 | 25 (17) | 11 (3) | 6 (1) |
+| 1995–96 | 12 (9) | 3 (0) | 3 (2) |
+| 1997–99 | 42 (34) | 21 (20) | 5 (3) |
+| 2000–02 | 46 (44) | 41 (42) | 10 (8) |
+| 2003–05 | 34 (28) | 25 (25) | 9 (8) |
+| 2006–10 | 42 (37) | 34 (34) | 13 (11) |
 
-CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are buyout or unlabelled). The venture gap before 1997 stays.
+CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are buyout or unlabelled). The Pennsylvania loaders narrow the gap before 1997 but do not close it: no public report before 1991, so no fund of 1985–89 has a report within two years of its vintage.
+
+### Pennsylvania SERS 1992–1995 and PSERS 2013–2023 (added 2026-12-10)
+
+- **SERS 1992–1995** (`adapters/pa_sers_early.py`): 7 tables, 140 rows: venture 1992–1995 and alternative investments 1993–1995 (labelled by region, e.g. National, UK, France, plus Secondaries and Distressed Debt), in $ millions to one decimal, as of December 31, no values. Each table is read from the scan (macOS Vision with tilt correction, `fund_library/ocr.py`) and from the PDF's text layer; the kept reading adds up to the printed totals in every column. Two cells are corrected after checking the page image: 1993 Healthcare Ventures III paid-in is printed $2.5m, but the total implies $8.1m (1992: 5.8, 1994: 12.1); 1995 APAX Capital Risque III distributions are $1.1m (OCR read "SIT"). The 1995 venture table is kept from the text layer (its scan reading misses the totals), the other six from the scan.
+- **SERS stakes run on.** All 27 venture stakes of 1995 that SERS still reported in 1999 keep their 1999 keys, and their amounts run on from 1995 to 1999 with two exceptions: the 1999+ reports print CEO S with an $8m commitment, the 1992–1995 tables with $1m (paid-in $0.98m); Zero Stage II distributions fall from $0.4m (1995) to $0.3m (1999).
+- **PSERS** (`adapters/pa_psers.py`): 48 PDFs from the Internet Archive (38 private equity quarters 2013-12 to 2023-09, missing 2015-06 and 2021-06; 10 private credit schedules 2021-03 to 2023-09), 10,039 rows, every row with an amount read. Four layouts: name, strategy, vintage, dollars (2013–2019); no strategy (2020); Hamilton Lane schedules with multiple and IRR (2021–2022); $ millions to one decimal (credit from 2021-12, equity from 2022-09). Some files split numbers inside the text layer ("113,976 ,971"), so each file is read with two PDF readers and repaired. Against the printed totals of 2021–2023: equity 2021–2022 falls short by exactly the internal co-investment subtotal (printed without fund rows); credit commitments match (2021-03 after the internal subtotal) and 2022-09 to 2023-03 match within rounding; credit paid-in and distributions fall short in 2021-12 to 2022-06 (−$114m, −$183m) because those totals include closed positions (footnote), and in 2023-06/09 distributions are $75–85m short. The 2021-09 credit schedule repeats the 2021-03 grand total.
+- **PSERS renames stakes between layouts.** Names and vintages change (Franklin Capital Partners III → Franklin Capital Associates III; Crestview Partners II vintage 2009 → 2007 in 2022-09), so the adapter carries each stake's first key forward by name, fund number, vintage (±2 years) and amounts: 592 keys become 411 stakes.
+- **PSERS reporting changes.** From 2018-09 to 2019-12 the reports leave out 93 finished funds (87 with NAV zero); 92 return in 2020-03 under the same keys. The credit funds of the 2021+ schedules (Sankaty, LBC, Cerberus Levered Loan and others) never appear in the 2013–2020 reports. At 2022-09 paid-in and distributions fall together for about 15 funds (Quaker Bio-Ventures both by $6.5m), apparently recalled capital now netted, and some commitments differ between layouts (ABS Capital Partners II: $39.3m, but $40m in the 2021-03 to 2022-06 schedules).
+- **PSERS sales.** Cinven Fund (Sixth) was sold in 2020-Q4 (NAV $121.4m to zero, distributions up $99.6m, commitment down): flagged as a sale. Sixteen stakes have a quarter where NAV goes from over $5m to zero and distributions rise by at least 70% of that NAV, 2015–2023 (Baring Asia V and VI 2021-12, Whitehorse IV and V 2023-03, Bain Capital Credit Managed Account 2022-12). Without a commitment drop the library does not flag them; treat them as sales or final liquidations.
+- **Early funds in both systems.** SERS supplies the early path, PSERS the final result (2013 report, NAV zero):
+
+  | Fund | Vintage | SERS reports | SERS last DPI | PSERS final DPI |
+  |---|---:|---|---:|---:|
+  | NEPA Venture Fund I | 1985 | 1992–2004 | 5.97 | 6.08 |
+  | APA/Fostin Venture Fund I | 1987 | 1992–2005 | 3.85 | 3.86 |
+  | CEO Venture Fund II | 1989 | 1992–2004 | 0.69 | 0.71 |
+  | NEPA Venture Fund II | 1992 | 1992–2017 | 4.65 | 4.65 |
+  | Grotech Capital Partners IV | 1993 | 1993–2006 | 1.75 | 1.77 |
+  | Keystone Venture Fund IV | 1993 | 1993–2007 | 0.75 | 0.76 |
+  | P/A Fund | 1993 | 1992–2012 | 2.21 | 2.23 |
+  | Edison Venture Fund III | 1994 | 1993–2009 | 1.94 | 1.94 |
+
+  Also linked: Genesis Seed Fund (SERS 1992–1993), Landmark Equity Partners IV and V (SERS 1995). Links by hand, with evidence in `curation/links.csv`: NEPA I, APA/Fostin I, the P/A Fund (three SERS spellings), and SERS's own splits of Advent VII and Grotech III. **CEO Venture Fund-S is not shown to be PSERS's CEO Venture Fund I** (DPI 1.26 in SERS 2004, 1.10 final in PSERS), so it stays apart; so does SERS's 1992 TDH-III row (an unfunded commitment).
+- Same-date pairs of SERS and PSERS (2014–2017 September dates) exist for only five funds (median DPI gap 0.000). PSERS against WSIB: 597 pairs, 28 funds, median DPI gap 0.015; against CalPERS: 512 pairs, 37 funds, 0.016.
 
 ### Findings
 
@@ -217,9 +243,11 @@ CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are 
 ### Next steps for the library
 
 1. Find and fetch the 2012–2015 CalPERS table (address above) and the fund-of-funds pages.
-2. Review the 42 candidate links (mostly Minnesota scan splits).
+2. Review the 95 candidate links (Minnesota scan splits; PSERS parallel vehicles such as Bridgepoint Europe III A vs CalPERS's III 'D').
 3. Add Oregon (quarterly PDFs 2021–2026 keep finished funds at zero NAV) and the remaining UC dates (about 30).
 4. Export the combined fund panel in the cash-flow format of `helper/public_cf_engine.R`.
+5. Flag sales without a commitment drop (PSERS: NAV to zero with a matching distribution).
+6. SERS 1987–1995 asset lists: per-partnership values (1995 PDF p. 18) as NAV for the early tables.
 
 ## 8. Target registry (from 2026-12-10)
 
@@ -230,8 +258,8 @@ Priority A: helps the venture funds of 1985–1996 directly, either with per-fun
 ### First sweep, 2026-12-10
 
 - **Archive of old annual reports.** publicplansdata.org no longer serves its report PDFs (404), but the Internet Archive kept about 5,800 of them (captured 2022): `https://web.archive.org/web/2022/https://publicplansdata.org/reports/<ST>_<PLAN>_CAFR_<YYYY>_<id>.pdf`. Annual reports before 2001 are there only for Illinois (SERS, SURS, TRS, IMRF), Ohio (PERS, Police & Fire, SERS, STRS) and Pennsylvania (SERS, PSERS, Municipal); all other plans start in 2001. Many are image scans.
-- **Pennsylvania SERS, 1992–1995: per-fund venture tables.** Each annual report has the table "Venture Capital Committed, Drawn and Distributed": first funding date, commitment, drawn and distributions per partnership (20 rows in 1992, 23 in 1993 and 1994, 28 in 1995; PDF pages 23, 16, 29 and 33). From 1993 the same table covers the alternative investments (buyout). The 1995 asset list also values each partnership (estimates, PDF p. 18). Before 1992 there are only totals and manager lists (1987 with a value per partnership, apparently at cost). The 1996–1998 reports are neither in the archive nor on the SERS site. OCR traps: "TDH-11" is TDH-II, "PIA Fund" is the P/A Fund, "CEO Venture Fund-S" ($1m, 1987) is PSERS's "CEO Venture Fund I".
-- **PSERS: final results of 36 funds of vintages 1985–1996.** The archived report "PSERS PE VC PD Data as of 12/31/2013" lists about 210 partnerships with vintage, commitment, contributions, distributions, value, IRR and multiple, finished funds included: 36 of vintages 1985–1996, 22 of them venture. About ten are in the SERS tables (APA/Fostin, CEO I and II, Edison III, Genesis Seed, Grotech IV, Keystone IV, NEPA I and II, P/A Fund), so SERS gives the early path and PSERS the end. The archive has about 30 quarterly reports from 2013-12 to 2022-06; the PSERS site returns a web page instead of the PDF to scripts. The PSERS annual reports of 1990, 1995 and 1999 list advisors and totals only. Pennsylvania answers requests only from US residents.
+- **Pennsylvania SERS, 1992–1995: per-fund venture tables.** Each annual report has the table "Venture Capital Committed, Drawn and Distributed": first funding date, commitment, drawn and distributions per partnership (20 rows in 1992, 23 in 1993 and 1994, 28 in 1995; PDF pages 23, 16, 29 and 33). From 1993 the same table covers the alternative investments (buyout). The 1995 asset list also values each partnership (estimates, PDF p. 18). Before 1992 there are only totals and manager lists (1987 with a value per partnership, apparently at cost). The 1996–1998 reports are neither in the archive nor on the SERS site. OCR traps: "TDH-11" is TDH-II, "PIA Fund" is the P/A Fund. "CEO Venture Fund-S" ($1m, 1987) is **not** shown to be PSERS's "CEO Venture Fund I" (DPI 1.26 in SERS 2004 vs 1.10 final in PSERS; corrected 2026-12-10). Loaded on 2026-12-10 (section 7).
+- **PSERS: final results of 36 funds of vintages 1985–1996.** The archived report "PSERS PE VC PD Data as of 12/31/2013" lists about 210 partnerships with vintage, commitment, contributions, distributions, value, IRR and multiple, finished funds included: 36 of vintages 1985–1996, 22 of them venture. Eleven are in the SERS tables and now linked (section 7: APA/Fostin I, CEO II, Edison III, Genesis Seed, Grotech IV, Keystone IV, Landmark Equity IV and V, NEPA I and II, P/A Fund), so SERS gives the early path and PSERS the end. The archive has 38 quarterly reports from 2013-12 to 2023-09 (no 2015-06 or 2021-06), plus 10 private credit schedules from 2021-03, all loaded; the PSERS site returns a web page instead of the PDF to scripts. The PSERS annual reports of 1990, 1995 and 1999 list advisors and totals only. Pennsylvania answers requests only from US residents.
 - **New York State Common Retirement Fund: partnership lists from 2005.** Archived scans "Alternative Investment Assets as of March 31" (2005 and 2006; the 2003 list is linked from the archived page but was not captured) give inception date, contributions, distributions, remaining value and total value per partnership, no commitment. The 2005 list has about 160 partnerships, 37 begun 1985–1996: mostly buyout (KKR 1987 and 1996, Warburg Pincus, Kelso, Blackstone, Hellman & Friedman), venture Menlo VI, Healthcare Ventures II and III, Warburg Pincus Ventures, TA/Advent VIII. New York's FOIL is open to any person (to verify), so a request for the same list as of March 1995–2004 is the most promising new request. KKR caveat from section 7 applies.
 - **Downgraded:** Ohio PERS (private equity $24.5m in June 2003, a program still being built); Kansas (direct placements in the 1980s, fund commitments from vintage 1997; press only, not checked in files). Illinois TRS, SURS and SERS and Ohio STRS, SERS and Police & Fire: their 1990s annual reports show totals and manager names only, so only a request could give per-fund history (Ohio Police & Fire names five venture partnerships in 1995).
 - **Still unchecked, priority A:** Michigan (no per-fund file before 2006 in the archive of michigan.gov/treasury), Iowa (the 1999 annual report is archived as 71 HTML pages, not read), Massachusetts PRIM (press: IRRs of 103 venture funds of 1986–1998 released in 2004 after Boston Globe requests; file not found), University of Michigan (a 2023 records release showed commitments only; check Michigan's law shielding venture data first).
@@ -240,6 +268,6 @@ Downloaded files are in `fund_library/data/raw/ppd/`, `raw/pa_psers/`, `raw/nys_
 
 ### Next steps for the registry
 
-1. Adapters for the SERS 1992–1995 tables and the PSERS quarterly reports; link the shared Pennsylvania funds.
+1. ~~Adapters for the SERS 1992–1995 tables and the PSERS quarterly reports; link the shared Pennsylvania funds.~~ Done 2026-12-10 (section 7).
 2. New York: check the later asset listings (2006 on); decide on a FOIL request for 1995–2004.
 3. Iowa's 1999 report and the Massachusetts 2004 release; then the priority-B rows.

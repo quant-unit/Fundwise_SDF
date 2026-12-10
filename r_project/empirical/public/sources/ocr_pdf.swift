@@ -3,15 +3,18 @@
 //   swiftc -O ocr_pdf.swift -o /tmp/ocr_pdf
 //   /tmp/ocr_pdf report.pdf --find "matrix|summit|kohlberg"   # pages with at least 4 matches
 //   /tmp/ocr_pdf report.pdf 239 242                           # text of pages 239-242, cells split by " | "
+//   /tmp/ocr_pdf report.pdf 239 242 --tsv                     # one cell per line: page, x0, y0, x1, y1, text
 //
+// The --tsv boxes are page fractions with y measured from the top; fund_library/ocr.py uses them
+// to straighten tilted scans before it groups cells into rows.
 // Digits can be wrong or missing: check every row against the printed totals and the page image.
 import Foundation
 import PDFKit
 import Vision
 
 let args = CommandLine.arguments
-guard args.count == 4, let doc = PDFDocument(url: URL(fileURLWithPath: args[1])) else {
-    print("usage: ocr_pdf file.pdf --find regex | ocr_pdf file.pdf first last"); exit(1)
+guard args.count == 4 || (args.count == 5 && args[4] == "--tsv"), let doc = PDFDocument(url: URL(fileURLWithPath: args[1])) else {
+    print("usage: ocr_pdf file.pdf --find regex | ocr_pdf file.pdf first last [--tsv]"); exit(1)
 }
 
 func cells(_ n: Int, scale: CGFloat) -> [(box: CGRect, text: String)] {
@@ -33,6 +36,15 @@ if args[2] == "--find" {
             let t = cells(n, scale: 1.8).map { $0.text }.joined(separator: " ")
             let hits = regex.numberOfMatches(in: t, range: NSRange(t.startIndex..., in: t))
             if hits >= 4 { print("p. \(n), \(hits) matches: \(t.prefix(150))") }
+        }
+    }
+} else if args.count == 5, let first = Int(args[2]), let last = Int(args[3]), first >= 1, first <= last {
+    for n in first...min(last, doc.pageCount) {
+        autoreleasepool {
+            for c in cells(n, scale: 3) {
+                let t = c.text.replacingOccurrences(of: "\t", with: " ")
+                print(String(format: "%d\t%.5f\t%.5f\t%.5f\t%.5f\t", n, c.box.minX, 1 - c.box.maxY, c.box.maxX, 1 - c.box.minY) + t)
+            }
         }
     }
 } else if let first = Int(args[2]), let last = Int(args[3]), first >= 1, first <= last {

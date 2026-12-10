@@ -27,6 +27,8 @@ python3 -m fund_library all
 | Step | What it does | Writes to `data/tables/` |
 |---|---|---|
 | `fetch calpers` | Lists Internet Archive captures of the CalPERS fund table and downloads one per quarter, then probes gaps (about 5 minutes) | `data/raw/calpers/` |
+| `fetch pa_sers` | Downloads the four SERS annual reports 1992-1995 (archive copies of publicplansdata.org files) | `data/raw/pa_sers/` |
+| `fetch pa_psers` | Downloads the archived PSERS quarterly fund reports 2013-12 to 2023-09 (48 files, about 10 minutes); a rerun fetches only what is missing | `data/raw/pa_psers/` |
 | `ingest` | Runs every adapter | `observations`, `documents` |
 | `check` | Accounting checks; flags only, changes nothing | `checks` |
 | `link` | Builds positions, links them into funds, lists doubtful links | `positions`, `funds`, `link_candidates` |
@@ -42,7 +44,12 @@ Python 3.11 with pandas, pyarrow, requests, beautifulsoup4 and lxml.
 Scanned reports: use the text recognition in
 `r_project/empirical/public/sources/ocr_pdf.swift` (macOS Vision, nothing to
 install; usage in its header). It reads old scans far better than their text
-layer and prints one table row per line, cells separated by ` | `.
+layer and prints one table row per line, cells separated by ` | `. For
+tilted scans, `ocr.py` calls it with `--tsv` (one cell per line with its box),
+estimates the tilt and rebuilds the rows; it compiles the tool into
+`data/bin/` and caches each page's cells in `data/ocr/`. An adapter that reads
+a scan checks every column against the printed totals (see
+`adapters/pa_sers_early.py`).
 
 ## Layout
 
@@ -53,13 +60,14 @@ layer and prints one table row per line, cells separated by ` | `.
 | `schema.py` | yes | columns of `observations` and `documents` |
 | `adapters/` | yes | one loader per source: returns observations and their documents |
 | `names.py` | yes | fund name to match key (`Austin Ventures IV, L.P.` -> `austin4`) |
+| `ocr.py` | yes | text recognition of scanned pages with tilt correction (macOS only) |
 | `strategy.py` | yes | printed strategy labels to classes |
 | `checks.py`, `link.py`, `build.py` | yes | the steps above |
 | `registry/sources.csv` | yes | one row per source: investor, law, coverage, fields, status |
 | `registry/targets.csv`, `targets.py` | yes | candidate investors not yet loaded: what is online, who may file a records request, status, priority, next step, and the file that shows it |
 | `curation/links.csv` | yes | hand-checked links: position -> fund id, with the evidence |
 | `curation/not_linked.csv` | yes | pairs checked and kept apart, with the reason |
-| `data/` | **no** | raw downloads (`raw/<source_id>/`) and built tables (`tables/`) |
+| `data/` | **no** | raw downloads (`raw/<source_id>/`), built tables (`tables/`), OCR cache (`ocr/`) and the compiled OCR tool (`bin/`) |
 
 Sources parsed before this library existed (WSIB, Minnesota, SERS, UC) stay
 where they are, in `r_project/empirical/data_in/public_datasets/`. Their

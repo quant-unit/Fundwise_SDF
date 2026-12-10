@@ -51,7 +51,8 @@ def fetch(url: str, dest: Path, timeout: int = 90, retries: int = 3, pause: floa
     """Download url to dest unless dest exists. One request at a time, with a pause.
 
     The Internet Archive refuses connections for a few minutes after many
-    requests; on errors wait 1, 2, then 4 minutes before giving up.
+    requests; on errors wait 1, 2, then 4 minutes before giving up. A .pdf
+    destination must receive a PDF, not an HTML page served with status 200.
     """
     global _last_request
     dest = Path(dest)
@@ -68,6 +69,9 @@ def fetch(url: str, dest: Path, timeout: int = 90, retries: int = 3, pause: floa
             if r.status_code in (429, 502, 503, 504):
                 raise requests.HTTPError(f"status {r.status_code}", response=r)
             r.raise_for_status()
+            if dest.suffix.lower() == ".pdf" and not r.content.startswith(b"%PDF"):
+                # some sites answer scripts with an HTML page and status 200
+                raise ValueError(f"{url} did not return a PDF ({r.headers.get('content-type')})")
             break
         except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as e:
             status = getattr(getattr(e, "response", None), "status_code", None)

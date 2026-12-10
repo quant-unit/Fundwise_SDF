@@ -6,7 +6,7 @@
   build    per-dollar panel, agreement between investors, combined fund panel
   all      the four steps above
   status   counts per source and per table
-  fetch    download new documents for one source (e.g. fetch calpers)
+  fetch    download new documents for one source (calpers, pa_sers, pa_psers)
   targets  check registry/targets.csv and list open priority-A targets
 """
 import argparse
@@ -19,13 +19,22 @@ from . import link as linking
 from .adapters import legacy
 
 
+# Adapters with their own documents: name -> module (each has load() and fetch())
+FETCHABLE = {"calpers": "calpers", "pa_sers": "pa_sers_early", "pa_psers": "pa_psers"}
+
+
+def _module(name):
+    import importlib
+    return importlib.import_module(f".adapters.{name}", __package__)
+
+
 def adapters():
     out = dict(legacy.LOADERS)
-    try:
-        from .adapters import calpers
-        out["calpers"] = calpers.load
-    except ImportError:
-        pass
+    for name, mod in FETCHABLE.items():
+        try:
+            out[name] = _module(mod).load
+        except ImportError:
+            pass
     return out
 
 
@@ -33,7 +42,7 @@ def ingest():
     obs, docs = [], []
     for name, load in adapters().items():
         o, d = load()
-        print(f"  {name:8s} {len(o):6d} observations from {len(d):3d} documents")
+        print(f"  {name:13s} {len(o):6d} observations from {len(d):3d} documents")
         obs.append(o)
         docs.append(d)
     obs = pd.concat([o for o in obs if len(o)], ignore_index=True)
@@ -99,10 +108,9 @@ def main(argv=None):
         targets.report()
         return
     if a.step == "fetch":
-        if a.source != "calpers":
-            raise SystemExit("fetch is implemented for: calpers")
-        from .adapters import calpers
-        calpers.fetch()
+        if a.source not in FETCHABLE:
+            raise SystemExit("fetch is implemented for: " + ", ".join(FETCHABLE))
+        _module(FETCHABLE[a.source]).fetch()
         return
     steps = {"ingest": [ingest], "check": [check], "link": [link], "build": [build_step],
              "all": [ingest, check, link, build_step], "status": [status]}[a.step]
