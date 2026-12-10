@@ -22,6 +22,7 @@ STATUS = {
     "partial": "per-fund data seen, but too late, too few fields or too few dates",
     "usable": "per-fund flows seen that meet the aim, not yet in the library",
     "in_library": "loaded into the library",
+    "to_request": "checked; nothing per-fund online, but a records request we may file could give it",
     "requested": "records request sent",
     "rejected": "checked; no per-fund flows or not usable",
 }
