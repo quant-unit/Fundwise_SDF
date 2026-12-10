@@ -1,0 +1,316 @@
+% =============================================================================
+% STANDALONE CONCEPTUAL FIGURE FOR additional_remarks.tex (fig:r_atoms_synthesis, the black-box overview)
+% Section R.4: Atomic Economic Units Inside the Black Box (Closing Synthesis)
+%
+% Four-step left-to-right pipeline:
+%   [01 ATOMS -> 02 POOLING] (inside the black box) -> 03 CASH FLOWS <-> 04 PRICING
+%   Bottom arc: universal pool (realized best loading) <-> universal pricer
+%   (expected best loading), which coincide asymptotically in ergodic markets.
+%
+% Visual grammar (matches Figures R.1 and R.2):
+%   - Paper font (newtx Times) via pdflatex; smallest text 7 pt at print size
+%   - Palette of figure_r_mechanisms (R.1): ink, muted, faint, teal
+%   - Loading beta: one 5-step teal ramp (m1 low ... m5 high)
+%   - Gold (signal) reserved for the universal optimum only:
+%     realized winner (universal pool) <-> expected winner (universal pricer)
+%   - Observed cash flows in neutral grey/ink, never in the beta ramp
+%
+% Build:
+%   cd "2025 sdf paper/tex/figure" && pdflatex figure_r_atoms.tex
+% =============================================================================
+\documentclass[border=3pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{amsmath}
+\usepackage[letterspace=80]{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+% ---- Type scale (points at print size) ---------------------------------------
+\newcommand{\fKick}{\fontsize{7.2}{8.4}\selectfont\lsstyle}   % step kickers
+\newcommand{\fHead}{\bfseries\fontsize{9.0}{10.6}\selectfont}  % panel titles
+\newcommand{\fTake}{\bfseries\fontsize{8.2}{9.6}\selectfont}   % takeaways
+\newcommand{\fSub}{\itshape\fontsize{7.6}{9.0}\selectfont}     % subtitles
+\newcommand{\fBody}{\fontsize{7.8}{9.2}\selectfont}            % body text
+\newcommand{\fLab}{\fontsize{7.2}{8.4}\selectfont}             % small labels
+
+% ---- Palette (R.1) -------------------------------------------------------------
+\definecolor{inkDark}{HTML}{1C2430}
+\definecolor{inkMuted}{HTML}{5E6B7A}
+\definecolor{inkFaint}{HTML}{B8C2CC}
+\definecolor{accentTeal}{HTML}{1B7F6B}
+\definecolor{accentGold}{HTML}{C9821A}
+\definecolor{paper}{HTML}{F4F5F6}
+\colorlet{ink}{inkDark}
+\colorlet{inkMid}{inkDark!80!inkMuted}
+\colorlet{inkMute}{inkMuted}
+\colorlet{stone}{paper}
+\colorlet{stoneTint}{accentGold!9}
+\colorlet{hairline}{inkFaint!70}
+\colorlet{rule}{inkFaint}
+
+\colorlet{m1}{accentTeal!14}   % low beta
+\colorlet{m2}{accentTeal!38}
+\colorlet{m3}{accentTeal!68}
+\colorlet{m4}{accentTeal}
+\colorlet{m5}{accentTeal!55!inkDark}   % high beta
+\colorlet{signal}{accentGold}
+
+\colorlet{cfNeg}{inkFaint}
+\colorlet{cfPos}{inkDark}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=10mm, y=10mm,
+  >={Straight Barb[length=3.6pt, width=4.4pt]},
+  every node/.style={text=ink, inner sep=0pt, outer sep=0pt},
+  dot/.style={circle, minimum size=#1, draw=white, line width=0.45pt},
+  dot/.default=2.5mm,
+  dotlt/.style={circle, minimum size=#1, draw=m3!70, line width=0.45pt},
+  dotlt/.default=2.5mm,
+  head/.style={anchor=base west, font=\fHead},
+  sub/.style={anchor=base west, font=\fSub, text=inkMute},
+  body/.style={anchor=north west, align=left, font=\fBody, text=inkMid},
+  take/.style={anchor=base west, font=\fTake},
+  lab/.style={font=\fLab, text=inkMute},
+  kick/.style={anchor=base west, font=\fKick, text=inkMute},
+  flow/.style={inkMid, line width=0.7pt, ->},
+  base/.style={rule, line width=0.5pt},
+]
+
+% =============================================================================
+% GRID
+%   Black box  x = 0 .. 9.72,  y = 1.40 .. 8.00 ; midline y = 4.70
+%   Col 01     x = 0.28 .. 2.30  | Col 02  x = 3.20 .. 9.50
+%   Col 03     x = 10.30 .. 12.56 | Col 04 x = 13.32 .. 16.32
+% =============================================================================
+\def\yTop{8.00}  \def\yBot{1.40}  \def\yMid{4.70}  \def\yKick{8.30}
+\def\xWall{9.72}
+\def\xC{10.30}  \def\xCe{12.56}   % column 03
+\def\xP{13.32}  \def\xPe{16.32}   % column 04
+
+% ---- Kicker row -------------------------------------------------------------
+\node[kick] at (0.00, \yKick) {01\quad ATOMS};
+\node[kick] at (3.20, \yKick) {02\quad POOLING};
+\node[anchor=base east, font=\fSub, text=inkMute] at (\xWall, \yKick)
+  {inside the black box: unobserved};
+\node[kick] at (\xC, \yKick) {03\quad CASH FLOWS};
+\node[kick] at (\xP, \yKick) {04\quad PRICING};
+
+% ---- Black box --------------------------------------------------------------
+\fill[stone] (0, \yBot) rectangle (\xWall, \yTop);
+\draw[inkMute!60, line width=0.55pt, dash pattern=on 2.6pt off 2.2pt]
+  (\xWall, \yTop) -- (0, \yTop) -- (0, \yBot) -- (\xWall, \yBot);
+% Solid wall with a single aperture at the midline: only the aggregate leaves
+\draw[ink, line width=2.4pt, line cap=butt] (\xWall, \yTop) -- (\xWall, \yMid+0.17);
+\draw[ink, line width=2.4pt, line cap=butt] (\xWall, \yMid-0.17) -- (\xWall, \yBot);
+
+% =============================================================================
+% 01 ATOMS
+% =============================================================================
+\node[head] at (0.28, 7.52) {Atom types};
+\node[sub]  at (0.28, 7.16) {by loading $\beta$};
+
+% Loading scale and the five atom types
+\draw[rule, line width=0.5pt, ->] (0.42, 6.42) -- (0.42, 4.30);
+\foreach \i/\c in {0/m1, 1/m2, 2/m3, 3/m4, 4/m5} {
+  \pgfmathsetmacro{\yy}{6.42 - \i*0.53}
+  \ifnum\i=0
+    \node[dotlt, fill=\c] at (0.78, \yy) {};
+  \else
+    \node[dot, fill=\c] at (0.78, \yy) {};
+  \fi
+}
+\node[anchor=west, font=\fLab, text=inkMid] at (1.02, 6.42) {low $\beta$};
+\node[anchor=west, font=\fLab, text=inkMid] at (1.02, 4.30) {high $\beta$};
+
+% Selection bracket: the pools draw on these types
+\draw[rule, line width=0.5pt] (1.88, 6.42) -- (1.96, 6.42) -- (1.96, 4.30) -- (1.88, 4.30);
+\fill[inkMid] (1.96, 5.36) circle (1.0pt);
+\draw[flow] (1.96, 5.36) .. controls (2.50, 5.36) and (2.62, 6.06) .. (3.14, 6.06)
+  node[pos=0.55, lab, fill=stone, inner sep=1.2pt] {two};
+\draw[flow] (1.96, 5.36) .. controls (2.66, 5.36) and (2.42, 2.66) .. (3.14, 2.66)
+  node[pos=0.50, lab, fill=stone, inner sep=1.2pt] {all};
+
+% Defining property
+\node[take] at (0.28, 3.28) {Ageless};
+\node[body] at (0.28, 3.06) {All units of a type\\grow alike at\\every age};
+
+% =============================================================================
+% 02 POOLING (no rebalancing)
+% =============================================================================
+\draw[hairline, line width=0.55pt] (3.20, \yMid) -- (9.50, \yMid);
+
+% ---- Static pool (upper half) -----------------------------------------------
+\node[head] (sp) at (3.20, 7.52) {Static pool};
+\node[sub] at ($(sp.base east)+(0.16,0)$) {a few atoms, never rebalanced};
+
+\node[lab] at (3.87, 6.98) {start};
+\draw[base] (3.30, 5.40) -- (4.44, 5.40);
+\fill[m1, draw=m3!70, line width=0.35pt] (3.42, 5.40) rectangle (3.78, 6.38);
+\fill[m5]                                (3.96, 5.40) rectangle (4.32, 6.38);
+\node[anchor=north, lab] at (3.60, 5.32) {low};
+\node[anchor=north, lab] at (4.14, 5.32) {high};
+
+\draw[flow] (4.60, 5.92) -- (5.16, 5.92);
+\node[anchor=south, lab] at (4.88, 5.98) {growth};
+
+\node[lab] at (5.89, 6.98) {later};
+\draw[base] (5.32, 5.40) -- (6.46, 5.40);
+\fill[m1, draw=m3!70, line width=0.35pt] (5.44, 5.40) rectangle (5.80, 5.70);
+\fill[m5]                                (5.98, 5.40) rectangle (6.34, 6.80);
+\node[anchor=north, lab] at (5.62, 5.32) {low};
+\node[anchor=north, font=\fLab\bfseries, text=ink] at (6.16, 5.32) {high};
+
+\node[take] at (6.84, 6.62) {Ages and drifts};
+\node[body] at (6.84, 6.40) {The winner's weight\\grows; loading drifts};
+\node[anchor=north west, lab] at (6.84, 5.74) {(rebalanced: one atom)};
+
+% ---- Universal pool (lower half) --------------------------------------------
+\node[head] (up) at (3.20, 4.18) {Universal pool};
+\node[sub] at ($(up.base east)+(0.16,0)$) {all atoms, never rebalanced};
+
+\node[lab] at (3.87, 3.64) {start};
+\draw[base] (3.30, 2.06) -- (4.44, 2.06);
+\foreach \i/\c in {0/m1, 1/m2, 2/m3, 3/m4, 4/m5} {
+  \pgfmathsetmacro{\xx}{3.38 + \i*0.20}
+  \ifnum\i=0
+    \fill[\c, draw=m3!70, line width=0.30pt] (\xx, 2.06) rectangle ++(0.17, 0.62);
+  \else
+    \fill[\c] (\xx, 2.06) rectangle ++(0.17, 0.62);
+  \fi
+}
+\node[anchor=north, lab] at (3.87, 1.98) {all $\beta$ types};
+
+\draw[flow] (4.60, 2.52) -- (5.16, 2.52);
+\node[anchor=south, lab] at (4.88, 2.58) {growth};
+
+\node[lab] at (5.89, 3.64) {long run};
+\draw[base] (5.32, 2.06) -- (6.46, 2.06);
+\fill[m1, draw=m3!70, line width=0.30pt] (5.40, 2.06) rectangle ++(0.17, 0.14);
+\fill[m2]     (5.60, 2.06) rectangle ++(0.17, 0.36);
+\fill[signal] (5.80, 2.06) rectangle ++(0.17, 1.28);
+\fill[m4]     (6.00, 2.06) rectangle ++(0.17, 0.32);
+\fill[m5]     (6.20, 2.06) rectangle ++(0.17, 0.12);
+\node[anchor=north, font=\fLab\bfseries, text=signal] at (5.885, 1.98) {realized best $\beta$};
+
+\node[take] at (6.84, 3.28) {Adapts passively};
+\node[body] at (6.84, 3.06) {Wealth piles onto the\\best-growing atom};
+\node[anchor=north west, lab] at (6.84, 2.40) {(births keep it open)};
+
+% ---- Exit through the aperture ---------------------------------------------
+\draw[ink, line width=1.0pt, ->] (\xWall-0.02, \yMid) -- (\xC-0.08, \yMid);
+
+% =============================================================================
+% 03 OBSERVED CASH FLOWS
+% =============================================================================
+\draw[ink, line width=0.95pt] (\xC, \yTop) -- (\xCe, \yTop);
+\node[head] at (\xC, 7.52) {Net cash flows};
+\node[sub]  at (\xC, 7.16) {and public returns};
+
+% Public market index (observed alongside the stream)
+\draw[inkMid, line width=0.7pt, line join=round]
+  plot[smooth, tension=0.5] coordinates {
+    (10.34,6.38) (10.56,6.52) (10.78,6.44) (11.00,6.66) (11.22,6.58)
+    (11.44,6.78) (11.66,6.70) (11.88,6.86) (12.10,6.78) (12.52,6.94)};
+\node[anchor=north west, lab] at (\xC+0.04, 6.24) {public index};
+
+% Net stream around the midline: outlays (births) below, payouts (exits) above
+\draw[rule, line width=0.55pt, ->] (\xC+0.02, \yMid) -- (\xCe, \yMid);
+\foreach \x/\h in {10.40/-0.62, 10.63/-0.88, 10.86/-0.52, 11.09/-0.26,
+                   11.32/0.30, 11.55/0.66, 11.78/0.98, 12.01/0.74, 12.24/0.40} {
+  \pgfmathsetmacro{\hh}{\h}
+  \ifdim\hh pt<0pt
+    \fill[cfNeg] (\x, \yMid) rectangle ++(0.13, \h);
+  \else
+    \fill[cfPos] (\x, \yMid) rectangle ++(0.13, \h);
+  \fi
+}
+\node[anchor=north west, lab] at (\xC+0.04, 3.70) {outlays};
+\node[anchor=south east, font=\fLab, text=inkMid] at (\xCe, 5.76) {payouts};
+
+\draw[hairline, line width=0.5pt] (\xC, 2.84) -- (\xCe, 2.84);
+\node[body] at (\xC, 2.66) {Types, weights, and\\interim values\\are hidden};
+\draw[hairline, line width=0.5pt] (\xC, \yBot) -- (\xCe, \yBot);
+
+% ---- infer / price ----------------------------------------------------------
+\fill[ink] (\xCe+0.12, \yMid+0.17) circle (1.0pt);
+\draw[ink, line width=0.8pt, ->] (\xCe+0.12, \yMid+0.17) -- (\xP-0.10, \yMid+0.17);
+\node[anchor=south, lab, text=inkMid] at ($0.5*(\xCe,0)+0.5*(\xP,0)+(0,\yMid+0.30)$) {infer};
+\fill[ink] (\xP-0.10, \yMid-0.17) circle (1.0pt);
+\draw[ink, line width=0.8pt, ->] (\xP-0.10, \yMid-0.17) -- (\xCe+0.12, \yMid-0.17);
+\node[anchor=north, lab, text=inkMid] at ($0.5*(\xCe,0)+0.5*(\xP,0)+(0,\yMid-0.30)$) {price};
+
+% =============================================================================
+% 04 PRICING
+% =============================================================================
+\draw[ink, line width=0.95pt] (\xP, \yTop) -- (\xPe, \yTop);
+
+% ---- Path by path: one benchmark per type -----------------------------------
+\node[head] at (\xP, 7.52) {Path by path};
+\node[anchor=base east, font=\fHead, text=inkMute] at (\xPe-0.10, 7.52) {(X)};
+\node[sub]  at (\xP, 7.16) {exact on every path};
+\foreach \i/\c in {0/m1, 1/m2, 2/m3, 3/m4, 4/m5} {
+  \pgfmathsetmacro{\yy}{6.70 - \i*0.23}
+  \ifnum\i=0
+    \node[dotlt=2.1mm, fill=\c] at (\xP+0.18, \yy) {};
+  \else
+    \node[dot=2.1mm, fill=\c] at (\xP+0.18, \yy) {};
+  \fi
+  \draw[rule, line width=0.45pt] (\xP+0.36, \yy) -- (\xP+0.66, \yy);
+  \draw[\c, line width=2.2pt, line cap=round] (\xP+0.80, \yy) -- (\xPe-0.12, \yy);
+}
+\node[body] at (\xP, 5.58) {One benchmark per\\distinct atom type};
+
+\draw[hairline, line width=0.55pt] (\xP, \yMid) -- (\xPe, \yMid);
+
+% ---- In expectation: one deflator for all -----------------------------------
+\fill[stoneTint] (\xP, \yBot) rectangle (\xPe, \yMid-0.20);
+\fill[signal]    (\xP, \yBot) rectangle (\xP+0.08, \yMid-0.20);
+\node[head] at (\xP+0.24, 4.18) {In expectation};
+\node[anchor=base east, font=\fHead, text=inkMute] at (\xPe-0.10, 4.18) {(P)};
+\node[sub]  at (\xP+0.24, 3.82) {exact on average};
+\node[body] at (\xP+0.24, 3.50) {One deflator prices\\every atom and pool};
+
+\coordinate (gop) at (\xP+0.74, 2.08);
+\foreach \i/\c in {0/m1, 1/m2, 2/m3, 3/m4, 4/m5} {
+  \pgfmathsetmacro{\yy}{2.58 - \i*0.25}
+  \pgfmathsetmacro{\dy}{0.10 - \i*0.05}
+  \draw[\c!85!inkMid, line width=0.7pt]
+    (\xP+0.30, \yy) .. controls (\xP+0.52, \yy) and (\xP+0.48, 2.08+\dy) .. (\xP+0.66, 2.08);
+  \ifnum\i=0
+    \node[dotlt=2.1mm, fill=\c] at (\xP+0.30, \yy) {};
+  \else
+    \node[dot=2.1mm, fill=\c] at (\xP+0.30, \yy) {};
+  \fi
+}
+\fill[signal] (gop) circle (3.0pt);
+\draw[stoneTint, line width=0.7pt] (gop) circle (2.1pt);
+\node[anchor=base west, font=\bfseries\fontsize{8.0}{9.4}\selectfont, text=signal]
+  at (\xP+0.88, 2.17) {Universal pricer};
+\node[anchor=north west, align=left, font=\fLab, text=inkMid] at (\xP+0.88, 2.02)
+  {growth-optimal\\deflator};
+
+\draw[hairline, line width=0.55pt] (\xP, \yBot) -- (\xPe, \yBot);
+
+% =============================================================================
+% CLOSING DUALITY ARC: realized best beta (universal pool) <-> expected best beta*
+% =============================================================================
+\draw[signal, line width=0.9pt, <->]
+  (5.885, 1.30) .. controls (5.885, 0.28) and (\xP+0.74, 0.28) .. (\xP+0.74, 1.30);
+
+\node[anchor=center, fill=white, inner xsep=5pt, inner ysep=2pt] (arc) at ($0.5*(5.885,0.53)+0.5*(\xP+0.74,0.53)$) {%
+  {\bfseries\fontsize{8.4}{9.8}\selectfont Universal pool}\,
+  {\fSub\color{inkMute}(realized best $\beta$)}%
+  \hspace{4pt}\tikz[baseline=-0.55ex]\draw[signal, line width=0.8pt, <->] (0,0) -- (0.46,0);\hspace{4pt}%
+  {\bfseries\fontsize{8.4}{9.8}\selectfont Universal pricer}\,
+  {\fSub\color{inkMute}(expected best $\beta^{\ast}$)}%
+};
+\node[anchor=north, font=\fSub, text=inkMute] at ($(arc.south)+(0,-0.02)$)
+  {coincide asymptotically in ergodic Markov markets};
+
+\end{tikzpicture}
+\end{document}

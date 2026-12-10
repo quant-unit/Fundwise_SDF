@@ -1,0 +1,162 @@
+% =============================================================================
+% STANDALONE FIGURE FOR additional_remarks.tex (fig:r_atoms_alphabet)
+% Section R.4: atoms and compounds (Definition I1-I3 and the kinds (i)-(v)),
+% the alphabet of compounds (cor:r_alphabet, Table tab:r_atoms), and the
+% number of types (prop:r_type_count).
+% Paper font and the palette of figure_r_mechanisms (Figure R.1).
+% Designed at print size: included at \textwidth, smallest text 7 pt.
+%
+% Build:  cd "2025 sdf paper/tex/figure" && pdflatex figure_r_atoms_alphabet.tex
+% =============================================================================
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{inkDark}{HTML}{1C2430}
+\definecolor{inkMuted}{HTML}{5E6B7A}
+\definecolor{inkFaint}{HTML}{B8C2CC}
+\definecolor{accentRed}{HTML}{B8292F}
+\definecolor{accentBlue}{HTML}{1F5FA8}
+\definecolor{accentTeal}{HTML}{1B7F6B}
+\definecolor{accentGold}{HTML}{C9821A}
+\definecolor{paper}{HTML}{F4F5F6}
+
+\newcommand{\fHead}{\fontsize{9.4}{11}\selectfont}
+\newcommand{\fSub}{\fontsize{7.8}{9.2}\selectfont}
+\newcommand{\fBox}{\fontsize{7.8}{9.0}\selectfont}
+\newcommand{\fSm}{\fontsize{7.0}{8.2}\selectfont}
+
+\pgfplotsset{
+  tile/.style={
+    scale only axis, width=16mm, height=11mm,
+    axis lines*=left, axis line style={inkFaint, line width=0.5pt},
+    xtick=\empty, ytick=\empty, xmin=0.2, xmax=2.1,
+    clip=true, samples=120,
+  },
+}
+\tikzset{
+  >={Stealth[length=1.6mm, width=1.3mm]},
+  gate/.style={draw=inkDark, line width=0.6pt, rounded corners=1.2pt, fill=white,
+               align=center, font=\fBox, inner xsep=3pt, inner ysep=2.5pt},
+  atombox/.style={draw=accentTeal, line width=0.8pt, rounded corners=1.2pt, fill=accentTeal!10,
+               align=center, font=\fBox, inner xsep=3pt, inner ysep=2.5pt},
+  comp/.style={draw=inkMuted, line width=0.5pt, rounded corners=1.2pt, fill=paper,
+               align=center, font=\fontsize{7.4}{8.6}\selectfont, text width=22mm, inner xsep=1pt, inner ysep=2.5pt, minimum height=11mm},
+  yes/.style={font=\fSm, text=accentTeal, above, inner sep=1.5pt},
+  no/.style={font=\fSm, text=inkMuted, inner sep=1.5pt},
+  head/.style={anchor=north west, font=\fHead, text=inkDark},
+  sub/.style={anchor=north west, font=\fSub\itshape, text=inkMuted},
+}
+
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% =============================================================================
+% A  KINDS
+% =============================================================================
+\node[head] at (0,162) {\textbf{A\quad Atoms and compounds}};
+\node[sub]  at (0,156.5) {A type is an atom if it has all three properties; otherwise it is a compound, filed under the first property it breaks.};
+
+\node[gate, fill=paper] (any) at (7,144) {Any\\type};
+\node[gate] (g1) at (38,144) {\textbf{I1}\enspace Ageless?\\[-1pt]{\fSm same growth at every age}};
+\node[gate] (g2) at (85,144) {\textbf{I2}\enspace Public kernel?\\[-1pt]{\fSm linear in the factor}};
+\node[gate] (g3) at (119.5,144) {\textbf{I3}\enspace Exit-proof?\\[-1pt]{\fSm exit timing adds no value}};
+\node[atombox] (atom) at (151,144) {\textbf{Atom}\\[-1pt]{\fSm $R_{f,u} + \alpha_u + \beta_u^{\top} F_u$}};
+
+\draw[->, inkDark, line width=0.7pt] (any) -- (g1);
+\draw[->, accentTeal, line width=0.7pt] (g1) -- node[yes] {yes} (g2);
+\draw[->, accentTeal, line width=0.7pt] (g2) -- node[yes] {yes} (g3);
+\draw[->, accentTeal, line width=0.7pt] (g3) -- node[yes] {yes} (atom);
+
+% Atom kinds
+\node[atombox, text width=21mm, font=\fSm] (a1) at (151,127.5) {\textbf{constant kernel}\\$\theta$-atom of a fixed benchmark};
+\node[atombox, text width=21mm, font=\fSm] (a2) at (151,115) {\textbf{calendar-varying}\\loading moves with the public state};
+\draw[accentTeal, line width=0.6pt] (atom.south) -- (a1.north);
+\draw[accentTeal, line width=0.6pt] (a1.south) -- (a2.north);
+
+% Compounds
+\node[comp] (c1) at (12,117) {\textbf{(i) Life-cycle unit}\\{\fSm\itshape staged project}};
+\node[comp] (c2) at (38,117) {\textbf{(ii) Hidden pool}\\{\fSm\itshape leverage; long-only mix}};
+\node[comp, text width=25mm] (c3) at (65,117) {\textbf{(iii) Path-dependent}\\{\fSm\itshape stop-loss rule}};
+\node[comp] (c4) at (93.5,117) {\textbf{(iv) Nonlinear}\\{\fSm\itshape option within a period}};
+\node[comp] (c5) at (119.5,117) {\textbf{(v) Informed exit}\\{\fSm\itshape exit on private news}};
+
+\coordinate (s1) at (38,133);
+\draw[inkMuted, line width=0.6pt] (g1.south) -- (s1);
+\node[no, right] at (38,136.5) {no};
+\draw[->, inkMuted, line width=0.6pt] (s1) -| node[no, pos=0.25, above] {age} (c1.north);
+\draw[->, inkMuted, line width=0.6pt] (s1) -- node[no, right, pos=0.55] {selection} (c2.north);
+\draw[->, inkMuted, line width=0.6pt] (s1) -| node[no, pos=0.25, above] {own rule} (c3.north);
+\draw[->, inkMuted, line width=0.6pt] (g2.south) -- ++(0,-6) -| node[no, pos=0.7, right] {no} (c4.north);
+\draw[->, inkMuted, line width=0.6pt] (g3.south) -- node[no, right] {no} (c5.north);
+
+% =============================================================================
+% B  ALPHABET
+% =============================================================================
+\node[head] at (0,103) {\textbf{B\quad An alphabet of compounds}};
+\node[sub]  at (0,97.5) {Each letter bends the exposure $\beta = d\log\Phi/d\log S$ one way, and the direction of the bend fixes the sign of the IV $\alpha$.};
+
+% signature bands
+\fill[accentRed!10]   (15,86.5) rectangle (54.5,92);
+\fill[inkFaint!30]    (55.5,86.5) rectangle (74.5,92);
+\fill[accentTeal!12]  (75.5,86.5) rectangle (134.5,92);
+\fill[accentBlue!10]  (135.5,86.5) rectangle (156,92);
+\node[font=\fBox, text=accentRed]  at (34.75,89.25) {$\beta$ falls\quad IV $\alpha > 0$};
+\node[font=\fBox, text=inkMuted]   at (65,89.25)  {flat\quad IV $\alpha = 0$};
+\node[font=\fBox, text=accentTeal] at (105,89.25) {$\beta$ rises\quad IV $\alpha < 0$};
+\node[font=\fBox, text=accentBlue] at (145.75,89.25) {mixed};
+
+\node[anchor=east, font=\fSm, text=inkMuted, align=right] at (14,76) {payoff\\$\Phi(S)$};
+\node[anchor=east, font=\fSm, text=inkMuted, align=right] at (14,61) {exposure\\$\beta(S)$\\[-1pt]{\fontsize{7}{8}\selectfont grey: $\beta = 1$}};
+\node[anchor=east, font=\fSm, text=inkMuted, align=right] at (14,49.5) {across:\\state $S$};
+
+% column x origins (left edge of each tile)
+\foreach \i/\dom/\col/\fun/\bet/\name/\ex in {
+  0/0.64/accentRed/{x-0.55}/{x/(x-0.55)}/{fixed claim,\\opposite sign}/{buyout equity},
+  1/0.2/accentRed/{min(x,1.1)}/{(x<1.1)}/{cap\\(concave kink)}/{senior debt},
+  2/0.2/inkMuted/{x^1.5}/{1.5}/{pure exposure\\(an atom)}/{target leverage},
+  3/0.2/accentTeal/{0.8+x}/{x/(0.8+x)}/{fixed leg,\\same sign}/{bond + equity},
+  4/0.2/accentTeal/{max(x,1.1)}/{(x>1.1)}/{floor\\(convex kink)}/{liquidation pref.},
+  5/0.2/accentTeal/{0.5*x^0.5+0.5*x^2}/{(0.25*x^0.5+x^2)/(0.5*x^0.5+0.5*x^2)}/{long-only\\mixture}/{multi-division firm},
+  6/0.2/accentBlue/{min(x,1.0)+0.6*max(x-1.4,0)}/{(x<1.0) + (x>1.4)*0.6*x/(1.0+0.6*(x-1.4))}/{word: cap,\\then floor}/{convertible pref.}} {
+  \pgfmathsetmacro{\xo}{16+20*\i}
+  \begin{axis}[tile, at={(\xo mm,70mm)}, ymin=0, ymax=2.6]
+    \addplot[inkDark, line width=0.9pt, domain=\dom:2.1] {\fun};
+  \end{axis}
+  \begin{axis}[tile, at={(\xo mm,55mm)}, ymin=0, ymax=2.6, height=11mm]
+    \addplot[inkFaint, line width=0.4pt, domain=0.2:2.1, samples=2] {1};
+    \addplot[\col, line width=1.1pt, domain=\dom:2.1, samples=200] {\bet};
+  \end{axis}
+  \node[anchor=north, align=center, font=\fSm, text=inkDark] at (\xo+8,53) {\name};
+  \node[anchor=north, align=center, font=\fSm\itshape, text=inkMuted] at (\xo+8,46) {\ex};
+}
+
+% =============================================================================
+% C  NUMBER OF TYPES
+% =============================================================================
+\node[head] at (0,39) {\textbf{C\quad Number of types}};
+
+% What a horizon can tell apart
+\node[sub, text width=160mm] at (0,33.5) {Cash flows over $n$ periods reveal $n+1$ moments of the loadings, so $J$ types need $2J-1$ periods.};
+\foreach \n in {1,...,11} {
+  \pgfmathtruncatemacro{\J}{floor((\n+1)/2)}
+  \node[font=\fSm, text=inkDark] at (14+12*\n,2) {\n};
+  \foreach \j in {1,...,\J} {
+    \fill[accentTeal!85!black] (14+12*\n,4.5+4*\j) circle (1.35mm);
+  }
+}
+\node[anchor=east, font=\fSm, text=inkMuted] at (19,2) {periods $n$};
+\node[anchor=east, font=\fSm, text=inkMuted, align=right] at (19,14) {types it\\can recover};
+\draw[accentRed, line width=0.6pt, ->] (38,18.6) -- (38,11.5);
+\node[anchor=south west, font=\fSm, text=accentRed] at (28,18.6) {$n = 2$: tells a long-only pool from an atom};
+
+\end{tikzpicture}
+\end{document}
