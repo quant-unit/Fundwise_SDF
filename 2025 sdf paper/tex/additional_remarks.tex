@@ -1250,7 +1250,7 @@ Two implications follow for interpreting empirical cash-flow estimates. First, a
 \label{sec:s_recent_lit}
 
 Section~\ref{sec:appendix_sdf_public} and Table~\ref{tab:comparison} contrast the theoretical identifying restrictions of the four core semiparametric cash-flow discounting frameworks, while Sections~\ref{sec:r_criteria_traps}--\ref{sec:r_atoms} analyze estimation criteria, contingent-claim misspecification, balance-sheet financing, and atomic economic units.
-This section broadens the comparison to recent empirical private-market studies and econometric developments, highlighting both the questions each strand is designed to answer and where our pairing, duration-matching, trade-off-curve, and fixed-$b$ inference tools complement them.
+This section broadens the comparison to recent empirical private-market studies, econometric developments, and the private-equity cash-flow modeling literature, highlighting both the questions each strand is designed to answer and where our pairing, duration-matching, trade-off-curve, fixed-$b$ inference, and atomic-unit tools complement them.
 Table~\ref{tab:recent_lit_comparison} summarizes the main connections.
 
 \subsection{Investor-specific and externally calibrated SDFs}
@@ -1324,6 +1324,97 @@ Methodologically, our paper adapts four developments from recent econometrics to
   \item \emph{Fixed-$b$ HAR inference and anchored tuning \citep{LLSW18,gupta2023,armstrong2018}:} \citet{LLSW18} and \citet{gupta2023} motivate fixed-bandwidth HAR random scaling from the poor finite-sample behavior of consistent LRV estimators in dependent time series, matching our calendar-distance Bartlett design. Meanwhile, \citet{armstrong2018} demonstrate that over centrosymmetric classes, data-driven tuning rules cannot uniformly improve inference over fixed structurally anchored rules without risking coverage distortion---providing formal context for treating $\widehat{H}_0^\ast$ as a diagnostic check while fixing $H = 12.5$ years for short-panel inference (main Section~\ref{sec:optimal_H_theory}).
 \end{itemize}
 
+\subsection{Cash-flow modeling, simulation, and the forward--inverse relation to pricing}
+\label{sec:s_lit_modeling}
+
+In public markets, observable interim prices separate asset pricing from cash-flow modeling: factor loadings are estimated from one-period return regressions without modeling dividend arrival times, while cash-flow forecasting belongs to corporate finance.
+For non-traded vehicles and contracts, interim prices are absent.
+Cash-flow modeling and black-box cash-flow pricing therefore work from the same primitive---dated inflows and outflows alongside public market histories---and confront the same bottleneck: how latent value compounds with public factors across random holding periods.
+Moreover, a major branch of the modeling literature simulates cash flows specifically in order to value them (under a risk-neutral measure $\mathbb{Q}$ or investor preferences), making modeling and pricing non-traded assets look like almost the same question.
+Examining the connection shows both the exact sense in which the two literatures sit on opposite sides of one valuation equation and the precise asymmetries between them, placing the atomic economic units of Section~\ref{sec:r_atoms} directly across the bridge.
+
+\paragraph{Taxonomy of private-equity cash-flow modeling \citep{TBS22}.}
+Following \citet[Section~2]{TBS22}, private-equity cash-flow models divide along two axes---\emph{granularity} (fund-level versus deal-level) and \emph{information structure} (structural versus reduced-form)---and serve two distinct aims: physical-measure ($\mathbb{P}$) risk and liquidity simulation versus forward ``model-then-price'' valuation.
+\begin{itemize}
+  \item \emph{Fund-level pacing and stochastic models:} Deterministic pacing rules \citep{TA02} and continuous-time models relying solely on observable contribution and distribution dynamics \citep{BKW10} forecast aggregate liquidity profiles, whereas Gaussian and square-root fund-value diffusions jointly model latent NAV and cash flows either to price private-equity collateralized fund obligations under $\mathbb{Q}$ \citep{deMalherbe04} or to compute dynamic PE-VaR, liquidity-adjusted VaR, and Cashflow-at-Risk (CFaR) under $\mathbb{P}$ \citep{Buchner17}. All four serve large, diversified portfolios well while abstracting from underlying company characteristics, deal counts, deal ages, and explicit fee waterfalls \citep[Table~5]{TBS22}.
+  \item \emph{Structural deal-level models:} Adapting Merton-type credit frameworks, \citet{BC09}, \citet{BEHZ11}, \citet{EHSS11}, and \citet{LSS16} specify latent firm-value diffusions with leverage, default barriers, or dynamic debt redemption for capital-requirement, portfolio, and LBO valuation problems; dynamic contracting models go further by pricing GP carry waterfalls under $\mathbb{Q}$ \citep{MY10} or valuing illiquid PE commitments via dynamic utility indifference \citep{SWY14}, the continuous-time counterpart of our Proposition~\ref{prop:r_owner_value}. As \citet{JP04}, \citet{Giesecke06}, and \citet{Jarrow09} emphasize in credit risk, structural formulations presume a manager-like information set, must formalize endogenous default, IPO, and trade-sale policies, and in classical default adaptations impose deterministic exit horizons at debt maturity.
+  \item \emph{Reduced-form deal-level models:} Adopting an investor's partial information set, reduced-form approaches treat each deal as a ``black box'' and model the observable exit event directly under $\mathbb{P}$ without simulating intermediate asset paths. Earlier empirical work estimates exit timing and exit routes via survival or logit models \citep{GS07,Cumming08,SSS10,FPG14,JS15} or selection-corrected deal returns \citep{Cochrane05,KS10}. \citet{TBS22} join both margins in a parametric deal-level model linking a time-varying Cox--Weibull exit hazard (driven by public equity returns, high-yield spreads, and fund age) to a two-part hurdle/Gamma exit-multiple regression (capturing the zero-heavy default mass and conditioning on holding period, time to exit, deal RVPI, and public covariates) via a $180^\circ$-rotated Joe copula, aggregated bottom up by Monte Carlo simulation for portfolio CFaR.
+\end{itemize}
+
+\paragraph{Is there a duality? Opposite parameterizations and an asymmetric forward--inverse map.}
+The link between modeling and pricing is sharpest when written against the common valuation pairing $\mathbb{E}[\sum_t \Psi_t CF_t] = 0$, where cash flows $CF$ are the \emph{primal} payoff object and deflators $\Psi$ are the \emph{dual} pricing operator.
+The two approaches parameterize opposite sides of this equation: \emph{forward (model-then-price) modeling} specifies a parametric law for the primal cash-flow generator $CF$ (and imports a dual pricing rule---$\mathbb{Q}$, $\Psi^\ast$, or utility $\mathcal{U}$---whenever valuation is sought), whereas \emph{inverse (black-box) cash-flow pricing} leaves the primal cash-flow generator nonparametric in the data and parameterizes the dual deflator $\Psi(\theta)$.
+
+Under Condition~(X), Proposition~\ref{prop:r_blackbox_char}(b)(i) tightens this primal--dual pairing into an exact pointwise reciprocal on the spanned conditional mean: for a unit-cost claim acquired at date~$a$ paying $C_b$ at a deterministic (or $(\mathcal{F}^{\mathrm{pub}}\vee\mathcal{F}_a)$-measurable) exit date~$b > a$ with spanned part $\bar{C}_{a,b} := \mathbb{E}[C_b \mid \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a] > 0$,
+\[
+\mathbb{E}\!\left[\Psi_{a,b} C_b - 1 \,\middle|\, \mathcal{F}^{\mathrm{pub}}, \mathcal{F}_a\right] = 0 \quad\text{a.s.}
+\qquad\Longleftrightarrow\qquad
+\Psi_{a,b} = \bar{C}_{a,b}^{-1} \quad\text{a.s.}
+\]
+(At the population level, Section~\ref{sec:r_atoms_pools} records a parallel symmetry between the payoff-side universal pool of Proposition~\ref{prop:r_universal_pool} and the pricing-side conditional growth-optimal deflator of Proposition~\ref{prop:r_one_or_all}, which coincide asymptotically in ergodic Markov markets.)
+
+Outside the spanned conditional mean, however, the relation is not a symmetric bijection; it is asymmetric in three concrete ways:
+\begin{enumerate}
+  \item \emph{Forward $\to$ inverse is a many-to-one projection:} A full cash-flow simulator under $\mathbb{P}$ specifies three layers---(i)~spanned factor-path growth $\bar{X}_{a,t}$, (ii)~demography (entry/exit stopping times $(a,\tau)$ and survival hazards), and (iii)~the conditional residual law of $\xi_{a,\tau}$ (default mass, skewness, tails, and cross-unit shocks). Under Condition~(X) for an atom, $\Psi_{a,t} = \bar{X}_{a,t}^{-1}$ extracts only layer~(i) and quotients out layers~(ii)--(iii). Infinitely many simulators share one benchmark deflator, whereas layers~(ii)--(iii) govern L2 variance traps (Section~\ref{sec:r_criteria_traps}), liquidity pacing and CFaR \citep{TBS22}, and concentrated-owner indifference prices (Proposition~\ref{prop:r_owner_value}).
+  \item \emph{Endogenous stopping separates realized-exit regressions from $\Psi_{a,t}^{-1}$:} When exit $\tau$ is an endogenous private-information stopping time rather than a fixed date~$b$, $\bar{X}_{a,\tau}$ is $\sigma(\bar{\mathcal{F}}_a,\tau)$-measurable for an atom, so the conditional expectation \emph{given the realized exit date}---the object estimated when exit time enters a multiple regression \citep[Section~3.3]{TBS22}---satisfies
+  \begin{equation}
+  \label{eq:r_stopping_tilt}
+  \mathbb{E}\!\left[X_{a,\tau} \,\middle|\, \bar{\mathcal{F}}_a, \tau\right]
+  = \bar{X}_{a,\tau}\,\mathbb{E}\!\left[\xi_{a,\tau} \,\middle|\, \bar{\mathcal{F}}_a, \tau\right]
+  \neq \bar{X}_{a,\tau} = \Psi_{a,\tau}^{-1},
+  \quad\text{yet}\quad
+  \mathbb{E}\!\left[\Psi_{a,\tau} X_{a,\tau} \,\middle|\, \bar{\mathcal{F}}_a\right] = 1
+  \end{equation}
+  by optional stopping (I3). Thus $\Psi_{a,t}^{-1}$ inverts the \emph{potential} spanned exit value $\bar{X}_{a,t}$, not the exit-date-conditioned multiple; only integrating over the exit-timing law recovers unit deflated mean.
+  \item \emph{Inverse $\to$ forward is underdetermined, and a $\mathbb{P}$-DGP is not automatically arbitrage-free:} A fitted $\Psi(\theta)$ alone cannot generate cash-flow timing or tails. Conversely, statistical $\mathbb{P}$-simulators (log-link Gamma regressions, logit defaults, copulas) do not automatically satisfy distribution-free unit cost (Axiom~A4 and Proposition~\ref{prop:r_arith_unique}) or cocycle aggregation (Axiom~A2); turning simulated $\mathbb{P}$-cash flows into a price still requires specifying an economy-wide SDF $\Psi^\ast$---closing the num\'eraire wedge $\operatorname{Cov}(L_t^\beta/L_a^\beta,\, (N_a(\beta)/N_t(\beta))C_t)$ in Proposition~\ref{prop:r_numeraire}---or investor preferences \citep{SWY14} as in Proposition~\ref{prop:r_owner_value}.
+\end{enumerate}
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+DGP Layer & Forward Modeling ($\mathbb{P}$ or $\mathbb{Q}$/$\mathcal{U}$) & Black-Box Pricing (under~$\Psi$) & Atomic Framework (Section~\ref{sec:r_atoms}) \\
+\midrule
+Spanned factor growth $\bar{X}_{a,t}$ & Covariate links in return/multiple models or latent asset diffusions & Reciprocal deflator $\Psi_{a,t} = \bar{X}_{a,t}^{-1}$ under Condition~(X) (Prop.~\ref{prop:r_blackbox_char}(b)) & Atomic kernel $G_u = R_{f,u} + \alpha_u + \beta_u^\top F_u$ pinned by I1--I2 (Prop.~\ref{prop:r_atom_char}) \\
+\addlinespace[1.5pt]
+Demography (births $a$, exits $\tau$, exit shares $d_i$) & Entry pacing and exit-timing survival hazards \citep{BKW10,TBS22} & Quotiented out at inception for homogeneous atoms; enters $H^\ast$ & Stopping times $\tau$ allowed by I3; realized $(1-d_i)$ and births $\lambda_u$ drive selection and migration in~\eqref{eq:r_price_equation} \\
+\addlinespace[1.5pt]
+Residual law $\xi_{a,\tau}$ (defaults, tails, copulas) & Hurdle/Gamma multiples, copulas, CFaR \citep{TBS22}; priced under $\mathcal{U}$ \citep{SWY14} & Quotiented out in linear/paired moments; drives L2 traps (Sec.~\ref{sec:r_criteria_traps}) and owner discount (Prop.~\ref{prop:r_owner_value}) & Mean-one $(\bar{\mathcal{F}}_t)$-martingale residual (Channel~3; $X_{a,t}\ge 0$ for defaults); breaks I3 (kind~(v)) if predictable or value-altering \\
+\addlinespace[1.5pt]
+Contracts, leverage, and pool heterogeneity & Structural barriers, debt paydown, waterfalls \citep{deMalherbe04,MY10,LSS16} & Source of Channel-1/2 misspecification; diagnosed via IV-vs.-$U_{v,0}$ and $\widehat{U}_0$ (Table~\ref{tab:r_diagnostic_map}) & Compounds (kinds~(i)--(iv); Table~\ref{tab:r_atoms}); static pools age (Prop.~\ref{prop:r_ageless_pool}) and follow the Price equation~\eqref{eq:r_price_equation} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Atomic economic units and the cash-flow modeling literature.}
+Viewing the modeling literature through Section~\ref{sec:r_atoms} yields four sharp structural mappings:
+\begin{enumerate}
+  \item \emph{Reduced-form black-box deals versus structural compound constructors.}
+  \citet{JP04}, \citet{Giesecke06}, and \citet[Section~2.3]{TBS22} motivate reduced-form deal models from an investor's incomplete information set, treating deals as black boxes without simulating unobserved intermediate asset paths.
+  Definition~\ref{def:r_atom} (I1--I3) and Proposition~\ref{prop:r_atom_char} provide the exact pricing-side counterpart: an \emph{atom} is the reduced-form black-box unit whose spanned growth $G_u$ requires neither interim valuations nor contract details.
+  Structural deal models \citep{BC09,MY10,BEHZ11,EHSS11,SWY14,LSS16}, by contrast, explicitly construct \emph{compounds} from underlying asset atoms---leverage behind fixed claims (kind~(ii)), limited-liability and default kinks (kinds~(iii)--(iv); Corollary~\ref{cor:r_alphabet}), stepwise debt paydown (age- and path-dependent de-levering, kinds~(i) and~(iii)), and carry waterfalls (Table~\ref{tab:r_atoms}).
+  Our compound alphabet and diagnostic map (Table~\ref{tab:r_diagnostic_map}) pinpoint which structural features bias constant-$\beta$ pricing enough to require opening the black box.
+
+  \item \emph{Decoding deal-level exit and default dynamics \citep{TBS22} through I1--I3.}
+  The three empirical mechanisms in \citet{TBS22} map directly onto the atomic axioms:
+  \begin{itemize}
+    \item \emph{Hot-market exit clustering:} Higher public equity returns and tighter high-yield spreads accelerate exits \citep[Table~2]{TBS22}. At $\alpha_0 = 0$, exit timing driven by public covariates is a stopping time in the public filtration, so I3 preserves Condition~(X) pathwise (Table~\ref{tab:r_atoms}, final row). Market-timed exits alter valuation only when $\alpha_0 \neq 0$ (via the num\'eraire wedge; Section~\ref{sec:r_contingent_misspec}) or under \emph{clairvoyant} foresight about future public returns outside the public filtration \citep{Gredil22,JMSW22}, where $\tau$ ceases to be a stopping time for $L_t^{\beta_0}$ (Section~\ref{sec:appendix_sdf_public}, items~1 and~3).
+    \item \emph{``Quick flips'' versus ``living dead'' (negative timing--multiple dependence):} \citet{TBS22} find lower exit multiples for longer holding periods, captured by exit-time covariates and a $180^\circ$-rotated Joe copula ($\theta > 1$). By~\eqref{eq:r_stopping_tilt}, this ex-post pattern does \emph{not} by itself contradict I1 or I3: exiting early when a true $(\bar{\mathcal{F}}_t)$-martingale residual $\xi_{a,t}$ crosses an upper threshold and holding losers longer makes $\mathbb{E}[\xi_{a,\tau} \mid \bar{\mathcal{F}}_a, \tau]$ decline with $\tau - a$ while preserving $\mathbb{E}[\xi_{a,\tau} \mid \bar{\mathcal{F}}_a] = 1$ on complete deal histories. Truncating right-censored deals, however, conditions on $\tau \le T_{\mathrm{cutoff}}$ and breaks that cancellation---explaining the entry cutoff in \citet[Section~4.1]{TBS22}, the selection models of \citet{Cochrane05} and \citet{KS10}, and the non-informative reporting condition in~(P) (main Section~\ref{sec:fundwise_lmd_estimator}). Property~I3 genuinely fails (compound kind~(v)) only when $\xi_{a,\cdot}$ is non-martingale---because private information predicts future residual innovations or lingering deals erode benchmark-deflated value via fee drag or distress costs.
+    \item \emph{Zero-heavy default mass:} Relaxing $X_{a,t} > 0$ in Definition~\ref{def:r_atom} to $X_{a,t} \ge 0$ while keeping $\bar{X}_{a,t} > 0$ (which Proposition~\ref{prop:r_blackbox_char}(b) already permits and Proposition~\ref{prop:r_atom_char}(a)'s proof accommodates verbatim), purely idiosyncratic defaults absorbed at zero sit inside a nonnegative $(\bar{\mathcal{F}}_t)$-martingale residual $\xi_{a,t}$ (Channel~3) without biasing linear or paired pricing. By contrast, \emph{systematic} default dependence on public equity multiples and high-yield spreads \citep[Table~3]{TBS22} enters $\bar{X}_{a,t}$ as limited-liability curvature (kinds~(ii)--(iv)).
+  \end{itemize}
+
+  \item \emph{Fund-level versus deal-level modeling \citep[Table~5]{TBS22} via the Price equation.}
+  Each module of a deal-level simulator maps directly onto one term of the population loading law~\eqref{eq:r_price_equation} in Proposition~\ref{prop:r_atom_aggregation}: deal growth $G_i$ and realized exit fractions $d_i$ (a $0/1$ exit indicator for a single deal, governed in expectation by deal exit hazards; \citealp{GS07,JS15,TBS22}) combine into growth-times-survival fitness $\phi_i = G_i(1-d_i)$ in the \emph{selection} term $\operatorname{Cov}_w(\beta,\phi)$; within-deal de-levering or stage maturation $\Delta\beta_i$ \citep{LSS16} enters \emph{transmission} $\mathbb{E}_w[\phi\,\Delta\beta]$; and new deal entries or capital-call pacing $I_u^{\mathrm{new}}$ \citep{TA02,BKW10,Buchner17} enter \emph{migration} $\lambda_u(\bar\beta_u^{\mathrm{new}} - \bar\beta_{u-1})$.
+  In particular, inside $\phi_i = G_i(1-d_i)$ during favorable markets ($F_u > 0$), compounding tilts a heterogeneous pool's loading upward toward high-$\beta$ winners while selective harvesting of winners pulls the surviving pool back downward; $\operatorname{Cov}_w(\beta,\phi)$ measures their net balance.
+  This formalizes the operational split in \citet[Table~5]{TBS22}: for \emph{pricing}, homogeneous atoms aggregate without loss regardless of deal count or age (Proposition~\ref{prop:r_atom_char}(b)) and balanced births anchor composition (Proposition~\ref{prop:r_universal_pool}(d)), whereas heterogeneous static pools drift (Propositions~\ref{prop:r_ageless_pool}--\ref{prop:r_atom_aggregation}) and aggregate cash flows over $n$ periods distinguish at most $\lfloor(n+1)/2\rfloor$ constant-loading types (Proposition~\ref{prop:r_type_count})---explaining why deal-level granularity overcomes fund-level identifiability limits \citep[Section~6]{TBS22}.
+  For \emph{risk management} (CFaR; \citealp[Fig.~3 and Table~4]{TBS22}) and \emph{undiversified owner valuation} (Proposition~\ref{prop:r_owner_value}, where the leading risk discount scales inversely with the number of independent deals), deal count and age remain first-order even for homogeneous atoms because they govern tail dispersion and remaining timing.
+
+  \item \emph{Two-way payoff: atom-grounded simulation and simulation-tested pricing.}
+  Structuring a forward simulator's spanned growth layer around atomic kernels $G_u$ separates the pricing-relevant engine (automatically enforcing I2 unit cost and allowing direct cross-checks against our pricing moments) from the demography and residual law needed for CFaR and pacing.
+  In return, realistic deal-level simulators provide stress-test laboratories for our finite-sample estimators, duration-matched horizon $H^\ast$, and diagnostic map (Table~\ref{tab:r_diagnostic_map}), while answering the liquidity and concentrated-investor questions that linear benchmark pricing leaves aside.
+\end{enumerate}
+
 \begin{table}[htbp]
 \centering
 \scriptsize
@@ -1343,11 +1434,15 @@ Study / Strand & Core Method & Primary Strength & Complementary Link to Our Pape
 \citet{andonov2021institutional}; \citet{cordell2023clo}; \citet{jeffers2024risk}; \citet{erel2024risk} & Cash-flow benchmarking in infrastructure, CLOs, impact, and private debt & Extends empirical asset pricing across major non-traded capital markets & Newer markets have small cohorts ($n_v$) and short histories ($V$); pairing ($n_v\ge 2$), $\widehat{U}_0$ tests, duration matching, and fixed-$b$ score tests drop in cleanly alongside Section~\ref{sec:r_cocycle_martingale}'s credit/financing diagnostics \\
 \addlinespace[2pt]
 \citet{gospodinov2017}; \citet{armstrong2018}; \citet{KSS20}; \citet{kaji2021}; \citet{gupta2023}; \citet{noack2024} & Leave-out debiasing, weak-ID geometry, AR inversion, fixed-$b$ HAR, anchored tuning & General finite-sample and weak-identification theory across cross-sections and time series & Provides formal grounding for pair-product nonlinear debiasing, $r_\perp$ vs.\ $(\alpha,\beta)$ ridge reporting, honest one-sided score sets, and anchored $H = 12.5$~yr \\
+\addlinespace[2pt]
+\citet{TA02}; \citet{deMalherbe04}; \citet{BKW10}; \citet{Buchner17} & Deterministic pacing, cash-flow diffusions, and latent-NAV fund models ($\mathbb{P}$ risk and $\mathbb{Q}$ CFO pricing) & Liquidity pacing, PE-VaR/LVaR/CFaR, and securitization pricing for large diversified portfolios & Forward counterpart to fund-level aggregation: exact for pricing homogeneous atoms with balanced births (Props.~\ref{prop:r_atom_char}(b) and~\ref{prop:r_universal_pool}(d)), while missing static-pool selection drift and small-portfolio tail risk \\
+\addlinespace[2pt]
+\citet{BC09}; \citet{MY10}; \citet{SWY14}; \citet{LSS16}; \citet{TBS22} & Structural deal/contract models ($\mathbb{Q}$ and utility indifference) and reduced-form joint exit simulators (CFaR) & Captures deal defaults, exit hazards, timing--multiple copulas, leverage barriers, carry, and illiquidity & Opposite primal parameterization to black-box pricing; reduced-form deals mirror atoms (I1--I3, eq.~\eqref{eq:r_stopping_tilt}), structural models build compounds (Table~\ref{tab:r_atoms}), \citet{SWY14} parallels Prop.~\ref{prop:r_owner_value}, and deal flows map onto~\eqref{eq:r_price_equation} \\
 \bottomrule
 \end{tabularx}
 \par\vspace{3pt}
-\parbox{\linewidth}{\scriptsize\textit{Notes:} Complementary links to recent empirical private-market and econometric literature (core semiparametric SDF frameworks \citealp{DLP12,KN16,KN24} are compared in Table~\ref{tab:comparison}).}
-\caption{\textbf{Complementary links to recent private-market and econometric literature.}}
+\parbox{\linewidth}{\scriptsize\textit{Notes:} Complementary links to recent empirical private-market, econometric, and cash-flow modeling literature (core semiparametric SDF frameworks \citealp{DLP12,KN16,KN24} are compared in Table~\ref{tab:comparison}).}
+\caption{\textbf{Complementary links to recent private-market, econometric, and cash-flow modeling literature.}}
 \label{tab:recent_lit_comparison}
 \end{table}
 
