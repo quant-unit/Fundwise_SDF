@@ -5,6 +5,8 @@ The Preqin results move to the Additional Results. The Preqin files stay in the 
 
 Status: plan only. No text, table or simulation of the paper has been changed yet.
 
+On hold (author, 2026-12-12): start none of the work packages until WSIB has answered the follow-up of 2026-12-12. It asks for dated cash flows, above all of funds started before October 1995. Such funds could add vintages, which would change the sample and the fund counts of the simulations.
+
 ## 1. Recommended choices
 
 | Question | Recommendation | Why |
