@@ -106,6 +106,15 @@ MISPRINT = {("2006-03-31", "usventurepartnersviii"): "Warburg,PincusPrivateEquit
             ("2006-03-31", "welshcarsonandersonstoweiii"): "WCASCapitalPartnersIII"}
 
 
+# Stakes that link() splits because name and format change in one report; same start day and cumulative record.
+# (GTCR VII and VII-A are printed as one stake from 2006-12 to 2010-06; prep_wsib.R adds them up throughout.)
+CONTINUED = {"W0168": "W0113", "W0172": "W0113",    # Madison Dearborn Capital Partners IV
+             "W0265": "W0071",                      # Thomas Weisel Capital Partners, later TWCP
+             "W0260": "W0129",                      # Cinven Third Fund
+             "W0258": "W0035",                      # New Enterprise Associates 10
+             "W0254": "W0042"}                      # Pathway account
+
+
 def name_key(s):
     s = re.sub(r"\b(l\.?l?\.?p\.?|l\.?l\.?c\.?|limited partnership)(?![a-z])", "", s.lower())
     s = re.sub(r"(lp|llc)$", "", re.sub(r"[^a-z0-9]", "", s))
@@ -205,6 +214,9 @@ def main():
         if bad_rows or bad_sub or odd or max(map(abs, gap)) > 50:
             print(asof, len(rows), "rows; gap to total", gap, "| rows B+C!=TV", bad_rows[:3], "| subtotals", bad_sub[:4], "| odd", odd[:3])
     log = link(snaps)
+    for rows in snaps.values():
+        for r in rows:
+            r["id"] = CONTINUED.get(r["id"], r["id"])
     with open(DIR / "wsib_snapshots.csv", "w", newline="") as f:
         csv.writer(f).writerows([["asof", "id", "strategy", "name", "start", *COLS, "irr"]] +
                                 [[a, r["id"], r["strategy"], r["name"], r["start"], *(r[c] for c in [*COLS, "irr"])] for a in snaps for r in snaps[a]])

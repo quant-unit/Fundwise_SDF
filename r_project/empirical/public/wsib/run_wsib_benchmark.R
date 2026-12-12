@@ -25,7 +25,7 @@ PREQIN   <- "empirical/data_prepared_2026_c/preqin_cashflows_%s%s_NAV.csv"
 OUT_DIR  <- "results/figures_public_wsib"
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
-VINTAGES <- 2003:2015
+VINTAGES <- 1995:2015
 H_PAPER  <- 12.5                      # fixed horizon of the paper
 END_PREQIN <- as.Date("2021-12-31")   # last cash-flow date, Preqin North America buyout (all regions: 2022-03-31)
 DRAWS <- 5000L
@@ -78,11 +78,17 @@ rob <- rbind(
   run_cell(wsib("NC50"), "BO", "Final NAV at 50\\%"),
   run_cell(wsib("NC0"), "BO", "Final NAV at zero"),
   run_cell(wsib("LATE"), "BO", "Flows in report gaps booked late"),
-  run_cell(base, "BO", "Vintages 2003--2010", vintages = 2003:2010),
-  run_cell(base, "BO", "Vintages 2003--2019", vintages = 2003:2019),
+  run_cell(base, "BO", "Vintages 1995--2002", vintages = 1995:2002),
+  run_cell(base, "BO", "Vintages 2003--2015", vintages = 2003:2015),
+  run_cell(base, "BO", "Vintages 1995--2010", vintages = 1995:2010),
+  run_cell(base, "BO", "Vintages 1995--2019", vintages = 1995:2019),
   run_cell(base, "BO", "Horizon 8 years", H = 8),
   run_cell(cut_panel(as.Date("2024-12-31")), "BO", "$q^5$ market factor, data to 2024", factors = q5),
   run_cell(base, "US", "U.S. managers only"))
+loo <- rbindlist(lapply(VINTAGES, function(v) {   # leave out one vintage at a time
+  r <- run_cell(base, "BO", sprintf("without %d", v), vintages = setdiff(VINTAGES, v))
+  data.frame(left_out = v, funds = r$n_units, l2 = r$b1d_l2, u0 = r$b1d_u0, unorm = r$b1d_unorm, se = r$b1d_unorm_se)
+}))
 piv <- rbindlist(lapply(c(0, 0.1, 0.25, 0.5), function(d) {
   r <- run_cell(base, "BO", sprintf("Path-IV decay %g", d), decay = d)
   data.frame(decay = d, beta = r$b1d_pathiv, se = r$b1d_pathiv_se)
@@ -119,8 +125,15 @@ matched_draws <- function(ew, n_by_vintage) {
 }
 
 # Same funds in both sources: per unit of commitment, WSIB vintages, funds with a complete Preqin history
-irr <- function(cf, d) tryCatch(100 * uniroot(function(r) sum(cf * (1 + r)^(-as.numeric(d - min(d)) / 365.25)), c(-0.7, 3), tol = 1e-9)$root,
-                                error = function(e) NA_real_)
+irr <- function(cf, d) {   # root nearest to zero: small late calls can add a second root far below zero
+  age <- as.numeric(d - min(d)) / 365.25
+  npv <- function(r) sum(cf * (1 + r)^(-age))
+  grid <- seq(-0.7, 3, by = 0.01); y <- vapply(grid, npv, 0)
+  i <- which(y[-1] < 0 & y[-length(y)] >= 0)
+  if (!length(i)) return(NA_real_)
+  i <- i[which.min(abs(grid[i]))]
+  100 * uniroot(npv, grid[i + 0:1], tol = 1e-9)$root
+}
 compare_records <- function(p, w) {   # w: flows without terminal NAV
   f <- rbindlist(lapply(unique(p$Fund.ID), function(i) {
     a <- p[Fund.ID == i]; b <- w[Fund.ID == i & Date <= max(a$Date)]; n <- nrow(b)
@@ -134,7 +147,8 @@ compare_records <- function(p, w) {   # w: flows without terminal NAV
   merge(f[, .(funds = .N, irr_cor = cor(irr_w, irr_p), irr_gap_median = median(abs(irr_w - irr_p)), irr_gap_mean = mean(irr_w - irr_p),
               multiple_cor = cor(multiple_w, multiple_p), multiple_gap_median = median(abs(multiple_w - multiple_p))), by = currency],
         q[, .(quarters = .N, flow_cor = cor(w, p), share_equal = mean(abs(w - p) < 1e-4),
-              share_equal_active = mean((abs(w - p) < 1e-4)[abs(w) > 1e-3])), by = currency], by = "currency")
+              share_equal_active = mean((abs(w - p) < 1e-4)[abs(w) > 1e-3])), by = currency], by = "currency")[
+        funds >= 5L]   # one fund per currency would show a licensed Preqin record
 }
 
 cmp <- draws <- NULL
@@ -150,10 +164,12 @@ if (file.exists(sprintf(PREQIN, "EW", "")) && file.exists(MAP)) {
   cut21 <- cut_panel(END_PREQIN)
 
   map <- fread(MAP)
-  same_p <- merge(fread(sprintf(PREQIN, "EW", ""))[type == "PE"], map[, .(Fund.ID = preqin_id, id, currency, v = Vintage)], by = "Fund.ID")
+  same_p <- merge(fread(sprintf(PREQIN, "EW", ""))[type %in% c("PE", "VC")],   # Preqin files one of the funds under venture
+                   map[, .(Fund.ID = preqin_id, id, currency, v = Vintage)], by = "Fund.ID")
   same_p[, `:=`(Fund.ID = paste0("BO_", id), Vintage = v, type = "BO", Size = 1, Date = as.Date(Date), CON = -abs(CON))]
   same_p[, DIS := CF - CON]           # includes Preqin's final NAV
   setorder(same_p, Fund.ID, Date)
+  stopifnot(!anyDuplicated(same_p[, .(Fund.ID, Date)]))
   w0 <- as.data.table(wsib("NC0"))[type == "BO" & Fund.ID %in% same_p$Fund.ID]
   w0[, Date := as.Date(Date)]
   records <- compare_records(same_p, w0)
@@ -184,6 +200,7 @@ if (file.exists(sprintf(PREQIN, "EW", "")) && file.exists(MAP)) {
 fwrite(main, file.path(OUT_DIR, "wsib_main.csv"))
 fwrite(rob, file.path(OUT_DIR, "wsib_robustness.csv"))
 fwrite(piv, file.path(OUT_DIR, "wsib_pathiv.csv"))
+fwrite(loo, file.path(OUT_DIR, "wsib_leave_one_out.csv"))
 print(piv)
 
 # ------------------------------------------------------------------------------
@@ -193,7 +210,7 @@ tex_rows <- function(d, label = d$label, full = TRUE) vapply(seq_len(nrow(d)), f
   r <- d[i, ]
   paste0(paste(c(label[i], r$V, sprintf("%d (%s)", r$n_units, fmt_num(r$n_med, 0)), fmt_num(r$b1d_l2), fmt_num(r$b1d_u0),
                  sprintf("%s (%s)", fmt_num(r$b1d_unorm), fmt_num(r$b1d_unorm_se)), fmt_p(r$p_score_b0), fmt_p(r$b1d_p_score_b1),
-                 if (full) c(fmt_num(r$b1d_pathiv), sprintf("($%s$, $%s$)", fmt_num(r$j2d_un_alpha_yr, 1), sub("^-(0\\.00)$", "\\1", fmt_num(r$j2d_un_beta))),
+                 if (full) c(sub("^-(.*)$", "$-\\1$", fmt_num(r$b1d_pathiv)), sprintf("($%s$, $%s$)", fmt_num(r$j2d_un_alpha_yr, 1), sub("^-(0\\.00)$", "\\1", fmt_num(r$j2d_un_beta))),
                              sprintf("%s (%s)", fmt_num(r$U0_sqrt_1d, 2), fmt_p(r$U0_p_hac_1s_1d)))), collapse = " & "), " \\\\")
 }, "")
 write_table <- function(file, caption, label, body, notes, full) {
@@ -215,14 +232,14 @@ write_table <- function(file, caption, label, body, notes, full) {
 }
 
 write_table("table_wsib_main.tex", "Private equity funds of a public pension investor: market loadings", "tab:wsib_main", c(
-  "PANEL Panel A: Vintages 2003--2015, data to June 2026", tex_rows(main, paste0(main$label, ", ", main$weighting)), "\\addlinespace",
+  "PANEL Panel A: Vintages 1995--2015, data to June 2026", tex_rows(main, paste0(main$label, ", ", main$weighting)), "\\addlinespace",
   "PANEL Panel B: Robustness (buyout, EW)", tex_rows(rob)), paste0(
-  "Quarterly cash flows of the private equity funds of the Washington State Investment Board (WSIB), rebuilt from its public reports. ",
+  "Quarterly cash flows of the private equity funds of the Washington State Investment Board (WSIB), rebuilt from its quarterly reports. ",
   "Funds (median): number of funds and median number per vintage; $V$: vintages. EW: equal-weighted; FW: weighted by WSIB's commitment. ",
   "All estimates but the joint fit set $\\alpha=0$. Unless stated otherwise, the final net asset value (NAV) counts as a distribution, the market factor is Fama--French, and $H=12.5$ years. ",
   "Standard errors (first-step corrected), score tests, and the one-sided direct test of Theorem~\\ref{thm:u_pair}(b) use fixed-$b$ inference. ",
   "Path-IV uses public returns and a fixed payout profile that declines by a factor $e^{-0.25}$ a year. ",
-  "U.S.\\ managers: without the two vintages that hold fewer than two such funds."), full = TRUE)
+  "U.S.\\ managers: without the three vintages that hold fewer than two such funds."), full = TRUE)
 
 if (!is.null(cmp)) {
   draw_row <- function(s) {
@@ -235,9 +252,9 @@ if (!is.null(cmp)) {
     "PANEL Panel A: Same funds, two sources", rows[1:2], "\\addlinespace",
     "PANEL Panel B: All regions", rows[3:4], draw_row(cmp$label[4]), "\\addlinespace",
     "PANEL Panel C: United States and North America", rows[5:6], draw_row(cmp$label[6])), paste0(
-    "Vintages 2003--2015, equal-weighted, $\\alpha=0$, Fama--French market factor, $H=12.5$ years; columns as in Table~\\ref{tab:wsib_main}. ",
+    "Vintages 1995--2015, equal-weighted, $\\alpha=0$, Fama--French market factor, $H=12.5$ years; columns as in Table~\\ref{tab:wsib_main}. ",
     "WSIB data end in December 2021, close to the end of the Preqin export. ",
-    "Panel~A: the 90 WSIB buyout funds with a complete history in Preqin, under WSIB's vintages. ",
+    "Panel~A: the 129 WSIB buyout funds with a complete history in Preqin, under WSIB's vintages. ",
     "Matched draws: estimates from 5{,}000 random samples of Preqin funds with WSIB's number of funds in each vintage. ",
-    "Panel~C leaves out 2009 and 2010, when WSIB started fewer than two funds with U.S.\\ managers."), full = FALSE)
+    "Panel~C leaves out 2001, 2009, and 2010, when WSIB started fewer than two funds with U.S.\\ managers."), full = FALSE)
 }

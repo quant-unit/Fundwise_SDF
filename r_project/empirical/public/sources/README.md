@@ -18,7 +18,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 
 ## 1. Summary
 
-- **Buyout: solved.** Washington State (WSIB), quarterly from December 2002 online and from December 1995 by records request (2026-12-11), vintages 2003–2015. Built and used in Section S.9; see [`../wsib/README.md`](../wsib/README.md).
+- **Buyout: solved.** Washington State (WSIB), quarterly from December 2002 online and from December 1995 by records request (2026-12-11), vintages 1995–2015 (145 buyout funds). Built and used in Section S.9; see [`../wsib/README.md`](../wsib/README.md).
 - **Venture: no single source is enough.** Pennsylvania SERS has the most funds (annual from 1999). Minnesota has the longest history (quarterly from 1984) but few venture funds.
 - **A usable venture sample starts with vintage 1997.** No source found fills 1987–1996; Minnesota adds only three usable venture funds from 1990 and one from 1994.
 - **Venture pilot, 2026-12-07.** Gate 1 passed in 8 of 9 cohorts. Gate 2 failed with a 0.89-point Zero-to-High normalized beta gap against the 0.20 limit. The public sample supports the paper and the venture benchmark remains Preqin. [Pilot results](../venture/pilot_results.md)
@@ -26,7 +26,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 - **Target registry, 2026-12-10.** Every candidate investor is now a row in `fund_library/registry/targets.csv` (section 8). The first sweep found per-fund venture tables of Pennsylvania SERS for 1992–1995, final IRRs and multiples of 36 PSERS funds of vintages 1985–1996, and New York State partnership lists from 2005 with 37 partnerships begun 1985–1996.
 - **Pennsylvania loaders, 2026-12-10.** The SERS tables of 1992–1995 (read from scans, every column checked against the printed totals) and 48 archived PSERS quarterly reports (2013-12 to 2023-09) are in the fund library. Eleven funds of vintages 1985–1995 now have SERS's early reports and PSERS's final results. For the eight that SERS reported past 2003, SERS's last DPI and PSERS's 2013 figure differ by 0.022 or less (seven funds) or 0.11 (NEPA Venture Fund I, last SERS report 2004). Venture funds of vintages 1990–94: 25 in the library, 11 with a report within two years of the vintage (before: 17 and 3). Details in section 7.
 - **WSIB answered, 2026-12-11.** 27 quarterly private equity reports, 4Q95 to 4Q02, with cumulative paid-in, distributed and value of every stake in whole dollars. **108 stakes begun between June 1995 and December 2002 are now followed from their first six months or earlier** to their last report (June 2026 for 101 of them); for 101 the remaining value is below 1% of total value. 31 are venture stakes (first investments 1996–2001, four to six per year). The 31 older venture stakes (1981–1996) now meet the first-report rule of section 4, so the venture test was repeated (next point). Still missing: dated cash flows, and anything before 4Q95. Details in section 7.
-- **Venture test repeated, 2026-12-12. Keep Preqin for venture; the public data now support it.** With WSIB's old funds the public sample covers vintages 1985–2005 (19 vintages, 121 funds). Normalized U beta 1.42 (0.72), and final values hardly matter any more (1.43 with zero, 1.31 with high ones). Preqin: 1.52 (0.56). But the estimate is imprecise (same vintages: 1.78 with a standard error of 1.25), the years before 1997 have two to four funds each, and 1997–2005 alone still fails the final-value gate (-0.24 to 0.54). [Plan and results](../venture/wsib_venture_test.md)
+- **Venture test repeated, 2026-12-12. Keep Preqin for venture; the public data now support it.** With WSIB's old funds the public sample covers vintages 1985–2005 (19 vintages, 121 funds). Normalized U beta 1.41 (0.72), and final values hardly matter any more (1.42 with zero, 1.30 with high ones). Preqin: 1.52 (0.56). But the estimate is imprecise (same vintages: 1.77 with a standard error of 1.23), the years before 1997 have two to four funds each, and 1997–2005 alone still fails the final-value gate (-0.25 to 0.54). [Plan and results](../venture/wsib_venture_test.md)
 - **Review of the pilot, same day as the pilot.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
 Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
@@ -59,7 +59,7 @@ The method discounts every payment with the market return up to its date. Report
 3. **Never keep or drop a fund because of how much it had paid out before the first report.** That removes the early winners. Include or exclude whole vintages.
 4. **Finished funds must stay traceable** until little value is left.
 5. **The same fund at two investors counts once.**
-6. **Overlap with Preqin is large** (91 of 92 WSIB buyout funds are in our Preqin export), so agreement with Preqin is not independent evidence.
+6. **Overlap with Preqin is large** (138 of 145 WSIB buyout funds of 1995–2015 are in our Preqin export), so agreement with Preqin is not independent evidence. Nine of the 138 stop in Preqin within five years of their vintage, some after a few weeks (Madison Dearborn IV, KKR European Fund, Hellman & Friedman VI and others), although WSIB still lists them in 2026: a sign that such stops come from the vendor's collection, not from the funds.
 
 ## 3. Main sources
 
@@ -203,7 +203,7 @@ All sources are loaded into one Python library at the repo root, [`fund_library/
 | Minnesota SBI | 1,718 | 480 | 27 | 1991-09 | 2017-09 |
 | UC Regents | 186 | 153 | 3 | 2003-03 | 2015-06 |
 
-2,740 stakes form 2,269 funds; 236 funds are held by two investors and 46 by three or more. By strategy: 391 venture, 491 buyout, 85 growth, 1,091 without a label (CalPERS and Minnesota print none, nor PSERS in 2020).
+2,734 stakes form 2,268 funds; 235 funds are held by two investors and 46 by three or more. By strategy: 390 venture, 491 buyout, 85 growth, 1,089 without a label (CalPERS and Minnesota print none, nor PSERS in 2020).
 
 Venture funds by vintage, with the first report of any investor. In brackets: before the WSIB reports of 1995–2002, then before the Pennsylvania loaders:
 
@@ -211,13 +211,15 @@ Venture funds by vintage, with the first report of any investor. In brackets: be
 |---|---:|---:|---:|
 | 1985–89 | 29 (30, 27) | 0 (0, 0) | 4 (4, 0) |
 | 1990–94 | 25 (25, 17) | 15 (11, 3) | 6 (6, 1) |
-| 1995–96 | 13 (12, 9) | 8 (3, 0) | 3 (3, 2) |
+| 1995–96 | 12 (12, 9) | 8 (3, 0) | 3 (3, 2) |
 | 1997–99 | 41 (42, 34) | 33 (21, 20) | 6 (5, 3) |
 | 2000–02 | 45 (46, 44) | 39 (41, 42) | 13 (10, 8) |
 | 2003–05 | 34 (34, 28) | 26 (26, 25) | 9 (9, 8) |
 | 2006–10 | 42 (42, 37) | 34 (34, 34) | 13 (13, 11) |
 
 Small falls come from four links added by hand on 2026-12-12 (U.S. Venture Partners VII and VIII, TL Ventures III–V) and from corrected Minnesota names (Matrix II): one fund instead of two.
+
+**WSIB stakes split by a change of name (found on 2026-12-12).** Five stakes had two or three keys because their printed name changed: Madison Dearborn IV (2004), NEA 10 and the Pathway account (2010), Cinven Third Fund and Thomas Weisel / TWCP (2011). They now have one key each (`CONTINUED` in `wsib/parse_wsib.py`). GTCR VII and VII-A are printed as one stake from December 2006 to June 2010 and keep their keys in the library; `wsib/prep_wsib.R` adds them up. No fund of vintage 2003 or later is affected.
 
 CalPERS adds little to venture (19 linked venture funds; most CalPERS funds are buyout or unlabelled). The Pennsylvania loaders narrow the gap before 1997 but do not close it: no public report before 1991, so no fund of 1985–89 has a report within two years of its vintage.
 

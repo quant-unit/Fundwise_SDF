@@ -5,14 +5,15 @@
 # Investment Board (WSIB), rebuilt from its quarterly portfolio reports.
 #
 #   python3 empirical/public/wsib/fetch_wsib.py    # report PDFs
-#   python3 empirical/public/wsib/parse_wsib.py    # wsib_snapshots.csv
+#   python3 empirical/public/wsib/parse_wsib.py    # wsib_snapshots.csv (2002-12 to 2026-06)
+#   (cd .. && python3 -m fund_library all)         # reports 1995-12 to 2002-06, from a records request
 #   Rscript empirical/public/wsib/prep_wsib.R      # this file
 #
 # Flows are changes in cumulative paid-in and distributed capital between two
-# reports, in USD, dated at quarter-ends as in prep_preqin.R. Two gaps in the
-# archive (2016-06 to 2017-09 and 2017-09 to 2019-06) are filled by spreading
-# the change evenly over the missing quarters ("even"), or by booking it in the
-# last quarter ("late").
+# reports, in USD, dated at quarter-ends as in prep_preqin.R. Gaps in the
+# archive (1996-06, 2000-09, 2002-09, 2016-06 to 2017-09 and 2017-09 to 2019-06)
+# are filled by spreading the change evenly over the missing quarters ("even"),
+# or by booking it in the last quarter ("late").
 #
 # Vintage = year of WSIB's first investment in the fund. Size = commitment in
 # the first report with paid-in capital (USD mn); flows are per unit of Size.
@@ -28,7 +29,8 @@ suppressPackageStartupMessages({
 DIR <- "empirical/data_in/public_datasets/wsib_pe"
 OUT <- file.path(DIR, "prepared")
 dir.create(OUT, showWarnings = FALSE)
-FIRST_VINTAGE <- 2003L   # first report: 2002-12-31
+EARLY <- "../fund_library/data/tables/observations.csv"
+FIRST_VINTAGE <- 1995L   # first report: 1995-12-31
 LAST_VINTAGE  <- 2021L
 
 parse_start <- function(x) {   # 8/27/2012 or 08/27/12
@@ -39,7 +41,20 @@ parse_start <- function(x) {   # 8/27/2012 or 08/27/12
 
 snap <- fread(file.path(DIR, "wsib_snapshots.csv"))
 snap[, asof := as.Date(asof)]
+if (!file.exists(EARLY)) stop("Reports before December 2002 missing: run python3 -m fund_library all")
+early <- fread(EARLY, na.strings = "", colClasses = list(character = c("start", "flags", "irr")))[source_id == "wsib"]
+early[, asof := as.Date(as_of)]
+early <- early[asof >= "1995-12-31" & asof < "2002-12-31" & asof != "2002-09-30"]   # 2002-09: other valuation basis
+early[is.na(nav), nav := 0]
+snap <- rbind(snap, early[, .(asof, id = position_key, name, commitment, paid_in, nav, distributed)], fill = TRUE)
+
+# GTCR VII and VII-A are printed as one stake from 2006-12 to 2010-06: one fund in all reports
+gtcr <- c("W0067", "W0068", "W0252", "W0253")
+both <- snap[id %in% gtcr, lapply(.SD, sum), by = asof, .SDcols = c("commitment", "paid_in", "nav", "distributed")]
+both <- merge(both, snap[id %in% c("W0067", "W0252"), .(asof, strategy, name, start, irr = NA)], by = "asof")
+snap <- rbind(snap[!id %in% gtcr], both[, id := "W0067"], fill = TRUE)
 setorder(snap, id, asof)
+stopifnot(!anyDuplicated(snap[, .(id, asof)]), !anyNA(snap[, .(commitment, paid_in, nav, distributed)]))
 
 # One row per fund, described by its latest report
 funds <- snap[, .SD[.N], by = id, .SDcols = c("name", "strategy", "start")]
@@ -49,8 +64,8 @@ funds[, Vintage := year(start)]
 funds[, group := fcase(grepl("^Corporate Finance", strategy), "BO", strategy == "Growth Equity", "GR",
                        strategy == "Venture Capital", "VC", default = "other")]
 # Not a primary commitment to a fund: secondary purchases, co-investment, side and continuation vehicles,
-# and the second commitment to KKR North America XI
-funds[, side := strategy == "Co-Investment" | grepl("Secondary|Second Commitment|Co-?[Ii]nvest|Side Fund| - Note|SPV|CV1", name)]
+# the second commitment to KKR North America XI, and two accounts with many funds (Pathway, Invesco)
+funds[, side := strategy == "Co-Investment" | grepl("Secondary|Second Commitment|Co-?[Ii]nvest|Side Fund| - Note|SPV|CV1|Pathway|Invesco Portfolio", name)]
 # U.S. buyout: drop funds under WSIB's "International" label (2002-2010) and later funds of such managers
 intl <- unique(snap[strategy %in% c("Int'l", "International"), id])
 funds[, us := !(id %in% intl | grepl(paste0("Europe|Asia|Latin America|China|Nordic|Charterhouse|Cinven|Permira|Apax|Triton|Advent|",
@@ -109,11 +124,11 @@ if (sys.nframe() == 0L) {
       for (k in names(quad)) fwrite(quad[[k]], file.path(OUT, sprintf("wsib_%s_%s.csv", k, tag)))
     }
   }
-  # Check: IRRs of the rebuilt flows against the IRRs printed in the latest report
+  # Check: IRRs of the rebuilt flows against the IRRs printed in the latest report (GTCR VII and VII-A: printed separately)
   ew <- as.data.table(make_panel(make_flows("even"), 1))[type == "PE"]
   irr <- ew[, .(irr = 100 * (uniroot(function(r) sum(CF * (1 + r)^(-as.numeric(Date - Date[1]) / 365.25)), c(-0.6, 3), tol = 1e-9)$root)),
             by = .(id = sub("^PE_", "", Fund.ID), Vintage)]
-  irr <- merge(irr, snap[asof == max(asof), .(id, printed = as.numeric(irr))], by = "id")
+  irr <- merge(irr, snap[asof == max(asof) & id != "W0067", .(id, printed = as.numeric(irr))], by = "id")
   irr[, gap := abs(irr - printed)]
   cat(sprintf("IRR check, %d of %d funds: median gap %.2f points, largest %.2f, correlation %.4f\n",
               sum(is.finite(irr$gap)), nrow(funds), median(irr$gap, na.rm = TRUE), max(irr$gap, na.rm = TRUE), cor(irr$irr, irr$printed, use = "complete")))

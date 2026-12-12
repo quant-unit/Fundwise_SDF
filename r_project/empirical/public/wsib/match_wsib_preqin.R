@@ -1,7 +1,7 @@
 ###############################################################################
 # empirical/public/wsib/match_wsib_preqin.R
 # =============================
-# Find the WSIB buyout funds (vintages 2003-2015) in the licensed Preqin export
+# Find the WSIB buyout funds (vintages 1995-2015) in the licensed Preqin export
 # by name. Writes wsib_preqin_map.csv to the git-ignored prepared/ folder of
 # wsib_pe, for the same-fund comparison in run_wsib_benchmark.R.
 #
@@ -16,14 +16,17 @@ export <- Sys.glob("empirical/data_in/Preqin_Cashflow_export-14_Apr_22*.xlsx")
 
 # The two sources spell these names differently
 SPELLING <- c("gtcr fund" = "golder thoma cressey rauner", "european capital" = "european cap", "^asia opportunity" = "unitas opportunity",
-              "cinven fourth fund" = "cinven iv", "cinven fifth fund" = "cinven v", "europe vii-a" = "europe vii",
+              "cinven second fund" = "cinven ii", "cinven third fund" = "cinven iii", "cinven fourth fund" = "cinven iv", "cinven fifth fund" = "cinven v", "europe vii-a" = "europe vii",
               "latin american" = "latin america", "fund vi-h" = "fund vi", "advent international gpe" = "advent global private equity",
               "vii-b" = "vii", "supplemental ii te" = "supplemental ii", " - annex fund" = "",
-              "north america fund xi" = "north american xi fund", "cdh fund" = "cdh usd pe")
+              "north america fund xi" = "north american xi fund", "cdh fund" = "cdh usd pe",
+              "europe iv-a" = "europe iv", "europe v-a" = "europe v", "^twcp" = "thomas weisel", "accel-kkr company" = "accel-kkr",
+              "cornerstone equity partners" = "cornerstone equity investors", "^france private" = "butler france private",
+              "joseph, littlejohn & levy fund iii" = "jll partners fund iii")
 name_key <- function(s) {
   s <- tolower(s)
   for (k in names(SPELLING)) s <- sub(k, SPELLING[[k]], s)
-  s <- gsub("\\b(l\\.?p\\.?|scsp|fund|partners|capital|the|equity|private|usd)\\b", "", s)
+  s <- gsub("\\b(l\\.?p\\.?|llc|scsp|fund|partners|capital|the|equity|private|usd)\\b", "", s)
   gsub("[^a-z0-9]", "", s)
 }
 

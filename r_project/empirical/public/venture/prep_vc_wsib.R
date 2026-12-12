@@ -20,7 +20,7 @@ obs[pos, on = .(source_id, position_key), `:=`(fund_id = i.fund_id, strategy = i
 managed <- c("W0019", "W0042")                    # INVESCO (Sovereign) and Pathway: accounts, not funds
 not_venture <- "W0009"                            # Cornerstone Equity Investors IV: a buyout fund
 growth <- c("W0050", "W0046", "W0057", "W0166")   # TA/Advent VIII, Spectrum IV, Warburg Pincus Ventures, Oak XI
-second_stake <- c("W0086", "W0165", "W0258")      # Phoenix secondary, Mobius side fund, second stake in NEA 10
+second_stake <- c("W0086", "W0165")                # Phoenix secondary, Mobius side fund
 evergreen <- c("W0011", "W0012", "W0013", "W0014", "W0025")   # partnerships made for WSIB
 ids <- union(obs[source_id == "wsib" & as_of == as.Date("2002-12-31") & strategy_raw == "VC", position_key],
              pos[source_id == "wsib" & strategy == "venture" & start_year %between% c(2003, 2008), position_key])

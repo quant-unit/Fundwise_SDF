@@ -5,7 +5,7 @@ only code, notes and aggregate results are tracked.
 
 | Folder | Dataset | Status | Results |
 |---|---|---|---|
-| [`wsib/`](wsib) | Private equity funds of the Washington State Investment Board, buyout vintages 2003–2015 | **In the paper:** additional results, S.9 | `results/figures_public_wsib/` |
+| [`wsib/`](wsib) | Private equity funds of the Washington State Investment Board, buyout vintages 1995–2015 | **In the paper:** additional results, S.9 | `results/figures_public_wsib/` |
 | [`insurance/`](insurance) | US insurance claims (CAS / NAIC Schedule P), 1988–2007 | **In the paper:** additional results, S.8 | `results/figures_public_cas/` |
 | [`french/`](french) | 49 industry portfolios turned into pseudo-funds with known beta | Check of the method, not in the paper | `results/figures_public_french/` |
 | [`venture/`](venture) | Venture funds of WSIB, Pennsylvania SERS and Minnesota, vintages 1981–2008 | Supports the Preqin venture estimate but is too imprecise to replace it, not in the paper: [`wsib_venture_test.md`](venture/wsib_venture_test.md) (2026-12-12), [`pilot_results.md`](venture/pilot_results.md) (2026-12-07) | `results/figures_public_vc/` |
@@ -25,9 +25,10 @@ From `r_project/`. Run times are from the author's machine.
 ```bash
 export LANG=en_US.UTF-8
 
-# WSIB (about 4 minutes after the download)
+# WSIB (about 10 minutes after the download)
 python3 empirical/public/wsib/fetch_wsib.py            # downloads the reports
-python3 empirical/public/wsib/parse_wsib.py
+python3 empirical/public/wsib/parse_wsib.py            # about 2 minutes
+(cd .. && python3 -m fund_library all)                 # reports 1995-2002, received by records request, not online
 Rscript empirical/public/wsib/prep_wsib.R
 Rscript empirical/public/wsib/match_wsib_preqin.R      # needs the licensed Preqin export
 Rscript empirical/public/wsib/run_wsib_benchmark.R     # skips the Preqin comparison without it
