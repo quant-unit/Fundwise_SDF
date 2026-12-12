@@ -80,6 +80,8 @@
 
 **Open questions:** none. Q1–Q14 are all decided (Section 8).
 
+**New (2026-12-12): mathematical review.** `math_review/README.md`; response in `response_to_math_review_2026-12-12.md`. The main text, supplement and simulations changed, so the page counts, blind PDFs and replication archive listed above are out of date until they are rebuilt. The checks it taught us are in **Section 0C**.
+
 **New (2026-12-02): mock referee report, major revision.** `jbes_referee_report_2026-12-02.pdf` raises six points. Every factual claim in it was verified against the files, and the referee's Buyout reruns reproduce exactly. The response plan, all numbers and the work order are in **Section 13**; all of it is done (2026-12-03) and recorded point by point in `response_to_referee_2026-12-02.md`.
 
 **What changed after the pillar-3 runs** (Section 1A, "Refinements"): the Buyout break-even statement becomes the empirical takeaway; the ridge explains only part of the published disagreement; identification strength is local; Theorem 2(c)(ii) moves to the supplement.
@@ -160,6 +162,36 @@
 - Claim what the evidence shows and no more: "near-zero bias and competitive error", not "best"; "borderline" where only one test rejects. State each limitation once, next to the result it qualifies, rather than hedging every sentence.
 - Introduce every exhibit in the text by the comparison it is there to show, and quote the two or three numbers that carry the argument. Table notes explain how to read the table; they do not repeat the text.
 - Every number in the text comes from an output file or a generated exhibit. Recompute rather than copy a number from this plan when in doubt.
+
+---
+
+## 0C. Checks before a claim goes into the paper (2026-12-13)
+
+*From the mathematical review of 2026-12-12 (`math_review/README.md`, response in `response_to_math_review_2026-12-12.md`). Checks 1 to 10 answer mistakes the review found after earlier rounds had passed them; checks 11 to 13 come from carrying out the revision. Commits and dates were checked in git.*
+
+**Numbers and simulations**
+1. **No typed claims in table notes.** Words such as "every", "never" and "at most" come from a computed value or a `stopifnot` in the generator. *Why: until 2026-12-07 the Path-IV note printed the computed share of draws without a root. The new simulation (70b5235) no longer saved the root count, and a typed "finds a root in every draw" replaced it. That was false.*
+2. **Save the solver's status with every estimate:** number of roots, fallback used, bound hit. Otherwise nobody can check the note later.
+3. **A label must pass its own definition.** Before a column is named after a theoretical object, evaluate the defining equation at it. *Why: from 2026-11-29 (5ab7930) Table 1 called a per-draw timing rule H_0\*(θ_0). The expected score at that horizon was not zero, and the column blamed the theory for a bias that the rule caused.*
+4. **Estimate a target and test its coverage on different draws,** and report the target's Monte Carlo error. *Why: the averaged break-even target (3290fd4) used the same 500 draws for both.*
+5. **One range, one rule.** Do not pool a fixed horizon and an infeasible one in a single "x% to y%".
+6. **Say what is rejected.** "Size" only if the criterion's target is the hypothesised value; otherwise "rejects the true loading".
+
+**Theory**
+
+7. **Try to break it first.** Before writing "unique", "exact", "strictly" or "if and only if", search for a counterexample with two states, two funds or two deals. *Why: three claims (Path-IV uniqueness, exact unbiasedness with a fitted reference, overlap lengthens the matched horizon) fell to examples of that size.*
+8. **Fixed reference or fitted reference?** State which version a result covers. An exact result for a known reference is only a limit result once the reference is estimated.
+9. **Match the assumption to the process.** For each test, name the sum that is normalised and check that the assumption is about that sum. *Why: the direct test uses the level of the criterion, while A5 restricts only its score.*
+
+**Data conventions**
+
+10. **Write the convention from the code, then vary it once.** This covers the valuation origin, window end points, grids and dates. *Why: the text used the fund's own start date and 151 monthly dates, the code the vintage's first date and 150. Moving the origin to December 31 lifts the equal-weighted Buyout p-value from .023 to .054.*
+
+**Before handing over**
+
+11. Long runs write their results after every design, not only at the end.
+12. Placeholders use one marker (`@@NAME@@`), and the final build greps for it.
+13. Look at the rendered pages, not only the log. *Why: `\singlespacing` at the start of every float added an empty line to the running text, and no log reports that. Use `\setstretch{1}`.*
 
 ---
 

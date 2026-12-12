@@ -1,14 +1,14 @@
 # Zero-bias horizon H0*: continuous-time root of
 #   tau_bar(H; r) = H - 1/r + H / (exp(r H) - 1) = T_eff        (main text, Proposition 2(i))
-# against the root on the monthly grid tau = 0, 1/12, ..., H of the estimator,
-#   sum_k (k/12) G^k / sum_k G^k = T_eff,  G = exp(r / 12),  k = 0, ..., 12 H
+# against the root on the estimator's window, the first 12 H monthly dates tau = 0, ..., H - 1/12,
+#   sum_k (k/12) G^k / sum_k G^k = T_eff,  G = exp(r / 12),  k = 0, ..., 12 H - 1
 # (Online Supplement, proof of Proposition 2(i); H between whole months by linear
 # interpolation of the grid average). Grid of Online Supplement Table C.1 (tab:H_star_lookup),
 # deterministic columns, r = log(1 + g).
 # Run from r_project/:  Rscript simulation/optimal_H_theory/discrete_vs_continuous_H0.R
 tau.cont <- function(H, r) if (r == 0) H / 2 else H - 1 / r + H / expm1(r * H)
 tau.month <- function(H, r) {
-  avg <- function(K) { k <- 0:K; w <- exp(r / 12 * k); sum(k / 12 * w) / sum(w) }
+  avg <- function(K) { k <- 0:(max(1, K) - 1); w <- exp(r / 12 * k); sum(k / 12 * w) / sum(w) }
   K <- 12 * H; K0 <- floor(K)
   avg(K0) + (avg(K0 + 1) - avg(K0)) * (K - K0)
 }

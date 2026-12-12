@@ -3,13 +3,13 @@
 ###   table_mc_three_panel.tex  one Monte Carlo table, one panel per question:
 ###     A: what within-vintage pairing fixes (L2 vs U_{v,0} vs two-step \breve{U}_{v,12.5});
 ###     B: the optimal horizon (fixed 12.5, the feasible plug-in duration match re-estimated in every draw,
-###        and the infeasible duration match H0*(theta0), across deal schedules);
+###        and H0*, at which the expected score of the shared-shock designs vanishes at the true loading);
 ###     (the former Panel C, the trade-off curve at the true alpha, is table_mc_curve.tex in the Online Supplement).
 ###   table5_alpha0.tex          Table 5: the alpha = 0 estimators on Preqin (L2, U_{v,0}, \breve{U}_{v,12.5}
 ###                              with corrected Wald interval and null-score p, Path-IV, direct test).
 ### Table 6 and the trade-off figure come from results/pillar3_figure.R (figures_bovc_us_g1/pillar3/);
 ### the Proposition 2 figure (Panels A-B) from simulation/optimal_H_theory/figure_optimal_H_theory_AB.tex.
-### Sources (all existing outputs): results/mc_extensions/{main_tables,AG2_pillar3}.csv; results/figures_bovc_us_g1/{empirical,upair}_*_US_*data.csv,
+### Sources (all existing outputs): results/mc_extensions/{main_tables,AG2_pillar3,population_match}.csv; results/figures_bovc_us_g1/{empirical,upair}_*_US_*data.csv,
 ### extensions/{B1_unified_comparison,P1_plugin_H_empirical,G1_score_sets}.csv.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript results/jbes_main_exhibits.R
 ######################
@@ -39,17 +39,20 @@ pa <- vapply(names(pa.des), function(d) {
   l2 <- mv(d, "L2.0"); u0 <- mv(d, "U.0"); un <- mv(d, "Ufix")
   sprintf("%s & %s & %s & %s & %s & %s & %s \\\\", pa.des[[d]], fs3(l2$bias), f3(l2$rmse), fs3(u0$bias), f3(u0$rmse), fs3(un$bias), f3(un$rmse))
 }, "")
-# Panel B: fixed 12.5 vs H0*(theta0) (the match at loading 1 is the match at the true loading when beta0 = 1)
+# Panel B: fixed 12.5, the feasible rule and H0* (simulation/mc_population_match.R). Without shared shocks the
+# expected score vanishes at the true loading for every H, so H0* is not defined there.
+pm <- read.csv(file.path(mc.dir, "population_match.csv")); stopifnot(all(pm$n == 10000), all(abs(pm$score.at.root) < 2.6 * pm$score.at.root.se))
 pb.des <- c(core_BO = "Buyout, no shock, 5/11.5", m4_shared2 = "Buyout, shared shock, 5/11.5", u_vc_shared = "VC, strong shock, 5/11.5",
             core_BO_short = "Buyout, no shock, 3/8", m4_shared2_short = "Buyout, shared shock, 3/8", u_vc_shared_short = "VC, strong shock, 3/8",
             core_BO_long = "Buyout, no shock, 6/14", m4_shared2_long = "Buyout, shared shock, 6/14")
 pb <- vapply(names(pb.des), function(d) {
-  a <- mv(d, "Ufix"); b <- mv(d, "Uplug"); e <- mv(d, "Ubet")
-  sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s & %s \\\\", pb.des[[d]], f1(e$H.med), fs3(a$bias), fs3(b$bias), fs3(e$bias),
+  a <- mv(d, "Ufix"); b <- mv(d, "Uplug"); e <- pm[pm$design == d, ]; shared <- grepl("shared", d); stopifnot(nrow(e) == as.integer(shared))
+  if (!shared) e <- data.frame(H.root = NA, bias = NA, rmse = NA)
+  sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s & %s \\\\", pb.des[[d]], if (shared) f1(e$H.root) else "any", fs3(a$bias), fs3(b$bias), fs3(e$bias),
           f3(a$rmse), f3(b$rmse), f3(e$rmse), f1(a$score), f1(b$score))
 }, "")
 pb.H <- range(mt$H.med[mt$estimator == "Uplug" & mt$design %in% names(pb.des)])
-# Panel C: curve at the true alpha (evaluation horizon: H0*(theta0) in the two mismatched cells)
+# Panel C: curve at the true alpha (evaluation horizon: the timing rule at the true parameters in the two mismatched cells)
 ev <- ag[ag$horizon == "Horacle" | (ag$horizon == "H125" & !(ag$cell %in% ag$cell[ag$horizon == "Horacle"])), ]
 pc.lab <- function(r) sprintf("%s, %s, $V=%d$%s", if (r$a0.pct.mo == 0) "$\\alpha_0=0$" else "$\\alpha_0=6\\%$ a year",
                               if (r$shared == 0) "no shock" else "shared shock", r$V, if (r$horizon == "Horacle") "$^{\\ddagger}$" else "")
@@ -66,13 +69,13 @@ write.tex("table_mc_three_panel.tex", c(
   "Design & Bias & RMSE & Bias & RMSE & Bias & RMSE \\\\", "\\midrule", pa, "\\bottomrule", "\\end{tabular}",
   "\\par\\vspace{6pt}",
   "{\\setlength{\\tabcolsep}{4pt}", "\\begin{tabular}{@{}l c ccc ccc cc@{}}", "\\toprule",
-  "\\multicolumn{10}{@{}l}{\\textit{Panel B: The optimal horizon --- fixed, feasible $\\hat H$, and infeasible $H_0^\\ast(\\theta_0)$ (true loading 1)}} \\\\", "\\addlinespace[2pt]",
-  " & & \\multicolumn{3}{c}{Bias} & \\multicolumn{3}{c}{RMSE} & \\multicolumn{2}{c}{Size (\\%)} \\\\", "\\cmidrule(lr){3-5} \\cmidrule(lr){6-8} \\cmidrule(lr){9-10}",
-  "Design, schedule (inv./hold, yr) & $H_0^\\ast(\\theta_0)$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ \\\\", "\\midrule", pb, "\\bottomrule", "\\end{tabular}}",
+  "\\multicolumn{10}{@{}l}{\\textit{Panel B: The optimal horizon --- fixed, feasible $\\hat H$, and the population match $H_0^\\ast$ (true loading 1)}} \\\\", "\\addlinespace[2pt]",
+  " & & \\multicolumn{3}{c}{Bias} & \\multicolumn{3}{c}{RMSE} & \\multicolumn{2}{c}{Rejects (\\%)} \\\\", "\\cmidrule(lr){3-5} \\cmidrule(lr){6-8} \\cmidrule(lr){9-10}",
+  "Design, schedule (inv./hold, yr) & $H_0^\\ast$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ & $H_0^\\ast$ & 12.5 & $\\hat H$ \\\\", "\\midrule", pb, "\\bottomrule", "\\end{tabular}}",
   "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Simulated funds on the historical factor path (Buyout calendar, 25 vintages); ",
+  paste0("\\parbox{\\linewidth}{\\footnotesize\\textit{Notes:} Simulated funds on the historical factor path and each strategy's own vintage calendar (25 Buyout and 27 Venture Capital vintages); ",
          "10,000 replications. ",
-         "Panel B: $H_0^\\ast(\\theta_0)$ is the infeasible duration match at the true loading (median, years); $\\hat H$ re-estimates the duration match at the first-step loading in every draw; size is the 5\\% rejection rate of the null-score test of the true loading.}"),
+         "Panel B: $H_0^\\ast$ (years) is the horizon at which the expected score vanishes at the true loading, which without shared shocks holds at every horizon; $\\hat H$ re-estimates the duration match at the first-step loading in every draw; the last columns give how often the 5\\% null-score test rejects the true loading.}"),
   "\\end{table}"))
 # Former Panel C (the trade-off curve at the true abnormal return) moved to the Online Supplement (page budget, 2026-12-03)
 write.tex("table_mc_curve.tex", c(
@@ -82,16 +85,18 @@ write.tex("table_mc_curve.tex", c(
   "Design & Bias of $\\hat\\beta(\\alpha_0)$ & RMSE & Band coverage (\\%) & Break-even coverage (\\%) \\\\", "\\midrule", pc, "\\bottomrule", "\\end{tabular}",
   "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$ with reference $(0,\\hat\\beta_{U,0})$. $V=25$: Buyout calendar on the historical factor path; $V=100$: 100 vintages of 15 funds on resampled factor paths. ",
-         "$\\hat\\beta(\\alpha_0)$ is the trade-off curve at the true abnormal return; band coverage is that of the pointwise first-step-corrected fixed-$b$ Wald band, and break-even coverage that of the null-score set, whose target equals $\\alpha_0$ when the loading is one. ",
-         sprintf("$^{\\ddagger}$At $H_0^\\ast(\\theta_0)$, because a 6\\%% abnormal return shortens the duration match to about %s years; at the fixed 12.5 years the bias is %s ($V=25$) and %s ($V=100$).}",
-                 paste(vapply(ev$H.used.med[ev$horizon == "Horacle"], f1, ""), collapse = " and "), fs3(t12$B1.bias[t12$V == 25]), fs3(t12$B1.bias[t12$V == 100]))),
+         "$\\hat\\beta(\\alpha_0)$ is the trade-off curve at the true abnormal return; band coverage is that of the pointwise first-step-corrected fixed-$b$ Wald band, and break-even coverage that of the null-score set, whose target equals $\\alpha_0$ when the loading is one and the expected score vanishes at the truth. ",
+         sprintf("$^{\\ddagger}$At the timing rule evaluated at the true parameters, because a 6\\%% abnormal return shortens the duration match to about %s years; at the fixed 12.5 years the bias is %s ($V=25$) and %s ($V=100$), band coverage %s\\%% and %s\\%%, and break-even coverage %s\\%% and %s\\%%.}",
+                 paste(vapply(ev$H.used.med[ev$horizon == "Horacle"], f1, ""), collapse = " and "), fs3(t12$B1.bias[t12$V == 25]), fs3(t12$B1.bias[t12$V == 100]),
+                 f1(t12$D1.wald.cover.pct[t12$V == 25]), f1(t12$D1.wald.cover.pct[t12$V == 100]), f1(100 - t12$B2.rej.pct[t12$V == 25]), f1(100 - t12$B2.rej.pct[t12$V == 100]))),
   "\\end{table}"))
 # Details moved out of the short note (2026-12-01); the Online Supplement inputs this file.
 write.tex("table_mc_three_panel_details.tex", c(
   paste0("\\paragraph{Notes on main Table~\\ref{tab:mc_three_panel}.} ",
-         "The designs use the Buyout vintage calendar 1985--2010 on the historical factor path. ",
+         "The designs run on the historical factor path and use each strategy's vintage calendar and fund counts: 25 Buyout vintages from 1985 to 2010, and 27 Venture Capital vintages from 1982 to 2010, of which the 23 with at least two funds enter the pair products. ",
          "In Panel A, L2 is the squared vintage-pool criterion and $\\breve U_{v,12.5}$ the two-step scale-normalized pair-product criterion. ",
-         "In Panel B, $H_0^\\ast(\\theta_0)$ is the duration-matched horizon at the true loading, computed from each draw's cash-flow timing; it is infeasible and isolates the theory. ",
+         "In Panel B, $H_0^\\ast$ is computed once per design by integrating the score over deal schedules and shocks on the historical path, with the reference at the first-step target, and is rounded to a monthly date; the simulated average score at the true loading is zero there within Monte Carlo error. ",
+         "It isolates the theory: what bias remains is the sampling bias of a short panel. ",
          sprintf("The feasible rule $\\hat H$ solves the empirical duration-match equation of main Section~\\ref{sec:optimal_H_theory} at each draw's first-step estimate $\\hat\\beta_{U,0}$ (clipped to 5--20 years; medians %s to %s years across the Panel~B designs), keeps the two-step reference $\\hat\\beta_{U,0}$, and its test ignores the selection of the horizon; Table~\\ref{tab:supp_horizon_rules} reports all sixteen designs. ", f1(pb.H[1]), f1(pb.H[2])),
          "The trade-off-curve evidence is in Table~\\ref{tab:supp_mc_curve}.")))
 

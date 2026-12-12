@@ -14,8 +14,9 @@
 #   pair       pair product of two units on the same path:            0
 # with a Monte Carlo check of each closed form (sample minimizers, n_draw draws).
 #
-# Part 2 (one_unit_horizon.csv): squared NPV loss of ONE unit compounded forward on the monthly
-# valuation grid tau = 0, 1/12, ..., H (main Section 2.2, eq. one_deal_gradient):
+# Part 2 (one_unit_horizon.csv): squared NPV loss of ONE unit compounded forward over the first
+# 12 H monthly valuation dates tau = 0, 1/12, ..., H - 1/12 (the estimator's window, at least one
+# date; main Section 2.2, eq. one_deal_gradient):
 #   Q_H(x) = A_H(x)^2 [ (z - 1)^2 + z^2 sigma_N^2 ],   A_H(x) = mean_k exp(x k / 12).
 # Reports the exact population bias at each H, the zero-bias horizon (linear interpolation
 # between months), the bias change per year of horizon at that root, and the first-order root
@@ -33,8 +34,8 @@ r0 <- log1p(g)
 T.pay <- 10
 n.pool <- c(1, 5, 20)
 s.grid <- c(low = 0.10, mid = 0.20,
-            deal_BO = 0.130 * sqrt(12),   # deal-level monthly log volatility of the Monte Carlo
-            deal_VC = 0.154 * sqrt(12))   # calibration (main Section 4.1), per year
+            deal_BO = sqrt(12 * log1p(0.130^2)),   # deal shocks of the Monte Carlo (main Section 4.1):
+            deal_VC = sqrt(12 * log1p(0.154^2)))   # monthly log variance log(1 + sigma^2), see mc_generate.R
 n.draw <- 1e6
 set.seed(20261201)
 
@@ -69,15 +70,15 @@ write.csv(crit, file.path(out.dir, "one_unit_criteria.csv"), row.names = FALSE)
 # ---- Part 2: duration matching for one unit ----------------------------------------------
 tau.cont <- function(H, r) if (r == 0) H / 2 else H - 1 / r + H / expm1(r * H)
 tau.month <- function(H, r) {
-  avg <- function(K) { k <- 0:K; w <- exp(r / 12 * k); sum(k / 12 * w) / sum(w) }
+  avg <- function(K) { k <- 0:(max(1, K) - 1); w <- exp(r / 12 * k); sum(k / 12 * w) / sum(w) }
   K <- 12 * H; K0 <- floor(K)
   avg(K0) + (avg(K0 + 1) - avg(K0)) * (K - K0)
 }
 H.first.month <- uniroot(function(H) tau.month(H, r0) - T.pay, c(T.pay, 4 * T.pay), tol = 1e-10)$root
 H.first.cont <- uniroot(function(H) tau.cont(H, r0) - T.pay, c(T.pay, 4 * T.pay), tol = 1e-10)$root
 
-bias.at <- function(K, sig2N) {          # K = horizon in months
-  k <- 0:K
+bias.at <- function(K, sig2N) {          # K = horizon in months = number of valuation dates
+  k <- 0:(max(1, K) - 1)
   Q <- function(x) {
     A <- mean(exp(x * k / 12)); z <- exp(-(x - r0) * T.pay)
     A^2 * ((z - 1)^2 + z^2 * sig2N)

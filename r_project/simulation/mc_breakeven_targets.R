@@ -8,7 +8,8 @@
 ###   Cells and seeds of simulation/mc_ag2_pillar3.R (H = 12.5).
 ### mode "averaged": beta0 = 1.25, alpha0 = 0, V = 100 resampled paths (the AG2b cells). The population
 ###   (averaged-over-paths) first-step root b_dagger and break-even alpha_be are found by averaging the vintage
-###   scores of all draws; then coverage of alpha_be by the corrected test, with lower-tail (set above the target)
+###   scores of 2,000 separate target draws (seeds 10001-12000, reported with their Monte Carlo error); coverage of
+###   alpha_be by the corrected test is then evaluated on draws 1-500, with lower-tail (set above the target)
 ###   and upper-tail (set below the target) misses.
 ### Run from r_project/:  LANG=en_US.UTF-8 Rscript simulation/mc_breakeven_targets.R [mode] [workers]
 ### Output: results/mc_extensions/BT_restricted_target.csv (+ _draws.csv), BT_breakeven_averaged.csv, BT_breakeven_endpoints.csv (+ _draws.csv)
@@ -70,27 +71,36 @@ if (mode %in% c("all", "restricted")) {
 }
 
 if (mode %in% c("all", "averaged")) {
-  R <- 500L; B0 <- 1.25; res <- list()
+  R <- 500L; R.target <- 2000L; B0 <- 1.25; res <- list()
   for (sh in c(0, 0.306)) {
     des <- mc.design(setNames(rep(15L, 100), as.character(1906:2005)), theta0 = c(MKT = B0, Alpha = 0),
       sigma = 0.130, shared.sd = sh, no.deals = 15, investment.period = 5, max.holding.period = 11.5,
       t.max = as.Date("2021-12-31"), quarterly = TRUE, path = list(resample = "iid", from = "1967-01-31", to = "2021-12-31"))
-    run <- function(f) do.call(rbind, parallel::mclapply(seq_len(R), function(s) tryCatch(f(s), error = function(e) NA_real_), mc.cores = workers))
+    run <- function(f, seeds) do.call(rbind, parallel::mclapply(seeds, function(s) tryCatch(f(s), error = function(e) NA_real_), mc.cores = workers))
     bg <- seq(1.05, 1.75, by = 0.025); ag <- seq(-1, 9, by = 0.5) / 1200
-    M0 <- colMeans(run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund")
-      vapply(bg, function(b) mean(u.vintage.grad.hess.1d(b, ff, 0)$g), 0) }), na.rm = TRUE)
+    target.seeds <- 10000L + seq_len(R.target)
+    M0.d <- run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund")
+      vapply(bg, function(b) mean(u.vintage.grad.hess.1d(b, ff, 0)$g), 0) }, target.seeds)
+    M0 <- colMeans(M0.d, na.rm = TRUE)
     i <- which(diff(sign(M0)) != 0)[1]; bdag <- stats::approx(M0[i:(i + 1)], bg[i:(i + 1)], xout = 0)$y
-    G <- colMeans(run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); A <- compute.A.ref(ff, m, ref = c(MKT = bdag))
-      vapply(ag, function(a) mean(gA(1, a, ff, A)), 0) }), na.rm = TRUE)
+    G.d <- run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); A <- compute.A.ref(ff, m, ref = c(MKT = bdag))
+      vapply(ag, function(a) mean(gA(1, a, ff, A)), 0) }, target.seeds)
+    G <- colMeans(G.d, na.rm = TRUE)
     j <- which(diff(sign(G)) != 0)[1]; abe <- stats::approx(G[j:(j + 1)], ag[j:(j + 1)], xout = 0)$y
-    tt <- as.numeric(run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); fs <- first.step(ff)
-      tstat(corr.score(ff, fs, abe)$corr, fs$K, fs$V) }))
+    # Monte Carlo standard error of the target: spread of the average score at the root over the local slope
+    slope <- (G[j + 1] - G[j]) / (ag[j + 1] - ag[j]); w.j <- (abe - ag[j]) / (ag[j + 1] - ag[j])
+    at.root <- (1 - w.j) * G.d[, j] + w.j * G.d[, j + 1]
+    abe.se <- stats::sd(at.root, na.rm = TRUE) / sqrt(sum(is.finite(at.root))) / abs(slope)
+    xx <- run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); fs <- first.step(ff)
+      cs <- corr.score(ff, fs, abe)$corr; c(tstat(cs, fs$K, fs$V), mean(cs)) }, seq_len(R))
+    tt <- xx[, 1]; num <- xx[is.finite(tt), 2]
     crit <- sqrt(stats::uniroot(function(W) fixedb.q1.pvalue(W, hac.bandwidth.llsw(100) / 100) - 0.05, c(2, 30))$root)
     tt <- tt[is.finite(tt)]
-    res[[length(res) + 1]] <- data.frame(V = 100, beta0 = B0, alpha0 = 0, shared = sh, n = length(tt), b.dagger = bdag, alpha.be.pctyr = 1200 * abe,
+    res[[length(res) + 1]] <- data.frame(V = 100, beta0 = B0, alpha0 = 0, shared = sh, n = length(tt), n.target = R.target, b.dagger = bdag, alpha.be.pctyr = 1200 * abe, alpha.be.se.pctyr = 1200 * abe.se,
+      numerator.mean.sd = mean(num) / stats::sd(num),
       cover.pct = 100 * mean(abs(tt) <= crit), miss.lower.pct = 100 * mean(tt < -crit), miss.upper.pct = 100 * mean(tt > crit), mean.t = mean(tt))
-    cat(sprintf("averaged target, shared %.3f: b_dagger %.4f, alpha_be %.3f %%/yr | coverage %.1f%% (lower-tail %.1f%%, upper-tail %.1f%%), mean t %+.2f\n",
-                sh, bdag, 1200 * abe, tail(res, 1)[[1]]$cover.pct, tail(res, 1)[[1]]$miss.lower.pct, tail(res, 1)[[1]]$miss.upper.pct, mean(tt)))
+    cat(sprintf("averaged target, shared %.3f: b_dagger %.4f, alpha_be %.3f (MC se %.3f) %%/yr | coverage %.1f%% (lower-tail %.1f%%, upper-tail %.1f%%), mean t %+.2f\n",
+                sh, bdag, 1200 * abe, 1200 * abe.se, tail(res, 1)[[1]]$cover.pct, tail(res, 1)[[1]]$miss.lower.pct, tail(res, 1)[[1]]$miss.upper.pct, mean(tt)))
   }
   write.csv(do.call(rbind, res), file.path(out.dir, "BT_breakeven_averaged.csv"), row.names = FALSE)
 }

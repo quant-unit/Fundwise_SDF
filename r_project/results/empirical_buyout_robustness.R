@@ -6,14 +6,15 @@
 ### break-even abnormal return (root of beta_hat(alpha) = 1) and the lower end of the break-even score set.
 ### Checks: main sample; all funds (keeps the funds that stop reporting early); the NAV-20 screen (drops early
 ### stoppers whose final NAV exceeds 20% of total value); booked terminal NAVs written down by 25/50/100%;
-### every vintage left out in turn. Same code path as results/pillar3_exhibits.R (alpha = 0 and the curve).
+### vintage origin at the previous December 31 instead of the vintage's first cash flow; every vintage left out
+### in turn. Same code path as results/pillar3_exhibits.R (alpha = 0 and the curve).
 ### Output: results/figures_bovc_us_g1/extensions/buyout_robustness.csv (Online Supplement table via
 ### results/jbes_supp_exhibits.R). Built-in check: the main rows reproduce main Tables 2 and 3.
 ######################
 source("results/exploratory/common_load.R")
 m12 <- 150L; db <- 1e-3
 out <- "results/figures_bovc_us_g1/extensions"
-load.bo <- function(w, folder = "data_prepared_2026_c", drop.vint = NULL, haircut = 0) {
+load.bo <- function(w, folder = "data_prepared_2026_c", drop.vint = NULL, haircut = 0, origin = "first.cf") {
   d <- read.csv(sprintf("empirical/%s/preqin_cashflows_%s_North America_NAV.csv", folder, w), stringsAsFactors = FALSE)
   d$Date <- as.Date(d$Date)
   if (haircut > 0) {                                   # write down the booked terminal NAV (last record of each fund)
@@ -22,7 +23,7 @@ load.bo <- function(w, folder = "data_prepared_2026_c", drop.vint = NULL, haircu
     nav <- ifelse(last, d$CF - con - dis, 0); d$CF <- d$CF - haircut * nav
   }
   d$Fund.ID <- as.factor(paste(d$Fund.ID, d$type, sep = "_"))
-  d <- pad.all.units(d, "first.cf", max(d$Date)); d <- merge(d, pub, by = "Date", all.x = TRUE)
+  d <- pad.all.units(d, origin, max(d$Date)); d <- merge(d, pub, by = "Date", all.x = TRUE)
   d <- d[d$type == "BO" & d$Vintage <= 2010, ]; if (!is.null(drop.vint)) d <- d[d$Vintage != drop.vint, ]
   d$Fund.ID <- droplevels(as.factor(as.character(d$Fund.ID))); prepare.fast(d, fc)
 }
@@ -52,6 +53,7 @@ specs <- c(list(list(check = "main", args = list())),
            list(list(check = "all funds", args = list(folder = "data_prepared_2026_c_allfunds"))),
            list(list(check = "NAV-20 screen", args = list(folder = "data_prepared_2026_c_navtrim20"))),
            lapply(c(0.25, 0.5, 1), function(h) list(check = sprintf("NAV haircut %g%%", 100 * h), args = list(haircut = h))),
+           list(list(check = "origin Dec 31", args = list(origin = "predetermined"))),
            lapply(vints[vints <= 2010], function(y) list(check = sprintf("drop %d", y), args = list(drop.vint = y))))
 rows <- list()
 for (sp in specs) for (w in c("EW", "FW")) {

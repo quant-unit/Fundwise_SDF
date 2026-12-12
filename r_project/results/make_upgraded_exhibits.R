@@ -90,6 +90,8 @@ if (file.exists(file.path(mc.dir, "main_tables.csv"))) {
     "\\multicolumn{8}{l}{\\textit{Panel C: Path-correlated payoffs --- Condition~(X) fails, only Condition~(P) holds}} \\\\",
     make.row("pd_V25_2c"), make.row("pd_V100_2c")
   )
+  pr <- read.csv(file.path(mc.dir, "path_iv_roots.csv")); pr <- pr[!grepl("^pd_", pr$design), ]; stopifnot(nrow(pr) == 8, all(pr$reps == 10000))
+  pr.max <- formatC(max(pr$no.root.pct), format = "f", digits = 1)
   wr("table_mc_horse_race.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
     "\\caption{Unified Monte Carlo horse race: L2, JIVE $U_{v,0}$, raw and scale-normalized compounding at 12.5 years, and linear Path-IV / Path-CUE / inception IV (single-factor $\\beta_0=1$)}",
@@ -103,12 +105,13 @@ if (file.exists(file.path(mc.dir, "main_tables.csv"))) {
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
     paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws across all estimators, 10,000 replications per design (true $\\beta_0=1$, $\\alpha\\equiv 0$); bold marks the lowest RMSE per design. ",
       "Raw $U_{v,12.5}$ compounds to 12.5 years without scale normalization; $\\breve{U}_{v,12.5}$ is the feasible two-step scale-normalized estimator with reference $\\hat\\beta_{U,0}$, as applied to the data. ",
-      "Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ with the $\\mathcal{F}^{\\mathrm{pub}}$-measurable J-curve proxy $z_v^{\\mathrm{J}}(1)$; it finds a root in every draw of Panels~A--B, whereas inception IV ($z_v\\equiv 1$) finds none in ",
+      "Path-IV solves the single linear Condition-(X) moment $V^{-1}\\sum_v z_v^{\\mathrm{J}} PV_v(\\beta)=0$ with the $\\mathcal{F}^{\\mathrm{pub}}$-measurable J-curve proxy $z_v^{\\mathrm{J}}(1)$, taking the root nearest one; ",
+      sprintf("where no root exists (at most %s\\%% of draws in any design of Panels~A--B) it minimizes the squared moment. Inception IV ($z_v\\equiv 1$) finds no root in ", pr.max),
       sprintf("%.1f\\%%--%.1f\\%%", min(no.est("NaiveIV")), max(no.est("NaiveIV"))),
       ". Path-CUE minimizes the two-moment fixed-$b$ continuously-updated GMM objective with $Z_v=(1,z_v^{\\mathrm{J}})$; parentheses report 5\\% rejection of $\\beta_0=1$ by centered fixed-$b$ AR tests (and Kleibergen $K$-tests for Path-CUE). ",
       "When Condition~(X) fails (Panel~C, Design~A$'$), L2, $U_{v,0}$, raw and scale-normalized compounding, and Path-IV are biased by ",
       sprintf("$%+.2f$ to $%+.2f$", min(bias.C), max(bias.C)),
-      ", while the Condition-(P) inception moment ($z_v\\equiv 1$) remains consistent.}"),
+      ", while the Condition-(P) inception moment ($z_v\\equiv 1$) remains valid.}"),
     "\\end{table}"
   ))
 }

@@ -2,7 +2,7 @@
 ### Supplement exhibits. Writes to
 ### results/figures_bovc_us_g1/jbes_supp/:
 ###   table_supp_schedule.tex    deal-schedule mismatch: U_{v,0}, \breve{U}_{v,12.5} at fixed 12.5 and at
-###                              the duration match H0*(theta0), and Path-IV with the paper's and the matched J-curve proxy;
+###                              the timing rule at the true loading, and Path-IV with the paper's and the matched J-curve proxy;
 ###   table_supp_direction.tex   the horizon must be matched in the direction of the loading (Proposition 2(iii)):
 ###                              the alpha root against the beta root at the true loading, and the bias of
 ###                              \breve{U}_{v,12.5}-type estimation at each;
@@ -38,16 +38,16 @@ rows <- vapply(names(lab), function(d) { u0 <- mv(d, "U.0"); a <- mv(d, "Ufix");
           f1(e$H.med), br(e$bias, e$rmse), br(p$bias, p$rmse), f1(p$ar), br(pm$bias, pm$rmse), f1(pm$ar)) }, "")
 write.tex("table_supp_schedule.tex", c(
   "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-  "\\caption{Deal schedules that differ from the calibration: fixed horizon, duration match and Path-IV}", "\\label{tab:supp_schedule}",
+  "\\caption{Deal schedules that differ from the calibration: fixed horizon, timing rule and Path-IV}", "\\label{tab:supp_schedule}",
   "\\resizebox{\\linewidth}{!}{%",
   "\\begin{tabular}{@{}l c c c c c c c@{}}", "\\toprule",
-  " & Schedule & $U_{v,0}$ & $\\breve U_{v,12.5}$ & \\multicolumn{2}{c}{$\\breve U_{v,H}$ at $H_0^\\ast(\\theta_0)$} & Path-IV, paper's & Path-IV, matched \\\\", "\\cmidrule(lr){5-6}",
+  " & Schedule & $U_{v,0}$ & $\\breve U_{v,12.5}$ & \\multicolumn{2}{c}{Timing rule at true loading} & Path-IV, paper's & Path-IV, matched \\\\", "\\cmidrule(lr){5-6}",
   "Design & (inv./hold, yr) & Bias / RMSE & Bias / RMSE & $H$ (yr) & Bias / RMSE & proxy (AR \\%) & proxy (AR \\%) \\\\", "\\midrule",
   rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Every vintage's deal schedule departs from the 5-year investment period and 11.5-year maximum holding of the core designs in the same direction; true loading 1, 10,000 replications. ",
-         "$H_0^\\ast(\\theta_0)$ is the duration-matched horizon at the true loading computed from each draw's cash-flow timing (median reported). ",
+         "The timing rule solves the empirical duration-match equation of main Section~\\ref{sec:optimal_H_theory} in each draw, here at the true loading (median reported). ",
          "Path-IV uses the J-curve proxy built from the core schedule (paper's proxy) or from the true schedule (matched proxy); AR is the 5\\% rejection rate of the fixed-$b$ Anderson--Rubin test of the true loading. ",
-         "A fixed horizon tuned to one schedule over- or under-corrects under another, while the duration match moves with the schedule; Path-IV stays valid and loses precision when its proxy is mismatched.}"),
+         "A fixed horizon tuned to one schedule over- or under-corrects under another, while the timing rule moves with the schedule; Path-IV stays valid and loses precision when its proxy is mismatched.}"),
   "\\end{table}"))
 
 # ---- direction of the duration match (alpha root vs beta root at the true loading) ----
@@ -66,7 +66,7 @@ write.tex("table_supp_direction.tex", c(
   " & \\multicolumn{3}{c}{Duration-matched horizon (yr)} & \\multicolumn{2}{c}{$\\breve U_{v,H}$: bias / RMSE} \\\\", "\\cmidrule(lr){2-4} \\cmidrule(lr){5-6}",
   "Design & $\\beta$ root & $\\alpha$ root & Gap & at $\\beta$ root & at $\\alpha$ root \\\\", "\\midrule",
   rows2, "\\bottomrule", "\\end{tabular}", "\\par\\vspace{2pt}",
-  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} True loading 1, 10,000 replications. The $\\beta$ root solves Proposition~\\ref{prop:optimal_H}'s duration-matching condition in the direction of the loading at the true parameter; the $\\alpha$ root solves it in the direction of the abnormal return. ",
+  paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} True loading 1, 10,000 replications. The $\\beta$ root is the timing rule at the true parameter: it solves the sample analogue of Proposition~\\ref{prop:optimal_H}'s duration-matching condition in the direction of the loading. The $\\alpha$ root solves it in the direction of the abnormal return. ",
          "Both are computed from each draw's cash-flow timing (medians reported). ",
          sprintf("The $\\alpha$ root is %s to %s years longer, because the loading's bracket weights months by $F_u/G_u$ and the abnormal return's by $1/G_u$ (Proposition~\\ref{prop:optimal_H}(iii)); ", f1(min(gap)), f1(max(gap))),
          "compounding to it over-corrects the loading under strong shared shocks.}"),
@@ -107,12 +107,12 @@ write.tex("table_supp_g1_size.tex", c(
   "\\label{tab:supp_g1_size}",
   "\\resizebox{\\linewidth}{!}{%",
   "\\begin{tabular}{@{}l c c c c ccc@{}}", "\\toprule",
-  " & & $U_{v,0}$ & Fixed-ref.\\ $\\breve{U}_{12.5}$ & Two-step $\\breve{U}_{12.5}$ & \\multicolumn{2}{c}{Two-step $\\breve{U}_{12.5}$ size (\\%)} & $U_{v,0}$ \\\\",
+  " & & $U_{v,0}$ & Fixed-ref.\\ $\\breve{U}_{12.5}$ & Two-step $\\breve{U}_{12.5}$ & \\multicolumn{2}{c}{Two-step rejects $\\beta_0$ (\\%)} & $U_{v,0}$ \\\\",
   "\\cmidrule(lr){6-7}",
   "Design & $\\beta_0$ & Bias / RMSE & Bias & Bias / RMSE & Wald (corr.) & Null-score (corr.) & Wald (\\%) \\\\", "\\midrule",
   g1.rows[1:4], "\\addlinespace[2pt]", g1.rows[5:10], "\\addlinespace[2pt]", g1.rows[11:12],
   "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
-  sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws, 10,000 replications per design. Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. In nine of the ten designs where Condition~(X) holds, the null-evaluated score test keeps size at or below $%s\\%%$; a calendar shock, which spans neighboring cohorts, raises it to $%s\\%%$. The Wald test over-rejects under strong shared shocks ($%s\\%%$), at $\\beta_0=1.5$ ($%s\\%%$, where fixed $12.5$~yr also leaves a %s bias because a higher loading shortens $H_0^\\ast$), and under persistent ($%s\\%%$) and calendar shocks ($%s\\%%$).}",
+  sprintf("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Common deal draws, 10,000 replications per design. Fixed-ref.\\ $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,1)$; two-step $\\breve{U}_{12.5}$ normalizes by $A_{v,12.5}(0,\\hat\\beta_{U,0})$, as applied to the data. Corrected tests account for first-step estimation error in $\\hat\\beta_{U,0}$ using fixed-$b$ Bartlett HAC critical values. In nine of the ten designs where Condition~(X) holds, the null-evaluated score test rejects the true loading in at most $%s\\%%$ of draws; a calendar shock, which spans neighboring cohorts, raises it to $%s\\%%$. The Wald test over-rejects under strong shared shocks ($%s\\%%$), at $\\beta_0=1.5$ ($%s\\%%$, where fixed $12.5$~yr also leaves a %s bias because a higher loading shortens $H_0^\\ast$), and under persistent ($%s\\%%$) and calendar shocks ($%s\\%%$).}",
           f1(g1.max9), f1(g1.v("cal_R3b_BO", "score")), f1(g1.v("u_vc_shared", "wald")), f1(g1.v("b15_shared2", "wald")), fs3(g1.v("b15_shared2", "bias.Utwo")),
           f1(g1.v("m4p_shared2", "wald")), f1(g1.v("cal_R3b_BO", "wald"))),
   "\\end{table}"))
@@ -272,9 +272,9 @@ write.tex("table_supp_horizon_rules.tex", c(
   hr.rows, "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,H}$ with reference $\\hat\\beta_{U,0}$; 10,000 replications. ",
          "The feasible $\\hat H$ solves the empirical duration-match equation of main Section~\\ref{sec:optimal_H_theory} at each draw's first-step estimate $\\hat\\beta_{U,0}$, clipped to 5--20 years (12.5 years if no root); it uses only the draw's cash flows and factor path. ",
-         "``Matched at loading 1'' solves the same equation at the fixed loading one; when $\\beta_0 = 1$ it is the infeasible duration match $H_0^\\ast(\\theta_0)$ of main Table~\\ref{tab:mc_three_panel}, Panel~B. ",
+         "``Matched at loading 1'' solves the same equation at the fixed loading one; when $\\beta_0 = 1$ it is the timing rule at the true loading, which lies close to but not at the population match $H_0^\\ast$ of main Table~\\ref{tab:mc_three_panel}, Panel~B. ",
          "Size: 5\\% rejection rate of the first-step-corrected null-score test of the true loading (for $\\hat H$, ignoring the selection of the horizon); AR: fixed-$b$ Anderson--Rubin test for Path-IV. ",
-         "No rule dominates. The feasible rule removes the bias of a mismatched schedule and keeps size, but loses precision when the schedule matches the calibration; ",
+         "No rule dominates. The feasible rule removes the bias of a mismatched schedule and keeps the rejection rate low, but loses precision when the schedule matches the calibration; ",
          "post hoc variants (one fixed-point iteration of $\\hat H$, and abnormal-return-direction roots) do no better (replication archive).}"),
   "\\end{table}"))
 
@@ -314,27 +314,28 @@ if (file.exists(rb.file)) {
       sprintf("%s & %s & %s & %s", f3(r$beta.at0), fpb(r$p.beta1.at0), f2b(r$alpha.be.pctyr), f2b(r$lower.end.pctyr)) }, ""), collapse = " & ") }
   rb.lab <- c("main" = "Main sample (complete histories)", "all funds" = "All funds, including early reporting stops",
               "NAV-20 screen" = "Without early stoppers with NAV above 20\\% of value", "NAV haircut 25%" = "Terminal NAV written down by 25\\%",
-              "NAV haircut 50%" = "Terminal NAV written down by 50\\%", "NAV haircut 100%" = "Terminal NAV written off")
+              "NAV haircut 50%" = "Terminal NAV written down by 50\\%", "NAV haircut 100%" = "Terminal NAV written off",
+              "origin Dec 31" = "Vintage origin on December 31 before the vintage year")
   pa <- vapply(names(rb.lab), function(ck) sprintf("%s & %s \\\\", rb.lab[[ck]], rb.cells(ck)), "")
   drops <- unique(rb$check[grepl("^drop", rb$check)])
   pb <- vapply(drops, function(ck) sprintf("Without vintage %s & %s \\\\", sub("drop ", "", ck), rb.cells(ck)), "")
   lo <- rb[grepl("^drop", rb$check), ]; fail <- lo[lo$p.beta1.at0 >= 0.05, ]
   write.tex("table_supp_buyout_robustness.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
-    "\\caption{Buyout at zero abnormal return and its break-even abnormal return: samples, terminal NAV, and influence of single vintages}",
+    "\\caption{Buyout at zero abnormal return and its break-even abnormal return: samples, terminal NAV, vintage origin, and influence of single vintages}",
     "\\label{tab:supp_buyout_robustness}",
     "\\resizebox{\\linewidth}{!}{%",
     "\\begin{tabular}{@{}l cccc cccc@{}}", "\\toprule",
     " & \\multicolumn{4}{c}{Equal-weighted} & \\multicolumn{4}{c}{Fund-size-weighted} \\\\", "\\cmidrule(lr){2-5} \\cmidrule(lr){6-9}",
     "Check & $\\hat\\beta(0)$ & $p$, $\\beta = 1$ & Break-even & Set from & $\\hat\\beta(0)$ & $p$, $\\beta = 1$ & Break-even & Set from \\\\", "\\midrule",
-    "\\multicolumn{9}{@{}l}{\\textit{Panel A: Samples and terminal NAV}} \\\\", pa, "\\addlinespace[3pt]",
+    "\\multicolumn{9}{@{}l}{\\textit{Panel A: Samples, terminal NAV and vintage origin}} \\\\", pa, "\\addlinespace[3pt]",
     "\\multicolumn{9}{@{}l}{\\textit{Panel B: One vintage left out}} \\\\", pb,
     "\\bottomrule", "\\end{tabular}%", "}", "\\par\\vspace{2pt}",
     paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$ with reference $(0,\\hat\\beta_{U,0})$, both stages refitted for each check. ",
            "$\\hat\\beta(0)$: loading at zero abnormal return; $p$: first-step-corrected null-score test of a unit loading at zero abnormal return; ",
            "break-even: the abnormal return (\\% a year) at which the trade-off curve crosses one; set from: lower end of the break-even score set (\\% a year), which is open above. ",
            "All funds keeps the funds that stop reporting before age five; the NAV screen drops only those early stoppers whose final NAV exceeds 20\\% of total value. ",
-           "Write-downs scale each fund's booked terminal NAV. ",
+           "Write-downs scale each fund's booked terminal NAV. The vintage-origin row dates each vintage from that day rather than from its first cash flow, unless the first cash flow is earlier. ",
            sprintf("Without a single vintage, the loading stays between %s and %s (equal weights) and %s and %s (fund-size weights), and the break-even between %s\\%% and %s\\%% a year; ",
                    f3(min(lo$beta.at0[lo$weighting == "EW"])), f3(max(lo$beta.at0[lo$weighting == "EW"])), f3(min(lo$beta.at0[lo$weighting == "FW"])), f3(max(lo$beta.at0[lo$weighting == "FW"])),
                    formatC(min(lo$alpha.be.pctyr), format = "f", digits = 1), formatC(max(lo$alpha.be.pctyr), format = "f", digits = 1)),
@@ -373,12 +374,13 @@ if (all(file.exists(c(bt.r, bt.a, ag2b.f, bt.e)))) {
     "\\par\\vspace{2pt}",
     paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve U_{v,12.5}$; 500 replications; designs as Table~\\ref{tab:supp_mc_curve} ($V = 25$: Buyout calendar on the historical path, so results are conditional on that path; $V = 100$: paths resampled from 1967--2021). ",
            "Panel~A: the corrected statistic is the paper's first-step-corrected null-score test with reference $(0,\\hat\\beta_{U,0})$; the uncorrected statistic drops the correction term; the null-referenced statistic fixes the scale reference at the hypothesized point $(\\alpha, 1)$, so nothing is estimated under the null (Proposition~\\ref{prop:breakeven_coverage}(b)). ",
-           "Panel~B: the path-specific target is the break-even of a noise-free twin with the same path and deal schedule (Table~\\ref{tab:supp_breakeven_offtruth}); the averaged target is the root of the vintage scores averaged over all draws, the target of Proposition~\\ref{prop:breakeven_coverage}(a). ",
+           "Panel~B: the path-specific target is the break-even of a noise-free twin with the same path and deal schedule (Table~\\ref{tab:supp_breakeven_offtruth}); the averaged target is the root of the vintage scores averaged over 2,000 separate draws, the target of Proposition~\\ref{prop:breakeven_coverage}(a). ",
            "Coverage: the test does not reject at the target. Set wholly above (below): no value at or below (above) the target is accepted; a set wholly above its target would overstate a lower bound such as Buyout's in main Table~\\ref{tab:pillar3}. ",
            "Path-specific sets are located on a grid within $12\\%$ a year of the target; averaged-target sets over the whole domain $\\Theta$ ($\\pm 24\\%$ a year) on a $0.25$-point grid, refined to $0.05$ points on a side where nothing is accepted. A rejected draw whose set accepts values on both sides of the target counts in neither column. ",
            "With shared shocks, the noise-free twin's break-even and the conditional root of the noisy criterion can differ. ",
-           sprintf("Averaged targets: $%s\\%%$ and $%s\\%%$ a year (no shared shock, shared shock). Monte Carlo standard error near 5\\%% rejection: about %s points.}",
-                   formatC(bta$alpha.be.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.pctyr[bta$shared > 0], format = "f", digits = 2), f1(100 * sqrt(0.05 * 0.95 / 500)))),
+           sprintf("Averaged targets: $%s\\%%$ and $%s\\%%$ a year (no shared shock, shared shock; Monte Carlo standard errors $%s$ and $%s$ points). Monte Carlo standard error near 5\\%% rejection: about %s points.}",
+                   formatC(bta$alpha.be.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.pctyr[bta$shared > 0], format = "f", digits = 2),
+                   formatC(bta$alpha.be.se.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.se.pctyr[bta$shared > 0], format = "f", digits = 2), f1(100 * sqrt(0.05 * 0.95 / 500)))),
     "\\end{table}"))
 } else message("table_supp_breakeven_targets.tex skipped: run simulation/mc_breakeven_targets.R first")
 
