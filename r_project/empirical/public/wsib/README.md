@@ -14,5 +14,6 @@ Source: quarterly PDF reports of the Washington State Investment Board, from its
 
 Steps 1 to 4 write to the git-ignored folder `empirical/data_in/public_datasets/wsib_pe/`.
 
-**Open:** a public-records request for the fund cash flows before 2003 was sent on 2026-12-07
-(see [`../sources/README.md`](../sources/README.md), section 4). Save the answer in `wsib_pe/records_request/`.
+**Reports 4Q95–4Q02:** received by records request on 2026-12-11. They are in the fund library (`fund_library/adapters/wsib_early.py`),
+not in these scripts, so Section S.9 still uses the reports from December 2002 on. A follow-up for dated flows and older reports
+was sent on 2026-12-12 (see [`../sources/README.md`](../sources/README.md), section 4).

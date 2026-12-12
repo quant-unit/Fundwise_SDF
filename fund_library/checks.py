@@ -23,6 +23,10 @@ def unusable(checks: pd.DataFrame, obs: pd.DataFrame | None = None) -> set:
     return drop
 
 
+def _other_basis(o: pd.DataFrame) -> pd.Series:
+    return o["flags"].fillna("").str.contains("Post Venture basis")
+
+
 def _row_checks(o: pd.DataFrame) -> list[pd.DataFrame]:
     out = []
 
@@ -43,6 +47,8 @@ def _row_checks(o: pd.DataFrame) -> list[pd.DataFrame]:
         "NAV, total value or unfunded below zero as printed (fees, recallable capital)")
     add((o[money].abs() > IMPLAUSIBLE).any(axis=1), "implausible_amount", "error",
         f"an amount above {IMPLAUSIBLE:.0e} dollars (parse error)")
+    add(_other_basis(o), "other_basis", "error",
+        "distributions on another basis than the investor's other reports (WSIB September 2002); left out of panels")
     add(o.paid_in > 1.25 * o.commitment, "paid_in_above_commitment", "warn",
         lambda h: "paid-in / commitment = " + (h.paid_in / h.commitment).round(2).astype(str))
     gap = (o.commitment - o.paid_in - o.unfunded).abs()
@@ -104,7 +110,7 @@ def _series_checks(o: pd.DataFrame) -> list[pd.DataFrame]:
 
 
 def run(obs: pd.DataFrame) -> pd.DataFrame:
-    parts = _row_checks(obs) + _series_checks(obs)
+    parts = _row_checks(obs) + _series_checks(obs[~_other_basis(obs)])
     cols = ["obs_id", "source_id", "position_key", "as_of", "check", "severity", "detail"]
     if not parts:
         return pd.DataFrame(columns=cols)

@@ -11,6 +11,7 @@ borrowers. Share links, scripts and aggregate results instead.
 |---|---|---|
 | `wsib_pe` | Quarterly reports of the Washington State Investment Board 2002–2026 (`raw/`), parsed tables, prepared flows | `wsib/fetch_wsib.py`; links in `sources.csv` |
 | `vc_public` | Pennsylvania SERS annual reports 1999–2017 and Minnesota board packets 1986–2017 (`raw/`), recognized text (`ocr/`), linked fund histories, flows | `venture/fetch_vc_public.py`; links in `sources.csv` |
+| `fund_library/data/` (repo root, not in this folder) | WSIB quarterly reports 4Q95–4Q02, received by records request and not online; PSERS and CalPERS reports; built tables | [`fund_library/README.md`](../../../fund_library/README.md) |
 | `pe_foia_scout` | Sample files from the source search (CalPERS, CalSTRS, LACERS, UC, SEC and others); `fetch_vc_public.py` and the UC final values use some of them | [`sources/README.md`](sources/README.md) |
 
 ## Loans, insurance, real assets

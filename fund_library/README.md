@@ -29,11 +29,12 @@ python3 -m fund_library all
 | `fetch calpers` | Lists Internet Archive captures of the CalPERS fund table and downloads one per quarter, then probes gaps (about 5 minutes) | `data/raw/calpers/` |
 | `fetch pa_sers` | Downloads the four SERS annual reports 1992-1995 (archive copies of publicplansdata.org files) | `data/raw/pa_sers/` |
 | `fetch pa_psers` | Downloads the archived PSERS quarterly fund reports 2013-12 to 2023-09 (48 files, about 10 minutes); a rerun fetches only what is missing | `data/raw/pa_psers/` |
+| `fetch wsib_early` | Unpacks the WSIB reports 4Q95-4Q02 from the zip files in `data/requests/wsib/` (received by records request, not online) | `data/raw/wsib/` |
 | `ingest` | Runs every adapter | `observations`, `documents` |
 | `check` | Accounting checks; flags only, changes nothing | `checks` |
 | `link` | Builds positions, links them into funds, lists doubtful links | `positions`, `funds`, `link_candidates` |
 | `build` | Amounts per dollar committed, agreement between investors, combined fund panel | `per_dollar`, `agreement`, `fund_panel` |
-| `all` | `ingest`, `check`, `link`, `build` (under 30 seconds) | |
+| `all` | `ingest`, `check`, `link`, `build` (about 90 seconds; the first run on a new machine also recognises all scans) | |
 | `status` | Counts per source and per strategy | |
 | `targets` | Checks `registry/targets.csv` and prints status by priority and the unchecked priority-A investors | |
 
@@ -47,7 +48,9 @@ install; usage in its header). It reads old scans far better than their text
 layer and prints one table row per line, cells separated by ` | `. For
 tilted scans, `ocr.py` calls it with `--tsv` (one cell per line with its box),
 estimates the tilt and rebuilds the rows; it compiles the tool into
-`data/bin/` and caches each page's cells in `data/ocr/`. An adapter that reads
+`data/bin/` and caches each page's cells in `data/ocr/`. `ocr.band_cells` reads a
+page in enlarged strips, which helps with small print; `adapters/wsib_early.py`
+combines several such readings and keeps the values that add up. An adapter that reads
 a scan checks every column against the printed totals (see
 `adapters/pa_sers_early.py`).
 
@@ -67,11 +70,13 @@ a scan checks every column against the printed totals (see
 | `registry/targets.csv`, `targets.py` | yes | candidate investors not yet loaded: what is online, who may file a records request, status, priority, next step, and the file that shows it |
 | `curation/links.csv` | yes | hand-checked links: position -> fund id, with the evidence |
 | `curation/not_linked.csv` | yes | pairs checked and kept apart, with the reason |
-| `data/` | **no** | raw downloads (`raw/<source_id>/`), built tables (`tables/`), OCR cache (`ocr/`) and the compiled OCR tool (`bin/`) |
+| `data/` | **no** | raw downloads (`raw/<source_id>/`), records requests and replies (`requests/`), built tables (`tables/`), OCR cache (`ocr/`) and the compiled OCR tool (`bin/`) |
 
 Sources parsed before this library existed (WSIB, Minnesota, SERS, UC) stay
 where they are, in `r_project/empirical/data_in/public_datasets/`. Their
-adapters (`adapters/legacy.py`) read the parser outputs in place.
+adapters (`adapters/legacy.py`) read the parser outputs in place. The WSIB
+reports of 1995-2002 came later, by records request: `adapters/wsib_early.py`,
+same `source_id` and position keys.
 
 ## Tables
 
@@ -85,7 +90,8 @@ flags. Amounts in US dollars.
 one document.
 
 `checks`: obs_id, check, severity (error, warn, info), detail. Observations
-with an error (negative paid-in, amounts above 20 billion dollars) stay in
+with an error (negative paid-in, amounts above 20 billion dollars, WSIB's
+September 2002 report on another basis) stay in
 `observations` but are left out of the panels, and so do a stake's reports
 from a sale on (`stake_sale`: commitment below 90% of the last report and
 set to zero, or cash out up by 15% of the old commitment within two
@@ -130,7 +136,7 @@ first or after its last report. Columns pic, dic, nic per dollar committed.
 3. Register it in `adapters()` in `__main__.py`, run `all`, and review
    `checks`, `link_candidates` and `agreement`.
 
-## State on 2026-12-10
+## State on 2026-12-12
 
 See the section "Fund library" in
 `r_project/empirical/public/sources/README.md` for counts and findings.

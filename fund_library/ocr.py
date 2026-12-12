@@ -4,6 +4,11 @@ Uses the Vision-based tool r_project/empirical/public/sources/ocr_pdf.swift
 (macOS only). It is compiled once into data/bin/ and its cell boxes are cached
 in data/ocr/, so a page is recognised only once.
 
+band_cells() renders the page to an image, cuts it into horizontal bands and
+recognises each band on its own. On pages with small print this finds far more
+cells than one pass over the whole page, and passes with different cuts give
+independent readings to compare (adapters/wsib_early.py).
+
 rows() straightens the page before it groups cells into rows: it tries small
 slopes and keeps the one that makes the cells' vertical positions bunch most
 tightly (a projection profile), as old scans are often tilted by a degree or so.
@@ -11,6 +16,7 @@ tightly (a projection profile), as old scans are often tilted by a degree or so.
 import csv
 import io
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +37,14 @@ def binary() -> Path:
     return BIN
 
 
+def _table(tsv: str) -> pd.DataFrame:
+    rows = list(csv.reader(io.StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE))
+    c = pd.DataFrame([r[:5] + ["\t".join(r[5:])] for r in rows if len(r) >= 6], columns=COLS)
+    for k in COLS[:5]:
+        c[k] = pd.to_numeric(c[k])
+    return c
+
+
 def cells(pdf: Path, page: int) -> pd.DataFrame:
     """Recognised text boxes of one page (fractions of the page, y from the top)."""
     pdf = Path(pdf)
@@ -40,11 +54,37 @@ def cells(pdf: Path, page: int) -> pd.DataFrame:
                            check=True, capture_output=True, text=True)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(r.stdout)
-    rows = list(csv.reader(io.StringIO(out.read_text()), delimiter="\t", quoting=csv.QUOTE_NONE))
-    c = pd.DataFrame([r[:5] + ["\t".join(r[5:])] for r in rows if len(r) >= 6], columns=COLS)
-    for k in COLS[:5]:
-        c[k] = pd.to_numeric(c[k])
-    return c
+    return _table(out.read_text())
+
+
+def band_cells(pdf: Path, page: int, scale: int = 5, bands: int = 5, overlap: float = 0.015) -> pd.DataFrame:
+    """As cells(), but recognised band by band from an image rendered at 72 * scale dpi.
+
+    Bands overlap, so a row at a cut can appear twice.
+    """
+    pdf = Path(pdf)
+    out = CACHE / f"{pdf.stem}_p{page}_s{scale}b{bands}.tsv"
+    if not out.exists() or out.stat().st_mtime < pdf.stat().st_mtime:
+        import pypdfium2
+        from PIL import Image, JpegImagePlugin  # noqa: F401  (needed to save PDF pages)
+        Image.init()
+        im = pypdfium2.PdfDocument(pdf)[page - 1].render(scale=scale).to_pil().convert("L")
+        cuts = [(max(0.0, i / bands - overlap), min(1.0, (i + 1) / bands + overlap)) for i in range(bands)]
+        crops = [im.crop((0, int(a * im.height), im.width, int(b * im.height))) for a, b in cuts]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "bands.pdf"          # 216 dpi: the tool renders 3 pixels per point
+            crops[0].save(f, save_all=True, append_images=crops[1:], resolution=216, quality=95)
+            r = subprocess.run([str(binary()), str(f), "1", str(bands), "--tsv"],
+                               check=True, capture_output=True, text=True)
+        c = _table(r.stdout)
+        a = c["page"].map(lambda n: cuts[int(n) - 1][0])
+        b = c["page"].map(lambda n: cuts[int(n) - 1][1])
+        c["y0"], c["y1"] = a + c.y0 * (b - a), a + c.y1 * (b - a)
+        c["page"] = page
+        out.write_text("".join(f"{r.page}\t{r.x0:.5f}\t{r.y0:.5f}\t{r.x1:.5f}\t{r.y1:.5f}\t{r.text}\n"
+                               for r in c.itertuples()))
+    return _table(out.read_text())
 
 
 def slope(c: pd.DataFrame) -> float:

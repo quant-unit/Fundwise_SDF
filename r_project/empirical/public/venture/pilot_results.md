@@ -4,6 +4,10 @@
 
 Gate 1 passed with 8 of 9 vintages at five or more usable venture funds. Gate 2 failed because the main normalized U beta moved from -0.41 to 0.48 between Zero and High, a 0.89-point gap against the 0.20 limit. SERS can support the paper, and the pilot leaves Preqin as the venture benchmark.
 
+> **Repeated on 2026-12-12 with WSIB's reports of 1995–2002:** [wsib_venture_test.md](wsib_venture_test.md). Samples A and C still depend on final values. A longer sample, 1985–2005, does not and agrees with Preqin, but is imprecise.
+>
+> **Sample D below is superseded.** Two Minnesota rows of 1991 and 1992 were misread (First Century III paid in $59.0m instead of $9.0m; a Matrix III row filed under Matrix II). Samples A to C do not use them.
+
 ## Review, 2026-12-07 (second AI)
 
 **The verdict stands: keep Preqin for venture.** The errors below are corrected in `prep_vc_public.R`, and every figure in this file comes from the corrected run. The first run gave -0.55 (Zero) and 0.40 (High) with 78 funds.

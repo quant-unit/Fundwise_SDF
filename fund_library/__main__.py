@@ -6,7 +6,8 @@
   build    per-dollar panel, agreement between investors, combined fund panel
   all      the four steps above
   status   counts per source and per table
-  fetch    download new documents for one source (calpers, pa_sers, pa_psers)
+  fetch    download new documents for one source (calpers, pa_sers, pa_psers);
+           wsib_early unpacks the zip files in data/requests/wsib/
   targets  check registry/targets.csv and list open priority-A targets
 """
 import argparse
@@ -20,7 +21,8 @@ from .adapters import legacy
 
 
 # Adapters with their own documents: name -> module (each has load() and fetch())
-FETCHABLE = {"calpers": "calpers", "pa_sers": "pa_sers_early", "pa_psers": "pa_psers"}
+FETCHABLE = {"calpers": "calpers", "pa_sers": "pa_sers_early", "pa_psers": "pa_psers",
+             "wsib_early": "wsib_early"}
 
 
 def _module(name):
