@@ -386,58 +386,75 @@ The estimates in Table~\ref{tab:wsib_main} rest on public data only.
 \begingroup
 \renewcommand{\paragraph}[1]{\par\vspace{6pt}\noindent\textbf{#1}\quad}
 \paragraph{Cash flows.}
-The WSIB's quarterly reports list, for each fund, the commitment, the capital paid in and distributed since inception, and the current net asset value (NAV), all in U.S.\ dollars and after the fund's fees.\footnote{Current reports: \url{https://www.sib.wa.gov/reports.html}; earlier reports: Internet Archive.}
-We found 85 of the 95 reports from December 2002 to June 2026.
+The WSIB's quarterly reports list, for each fund, the commitment, the capital paid in and distributed since inception, and the current net asset value (NAV), all in U.S.\ dollars and after the fund's fees.\footnote{Current reports: \url{https://www.sib.wa.gov/reports.html}; reports since December 2002: Internet Archive; reports before December 2002: released to us under a public records request.}
+We use 110 of the 123 reports from December 1995 to June 2026.
 Changes between two reports give the cash flows, dated at quarter-ends and expressed per unit of commitment.
-Ten reports between 2016 and 2019 are missing; we spread the flows of these two gaps evenly over the quarters.
+Where reports are missing, ten of them between 2016 and 2019, we spread the flows evenly over the quarters of the gap.
 The vintage is the year of the WSIB's first investment in the fund.
-We drop secondary purchases, co-investments, and side vehicles, but no fund because of its performance, and fully liquidated funds stay in the reports.
-For vintages 2003--2015, this leaves 92 buyout funds, with 3 to 11 per vintage, and 113 funds once growth and venture capital are added.
-Venture capital alone has too few funds.
+We start with vintage 1995, the first whose funds are followed from their first capital calls.
+We drop secondary purchases, co-investments, side vehicles, and accounts that hold many funds, but no fund because of its performance, and fully liquidated funds stay in the reports.
+For vintages 1995--2015, this leaves 145 buyout funds, with 2 to 12 per vintage, and 199 funds once growth and venture capital are added.
 
 The reports also print each fund's internal rate of return (IRR), which we do not use in estimation.
-The IRRs of our rebuilt cash flows differ from the printed ones by $0.09$ percentage points at the median and by at most $1.55$.
+The IRRs of our rebuilt cash flows differ from the printed ones by $0.08$ percentage points at the median.
+Only three funds, all with IRRs above $45$ percent, differ by more than $1.6$ points; at such returns, a few weeks matter.
 
 \input{../../r_project/results/figures_public_wsib/table_wsib_main.tex}
 
 \paragraph{Market loadings.}
-The portfolio carries about the risk of the stock market.
-With $\alpha = 0$, the duration-matched estimates in Panel~A of Table~\ref{tab:wsib_main} lie between $0.94$ and $1.00$, with standard errors of $0.09$ to $0.14$.
-The score tests reject $\beta = 0$ and are far from rejecting $\beta = 1$.
+The portfolio carries about the risk of the stock market, or a little more.
+With $\alpha = 0$, the duration-matched estimates in Panel~A of Table~\ref{tab:wsib_main} lie between $1.09$ and $1.28$, with standard errors of $0.16$ to $0.36$.
+The score tests reject $\beta = 0$ and do not reject $\beta = 1$.
 The commitment-weighted rows answer the investor's own question, because they weight each fund by the money at stake; here they differ little from the equal-weighted ones.
-The plug-in duration-matched horizons (Proposition~\ref{prop:optimal_H}) are $12.3$ to $12.7$ years, next to the $12.5$ years used throughout.
-In Panel~B, the estimate ranges from $0.81$ (vintages 2003--2010 only) to $1.11$ (U.S.\ managers only); writing off every remaining NAV lowers it from $0.94$ to $0.87$.
+The plug-in duration-matched horizons (Proposition~\ref{prop:optimal_H}) are $12.4$ to $13.0$ years, next to the $12.5$ years used throughout.
+Writing off every remaining NAV lowers the buyout estimate only from $1.22$ to $1.18$, because these NAVs are just $3$ percent of the funds' total value.
 
 As in the main application, the data say much less about $\alpha$ and $\beta$ separately.
-The joint fit moves to loadings of $0.1$ to $0.4$ with $\alpha$ of $6$ to $9$ percent a year.
-With $\beta$ fixed at one, the estimated $\alpha$ is $0.7$ to $0.9$ percent a year, with standard errors of $1.2$ to $1.6$.
+The joint fit moves to loadings of about $0.3$ with $\alpha$ of $7$ to $8$ percent a year.
+With $\beta$ fixed at one, the estimated $\alpha$ is $2.9$ to $4.4$ percent a year, with standard errors of $1.7$ to $2.7$.
+
+\paragraph{Early and late vintages.}
+More vintages do not make the estimate more precise here.
+Vintages 2003--2015 alone give $0.94$ with a standard error of $0.12$; adding 1995--2002 gives $1.22$ with $0.30$.
+The reason is that the two periods paid very differently.
+At $\beta = 1$ and $\alpha = 0$, the discounted net cash flows of the average buyout fund are $49$ percent of its commitment for vintages 1995--2002, but only $2$ percent for 2003--2015.
+With $\alpha = 0$, the early vintages can be fitted only by a higher loading, and they alone give $1.91$ with a standard error of $0.43$.
+Still, neither period rejects $\beta = 1$, and the early one alone does not even reject $\beta = 0$.
+
+A single small vintage can matter as well.
+Leaving out one vintage at a time moves the estimate between $1.04$ and $1.30$.
+The lowest value, with a standard error of $0.16$, comes from leaving out 2001, when the WSIB started only two buyout funds and both did far better than the stock market.
 
 \paragraph{Pairing with few funds.}
-Squared loss exceeds the pair product in all four rows of Panel~A, by $0.05$ to $0.12$.
-One portfolio cannot show whether this gap is bias or chance, so we draw 5{,}000 random samples of Preqin buyout funds with the WSIB's number of funds in each vintage.
-Across these draws, squared loss averages $1.27$, against $1.21$ with all 574 funds; the pair product averages $1.18$, against $1.19$.
-North American funds show the same pattern: $1.40$ against $1.33$ for squared loss, and $1.30$ against $1.31$ for the pair product.
-Pairing costs no precision here: its standard deviation across draws is slightly below that of squared loss ($0.13$ against $0.15$, and $0.16$ against $0.18$).
+One portfolio cannot show whether squared loss is biased, so we draw 5{,}000 random samples of Preqin buyout funds with the WSIB's number of funds in each vintage.
+Across these draws, squared loss averages $1.26$, against $1.21$ with all 735 funds; the pair product averages $1.20$, the same as with all funds.
+North American funds show the same pattern: $1.33$ against $1.28$ for squared loss, and $1.26$ against $1.27$ for the pair product.
+Pairing costs no precision here: its standard deviation across draws equals that of squared loss to within $0.01$ ($0.11$ against $0.12$ for all regions, and $0.14$ for both in North America).
 An investor with this many funds can thus remove the finite-pool bias of Theorem~\ref{thm:finite_pool} with its own data.
 
 \input{../../r_project/results/figures_public_wsib/table_wsib_preqin.tex}
 
 \paragraph{Public reports and commercial data.}
 Preqin gathers fund data from public sources, information requests to investors, and voluntary submissions \citep{brown2015different}, so the two sources are not independent.
-Indeed, 91 of the 92 buyout funds appear in our Preqin export, ten of them under a growth or balanced label.
-One of the 91 has a single record in Preqin, from 2006, but a full history in the public reports.
-For the other 90, the two sources tell the same story.
-Among the 65 funds in U.S.\ dollars, IRRs have a correlation of $0.995$ and a median gap of $0.25$ percentage points; in half of the quarters with a net cash flow above $0.1$ percent of commitment, the two records agree to within one basis point of commitment.
-Panel~A of Table~\ref{tab:wsib_preqin} shows that the choice of source moves no loading by more than $0.02$.
+Indeed, 138 of the 145 buyout funds appear in our Preqin export, 18 of them under another strategy label.
+For nine of the 138, the history in Preqin stops within five years, so our sample rule excludes them (Online Supplement Appendix~\ref{sec:appendix_data_engineering}); the public reports follow all nine to June 2026.
+For the other 129, the two sources tell the same story.
+Among the 96 funds in U.S.\ dollars, IRRs have a correlation of $0.996$ and a median gap of $0.18$ percentage points; in half of the quarters with a net cash flow above $0.1$ percent of commitment, the two records agree to within one basis point of commitment.
+Panel~A of Table~\ref{tab:wsib_preqin} shows that the choice of source moves the inception estimates by at most $0.03$ and the duration-matched one by $0.09$, about a third of its standard error.
 
-The remaining difference is therefore one of fund selection.
-With all regions and similar end dates, the duration-matched estimate is $1.04$ for the WSIB and $1.12$ for Preqin, but a quarter of the matched draws fall below the WSIB's value.
-Among North American funds, Preqin rejects $\beta = 1$ ($p = 0.034$); the WSIB's 54 funds with U.S.\ managers give a similar estimate ($1.19$ against $1.23$) but cannot reject ($p = 0.207$).
+The remaining difference is therefore one of fund selection, and it is small.
+With all regions and similar end dates, the duration-matched estimate is $1.28$ for the WSIB and $1.21$ for Preqin, well inside the range of the matched draws.
+Among North American funds, Preqin rejects $\beta = 1$ ($p = 0.033$); the WSIB's 88 funds with U.S.\ managers give a similar estimate ($1.20$ against $1.29$) but cannot reject ($p = 0.150$).
+
+Venture capital needs more than one investor.
+Together with the public reports of two other state investors, in Pennsylvania and Minnesota, the WSIB's funds cover 17 venture vintages between 1985 and 2005 that Preqin covers too.
+With data to September 2017, the 117 public funds give a duration-matched loading of $1.77$ with a standard error of $1.23$, against $1.52$ with $0.56$ for 300 funds in Preqin.
+Public data thus do not contradict the commercial ones, but they are too imprecise to replace them, and the timing of some early cash flows has to be assumed.
 
 \paragraph{Limits.}
 The estimates describe one large investor's choice of funds, not private equity as a whole.
-Thirteen vintages that share much of their market history are a short sample: ending the data in December 2021 instead of June 2026 raises the equal-weighted buyout estimate from $0.94$ to $1.04$.
-Two fifths of the buyout funds have managers outside the United States, while the benchmark is the U.S.\ market.
+Twenty-one vintages that share much of their market history are still a short sample, as the difference between early and late vintages shows.
+Almost two fifths of the buyout funds have managers outside the United States, while the benchmark is the U.S.\ market.
 \endgroup
 
 \ifdefined\CombinedBuild\else
