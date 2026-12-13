@@ -91,7 +91,7 @@ if (file.exists(file.path(mc.dir, "main_tables.csv"))) {
     make.row("pd_V25_2c"), make.row("pd_V100_2c")
   )
   pr <- read.csv(file.path(mc.dir, "path_iv_roots.csv")); pr <- pr[!grepl("^pd_", pr$design), ]; stopifnot(nrow(pr) == 8, all(pr$reps == 10000))
-  pr.max <- formatC(max(pr$no.root.pct), format = "f", digits = 1)
+  pr.max <- formatC(max(pr$no.root.pct), format = "f", digits = 2); stopifnot(as.numeric(pr.max) >= max(pr$no.root.pct) - 1e-9)
   wr("table_mc_horse_race.tex", c(
     "\\begin{table}[htbp]", "\\centering", "\\footnotesize",
     "\\caption{Unified Monte Carlo horse race: L2, JIVE $U_{v,0}$, raw and scale-normalized compounding at 12.5 years, and linear Path-IV / Path-CUE / inception IV (single-factor $\\beta_0=1$)}",

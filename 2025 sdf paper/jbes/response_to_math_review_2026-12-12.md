@@ -1,7 +1,7 @@
 # Response record: mathematical review of 12 December 2026
 
 Review: `math_review/README.md` (with `checks.py`, `duration.py`, `roots.R`; commit a5aea86). It covers source revision 0135bad.
-Status: changes made 2026-12-12/13, uncommitted at the time of writing.
+Status: changes made 2026-12-12/13. The authors' commit c7ae7bf holds the text and code; the Path-IV and break-even numbers, the regenerated supplement tables and the final PDFs came after it.
 
 Editorial rule for this round: fix overstatements by subtraction, keep the main paper slightly shorter than before, and put technical conditions and checks in the Online Supplement.
 
@@ -13,11 +13,11 @@ Editorial rule for this round: fix overstatements by subtraction, keep the main 
 ## 2. Duration benchmark (review §2)
 
 - **Check.** The old "H_0*(θ_0)" was the timing rule at the true loading, not the zero-score horizon. New simulation at the population match, 10,000 draws per design (`simulation/mc_population_match.R`): the average score at the true loading is zero within Monte Carlo error in all six designs, so the horizons from `duration.py` are confirmed (12.5, 12.6, 8.2, 8.1, 15.1 and, at a loading of 1.5, 11.2 years).
-- **Changes.** Main Table 1 Panel B now reports the population match. The bias there is −0.007 to −0.031, smaller than the −0.014 to −0.077 of the old column. The timing rule keeps its place in the supplement under its own name. "Size" became "rejects the true loading".
+- **Changes.** Main Table 1 Panel B now reports the population match. The bias there is −0.007 to −0.031, smaller than the −0.014 to −0.077 of the old column. The timing rule keeps its place in the supplement under its own name. "Size" became "rejects the true loading". Supplement Table C.13 no longer calls the timing rule H_0* either.
 
 ## 3. Small counterexamples (review §3)
 
-- **Path-IV.** The uniqueness claim is gone. The supplement states moment validity, local identification, the two-path example with a second root at 1.82, and the root rule, with frequencies over all archived draws (`simulation/mc_path_iv_roots.R`): @@ROOTS@@
+- **Path-IV.** The uniqueness claim is gone. The supplement states moment validity, local identification, the two-path example with a second root at 1.82, and the root rule, with frequencies over all archived draws (`simulation/mc_path_iv_roots.R`): in the eight (X) designs at most 0.35% of draws have no root and at most 0.75% have several, except mixed deal schedules (19.6%). All archived estimates are reproduced exactly. In Design A′ 11.5% (25 vintages) and 3.6% (100 vintages) of draws have several roots. The true loading is one in these designs, which favours the nearest-one rule; the supplement says so.
 - **Design A′.** The second root of the inception moment (3.11, recomputed) and the 20-fund panels are disclosed.
 - **Fitted reference.** Exact unbiasedness is claimed for a fixed reference only; the feasible version is consistent (joint uniform convergence), with the review's two-fund example in the proof.
 - **Overlap and loading match.** The claim that overlap lengthens the matched horizon is restricted to the constant-return benchmark; the review's counterexample is in the proof.
@@ -29,7 +29,7 @@ Editorial rule for this round: fix overstatements by subtraction, keep the main 
 ## 5. Identification and break-even inference (review §5)
 
 - Theorem 2(c) covers averages over all pairs outside a fixed band; Proposition 3 requires s_F² > 0 and a crossing from above.
-- **Separate target draws.** The path-averaged break-even target now comes from 2,000 draws that are not used for coverage (`simulation/mc_breakeven_targets.R`). @@TARGETS@@
+- **Separate target draws.** The path-averaged break-even target now comes from 2,000 draws that are not used for coverage (`simulation/mc_breakeven_targets.R`). New targets 2.36% and 2.15% a year (Monte Carlo SE 0.02), old 2.40% and 2.14%. Coverage 89.2% (was 86.8%) and 95.0% (unchanged). The near-zero average numerator of the old run (0.004 and 0.003 SD) was indeed mechanical; on separate draws it is −0.056 and +0.067 SD, within Monte Carlo error.
 - Sets that reach the end of the search range are described that way, not as unbounded.
 
 ## 6. Other proofs (review §6)
@@ -40,9 +40,7 @@ Editorial rule for this round: fix overstatements by subtraction, keep the main 
 
 - Fixed 12.5-year coverage ranges (89.4–96.4% and 93.6–99.2%) replace the mixed ones. The calendar-shock p-value sentence says 2% to 5%. The supplement states that under calendar shocks 11.4% of the draws that pass the direct test reject the true loading (9.2% overall). Table 1 states the two vintage calendars.
 
-## Not changed, or still open
-
-- **Open:** the supplement's remark on the break-even set also quotes autocorrelations and coverage at larger bandwidths that were computed at the old target.
+## Not changed
 
 - The implied structural reading of the break-even return still needs a unit loading and score centering; the main text says this once, in §3.4.
 - The generator can book entry and exit in the same quarter (a recording convention); left as is and not examined further.

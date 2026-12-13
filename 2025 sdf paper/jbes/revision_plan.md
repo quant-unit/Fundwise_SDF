@@ -189,7 +189,7 @@
 
 **Before handing over**
 
-11. Long runs write their results after every design, not only at the end.
+11. Long runs write their results after every design, not only at the end. Before calling a run done, open its output file and look for the new rows. *Why: the December 31 rows of the Buyout robustness table were noted as saved but were not in the file; only a `stopifnot` in the table generator caught it.*
 12. Placeholders use one marker (`@@NAME@@`), and the final build greps for it.
 13. Look at the rendered pages, not only the log. *Why: `\singlespacing` at the start of every float added an empty line to the running text, and no log reports that. Use `\setstretch{1}`.*
 

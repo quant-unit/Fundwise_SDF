@@ -219,7 +219,7 @@ ag2b.lab <- c(V25_b125_noshock = "$V=25$, no shock", V25_b125_2c = "$V=25$, shar
               V100_b125_noshock = "$V=100$, no shock", V100_b125_2c = "$V=100$, shared $2c$")
 ag2b.rows <- vapply(seq_len(nrow(ag2b)), function(i) {
   r <- ag2b[i, ]; d <- ag2bd[ag2bd$cell == r$cell & ag2bd$horizon == r$horizon, ]
-  h <- if (r$horizon == "H125") "$12.5$" else sprintf("$H_0^\\ast = %s$", f1(r$H.oracle.med))
+  h <- if (r$horizon == "H125") "$12.5$" else sprintf("$%s^{\\dagger}$", f1(r$H.oracle.med))
   sprintf("%s & %s & %s & %s & %s & %s & %s & %s & %s \\\\", ag2b.lab[[r$cell]], h, f2(1200 * stats::median(d$target)),
           f1(r$cover.score.pct), f1(r$err.set.above.pct), f1(r$err.set.below.pct), f1(r$cover.wald.pct), fs3(r$beta0.bias),
           f1(r$power.beta1.at0.pct))
@@ -243,6 +243,7 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
          "Covers: the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject at $5\\%$. Above (below): the break-even score set lies wholly above (below) $\\alpha_{\\mathrm{be}}$; ",
          "a set above the target would overstate a lower bound such as Buyout's in Table~\\ref{tab:pillar3}. Wald covers: the corrected Wald test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject. ",
          "The last column is the rejection rate of the null-score test of a unit loading at zero abnormal return. ",
+         "$^{\\dagger}$Timing rule evaluated at the true parameters (median, years). ",
          sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
   "\\end{table}"))
 # ---- horizon rules across all sixteen designs (2026-12-02): fixed 12.5, the feasible plug-in
