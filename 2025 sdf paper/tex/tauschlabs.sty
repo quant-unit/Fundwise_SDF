@@ -1,22 +1,40 @@
-% tauschlabs.sty: page header for Tausch Capital Labs research papers.
+% tauschlabs.sty: the paper style of Tausch Capital Labs.
 %
-% Usage, in the preamble after geometry and xcolor:
+% Sets fonts, margins, captions, page header and title block of a 12pt article.
+% Needs pdfLaTeX. Every paper keeps its own copy of this file next to its TeX
+% source, so later changes to the design leave published papers as they are.
+% Master copy, starter paper and instructions: tausch_capital/tex/labs.
 %
+% Preamble:
 %   \usepackage{tauschlabs}
-%   \labsPaper{2026-12-13}{cfponta}   % publication date, short name
+%   \labsPaper{2026-12-13}{cfponta}        publication date, short name
+%   \title{...}
+%   \labsSubtitle{...}                     optional
+%   \labsAuthor{Name}{Affiliation}{Email}  once per author
 %
-% and, where a paper has several parts, after the \clearpage that opens each:
+% First page:
+%   \maketitle, abstract, \labsKeywords{...}, \labsJEL{...},
+%   \labsAcknowledgments{...}              optional; foot of the page, then a page break
 %
-%   \labsPart{Online Supplement}
-%
-% \labsPaper builds the address tausch.capital/labs/research/<date>/<name>,
-% prints it at the left of every page as a link (tausch.capital/labs in black,
-% the rest in grey), and fixes \today to the same
-% date, so the title page and the address cannot drift apart.
-% The text block does not move: the header sits in the existing top margin.
-% Journal submissions do not load this file.
+% Page header: the address at the left; at the right the lab on page 1, then the
+% title. \labsPart{...} replaces the title from the current page on, for papers
+% with several parts (use it after \clearpage) or for a title that is too long.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{tauschlabs}[2026/12/13 Tausch Capital Labs paper header]
+\ProvidesPackage{tauschlabs}[2026/12/13 Tausch Capital Labs paper style]
+\ifdefined\pdfstartlink\else
+  \PackageError{tauschlabs}{This style needs pdfLaTeX}{Compile with pdflatex or latexmk -pdf.}%
+\fi
+
+% --- Fonts, margins, captions ------------------------------------------------
+% amsmath and amsthm must come before newtxmath.
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{newtxtext}
+\RequirePackage{newtxmath}
+\RequirePackage[letterpaper,margin=1in]{geometry}
+\RequirePackage[justification=raggedright,singlelinecheck=false]{caption}
+\RequirePackage{etoolbox}
 \RequirePackage{xcolor}
 \RequirePackage{fancyhdr}
 
@@ -29,10 +47,10 @@
 \newcommand{\labsHeaderFont}{%
   \normalfont\fontfamily{SourceSansPro-TLF}\fontsize{8.5}{10}\selectfont\color{labMuted}}
 
-% --- Paper identity ----------------------------------------------------------
+% --- Address and date --------------------------------------------------------
+% The address is tausch.capital/labs/research/<date>/<short name>. \today becomes
+% the same date, so the title page and the address cannot drift apart.
 \newcommand{\labs@path}{/research}
-\newcommand{\labs@part}{}
-\newcommand{\labsPart}[1]{\gdef\labs@part{#1}}
 \newcommand{\labsPaper}[2]{%
   \renewcommand{\labs@path}{/research/#1/#2}%
   \labs@setdate#1\@nil}
@@ -42,22 +60,63 @@
       July\or August\or September\or October\or November\or December\fi
     \space\number#3, \number#1}}
 
-\newcommand{\labs@address}{{\color{black}\labsSite}\labs@path}
-
-% The link works without hyperref, which would change the rest of the document.
+% A plain PDF link: it needs no hyperref and keeps its colours with hyperref.
 \newcommand{\labs@link}{%
-  \ifdefined\href
-    \href{https://\labsSite\labs@path}{\labs@address}%
-  \else\ifdefined\pdfstartlink
-    \leavevmode
-    \pdfstartlink attr{/Border[0 0 0]}%
-      user{/Subtype/Link/A<</Type/Action/S/URI/URI(https://\labsSite\labs@path)>>}%
-    \labs@address\pdfendlink
-  \else
-    \labs@address
-  \fi\fi}
+  \leavevmode
+  \pdfstartlink attr{/Border[0 0 0]}%
+    user{/Subtype/Link/A<</Type/Action/S/URI/URI(https://\labsSite\labs@path)>>}%
+  {\color{black}\labsSite}\labs@path\pdfendlink}
 
-% --- Page styles -------------------------------------------------------------
+% --- Title block -------------------------------------------------------------
+\let\labs@notitle\@title
+\let\labs@subtitle\@empty
+\let\labs@authors\@empty
+\let\labs@names\@empty
+\newcommand{\labsSubtitle}[1]{\def\labs@subtitle{#1}}
+\newcommand{\labsAuthor}[3]{%
+  \ifx\labs@authors\@empty\else
+    \g@addto@macro\labs@authors{ \hspace{3em} }%
+    \g@addto@macro\labs@names{, }%
+  \fi
+  \g@addto@macro\labs@authors{%
+    \begin{tabular}[t]{c}%
+      \textbf{\normalsize #1}\\#2\\\texttt{#3}%
+    \end{tabular}}%
+  \g@addto@macro\labs@names{#1}}
+
+\renewcommand{\maketitle}{%
+  \thispagestyle{labsfirst}%
+  \begin{center}%
+    {\Large\bfseries\@title\par}%
+    \ifx\labs@subtitle\@empty\else
+      \vspace{0.4em}%
+      {\large\labs@subtitle\par}%
+    \fi
+    \ifx\labs@authors\@empty\else
+      \vspace{1.2em}\vspace{\baselineskip}%
+      {\small\lineskip=1em\relax\labs@authors\par}%
+    \fi
+    \vspace{1.8em}%
+    {\small\@date\par}%
+  \end{center}%
+  \vspace{0.5em}}
+
+% Abstract in the text size, without an indent.
+\appto\abstract{\normalsize\noindent\ignorespaces}
+\newcommand{\labsKeywords}[1]{\par\noindent\textbf{Keywords:} #1\par}
+\newcommand{\labsJEL}[1]{\par\noindent\textbf{JEL classification:} #1\par}
+\newcommand{\labsAcknowledgments}[1]{%
+  \par\vfill
+  {\small\noindent\rule{0.35\textwidth}{0.4pt}\par\vspace{0.4em}%
+   \noindent\textbf{Acknowledgments:} #1\par}%
+  \newpage}
+
+% --- Page header -------------------------------------------------------------
+\newcommand{\labs@runningtitle}{%
+  \ifx\@title\labs@notitle\else{\let\\\space\let\thanks\@gobble\@title}\fi}
+\newcommand{\labs@part}{\labs@runningtitle}
+\newcommand{\labsPart}[1]{\gdef\labs@part{#1}}
+
 \newcommand{\labs@style}[1]{%
   \fancyhf{}%
   \fancyhead[L]{\labsHeaderFont\labs@link}%
@@ -67,11 +126,18 @@
 \fancypagestyle{labs}{\labs@style{\labs@part}}
 \fancypagestyle{labsfirst}{\labs@style{\labsName}}
 
+% The header sits in the top margin, so the text block stays where geometry puts it.
 \AtBeginDocument{%
   \addtolength{\topmargin}{\headheight}%
   \setlength{\headheight}{18pt}%
   \addtolength{\topmargin}{-\headheight}%
   \pagestyle{labs}%
-  \thispagestyle{labsfirst}}
+  \thispagestyle{labsfirst}%
+  \@ifpackageloaded{hyperref}{%
+    \pdfstringdefDisableCommands{\def\\{ }}%
+    \ifx\@title\labs@notitle\else
+      \hypersetup{pdftitle={\@title\ifx\labs@subtitle\@empty\else: \labs@subtitle\fi}}%
+    \fi
+    \hypersetup{pdfauthor={\labs@names}}}{}}
 
 \endinput
