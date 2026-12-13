@@ -214,7 +214,7 @@ write.tex("table_supp_rperp.tex", c(
 # ---- AG2b: break-even score sets off the truth (beta0 = 1.25, so alpha_be != alpha0) ----
 ag2b <- read.csv(file.path(mc.dir, "AG2b_breakeven_offtruth.csv"), stringsAsFactors = FALSE)
 ag2bd <- read.csv(file.path(mc.dir, "AG2b_breakeven_offtruth_draws.csv"), stringsAsFactors = FALSE)
-stopifnot(all(ag2b$check.twin.ok), max(ag2b$check.twin.b0) < 1e-6, max(ag2b$check.twin.curve) < 1e-6, all(ag2b$n.used == ag2b$n))
+stopifnot(all(ag2b$check.twin.ok), max(ag2b$check.twin.b0) < 1e-6, max(ag2b$check.twin.curve) < 1e-6, all(ag2b$n.used == ag2b$n), all(ag2b$err.empty.pct == 0))
 ag2b.lab <- c(V25_b125_noshock = "$V=25$, no shock", V25_b125_2c = "$V=25$, shared $2c$",
               V100_b125_noshock = "$V=100$, no shock", V100_b125_2c = "$V=100$, shared $2c$")
 ag2b.rows <- vapply(seq_len(nrow(ag2b)), function(i) {
@@ -237,11 +237,11 @@ write.tex("table_supp_breakeven_offtruth.tex", c(
   paste0("\\parbox{\\linewidth}{\\scriptsize\\textit{Notes:} Two-step $\\breve{U}_{v,H}$ with reference $(0,\\hat\\beta_{U,0})$ and true $\\theta_0 = (0, 1.25)$; ",
          "designs and seeds otherwise as Table~\\ref{tab:supp_mc_curve}. Because $\\beta_0 \\neq 1$, the break-even abnormal return differs from $\\alpha_0$, ",
          "so the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ runs at a point on the curve away from $\\theta_0$, where each vintage's score has a nonzero path-conditional mean. ",
-         "In each replication, $\\alpha_{\\mathrm{be}}$ is the root of the trade-off curve of a noise-free twin with the same factor path and deal schedule ($\\sigma = 0$, no shared shock), ",
-         sprintf("the path-conditional population target; the column gives its median (with $V = 100$, resampled paths move it between $%s\\%%$ and $%s\\%%$ a year). ",
+         "In each replication, $\\alpha_{\\mathrm{be}}$ is the root of the trade-off curve of a noise-free twin with the same factor path and deal schedule ($\\sigma = 0$, no shared shock); ",
+         sprintf("the column gives its median (with $V = 100$, resampled paths move it between $%s\\%%$ and $%s\\%%$ a year). ",
                  f1(1200 * min(v100$target)), f1(1200 * max(v100$target))),
-         "Covers: the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject at $5\\%$. Above (below): the break-even score set lies wholly above (below) $\\alpha_{\\mathrm{be}}$; ",
-         "a set above the target would overstate a lower bound such as Buyout's in Table~\\ref{tab:pillar3}. Wald covers: the corrected Wald test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject. ",
+         "Covers: the null-score test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject at $5\\%$. Above (below): the break-even score set lies wholly above (below) $\\alpha_{\\mathrm{be}}$, searched over the whole domain $\\Theta$ ($\\pm24\\%$ a year) on a $0.05$-point grid that includes the endpoints; the other misses accept values on both sides. ",
+         "A set above the target would overstate a lower bound such as Buyout's in Table~\\ref{tab:pillar3}. Wald covers: the corrected Wald test of $\\beta = 1$ at $\\alpha_{\\mathrm{be}}$ does not reject. ",
          "The last column is the rejection rate of the null-score test of a unit loading at zero abnormal return. ",
          "$^{\\dagger}$Timing rule evaluated at the true parameters (median, years). ",
          sprintf("Monte Carlo standard error of coverage near $97\\%%$: about $%s$ points.}", f1(100 * sqrt(0.97 * 0.03 / 500)))),
@@ -377,7 +377,7 @@ if (all(file.exists(c(bt.r, bt.a, ag2b.f, bt.e)))) {
            "Panel~A: the corrected statistic is the paper's first-step-corrected null-score test with reference $(0,\\hat\\beta_{U,0})$; the uncorrected statistic drops the correction term; the null-referenced statistic fixes the scale reference at the hypothesized point $(\\alpha, 1)$, so nothing is estimated under the null (Proposition~\\ref{prop:breakeven_coverage}(b)). ",
            "Panel~B: the path-specific target is the break-even of a noise-free twin with the same path and deal schedule (Table~\\ref{tab:supp_breakeven_offtruth}); the averaged target is the root of the vintage scores averaged over 2,000 separate draws, the target of Proposition~\\ref{prop:breakeven_coverage}(a). ",
            "Coverage: the test does not reject at the target. Set wholly above (below): no value at or below (above) the target is accepted; a set wholly above its target would overstate a lower bound such as Buyout's in main Table~\\ref{tab:pillar3}. ",
-           "Path-specific sets are located on a grid within $12\\%$ a year of the target; averaged-target sets over the whole domain $\\Theta$ ($\\pm 24\\%$ a year) on a $0.25$-point grid, refined to $0.05$ points on a side where nothing is accepted. A rejected draw whose set accepts values on both sides of the target counts in neither column. ",
+           "Where a set that misses its target lies is searched over the whole domain $\\Theta$ ($\\pm 24\\%$ a year, endpoints included) on a $0.25$-point grid, refined to $0.05$ points on a side where nothing is accepted. A rejected draw whose set accepts values on both sides of the target counts in neither column. ",
            "With shared shocks, the noise-free twin's break-even and the conditional root of the noisy criterion can differ. ",
            sprintf("Averaged targets: $%s\\%%$ and $%s\\%%$ a year (no shared shock, shared shock; Monte Carlo standard errors $%s$ and $%s$ points). Monte Carlo standard error near 5\\%% rejection: about %s points.}",
                    formatC(bta$alpha.be.pctyr[bta$shared == 0], format = "f", digits = 2), formatC(bta$alpha.be.pctyr[bta$shared > 0], format = "f", digits = 2),

@@ -19,10 +19,14 @@
 ###
 ### Estimator and tests as A-G2: first step beta_hat_{U,0} at alpha = 0; two-step \breve U_{v,H} with
 ### reference (0, beta_hat_{U,0}) fixed across alpha; first-step-corrected null-evaluated fixed-b score
-### test of beta = 1 at fixed alpha; break-even set by inversion over target +/- 1%/month (0.025%/month
-### steps). Shared-shock cells are evaluated at H = 12.5 and at the infeasible H0*(theta0).
+### test of beta = 1 at fixed alpha; break-even set near the target by inversion over target +/- 1%/month
+### (0.025%/month steps; ci.lo, ci.hi, ci.pieces, edges). Where a set that misses the target lies is decided
+### over the whole domain Theta (|alpha| <= 24% a year, endpoints included; 0.25-point grid, then 0.05 on a
+### side where nothing is accepted), because such a set can have a second piece far from the target
+### (2026-12-13; before, the +/- 1%/month window decided it). Shared-shock cells are evaluated at H = 12.5
+### and at the timing rule at the true parameters (label "Horacle").
 ### Reported: coverage of alpha_be (score test of beta = 1 at the target does not reject); one-sided
-### errors (set entirely above / below the target); Wald-test coverage at the target; beta_hat(0) bias;
+### errors (set entirely above / below the target, over Theta); Wald-test coverage at the target; beta_hat(0) bias;
 ### alpha_be estimate error; power of the score test of beta = 1 at alpha = 0; size of the score test of
 ### beta = beta0 at alpha = 0 (sanity); search-edge shares.
 ### Built-in checks: twin schedule identical to the draw; twin first step and twin curve at alpha = 0
@@ -82,6 +86,15 @@ be.root <- function(ff, m, A.ref, b.at0) {
   tryCatch(stats::uniroot(f, c(0, 0.004), extendInt = "downX", tol = 1e-8)$root, error = function(err) NA_real_)
 }
 
+# nearest alpha on side d of `from` that `ok` accepts, over Theta with its endpoint (NA: nothing found on the grids)
+nearest.accepted <- function(ok, from, d, a.max = 24 / 1200) {
+  for (by in c(0.25, 0.05) / 1200) {
+    g <- unique(c(seq(from + d * by, d * a.max, by = d * by), d * a.max))
+    for (a in g) if (isTRUE(ok(a))) return(a)
+  }
+  NA_real_
+}
+
 one.draw <- function(s, cl) {
   dr <- mc.draw(cl$design, s, pub)
   des0 <- cl$design; des0$sigma <- 0; des0$shared.sd <- 0
@@ -119,6 +132,7 @@ one.draw <- function(s, cl) {
     bZ <- prof(0, ff, m, A0, b0)
     a.hat <- be.root(ff, m, A0, bZ)
     p.sc.at <- p.wald.at <- NA_real_; ci.lo <- ci.hi <- NA_real_; pieces <- NA_integer_; lo.edge <- hi.edge <- NA
+    near <- c(below = NA_real_, above = NA_real_)
     if (is.finite(at)) {
       p.sc.at <- p.score(1, at)
       bT <- prof(at, ff, m, A0, 1); tT <- sc.test(bT, at)
@@ -127,11 +141,14 @@ one.draw <- function(s, cl) {
       acc <- vapply(agrid, function(a) { p <- p.score(1, a); is.finite(p) && p >= 0.05 }, TRUE)
       if (any(acc)) { ci.lo <- min(agrid[acc]); ci.hi <- max(agrid[acc]) }
       pieces <- sum(rle(acc)$values); lo.edge <- acc[1]; hi.edge <- acc[length(acc)]
+      if (is.finite(p.sc.at) && p.sc.at < 0.05)               # nearest accepted value on each side, over Theta
+        near <- vapply(c(below = -1, above = 1), function(d) nearest.accepted(function(a) p.score(1, a) >= 0.05, at, d), 0)
     }
     rows[[hn]] <- data.frame(rep = s, horizon = hn, H.years = m / 12, H.oracle = H.oracle, twin.ok = twin.ok,
       b0 = b0, b0.twin = b0.tw, twin.beta.at0 = tw.at0, target = at,
       beta.0 = bZ, a.be.hat = a.hat,
       p.score.target = p.sc.at, p.wald.target = p.wald.at,
+      near.below = near[["below"]], near.above = near[["above"]],
       ci.lo = ci.lo, ci.hi = ci.hi, ci.pieces = pieces, lo.edge = lo.edge, hi.edge = hi.edge,
       p.score.beta1.at0 = p.score(1, 0), p.score.beta0.at0 = p.score(B0, 0))
   }
@@ -153,9 +170,10 @@ for (nm in names(cells)) {
       H.used.med = stats::median(z$H.years), H.oracle.med = stats::median(z$H.oracle, na.rm = TRUE),
       target.mean.pctyr = 1200 * mean(zz$target), target.sd.pctyr = 1200 * stats::sd(zz$target),
       cover.score.pct = 100 * mean(!rej),
-      err.set.above.pct = 100 * mean(rej & is.finite(zz$ci.lo) & zz$ci.lo > zz$target),   # lower end above the target
-      err.set.below.pct = 100 * mean(rej & is.finite(zz$ci.hi) & zz$ci.hi < zz$target),   # upper end below the target
-      err.empty.pct = 100 * mean(rej & !is.finite(zz$ci.lo)),
+      err.set.above.pct = 100 * mean(rej & is.na(zz$near.below) & !is.na(zz$near.above)),  # wholly above, over Theta
+      err.set.below.pct = 100 * mean(rej & !is.na(zz$near.below) & is.na(zz$near.above)),  # wholly below, over Theta
+      err.both.pct = 100 * mean(rej & !is.na(zz$near.below) & !is.na(zz$near.above)),
+      err.empty.pct = 100 * mean(rej & is.na(zz$near.below) & is.na(zz$near.above)),
       cover.wald.pct = 100 * mean(zz$p.wald.target >= 0.05, na.rm = TRUE),
       beta0.bias = mean(z$beta.0 - B0, na.rm = TRUE), beta0.mcse = stats::sd(z$beta.0, na.rm = TRUE) / sqrt(sum(is.finite(z$beta.0))),
       abe.err.mean.pctyr = 1200 * mean(z$a.be.hat - z$target, na.rm = TRUE), abe.err.med.pctyr = 1200 * stats::median(z$a.be.hat - z$target, na.rm = TRUE),
@@ -166,9 +184,9 @@ for (nm in names(cells)) {
       check.twin.ok = all(z$twin.ok), check.twin.b0 = max(abs(z$b0.twin - B0)), check.twin.curve = max(abs(z$twin.beta.at0 - B0), na.rm = TRUE),
       stringsAsFactors = FALSE)
     r <- summ[[length(summ)]]
-    cat(sprintf("[%-17s %-7s %5.0fs] n %d/%d H %.1f | target %.2f%%/yr (sd %.2f) | cover score %.1f%% (above %.1f, below %.1f, empty %.1f) wald %.1f%% | beta(0) bias %+.4f | abe err %+.2f | lo dist %.2f | edges lo %.0f%% hi %.0f%% | power b=1@0 %.1f%% size b0@0 %.1f%% | checks %s %.1e %.1e\n",
+    cat(sprintf("[%-17s %-7s %5.0fs] n %d/%d H %.1f | target %.2f%%/yr (sd %.2f) | cover score %.1f%% (above %.1f, below %.1f, both sides %.1f, empty %.1f) wald %.1f%% | beta(0) bias %+.4f | abe err %+.2f | lo dist %.2f | edges lo %.0f%% hi %.0f%% | power b=1@0 %.1f%% size b0@0 %.1f%% | checks %s %.1e %.1e\n",
                 nm, hn, proc.time()[["elapsed"]] - t0, r$n.used, r$n, r$H.used.med, r$target.mean.pctyr, r$target.sd.pctyr,
-                r$cover.score.pct, r$err.set.above.pct, r$err.set.below.pct, r$err.empty.pct, r$cover.wald.pct, r$beta0.bias,
+                r$cover.score.pct, r$err.set.above.pct, r$err.set.below.pct, r$err.both.pct, r$err.empty.pct, r$cover.wald.pct, r$beta0.bias,
                 r$abe.err.mean.pctyr, r$lo.dist.med.pctyr, r$lo.edge.pct, r$hi.edge.pct, r$power.beta1.at0.pct, r$size.beta0.at0.pct,
                 r$check.twin.ok, r$check.twin.b0, r$check.twin.curve))
   }

@@ -1,7 +1,7 @@
 # Response record: mathematical review of 12 December 2026
 
 Review: `math_review/README.md` (with `checks.py`, `duration.py`, `roots.R`; commit a5aea86). It covers source revision 0135bad.
-Status: changes made 2026-12-12/13. The authors' commit c7ae7bf holds the text and code; the Path-IV and break-even numbers, the regenerated supplement tables and the final PDFs came after it.
+Status: changes made 2026-12-12/13, in the authors' commits c7ae7bf and d1afb50. The second read of d1afb50 is answered at the end of this file.
 
 Editorial rule for this round: fix overstatements by subtraction, keep the main paper slightly shorter than before, and put technical conditions and checks in the Online Supplement.
 
@@ -49,3 +49,29 @@ Editorial rule for this round: fix overstatements by subtraction, keep the main 
 ## Lessons
 
 The checks that follow from this review are in `revision_plan.md`, Section 0C.
+
+# Second read (13 December 2026)
+
+Review: `math_review/second_read.md` with `recheck_sets.R`, on revision d1afb50. Every point was checked before it was adopted.
+
+## Numerical correction
+
+- **Where the break-even sets lie.** Confirmed: the script reproduces the six reclassified sets, and so does the corrected simulation. `simulation/mc_ag2b_breakeven_offtruth.R` now searches the whole range of abnormal returns, end points included, for every set that misses its target. The full rerun reproduces all 3,000 archived rows exactly and only adds the two search columns. Sets wholly above the target: 0 of 500 in each design at 12.5 years, and 0 and 2 of 500 under the timing rule (before: up to 4). Coverage is unchanged. (The number of rejected draw-horizon pairs is 67, not 66.)
+- The averaged-target search also includes the end points now. No classification changes: 0 and 1 of 500.
+- The statement stood in five places: main Section 4.2, Supplement Remark C.2, the text of Supplement Section C.7, and Supplement Tables C.13 and C.14. All five now agree. The review named all but the text of Section C.7.
+- **Preqin is not affected.** Main Table 3 already searched the whole range, and each Buyout set is one piece.
+- **Error of the averaged target.** Computed jointly with the first-step root: 0.0158 and 0.0244 points (before 0.0157 and 0.0242). Both still print as 0.02.
+
+## Theory
+
+- **Conditional CLT (Propositions C.1(i) and C.3(b)).** The counterexample holds. Independence and centering given the public path and all vintage designs are now assumed directly, and one sentence says when they follow from Condition (X).
+- Fitted reference: envelope argument instead of a joint limit; the two-fund example states its rate and dates. Direct test: studentized by the Bartlett estimator of the fitted levels. Infill lemma: rate aside deleted. Trade-off curve: the variance ratio needs s_F^2 > 0, and the proof uses the unique minimizer at the true abnormal return. Distant pairs: the limiting mean is assumed. Generic-dimension remark: the collinearity exception is deleted. Stopping times are stated.
+
+## Wording
+
+- The introduction no longer claims exact preservation of weights, general MSE optimality or removal of any shared-shock bias by Path-IV. The horizon is held "throughout" instead of "fixed in advance". Path-IV uses public returns and the vintage origin.
+- **Kept on purpose:** Proposition 2(iii) states MSE optimality under its own conditions. The main Proposition 3(c) keeps the global profile, because the global identification condition of Theorem 2(a) makes the local branch the global one near the true value; the supplement now shows this step.
+
+## Still open
+
+- Blind PDFs, `jbes_replication/` and its zip are older than this version. The cover letter gives 70 supplement pages (now 72) and says that duration matching works "without distorting cohort weights", which is stronger than the paper.

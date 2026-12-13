@@ -87,10 +87,14 @@ if (mode %in% c("all", "averaged")) {
       vapply(ag, function(a) mean(gA(1, a, ff, A)), 0) }, target.seeds)
     G <- colMeans(G.d, na.rm = TRUE)
     j <- which(diff(sign(G)) != 0)[1]; abe <- stats::approx(G[j:(j + 1)], ag[j:(j + 1)], xout = 0)$y
-    # Monte Carlo standard error of the target: spread of the average score at the root over the local slope
-    slope <- (G[j + 1] - G[j]) / (ag[j + 1] - ag[j]); w.j <- (abe - ag[j]) / (ag[j + 1] - ag[j])
-    at.root <- (1 - w.j) * G.d[, j] + w.j * G.d[, j + 1]
-    abe.se <- stats::sd(at.root, na.rm = TRUE) / sqrt(sum(is.finite(at.root))) / abs(slope)
+    # Monte Carlo standard error of the target: spread of the draws' scores at the root over the local slope, with
+    # the first-step root estimated from the same draws (joint influence G_j - (G_b / H_0) F_j)
+    slope <- (G[j + 1] - G[j]) / (ag[j + 1] - ag[j]); H0.t <- (M0[i + 1] - M0[i]) / (bg[i + 1] - bg[i])
+    at.root <- run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund")
+      g <- function(b) mean(gA(1, abe, ff, compute.A.ref(ff, m, ref = c(MKT = b))))
+      c(G = g(bdag), Gb = (g(bdag + db) - g(bdag - db)) / (2 * db), F = mean(u.vintage.grad.hess.1d(bdag, ff, 0)$g)) }, target.seeds)
+    infl <- at.root[, 1] - mean(at.root[, 2], na.rm = TRUE) / H0.t * at.root[, 3]
+    abe.se <- stats::sd(infl, na.rm = TRUE) / sqrt(sum(is.finite(infl))) / abs(slope)
     xx <- run(function(s) { ff <- mc.as.fast(mc.draw(des, s, pub), pub, "fund"); fs <- first.step(ff)
       cs <- corr.score(ff, fs, abe)$corr; c(tstat(cs, fs$K, fs$V), mean(cs)) }, seq_len(R))
     tt <- xx[, 1]; num <- xx[is.finite(tt), 2]
@@ -107,7 +111,7 @@ if (mode %in% c("all", "averaged")) {
 
 ### mode "endpoints": where the inverted sets of the "averaged" cells lie. A rejection at the target gives point
 ###   non-coverage but not the location of a possibly disconnected set, so for every draw that rejects the averaged
-###   target the corrected test is evaluated over Theta (|alpha| <= 24% a year), outward from the target on a
+###   target the corrected test is evaluated over Theta (|alpha| <= 24% a year, endpoints included), outward from the target on a
 ###   0.25-point grid and, on a side where nothing is accepted, again on a 0.05-point grid. Same draws, first steps,
 ###   statistic and critical value as mode "averaged" (checked: coverage and tail counts reproduce).
 ###   Output: results/mc_extensions/BT_breakeven_endpoints.csv (+ _draws.csv)
@@ -128,7 +132,7 @@ if (mode %in% c("all", "endpoints")) {
       tq <- function(a) { s0 <- gA(1, a, ff, A0); sp <- gA(1, a, ff, Ap); sm <- gA(1, a, ff, Am)
         if (is.null(s0) || is.null(sp) || is.null(sm)) return(NA_real_)
         Gb <- (mean(sp) - mean(sm)) / (2 * db); tstat(s0 - (Gb / fs$H0) * fs$g0$g, fs$K, fs$V) }
-      first.acc <- function(from, to, by) { for (a in seq(from, to, by = by)) { t <- tq(a); if (is.finite(t) && abs(t) <= crit) return(a) }; NA_real_ }
+      first.acc <- function(from, to, by) { for (a in unique(c(seq(from, to, by = by), to))) { t <- tq(a); if (is.finite(t) && abs(t) <= crit) return(a) }; NA_real_ }
       t0 <- tq(abe); rej <- is.finite(t0) && abs(t0) > crit; lo <- hi <- NA_real_
       if (rej) {                                       # nearest accepted value below and above the target
         lo <- first.acc(abe - coarse, -a.max, -coarse); if (is.na(lo)) lo <- first.acc(abe - fine, -a.max, -fine)

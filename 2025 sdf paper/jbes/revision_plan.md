@@ -193,6 +193,14 @@
 12. Placeholders use one marker (`@@NAME@@`), and the final build greps for it.
 13. Look at the rendered pages, not only the log. *Why: `\singlespacing` at the start of every float added an empty line to the running text, and no log reports that. Use `\setstretch{1}`.*
 
+**From the second read (2026-12-13, `math_review/second_read.md`)**
+
+14. **Fix the construction, not the table.** After a correction, search all generators and both documents for the same construction. *Why: on 2026-12-12 the averaged-target exhibit searched the whole range of abnormal returns, but its sister simulation (A-G2b) still searched 12 points either side. Its rates for "wholly above" stood in three passages and two tables, and 6 of the 8 sets behind them also accept -24% a year.*
+15. **A statement about a whole set needs a search of the whole domain,** end points included. Say that a grid can miss narrow pieces.
+16. **More conditioning is a new assumption.** Independence and zero means given a fund's own design need not hold given all designs. State both again whenever the conditioning set grows.
+17. **After a theorem is narrowed, reread the introduction, the section leads and the cover letter against it.** They are written first and corrected last.
+18. **No chronology without a record.** "Fixed in advance" only if the history shows it. *Why: the 12.5-year horizon was kept after a simulation round, so the paper now says "throughout".*
+
 ---
 
 ## 1. Decisions
