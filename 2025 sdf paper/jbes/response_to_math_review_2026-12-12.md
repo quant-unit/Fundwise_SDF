@@ -75,3 +75,8 @@ Review: `math_review/second_read.md` with `recheck_sets.R`, on revision d1afb50.
 ## Still open
 
 - Blind PDFs, `jbes_replication/` and its zip are older than this version. The cover letter gives 70 supplement pages (now 72) and says that duration matching works "without distorting cohort weights", which is stronger than the paper.
+
+# Follow-up (13 December 2026): usefulness under misspecification
+
+- **Added to the main paper**, one short paragraph after the lessons of Theorem 2: with a common conditional mean and conditionally independent funds, the inception pair criterion equals the mean squared systematic pricing error, even if the benchmark is only an approximation. The identity needs iterated expectations only, not Condition (X). It is stated for inception; under misspecification the target of the 12.5-year criterion also depends on the horizon (Additional Remarks, Section R.2). No new section, table or simulation.
+- **Design A shown as Design A'.** Confirmed. `simulation/mc_horizon_invariance.R` ran Design A (`pc_V25_n20_2c`, inception pricing fails too) for the row labelled A' in Supplement Table C.1. It now runs Design A' (`pd_V25_n20_2c`). All nine designs were rerun: the other eight are unchanged. The A' row: bias +0.30 at inception and +0.24 at 12.5 and 15 years, rejection 14.8% and 13.6% (before 20.8% and 16.4%). The text said that both targets move equally and that the test has no power; it now says similar amounts and little power. The two-moment test rejects in at most 0.4% of draws instead of "never". One table entry in the Additional Remarks was adjusted as well.

@@ -4,7 +4,8 @@
 #   null (T7 holds, c_v = 0):           core_BO, core_VC (EW, U.eq); s_core_BO, s_core_VC (FW, U.eq.fw)
 #   shared vintage shocks (c_v > 0):    m4_shared (c), m4_shared2 (2c), m4p_shared2 (2c, AR(1) 0.6),
 #                                       u_vc_shared (VC shape, sigma_W = 0.50)
-#   factor-path dependence ((X) fails): pc_V25_n20_2c (Design A')
+#   factor-path dependence ((X) fails, (P) holds): pd_V25_n20_2c (Design A')
+#   (until 2026-12-13 this row ran pc_V25_n20_2c, Design A, in which (P) fails too, under the label A')
 # Horizon-invariance test at H = 15 yr (primary) and 12.5 yr; two-moment test at H = 0.
 # Run from r_project/:  LANG=en_US.UTF-8 Rscript simulation/mc_horizon_invariance.R
 # Writes simulation/data_out_mc/horizon_invariance/<design>.rds (replication rows, gitignored)
@@ -22,7 +23,7 @@ RUNS <- list(
   list(d = "s_core_BO", est = "U.eq.fw", reps = 500), list(d = "s_core_VC", est = "U.eq.fw", reps = 500),
   list(d = "m4_shared", est = "U.eq", reps = 250), list(d = "m4_shared2", est = "U.eq", reps = 250),
   list(d = "m4p_shared2", est = "U.eq", reps = 250), list(d = "u_vc_shared", est = "U.eq", reps = 250),
-  list(d = "pc_V25_n20_2c", est = "U.eq", reps = 250))
+  list(d = "pd_V25_n20_2c", est = "U.eq", reps = 250))
 H.TEST <- c(150, 180)
 out.dir <- "simulation/data_out_mc/horizon_invariance"
 dir.create(out.dir, showWarnings = FALSE, recursive = TRUE)

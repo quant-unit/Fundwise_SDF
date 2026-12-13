@@ -172,7 +172,7 @@
 **Numbers and simulations**
 1. **No typed claims in table notes.** Words such as "every", "never" and "at most" come from a computed value or a `stopifnot` in the generator. *Why: until 2026-12-07 the Path-IV note printed the computed share of draws without a root. The new simulation (70b5235) no longer saved the root count, and a typed "finds a root in every draw" replaced it. That was false.*
 2. **Save the solver's status with every estimate:** number of roots, fallback used, bound hit. Otherwise nobody can check the note later.
-3. **A label must pass its own definition.** Before a column is named after a theoretical object, evaluate the defining equation at it. *Why: from 2026-11-29 (5ab7930) Table 1 called a per-draw timing rule H_0\*(θ_0). The expected score at that horizon was not zero, and the column blamed the theory for a bias that the rule caused.*
+3. **A label must pass its own definition.** Before a column is named after a theoretical object, evaluate the defining equation at it. *Why: from 2026-11-29 (5ab7930) Table 1 called a per-draw timing rule H_0\*(θ_0). The expected score at that horizon was not zero, and the column blamed the theory for a bias that the rule caused. Likewise, until 2026-12-13 Supplement Table C.1 showed Design A as Design A': only the comment in the code said A', the design name did not.*
 4. **Estimate a target and test its coverage on different draws,** and report the target's Monte Carlo error. *Why: the averaged break-even target (3290fd4) used the same 500 draws for both.*
 5. **One range, one rule.** Do not pool a fixed horizon and an infeasible one in a single "x% to y%".
 6. **Say what is rejected.** "Size" only if the criterion's target is the hypothesised value; otherwise "rejects the true loading".

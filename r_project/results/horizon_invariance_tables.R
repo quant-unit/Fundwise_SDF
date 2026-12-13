@@ -49,7 +49,7 @@ DES <- list(
   s_core_BO = "Buyout, fund sizes, FW ($c_v=0$)", s_core_VC = "VC, fund sizes, FW ($c_v=0$)",
   m4_shared = "Buyout, shared shock $c$ ($\\sigma_W=0.153$)", m4_shared2 = "Buyout, shared shock $2c$ ($\\sigma_W=0.306$)",
   m4p_shared2 = "Buyout, $2c$ persistent ($\\rho_W=0.6$)", u_vc_shared = "VC, shared shock ($\\sigma_W=0.50$)",
-  pc_V25_n20_2c = "Path-correlated payoffs, (X) fails (A$'$, $2c$)")
+  pd_V25_n20_2c = "Path-correlated payoffs, (X) fails (A$'$, $2c$)")
 pc <- character(0)
 for (d in names(DES)) {
   a <- mc[mc$design == d & mc$H == 12.5, ]; b <- mc[mc$design == d & mc$H == 15, ]
