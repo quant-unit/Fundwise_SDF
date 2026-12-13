@@ -1,0 +1,77 @@
+% tauschlabs.sty: page header for Tausch Capital Labs research papers.
+%
+% Usage, in the preamble after geometry and xcolor:
+%
+%   \usepackage{tauschlabs}
+%   \labsPaper{2026-12-13}{cfponta}   % publication date, short name
+%
+% and, where a paper has several parts, after the \clearpage that opens each:
+%
+%   \labsPart{Online Supplement}
+%
+% \labsPaper builds the address tausch.capital/labs/research/<date>/<name>,
+% prints it at the left of every page as a link (tausch.capital/labs in black,
+% the rest in grey), and fixes \today to the same
+% date, so the title page and the address cannot drift apart.
+% The text block does not move: the header sits in the existing top margin.
+% Journal submissions do not load this file.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tauschlabs}[2026/12/13 Tausch Capital Labs paper header]
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+
+\definecolor{labMuted}{HTML}{6B6B6B}   % muted text grey of tausch.capital/LABS
+\definecolor{labRule}{HTML}{C8C8C8}
+
+\newcommand{\labsName}{Tausch Capital Labs}
+\newcommand{\labsSite}{tausch.capital/labs}
+% Source Sans Pro by family name: the document's own sans serif stays as it is.
+\newcommand{\labsHeaderFont}{%
+  \normalfont\fontfamily{SourceSansPro-TLF}\fontsize{8.5}{10}\selectfont\color{labMuted}}
+
+% --- Paper identity ----------------------------------------------------------
+\newcommand{\labs@path}{/research}
+\newcommand{\labs@part}{}
+\newcommand{\labsPart}[1]{\gdef\labs@part{#1}}
+\newcommand{\labsPaper}[2]{%
+  \renewcommand{\labs@path}{/research/#1/#2}%
+  \labs@setdate#1\@nil}
+\def\labs@setdate#1-#2-#3\@nil{%
+  \renewcommand{\today}{%
+    \ifcase#2\or January\or February\or March\or April\or May\or June\or
+      July\or August\or September\or October\or November\or December\fi
+    \space\number#3, \number#1}}
+
+\newcommand{\labs@address}{{\color{black}\labsSite}\labs@path}
+
+% The link works without hyperref, which would change the rest of the document.
+\newcommand{\labs@link}{%
+  \ifdefined\href
+    \href{https://\labsSite\labs@path}{\labs@address}%
+  \else\ifdefined\pdfstartlink
+    \leavevmode
+    \pdfstartlink attr{/Border[0 0 0]}%
+      user{/Subtype/Link/A<</Type/Action/S/URI/URI(https://\labsSite\labs@path)>>}%
+    \labs@address\pdfendlink
+  \else
+    \labs@address
+  \fi\fi}
+
+% --- Page styles -------------------------------------------------------------
+\newcommand{\labs@style}[1]{%
+  \fancyhf{}%
+  \fancyhead[L]{\labsHeaderFont\labs@link}%
+  \fancyhead[R]{\labsHeaderFont#1}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrule}{{\color{labRule}\vskip 2pt\hrule height 0.4pt width\headwidth}}}
+\fancypagestyle{labs}{\labs@style{\labs@part}}
+\fancypagestyle{labsfirst}{\labs@style{\labsName}}
+
+\AtBeginDocument{%
+  \addtolength{\topmargin}{\headheight}%
+  \setlength{\headheight}{18pt}%
+  \addtolength{\topmargin}{-\headheight}%
+  \pagestyle{labs}%
+  \thispagestyle{labsfirst}}
+
+\endinput
