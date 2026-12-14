@@ -16,9 +16,11 @@
 %   \maketitle, abstract, \labsKeywords{...}, \labsJEL{...},
 %   \labsAcknowledgments{...}              optional; foot of the page, then a page break
 %
-% Page header: the address at the left; at the right the lab on page 1, then the
-% title. \labsPart{...} replaces the title from the current page on, for papers
-% with several parts (use it after \clearpage) or for a title that is too long.
+% Page header: the paper's address at the left, as a link (tausch.capital/labs in
+% black, the rest in grey); at the right, in grey, "Tausch Capital Labs" on page 1
+% and the title from page 2. \labsPart{...} replaces the
+% title from the current page on, for papers with several parts (use it after
+% \clearpage) or for a title that is too long.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{tauschlabs}[2026/12/13 Tausch Capital Labs paper style]
 \ifdefined\pdfstartlink\else
@@ -45,16 +47,18 @@
 \newcommand{\labsSite}{tausch.capital/labs}
 % Source Sans Pro by family name: the document's own sans serif stays as it is.
 \newcommand{\labsHeaderFont}{%
-  \normalfont\fontfamily{SourceSansPro-TLF}\fontsize{8.5}{10}\selectfont\color{labMuted}}
+  \normalfont\fontfamily{SourceSansPro-TLF}\fontsize{8.5}{10}\selectfont\color{black}}
 
 % --- Address and date --------------------------------------------------------
-% The address is tausch.capital/labs/research/<short name>/<date>. \today becomes
+% The address is tausch.capital/labs/paper-<short name>-<yyyymmdd>. \today becomes
 % the same date, so the title page and the address cannot drift apart.
-\newcommand{\labs@path}{/research}
+\newcommand{\labs@path}{}
+\newcommand{\labs@compactdate}{}
 \newcommand{\labsPaper}[2]{%
-  \renewcommand{\labs@path}{/research/#1/#2}%
+  \renewcommand{\labs@path}{/paper-#1-\labs@compactdate}%
   \labs@setdate#2\@nil}
 \def\labs@setdate#1-#2-#3\@nil{%
+  \renewcommand{\labs@compactdate}{#1#2#3}%
   \renewcommand{\today}{%
     \ifcase#2\or January\or February\or March\or April\or May\or June\or
       July\or August\or September\or October\or November\or December\fi
@@ -65,7 +69,7 @@
   \leavevmode
   \pdfstartlink attr{/Border[0 0 0]}%
     user{/Subtype/Link/A<</Type/Action/S/URI/URI(https://\labsSite\labs@path)>>}%
-  {\color{black}\labsSite}\labs@path\pdfendlink}
+  \labsSite{\color{labMuted}\labs@path}\pdfendlink}
 
 % --- Title block -------------------------------------------------------------
 \let\labs@notitle\@title
@@ -120,7 +124,7 @@
 \newcommand{\labs@style}[1]{%
   \fancyhf{}%
   \fancyhead[L]{\labsHeaderFont\labs@link}%
-  \fancyhead[R]{\labsHeaderFont#1}%
+  \fancyhead[R]{\labsHeaderFont\color{labMuted}#1}%
   \fancyfoot[C]{\thepage}%
   \renewcommand{\headrule}{{\color{labRule}\vskip 2pt\hrule height 0.4pt width\headwidth}}}
 \fancypagestyle{labs}{\labs@style{\labs@part}}
