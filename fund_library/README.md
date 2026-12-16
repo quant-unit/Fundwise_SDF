@@ -16,6 +16,12 @@ gaps (earlier first reports, later last reports).
 Only public records are stored. Licensed data (Preqin, PitchBook) never goes
 in here.
 
+The whole search so far (online collection, records requests and answers,
+summary statistics of this library) is written up in
+[`foia_record.pdf`](../r_project/empirical/public/sources/foia_record/foia_record.pdf),
+with its LaTeX source in the same folder. The running log of findings is
+[`sources/README.md`](../r_project/empirical/public/sources/README.md).
+
 ## Commands
 
 Run from the repo root:

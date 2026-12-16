@@ -11,6 +11,7 @@ State: 2026-12-10. **Add new findings here**, with date, URL and what you saw in
 | [`../venture/wsib_venture_test.md`](../venture/wsib_venture_test.md) | The test repeated on 2026-12-12 with WSIB's reports of 1995–2002: plan, results, checks |
 | [`search_report_2026-12-07.md`](search_report_2026-12-07.md) | Full report of the second search (another AI), with page-level links and dead ends |
 | [`sample_files_2026-12-07.csv`](sample_files_2026-12-07.csv) | URL, report date and table page of the sample files of that search |
+| [`foia_record/foia_record.pdf`](foia_record/foia_record.pdf) | Full record of the search and the records requests to 2026-12-16 (LaTeX source and redacted screenshots in the same folder): online collection, request and answer texts, portal timeline, summary statistics of the fund library and the IPERS file. Holds no contact details or staff names; keep it that way |
 | [`first_report_test.R`](first_report_test.R) | Test of how early the first report must be (needs the licensed Preqin file) |
 | [`ocr_pdf.swift`](ocr_pdf.swift) | Text recognition for scanned PDFs (macOS, nothing to install) |
 

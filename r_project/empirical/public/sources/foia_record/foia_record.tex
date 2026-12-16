@@ -1,0 +1,1059 @@
+% Record of the search for public fund-level private equity and venture capital data.
+% Internal project document. Never add the requester's postal address, email or phone,
+% or the names of agency staff: this file is tracked in a public repository.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\file}[1]{\path{#1}}
+\newenvironment{mail}{\begin{quote}\small}{\end{quote}}
+\newcommand{\status}[1]{\textsf{\small #1}}
+
+\title{Public records of private equity and venture capital funds:\\
+what we searched, requested and received}
+\author{Fundwise SDF project, internal research record}
+\date{State: 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This record documents the search for public, shareable fund-level cash flows of private equity and venture capital funds
+from 6 to 16 December 2026: the online collection of pension fund reports, four records requests under US public records laws
+and what came back, the fund library that combines all sources, and every finding about the sources that later work needs.
+It replaces nothing: the running log stays in \file{r_project/empirical/public/sources/README.md}, and the request files stay in
+\file{fund_library/data/requests/} (not in git). Numbers on the fund library come from the tables built on
+12 December 2026; numbers on the IPERS file from a check run on 15 December 2026.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+%=====================================================================
+\section{Summary}
+
+\begin{itemize}
+\item \textbf{Buyout: a public sample exists.} The Washington State Investment Board (WSIB) publishes quarterly reports
+  per fund from December 2002; a records request (PRR 26-161) added the reports of December 1995 to December 2002.
+  The buyout sample covers vintages 1995--2015 with 145 funds, normalized U beta 1.22 (standard error 0.30).
+  It is used in Section S.9 of the Additional Results, and on 12 December 2026 the author decided to base the main paper on it
+  (on hold until WSIB answers the follow-up).
+\item \textbf{Venture: no public sample replaces the licensed data.} Pennsylvania SERS has the most venture funds (annual from 1999),
+  Minnesota the longest history (from 1984) but few venture funds. The public venture sample of vintages 1985--2005
+  (121 funds) gives 1.41 (0.72) against Preqin's 1.52 (0.56): it agrees but is too imprecise. Preqin stays the venture benchmark.
+\item \textbf{Fund library.} Six investors are loaded into one checked table: 59{,}447 reports on 2{,}734 stakes, linked into
+  2{,}268 funds, from 275 source documents (831 MB). 281 funds are held by two or more of these investors. Investors in the
+  same fund report nearly the same numbers: the median gap in distributed over paid-in (DPI) is 0.008 over 3{,}866 same-date pairs.
+\item \textbf{Records requests.} Four sent (Washington, New York, Massachusetts, Iowa). WSIB delivered 27 quarterly reports
+  (1995--2002) in four days. IPERS (Iowa) delivered commitments and paid-in only, from 2013, and closed the request as fulfilled.
+  New York and Massachusetts have not answered yet. A WSIB follow-up for dated cash flows is open.
+\item \textbf{Target registry.} 72 candidate investors are listed with what they publish and who may ask them:
+  6 loaded, 4 partial, 2 requested, 9 rejected, 51 not yet checked.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Records requests at a glance}
+\label{tab:requests}
+\begin{tabularx}{\textwidth}{@{}l l l L@{}}
+\toprule
+Agency & Sent & Channel & Outcome (16 December 2026) \\
+\midrule
+WSIB (Washington), PRR 26-161 & 7 Dec & email & 27 quarterly reports 4Q95--4Q02 received 11 Dec; request closed by WSIB; follow-up of 12 Dec for dated flows unanswered \\
+IPERS (Iowa), 26-5797 & 10 Dec & state portal & Excel file 2Q2013--2Q2026, commitment and paid-in only; closed as ``Fulfilled'' 15 Dec \\
+New York State Comptroller (FOIL) & 10 Dec & email & No answer recorded; acknowledgment due 17 Dec \\
+Massachusetts PRIM & 10 Dec & email & No answer recorded; answer due about 24 Dec \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Goal and rules}
+
+\subsection{Why fund-level public records}
+The paper prices the cash flows of non-traded assets: every payment of a fund is discounted with the market return up to its
+date. The main application used a licensed commercial data set (Preqin), whose licence does not allow redistribution.
+A public source lets every number be reproduced and lets the replication archive hold the data itself.
+
+Pension funds report running totals per fund (paid-in, distributed, value). The difference between two reports gives the payments
+in between. Five rules decide whether a source is usable:
+\begin{enumerate}
+\item \textbf{One report cannot date anything.} UC's list of March 2003 shows Kleiner Perkins VIII (1996) with \$20.0m paid in and
+  \$329.9m paid out, but not when.
+\item \textbf{The date of the earliest report counts, not the age of the oldest fund.} The exception is a filing that states dates itself
+  (ML Oklahoma Venture Partners, 1989, reports one closing and no payouts through 1993).
+\item \textbf{Never keep or drop a fund because of what it paid out before the first report.} That removes the early winners.
+  Include or exclude whole vintages.
+\item \textbf{Finished funds must stay traceable} until little value is left.
+\item \textbf{The same fund at two investors counts once.}
+\end{enumerate}
+A test on the licensed data (venture, vintages 1985--2005, data to December 2021) showed how early the first report must be
+(Table~\ref{tab:firstreport}): one report from 2000 or earlier, the IRR and yearly reports afterwards are enough.
+
+\begin{table}[H]
+\centering\small
+\caption{Normalized U beta (SE) for venture vintages 1985--2005 if all flows before the first report are known only as totals.
+With all dates known: 1.54 (0.50). Test of 7 December 2026 on Preqin data.}
+\label{tab:firstreport}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+First report & Early flows spread evenly & Early payouts timed to match the fund's IRR \\
+\midrule
+September 1997 & 2.51 (0.41) & 1.55 (0.54) \\
+September 1999 & 1.13 (0.96) & 1.52 (0.52) \\
+December 2000 & $-$0.07 (0.24) & 1.44 (0.56) \\
+December 2002 & $-$0.07 (0.22) & 0.72 (0.32) \\
+March 2003 & $-$0.06 (0.22) & 0.63 (0.29) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Older vintages also remove the dependence on final values: for vintages 1997--2005 the beta is 0.21, 0.88 or 1.58 when the
+remaining value is counted zero, once or twice; for 1985--2005 it is 1.48, 1.54 and 1.60.
+
+\subsection{Rules of conduct}
+\begin{itemize}
+\item Only public records go into the fund library; licensed data (Preqin, PitchBook) never does.
+\item Downloads go one at a time, with pauses and a generic client name
+  (\texttt{fund-library/0.1 (academic research on public pension records)}), without personal details.
+  No logins, paywalls or CAPTCHAs are bypassed.
+\item Raw files are never edited. Each download is recorded with address, archive address, date and SHA-256.
+  Fixes go into \file{fund_library/curation/} with the page or numbers that justify them.
+\item Request drafts and replies hold the requester's postal address and stay out of git
+  (\file{fund_library/data/requests/}). This record names no agency staff.
+\item Downloaded archives are untrusted data: unpacked into their own folder and read by scripts kept elsewhere.
+\end{itemize}
+
+%=====================================================================
+\section{Timeline}
+
+\begin{longtable}{@{}p{2.3cm}p{12.6cm}@{}}
+\toprule
+Date (2026) & Step \\
+\midrule
+\endhead
+6 Dec & Public cash-flow data sets begin (insurance, loans, offshore leases; not private equity). \\
+7 Dec & First search for public fund-level private equity data; WSIB chosen as the buyout source (the author waived the earlier
+  rule against PDF sources). WSIB quarterly reports 2002--2026 downloaded and parsed. Second search by another AI
+  (\file{search_report_2026-12-07.md}, 94 sample files). Venture pilot with Pennsylvania SERS and Minnesota, and its review.
+  First-report test on Preqin. \textbf{Records request to WSIB sent by email.} \\
+10 Dec & Fund library built (WSIB, Minnesota, SERS, UC, CalPERS). Target registry with 72 investors; first sweep of archived annual
+  reports. Loaders for SERS 1992--1995 and PSERS 2013--2023. \textbf{Requests to New York, Massachusetts PRIM and Iowa IPERS sent.}
+  IPERS answers on its portal (8:20pm portal time) that it can provide records from 2Q2013. \\
+11 Dec & \textbf{WSIB answers PRR 26-161}: Box link with 27 quarterly reports 4Q95--4Q02; request closed.
+  The author accepts the IPERS offer and asks three questions (4:04am portal time). \\
+12 Dec & WSIB reports 1995--2002 loaded and checked (adapter \file{wsib_early.py}). Venture test repeated with them.
+  WSIB sample of Section S.9 extended to vintages 1995--2015. \textbf{Follow-up to WSIB sent.}
+  Decision: main paper and Online Supplement on public data, Preqin results to the Additional Results. \\
+15 Dec & \textbf{IPERS releases an Excel file and closes the request as fulfilled.} File analysed. Portal timeline and the WSIB
+  Box folder read from the author's browser. Local copy of the Box folder confirmed complete. The switch of the main paper to public data
+  put on hold until WSIB answers the follow-up. \\
+16 Dec & This record. \\
+\bottomrule
+\end{longtable}
+
+%=====================================================================
+\section{Online collection}
+
+\subsection{Sources downloaded}
+
+\begin{longtable}{@{}p{2.9cm}p{4.6cm}p{3.6cm}p{3.6cm}@{}}
+\caption{What was downloaded, from where and what it holds}\label{tab:online}\\
+\toprule
+Source & Documents and period & Where & Fields per fund \\
+\midrule
+\endfirsthead
+\toprule
+Source & Documents and period & Where & Fields per fund \\
+\midrule
+\endhead
+WSIB & 85 of 95 quarterly reports, Dec 2002 -- Jun 2026 (PDF, text layer); June 1992 annual report table (24 venture lines) &
+  sib.wa.gov and Internet Archive & start, commitment, paid-in, unfunded, distributed, value, IRR \\
+Minnesota SBI & Board and IAC meeting packets 1984--2023, about four a year (PDF, early ones scanned, 6--41 MB each; whole archive
+  3--4 GB); 32 documents loaded, Sept 1991 -- Sept 2017 & msbi.us & start, commitment, funded, value, distributions, unfunded, IRR \\
+Pennsylvania SERS & Annual reports 1999--2024 (text layer); 1992--1995 reports from archive copies (scans) & sers.pa.gov; Internet Archive copies of public\-plans\-data.org &
+  first funding date, commitment, drawn, distributed; no value per fund \\
+Pennsylvania PSERS & 48 archived quarterly reports, Dec 2013 -- Sept 2023 (38 private equity, 10 private credit) & Internet Archive &
+  vintage, commitment, contributions, distributions, value, IRR, multiple \\
+CalPERS & 56 archived web tables, Sept 2003 -- Sept 2025 (88 raw files) & Internet Archive & vintage, commitment, cash in, cash out, value, IRR, multiple \\
+UC Regents & 3 venture lists (March 2003, December 2010, June 2015) of about 30 irregular dates & UC websites & paid-in, value, IRR (IRR not read) \\
+public\-plans\-data.org archive & 19 old annual reports (316 MB) of about 5{,}800 archived (captured 2022); before 2001 only Illinois, Ohio and Pennsylvania plans & Internet Archive & mostly totals \\
+New York State & ``Alternative Investment Assets'' lists as of 31 March 2005 and 2006 (scans) & Internet Archive & inception date, contributions, distributions, value \\
+SEC EDGAR & Filings of single venture partnerships (Technology Funding Medical Partners I, Excelsior Venture Partners III, FBR Technology
+  Venture Partners, ML Oklahoma and others) & sec.gov & partner capital, distributions, NAV \\
+Others sampled & CalSTRS, LACERS, a GitHub compilation of CalPERS tables, Massachusetts PRIT annual reports & various & see Section~\ref{sec:rejected} \\
+\bottomrule
+\end{longtable}
+
+\begin{table}[H]
+\centering\small
+\caption{Raw files on the author's machine (git-ignored), 16 December 2026}
+\label{tab:raw}
+\begin{tabularx}{\textwidth}{@{}Lrr@{}}
+\toprule
+Folder & Files & Size \\
+\midrule
+\file{data_in/public_datasets/wsib_pe/} (reports 2002--2026 and parsed tables) & 108 & 72 MB \\
+\file{data_in/public_datasets/vc_public/raw/} (SERS and Minnesota) & 51 & 686 MB \\
+\file{data_in/public_datasets/pe_foia_scout/} (search samples) & 152 & 230 MB \\
+\file{fund_library/data/raw/} (CalPERS 88, PSERS 48, WSIB 27, archive reports 19, SERS 4, Massachusetts 3, New York 2) & 191 & 373 MB \\
+\file{fund_library/data/requests/} (request drafts, replies, received files) & 9 & 9 MB \\
+\file{fund_library/data/ocr/} (cached text recognition of scanned pages) & 728 & 13 MB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Access problems met}
+\begin{itemize}
+\item \textbf{Internet Archive throttling.} After a few dozen quick requests it refuses connections or answers ``Temporarily Offline''
+  for some minutes; it was offline on 10 December after the CalPERS download. The fetcher pauses 4 seconds and retries after 1, 2 and 4 minutes.
+\item \textbf{sec.gov} refuses download tools that do not identify themselves (error 403).
+\item \textbf{publications.iowa.gov} refuses access from the project's tools; archive lookups of IPERS's FY2000, 2002 and 2003 reports failed.
+\item \textbf{Iowa's request portal} (iowaopenrecords.nextrequest.com) shows a bot check to automated browsers. It was not bypassed:
+  the timeline was read from screenshots of the author's own browser.
+\item \textbf{CalPERS 2012--2015}: archive captures of the old address show only ``CalPERS On-Line Has Changed''; the table moved in 2013
+  to an address not yet fetched.
+\end{itemize}
+
+\subsection{Searched and rejected or incomplete}\label{sec:rejected}
+
+\begin{longtable}{@{}p{4.2cm}p{10.7cm}@{}}
+\toprule
+Source & Finding \\
+\midrule
+\endhead
+LACERS & Excel only from 2017 (PDFs from 2001); the December 2024 file forbids reproduction. \\
+CalSTRS, Florida, San Francisco (SFERS), Rhode Island, NYC Comptroller & Fund tables only as PDF; early years not checked. \\
+Oregon & Quarterly PDFs 2021--2026 keep finished funds at zero value; no early reports found. \\
+Colorado & December 2025 schedule with contributions and distributions, one date only. \\
+Connecticut, Wisconsin & Values or commitments per fund, no flows. \\
+UTIMCO (Texas) & Board books from 1995; commitments and some values, no repeated flow table (1996 commitment sheet marked confidential). \\
+LACERA & Flows only for the whole asset class. \\
+Ohio PERS & Private equity of \$24.5m in June 2003, a program still being built. \\
+Kansas & Direct placements in the 1980s, fund commitments from vintage 1997 (press only). \\
+Illinois (TRS, SURS, SERS), Ohio (STRS, SERS, Police \& Fire) & 1990s annual reports show totals and manager names only. \\
+UK listed vehicles (Quester, Prelude) & Payments to shareholders of traded companies, not to fund investors. \\
+EIF, Sweden AP6, Australia IIF, Canadian programs & Commitments or program totals, no flows per fund. \\
+Academic data (Robinson--Sensoy, Driessen et al., Begenau et al.) & Proprietary or licensed, not shared. \\
+Harvard Dataverse, Zenodo & Code with mock or pseudo data only. \\
+GitHub CalPERS compilation & 20 of 44 quarters 2014--2025, looks scraped; cross-check only. \\
+SEC filings of single partnerships & Very different outcomes, mostly sold to private investors (Table~\ref{tab:sec}); add-on only, not a sample. \\
+\bottomrule
+\end{longtable}
+
+\begin{table}[H]
+\centering\small
+\caption{Venture partnerships with public SEC filings}
+\label{tab:sec}
+\begin{tabularx}{\textwidth}{@{}l r r r L@{}}
+\toprule
+Fund & Started & Paid in & Paid out / paid in & Note \\
+\midrule
+Technology Funding Medical Partners I & 1993 & \$7.9m & 0.32 & Complete to liquidation in 2004; adviser involved in an SEC case on false reports \\
+FBR Technology Venture Partners & 1997 & \$43.0m & 7.7 & Mostly in-kind payouts 2000--01; \$3.0m value left at end 2002 \\
+Excelsior Venture Partners III & 2001 & \$147.6m & 0.53 & Complete to 2018 \\
+ML Oklahoma Venture Partners & 1989 & \$10.2m (LPs) & not computed & Final in-kind payout unknown \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Search tips learned}
+\begin{itemize}
+\item Go to an agency's own ``historical'' or ``board meeting materials'' page. A first search for fund-level spreadsheets missed Minnesota's scans.
+\item Tables are called ``alternative investments'', ``venture capital'', ``private equity'' or ``limited partnerships''. Look for ``funded'', ``drawn'', ``distributions''.
+\item Open the file before believing a search summary. Dates and special lines hide in the footnotes.
+\item Old annual reports of US plans survive as Internet Archive copies of publicplansdata.org:
+  \url{https://web.archive.org/web/2022/https://publicplansdata.org/reports/<ST>_<PLAN>_CAFR_<YYYY>_<id>.pdf}.
+\item Scans are read far better by macOS text recognition (\file{ocr_pdf.swift}) than by their own text layer.
+\end{itemize}
+
+%=====================================================================
+\section{Records requests}
+
+\subsection{Who may ask}
+The author is not a US citizen. The rules were checked in the law texts on 10 December 2026.
+
+\begin{table}[H]
+\centering\small
+\caption{Public records laws and requesters from abroad}
+\label{tab:law}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+State & Law & Who may ask \\
+\midrule
+Washington & RCW 42.56 & Agencies may not distinguish among requesters (RCW 42.56.080); no reason needed \\
+California & Gov.\ Code 7928.710 & Open to non-residents; contributions, yearly distributions and IRR per fund are public by statute; capital call and distribution notices exempt \\
+Minnesota & Data Practices Act & No citizenship rule \\
+Pennsylvania & Right-to-Know Law & \textbf{Legal residents of the United States only} \\
+New York & Public Officers Law \S\S~87, 89 (FOIL) & ``All records'' to ``the person requesting it''; exception for commercial information whose release would cause substantial competitive injury (\S~87(2)(d)) \\
+Massachusetts & G.L.\ c.~66, \S~10 & ``Any person or entity''; no reason needed; no exemption listed for investment data \\
+Iowa & Iowa Code \S~22.2 & ``Every person''; but IPERS records with financial or commercial investment information are not public if disclosure could cause a loss (\S~97B.17(2)(e)) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Washington State Investment Board (PRR 26-161)}
+
+\paragraph{Request, 7 December 2026.} Sent by email to \texttt{requestpublicrecords@sib.wa.gov}. It asked first for an export
+from the system that computes since-inception IRRs, with the date and amount of each contribution and distribution per fund,
+for all private equity and venture partnerships started before 2003; failing that, the quarterly or annual portfolio reports
+per partnership before December 2002 (text in Appendix~\ref{app:wsib-request}). Reasons for this wording: WSIB must release
+existing records but need not create new ones, may withhold data that would harm the fund or a manager, and may destroy paper
+files and consultant reports after six years (records retention schedule). WSIB's rules promise an answer within five business days.
+Why ask at all: WSIB's June 2026 report still lists 30 of its 31 venture funds of 1981--1996, so the flows behind their IRRs may still be on file.
+
+\paragraph{Answer, 11 December 2026.} One email from \texttt{publicrecords.mailbox@sib.wa.gov} acknowledged and closed the request
+(full text in Appendix~\ref{app:wsib-answer}):
+\begin{itemize}
+\item A Box link to the private equity performance reports 4Q95 to 4Q02; 2Q96 and 3Q00 were disposed of under the retention schedule.
+  The link is available until 25 December 2026.
+\item The rest of each quarterly report is withheld as commercial information (RCW 42.56.270(6) and (11)(a)).
+\item The performance measures are calculated by Hamilton Lane from information of the general partners ``(e.g.\ cash flows and valuations)'',
+  so a dated record exists at least at the consultant.
+\item WSIB calls this ``all responsive, non-exempt records'' and considers the request closed. Questions are welcome within two weeks;
+  the one-year period for judicial review has started (RCW 42.56.550(6)).
+\item Not mentioned: the first wish (dated flows), and whether reports before 4Q95 exist. For 3Q02 only the ``Post Venture'' exhibit was sent.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/wsib_box_folder.png}
+\caption{WSIB's Box folder ``PRR 26-161'' (first of two pages; German interface), read on 15 December 2026. 27 files, 5.8 MB, created
+11 December 2026; the share link is deactivated on 25 December 2026. Staff name replaced by ``[WSIB staff]''.
+The local copy (two zip files) holds the same 27 PDFs, 5.82 MiB; every size shown here matches (Box shows KiB).}
+\label{fig:box}
+\end{figure}
+
+\paragraph{Follow-up, 12 December 2026.} Sent as a reply to the answer, in a friendly tone (text in Appendix~\ref{app:wsib-followup}).
+Four questions: (1) a file with dates and amounts of contributions and distributions per fund started before 2003, or at least
+before October 1995, or quarterly or yearly totals; (2) any report or list before 4Q95; (3) the standard exhibit for 30 September 2002;
+(4) which exemption applies if records with flows per fund were withheld. It offers to treat the email as a new request.
+\textbf{No answer yet.} Questions had to come within two weeks, by 25 December.
+
+\subsection{Iowa Public Employees' Retirement System (request 26-5797)}
+
+\paragraph{Why Iowa.} IPERS has invested in private equity and debt since 1986 (\$1.34bn committed to 67 partnerships by June 1999,
+\$2.27bn to 104 by June 2001; IRR since inception 16.3\% to June 1999; managers Pathway and Warburg Pincus), but its archived annual
+reports of FY1999 and FY2001 give totals only, and nothing per fund is online.
+
+\paragraph{Request, 10 December 2026,} through Iowa's NextRequest portal (text in Appendix~\ref{app:iowa}): for each partnership
+committed 1985--1996, name, vintage, commitment, yearly contributions and distributions, NAV and final IRR and multiple.
+It argued that \S~97B.17(2)(e) should not apply to partnerships begun 30 to 40 years ago.
+
+\begin{table}[H]
+\centering\small
+\caption{Portal timeline of request 26-5797 (times as the portal shows them)}
+\label{tab:iowa-timeline}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+When & From & Entry \\
+\midrule
+10 Dec, 1:01pm & requester & Request opened via web; assigned to IPERS \\
+10 Dec, 1:01pm & automatic & ``We are currently reviewing your request and will have an update within the next 10 business days.'' \\
+10 Dec, 8:20pm & staff & ``IPERS can provide this information from 2Q2013. Please let us know if you are interested in records beginning on that date.'' \\
+11 Dec, 4:04am & requester & Accepts records from 2Q2013 as a spreadsheet; asks whether the 2Q2013 figures run since inception, whether liquidated partnerships are included, and whether earlier records exist in another form \\
+15 Dec, 9:33am & staff & Document released: \file{IPERS PMP Commitment Summary 2013-current.xlsx} \\
+15 Dec, 9:33am & staff & ``All documents responsive to your request are provided.'' \\
+15 Dec, 9:34am & staff & Request closed: ``Fulfilled. We released all of the requested documents.'' \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+IPERS answered none of the three questions and cited no exemption. The request is unpublished (visible to requester and staff).
+The Documents tab lists exactly one file. Anything more needs a new request.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/ipers_timeline_bottom.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/ipers_timeline_middle.png}
+\caption{IPERS portal timeline, oldest entries (left) and the requester's reply of 11 December with the release of 15 December (right).
+Screenshots of the author's browser, 15 December 2026; the requester's contact details are cut off.}
+\label{fig:iowa1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/ipers_request_closed.png}\hfill
+\begin{minipage}[b]{0.49\textwidth}
+\includegraphics[width=\textwidth]{figures/ipers_documents.png}
+\end{minipage}
+\caption{IPERS portal: request text and closing entries (left); Documents tab with the single released file (right).}
+\label{fig:iowa2}
+\end{figure}
+
+\subsection{New York State Comptroller (FOIL)}
+Sent 10 December 2026 by email to \texttt{foil@osc.ny.gov} (text in Appendix~\ref{app:ny}). It asks for the Common Retirement Fund's
+``Alternative Investment Assets'' listings as of 31 March 1995--2004: the same kind of list the Office published for 2005 and 2006
+(inception date, contributions, distributions, remaining value per partnership), any other yearly record with the same figures,
+and commitments if held. The 2005 list has about 160 partnerships, 37 begun 1985--1996, mostly buyout (KKR 1987 and 1996, Warburg Pincus,
+Kelso, Blackstone, Hellman \& Friedman) and some venture (Menlo VI, Healthcare Ventures II and III, Warburg Pincus Ventures, TA/Advent VIII).
+Copies cost 25 cents a page (2 NYCRR 110.3). Risks: the competitive-injury exception and lists no longer kept.
+\textbf{No answer recorded; acknowledgment due within five business days (17 December).}
+
+\subsection{Massachusetts PRIM}
+Sent 10 December 2026 by email to \texttt{inforequests@mapension.com} (text in Appendix~\ref{app:ma}). It asks for the 2004 release on the
+investment results of PRIM's 103 venture partnerships of 1986--1998 (known only from the press, PlanSponsor 2004) and, per partnership
+committed 1986--1998, commitment, first call, yearly contributions and distributions, NAV and IRR. It asks for a fee waiver.
+PRIT's annual reports (FY2005, FY2012) list managers without figures; the archived PRIM website of 2003--2007 has no per-fund page.
+\textbf{No answer recorded; due within ten business days (about 24 December).}
+
+%=====================================================================
+\section{Data gathered: summary statistics}
+
+\subsection{Fund library}
+All public sources are loaded into one Python library at the repository root (\file{fund_library/}): one table of investor reports
+with the document behind each number, accounting checks, and links that put the stakes of different investors in the same fund
+together. One \emph{observation} is one investor's report on one stake at one date; one \emph{position} is one investor's stake over time;
+one \emph{fund} links the positions of all investors in it. Tables built on 12 December 2026.
+
+\begin{table}[H]
+\centering\small
+\caption{Observations by source, and share of observations with each field. WSIB has 486 stakes; the README table of 12 December
+prints 492, counting six keys of five renamed stakes that are now merged (its own total of 2{,}734 needs 486).}
+\label{tab:lib}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrllrrrrrr@{}}
+\toprule
+Source & Reports & Stakes & Dates & First & Last & Docs & MB & Paid & Distr. & Value & IRR \\
+\midrule
+WSIB & 28{,}466 & 486 & 112 & 1992-06 & 2026-06 & 113 & 65.7 & 100\% & 100\% & 100\% & 94\% \\
+CalPERS & 16{,}944 & 993 & 56 & 2003-09 & 2025-09 & 56 & 15.1 & 100\% & 100\% & 100\% & 88\% \\
+PSERS & 10{,}039 & 411 & 38 & 2013-12 & 2023-09 & 48 & 7.4 & 100\% & 100\% & 87\% & 86\% \\
+Pennsylvania SERS & 2{,}094 & 211 & 23 & 1992-12 & 2017-09 & 23 & 108.6 & 100\% & 100\% & 0\% & 0\% \\
+Minnesota SBI & 1{,}718 & 480 & 27 & 1991-09 & 2017-09 & 32 & 633.5 & 88\% & 79\% & 91\% & 68\% \\
+UC Regents & 186 & 153 & 3 & 2003-03 & 2015-06 & 3 & 0.3 & 100\% & 0\% & 100\% & 0\% \\
+\midrule
+Total & 59{,}447 & 2{,}734 & & & & 275 & 830.7 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Observations by source and period of the report date}
+\label{tab:periods}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Report year & WSIB & CalPERS & PSERS & SERS & Minnesota & UC & Total \\
+\midrule
+1991--1995 & 73 & 0 & 0 & 140 & 131 & 0 & 344 \\
+1996--2000 & 1{,}691 & 0 & 0 & 128 & 232 & 0 & 2{,}051 \\
+2001--2005 & 3{,}224 & 1{,}111 & 0 & 492 & 297 & 64 & 5{,}188 \\
+2006--2010 & 4{,}531 & 4{,}818 & 0 & 583 & 393 & 83 & 10{,}408 \\
+2011--2015 & 5{,}590 & 853 & 1{,}761 & 548 & 425 & 39 & 9{,}216 \\
+2016--2020 & 3{,}617 & 3{,}666 & 4{,}656 & 203 & 240 & 0 & 12{,}382 \\
+2021--2026 & 9{,}740 & 6{,}496 & 3{,}622 & 0 & 0 & 0 & 19{,}858 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Linking.} The 2{,}734 positions form 2{,}268 funds: 1{,}987 held by one of the six investors, 235 by two, 45 by three and
+one by four. 2{,}084 positions stand alone, 613 are linked by equal match keys (start years at most two years apart) and 37 by hand,
+with evidence in \file{curation/links.csv}. Parallel vehicles and feeder funds stay apart.
+
+\begin{table}[H]
+\centering\small
+\caption{Funds by strategy label (most common class among a fund's positions)}
+\label{tab:strategy}
+\begin{tabular}{@{}lr lr lr@{}}
+\toprule
+No label & 1{,}089 & Distressed & 61 & Secondaries & 17 \\
+Buyout & 491 & Mezzanine & 42 & Other & 14 \\
+Venture & 390 & Fund of funds & 33 & Real estate debt & 8 \\
+Growth & 85 & Special situations & 31 & Co-investment & 7 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\raggedright\footnotesize CalPERS and Minnesota print no strategy, nor PSERS in 2020. Eight funds carry vintages before 1975
+(1951 to 1974); all are misread start years in Minnesota scans.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Venture funds by vintage: funds whose first report (any investor) falls in the vintage year or the two years after,
+and funds held by two or more investors. Counted from the funds table on 16 December; the README count of 12 December gives 8 and 33
+for 1995--1996 and 1997--1999 in the middle column.}
+\label{tab:venture}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Vintage & Venture funds & First report within two years & Two or more investors \\
+\midrule
+1985--1989 & 29 & 0 & 4 \\
+1990--1994 & 25 & 15 & 6 \\
+1995--1996 & 12 & 7 & 3 \\
+1997--1999 & 41 & 34 & 6 \\
+2000--2002 & 45 & 39 & 13 \\
+2003--2005 & 34 & 26 & 9 \\
+2006--2010 & 42 & 34 & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Agreement between investors.} Pairs of reports on the same fund at the same date: 3{,}866 with DPI (229 funds), median
+absolute gap 0.008; 3{,}168 with IRR, median gap 0.1 percentage points. Of 293 fund-and-investor pairs, 193 agree within 0.02 in median DPI.
+The first count, of 10 December on fewer sources, was 2{,}644 pairs, median 0.007, and 144 of 215 fund pairs within 0.02.
+
+\begin{table}[H]
+\centering\small
+\caption{Same-date report pairs by pair of investors}
+\label{tab:agree}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Investors & Pairs & Funds & Median $|\Delta \mathrm{DPI}|$ \\
+\midrule
+CalPERS -- WSIB & 2{,}193 & 108 & 0.007 \\
+PSERS -- WSIB & 595 & 28 & 0.015 \\
+CalPERS -- PSERS & 512 & 37 & 0.016 \\
+Minnesota -- WSIB & 223 & 47 & 0.017 \\
+SERS -- WSIB & 174 & 14 & 0.000 \\
+CalPERS -- Minnesota & 79 & 28 & 0.015 \\
+CalPERS -- SERS & 36 & 14 & 0.000 \\
+Minnesota -- PSERS & 29 & 11 & 0.033 \\
+PSERS -- SERS & 20 & 5 & 0.000 \\
+Minnesota -- SERS & 5 & 1 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Accounting checks (flags only; nothing is changed)}
+\label{tab:checks}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Severity & Check & Flags \\
+\midrule
+error & other valuation basis (WSIB September 2002) & 154 \\
+error & implausible amount (negative paid-in, or above \$20bn) & 10 \\
+warn & paid-in above commitment & 2{,}861 \\
+warn & paid-in falls & 655 \\
+warn & distributed falls & 296 \\
+warn & multiple does not match & 68 \\
+warn & stake sale & 56 \\
+warn & negative distributed & 17 \\
+info & unfunded does not match & 12{,}206 \\
+info & commitment changes & 4{,}104 \\
+info & negative value & 246 \\
+info & commitment reduced & 242 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Observations with an error, and a stake's reports from a sale on, stay in the table but are left out of the fund panels.
+A commitment below 90\% of the last report counts as a \emph{sale} only if it is set to zero or cash out rises by 15\% of the old commitment
+within two quarters, and not if paid-in falls with the commitment. Sales: CalPERS 50 stakes (32 in 2022, 17 in 2024, 1 in 2008), WSIB 2, Minnesota 1. Other drops (exchange rates,
+released commitments, restatements) keep their flows: CalPERS 67 stakes, WSIB 22, SERS 21, Minnesota 11.
+
+\subsection{WSIB reports received by request}
+27 PDFs, 154 pages, December 1995 to December 2002 without June 1996 and September 2000; loaded on 12 December 2026 as 2{,}791 new rows
+for 154 stakes at 26 dates. The 27th report (December 2002) was already loaded from the website and agrees in all 156 rows.
+Every stake, finished ones included: commitment, invested, value, distributions, total value, gain, cumulative and in whole dollars;
+first investment month and IRR in most reports.
+
+\begin{table}[H]
+\centering\small
+\caption{How near to their start the WSIB stakes are seen in the reports of 1995--2002}
+\label{tab:wsibearly}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+First investment & Stakes & Median age at first report & Seen within 12 months \\
+\midrule
+1981--1989 & 32 & 129 months & 0 \\
+1990--1994 & 9 & 23 months & 0 \\
+1995--1996 & 21 & 2 months & 21 \\
+1997--2002 & 92 & 0 months & 92 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+108 stakes are seen within six months of their first investment (31 venture, 26 international, 15 small and medium buyout,
+13 large buyout, 8 distressed, 7 mezzanine, 8 other); 101 of them are still listed in June 2026, and for 101 the remaining value is
+below 1\% of total value. The scans were read several times at different scales and in strips plus the text layer, keeping per row the
+values that add up. Checks: columns add up to the printed totals (apart from misprinted totals in 2001Q3 and 2001Q4); 1{,}269
+comparisons with the previous report's total value show one difference above \$2 (Astorg II, June 1999, \$21); against Minnesota
+and SERS at the same date (19 funds without KKR) the median DPI gap is 0.0001, the largest 0.09.
+
+\subsection{IPERS file}
+One workbook, 3.7 MB (SHA-256 \texttt{ad4270eb0a0b496e\ldots}), 53 sheets, one per quarter end from 2Q2013 to 2Q2026.
+Each lists every private equity partnership IPERS committed to since 1985, finished ones included: 269 partnerships of vintages 1985--2014,
+plus Pathway Private Equity Fund XXV (PPEF XXV), the single account for all commitments since 2014 (\$9.44bn committed, \$7.60bn paid
+in by 2Q2026; underlying funds not shown). From 2014 also real estate debt, later private credit (25 rows in 2Q2026) and real assets (5).
+Fields: short name, commitment date (to 2Q2024), vintage (from 1Q2014), commitment, cumulative contributions.
+\textbf{No distributions, values, returns or strategy labels.}
+
+\begin{table}[H]
+\centering\small
+\caption{IPERS partnerships by vintage (sheet 2Q2026)}
+\label{tab:ipers-vintage}
+\begin{tabular}{@{}rr rr rr rr rr@{}}
+\toprule
+1985 & 3 & 1991 & 0 & 1997 & 9 & 2003 & 9 & 2009 & 5 \\
+1986 & 3 & 1992 & 1 & 1998 & 13 & 2004 & 11 & 2010 & 6 \\
+1987 & 6 & 1993 & 6 & 1999 & 10 & 2005 & 17 & 2011 & 14 \\
+1988 & 2 & 1994 & 5 & 2000 & 18 & 2006 & 27 & 2012 & 16 \\
+1989 & 3 & 1995 & 7 & 2001 & 15 & 2007 & 18 & 2013 & 12 \\
+1990 & 3 & 1996 & 4 & 2002 & 1 & 2008 & 18 & 2014 & 7 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize 43 partnerships of 1985--1996, 75 up to 1999, 269 in all.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{IPERS paid-in per year from the quarterly differences, \$ millions}
+\label{tab:ipers-flows}
+\begin{tabular}{@{}lrr lrr@{}}
+\toprule
+Year & 1985--2014 funds & PPEF XXV & Year & 1985--2014 funds & PPEF XXV \\
+\midrule
+2013 (from 2Q) & 210.0 & 0.0 & 2020 & 38.1 & 749.6 \\
+2014 & 440.7 & 170.8 & 2021 & 9.4 & 961.8 \\
+2015 & 332.4 & 308.8 & 2022 & 36.1 & 792.8 \\
+2016 & 226.3 & 436.3 & 2023 & 5.3 & 626.0 \\
+2017 & 177.0 & 592.8 & 2024 & 9.5 & 611.4 \\
+2018 & 91.7 & 565.6 & 2025 (to 3Q) & 0.3 & 520.1 \\
+2019 & 37.8 & 678.1 & 2026$^{a}$ & 1.3 & 586.6 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Net of decreases; the summary sheets 4Q2025 and 1Q2026 are skipped. $^{a}$From 3Q2025 to 2Q2026.
+134 partnerships paid in more at the end than at their first listing (\$1.62bn, 78\% in vintages 2011--2014); none of vintage 1998 or earlier.
+\end{table}
+
+\subsection{Use in the paper}
+\begin{table}[H]
+\centering\small
+\caption{WSIB buyout: normalized U beta (SE), equal weights, alpha = 0, H = 12.5 years, data to June 2026}
+\label{tab:s9}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Vintages & Funds & Beta & p for beta = 0 & p for beta = 1 \\
+\midrule
+1995--2015 (baseline since 12 Dec) & 145 & 1.22 (0.30) & 0.002 & 0.51 \\
+2003--2015 (baseline until 12 Dec) & 92 & 0.94 (0.12) & 0.001 & 0.72 \\
+1995--2002 & 53 & 1.91 (0.43) & 0.22 & 0.39 \\
+1995--2015 without vintage 2001 & 143 & 1.04 (0.16) & & \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Against Preqin at the same vintages and data end: 1.28 (WSIB) and 1.21 (Preqin); same 129 funds: 1.26 and 1.17.
+Vintage 2001 has two funds (First Reserve IX, Apax Europe V), both far better than the market; leaving out one vintage at a time gives 1.04 to 1.30.
+Rebuilt flows against printed IRRs (288 funds, vintages 1995--2021): median gap 0.11 percentage points.
+138 of the 145 WSIB funds are also in the Preqin export, so agreement with Preqin is not independent evidence.
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Public venture samples: normalized U beta (SE), equal weights, alpha = 0, H = 12.5 years, data to September 2017}
+\label{tab:vc}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Sample & Vintages & Funds & Final values zero & Reference & High \\
+\midrule
+A, 1997--2005 & 9 & 96 & $-$0.25 (0.24) & 0.19 (0.27) & 0.54 (0.19) \\
+C, 1997--2008 & 12 & 120 & 0.02 (0.28) & 0.54 (0.29) & 0.73 (0.22) \\
+L, 1985--2005 & 19 & 121 & 1.42 (0.74) & 1.41 (0.72) & 1.30 (0.70) \\
+E, 1981--2005 & 23 & 135 & 1.16 (0.79) & 1.16 (0.75) & 1.07 (0.64) \\
+\bottomrule
+\end{tabular}
+\par\smallskip\raggedright\footnotesize Test of 12 December 2026 with WSIB's 1995--2002 reports. Preqin on the vintages both cover:
+A 0.80 (0.58), C 0.81 (0.14), L 1.52 (0.56); public L on the same 17 vintages 1.77 (1.23).
+The first pilot (7 December, SERS and Minnesota only, 77 funds) failed the final-value gate with a gap of 0.89 against a limit of 0.20.
+\end{table}
+
+%=====================================================================
+\section{What we learned about the sources}
+
+\subsection{Washington State (WSIB)}
+\begin{itemize}
+\item Quarterly reports keep finished funds, so there is no survivorship within the portfolio. Only June 1992 among the older annual
+  reports shows funded and distributed per fund (24 venture lines); the tables of 1988--1991, 1993, 1994 and 2000 show values but no payouts.
+\item \textbf{September 2002 is on another basis}: only Exhibit I-B ``Post Venture'' was sent, valuing distributed shares at WSIB's sale price
+  (Austin Ventures IV distributions \$116.7m in June, \$100.3m in September, \$117.0m in December 2002). These 154 rows are left out.
+\item December 2001 is titled ``Post Venture'' too but prints the standard amounts and three IRR columns; the library keeps the standard one.
+\item \textbf{KKR was restated in June 1998}: invested and distributed fall together (KKR 1987: invested \$1{,}072m to \$662m,
+  distributed \$1{,}131m to \$732m). Do not difference across that date.
+\item Cumulative amounts fall in some quarters (36 times invested, 11 times distributed, of about 2{,}640 steps), mostly returned capital.
+\item Returns of stakes held under one year are value changes over invested capital, not IRRs; left out.
+\item Renamed stakes: Madison Dearborn IV (2004), NEA 10 and the Pathway account (2010), Cinven Third Fund and Thomas Weisel / TWCP (2011);
+  Sovereign Financial Services is INVESCO Private Capital, SOFTBANK Technology Ventures VI is Mobius VI, CSFB Global Opportunities is
+  Matlin Patterson, John Hancock Venture Capital Fund is HarbourVest. GTCR VII and VII-A are printed as one stake 2006--2010.
+\item In the reports from December 2002 two printed totals remain misprinted (June 2005, September 2007).
+\end{itemize}
+
+\subsection{Minnesota State Board of Investment}
+\begin{itemize}
+\item Longest history (packets from 1984), but about 13 venture funds in 1995 and at most four per start year; KKR buyout from 1984.
+  The first portfolio distributions column is in the June 1990 packet; the first common-date flow schedule extracted is September 1991.
+\item Finished funds drop off only when almost nothing is left (DSV Partners IV still listed after 24 years with \$33{,}000).
+\item The 1995 packet has two tables (Basic Funds, Post Fund) and a fund can be in both; ``Total venture capital'' includes KKR; the
+  ``T.~Rowe Price'' line is an account that sells distributed shares.
+\item \textbf{Text recognition errors}: ``\$'' read as ``5'' (First Century paid in \$59.0m instead of \$9.0m), lost decimal points in IRRs,
+  start years misread (1952 for 2000). September 1991 and 1992 were reread from the page images and add up to the printed totals within \$2.
+  Other years of the 1990s can hold the same errors.
+\item Renamed: Piper Jaffray Healthcare II--IV became Sightline Healthcare II--IV; ``Matrix II, 5/90'' is Matrix Partners III;
+  IAI Ventures II became Coral Partners II.
+\end{itemize}
+
+\subsection{Pennsylvania SERS and PSERS}
+\begin{itemize}
+\item SERS gives first funding date, commitment, drawn and distributed per fund, \textbf{no value per fund}; the June 2018 board report
+  blacks out value, IRR and multiple. The cash-flow date is in the footnote (30 September in 1999, 2008, 2013, 2017; 31 December in 2002, 2004).
+\item SERS misprints rows of sister funds (NEA VII and X in 2002; Austin VIII and IX, InterWest VIII and IX, Morgenthaler VII--IX in 2011).
+  Falling cumulative amounts are the warning sign. Renamed: Ignition II and III became IP II and III; PA Early Stage III became Novitas III.
+\item SERS 1992--1995: seven tables, 140 rows, read from scans and checked against the printed totals in every column; two cells corrected
+  from the page image (Healthcare Ventures III paid-in 1993; APAX Capital Risque III distributions 1995).
+\item PSERS's 2013 report lists about 210 partnerships with final results, 36 of vintages 1985--1996 (22 venture). Eleven are linked to SERS,
+  which gives their early path. For the eight SERS reported past 2003, SERS's last DPI and PSERS's final DPI differ by 0.022 or less,
+  or 0.11 for NEPA Venture Fund I.
+\item PSERS renames stakes between layouts (592 keys become 411 stakes), drops 93 finished funds from 2018-09 to 2019-12 and brings 92 back,
+  and nets recalled capital at 2022-09. Sixteen stakes go from a value above \$5m to zero with matching distributions (sales or final liquidations).
+\item Pennsylvania answers records requests only from US residents.
+\end{itemize}
+
+\subsection{CalPERS and UC}
+\begin{itemize}
+\item CalPERS: 56 of 89 quarters 2003-09 to 2025-09 archived; no strategy labels; 112 of 290 fund names vanish between 2014Q4 and 2016Q2.
+  \textbf{Stake sales in 2022 and 2024}: the printed commitment falls (Carlyle Partners VII \$600m to \$300m, Blackstone Capital Partners VIII
+  \$750m to \$262.5m, TPG Partners VIII \$500m to \$150m) and cash out then includes the sale price.
+\item UC: first list only in 2003; Accel, Kleiner Perkins and Sequoia frozen at March 2003; only 18 of 53 venture funds of 2003--2010 in the
+  2010 list are still in the 2015 list. Supplement only.
+\end{itemize}
+
+\subsection{Across investors}
+\begin{itemize}
+\item Investors in the same fund report nearly the same DPI and IRR (Table~\ref{tab:agree}); same-date matching is best (shifting Minnesota's
+  dates by a quarter raises the median gap from 0.009 to 0.033--0.036).
+\item \textbf{Paid-in per dollar committed differs more than DPI}, because investors count commitments differently (Austin Ventures VIII:
+  SERS's paid-in is 60\% of commitment, WSIB's 106\%). Compare funds on DPI and RVPI.
+\item \textbf{KKR's funds of 1986--1996 are not comparable across investors}: each investor's share of the deals differed (DPI gaps up to 2.4).
+\item The funds before 1997 exist, the dates are missing: WSIB, UC, SERS and Minnesota hold about 65 venture funds of 1985--1996 (count by hand).
+  The earliest per-fund flow table in the library is September 1991, so no venture fund of 1985--1989 has a report within two years of its
+  vintage. WSIB's 31 venture stakes of 1981--1996 now meet the weaker rule: one report by 2000 (December 1995), the IRR, and regular reports afterwards.
+\item Combining pensions works by fund, not by pension: one investor can supply the flows, another the IRR or the final value.
+  Only 15 of the 76 active SERS venture funds (1997--2008) matched WSIB or UC.
+\end{itemize}
+
+\subsection{IPERS file: traps for a loader}
+\begin{enumerate}
+\item The workbook uses Excel's 1904 date system. Commitment dates are right in it up to 2Q2022; from 3Q2022 to 2Q2024 the serial numbers
+  are 1{,}462 larger, so Excel shows them four years and one day late. After correction the commitment year equals the vintage or the
+  year before in 95\% of rows and the year after in 3\%; secondaries carry the purchase date (11--12 years after vintage); one date reads 1905.
+\item Headers span two rows and the table moves (rows 4--6, four to six columns): map columns by header text.
+\item 21 renames between quarters (e.g.\ Trident VI (Stone Point) to Stone Point VI); ``Centerbridge CP'' means Fund II in 3Q--4Q2021 and
+  Fund I in 1Q2023--4Q2024. After linking, all 269 partnerships are listed from 2Q2013 (262) or late 2013 (7) to 2Q2026.
+\item Temporary rows (``H\&F VI - SPV'', ``SL SPV-2'', ``Warburg Post Distribution'') and one stray cell in 3Q2022 holding all names.
+\item 4Q2025 and 1Q2026 show the program as two summary rows; their 1985--2014 paid-in (\$8{,}112m, \$8{,}118m) is about \$255m above the sum
+  of the partnership rows in the neighbouring quarters (\$7{,}857m, \$7{,}859m), while commitments agree. Not explained; skip both sheets.
+\item Paid-in is not monotone (100 decreases in 45 partnerships) and exceeds commitment for 90 of 269 in 2Q2026 (KKR 1987 IPERS: \$328m on \$307m).
+\item Commitments change for 25 partnerships: 24 European funds in dollars, and GTCR XI. In 2Q2026 one private credit row is named ``f''
+  (``KKR'' in 4Q2025).
+\end{enumerate}
+
+%=====================================================================
+\section{Target registry}
+\file{fund_library/registry/targets.csv} lists 72 investors (56 state pensions, 6 public universities, 4 city pensions, 1 county pension,
+1 state fund, 4 other) with venture holdings before 1997, the earliest table per fund online, its format and fields, who may ask, status,
+priority, next step and evidence. Priority A (10 rows) helps the venture funds of 1985--1996 directly; B (40) records after 2000 or doubtful;
+C (22) little private equity or no right to ask. \texttt{python3 -m fund\_library targets} checks the file.
+
+\begin{longtable}{@{}p{5.0cm} l l c l p{3.6cm}@{}}
+\caption{Investors checked so far (fields: S start, V vintage, C commitment, P paid-in, D distributed, N value, I IRR, M multiple)}\label{tab:registry}\\
+\toprule
+Investor & State & Status & Prio. & Online from & Fields online \\
+\midrule
+\endfirsthead
+\toprule
+Investor & State & Status & Prio. & Online from & Fields online \\
+\midrule
+\endhead
+Washington State Investment Board & WA & in library & A & 2002 & S C P D N I \\
+Minnesota State Board of Investment & MN & in library & A & 1985 & S C P D N I \\
+Pennsylvania SERS & PA & in library & A & 1992 & S C P D \\
+Pennsylvania PSERS & PA & in library & A & 2013 & V C P D N I M \\
+University of California Regents & CA & in library & B & 2003 & V P N I \\
+CalPERS & CA & in library & B & 2003 & V C P D N I M \\
+Iowa IPERS & IA & partial & A & -- & by request: S V C P from 2013 \\
+Oregon (Treasury) & OR & partial & A & 2021 & V C P D N I M \\
+Colorado PERA & CO & partial & B & 2025 & C P D I \\
+UTIMCO & TX & partial & B & 1996 & C (1996); N (2001) \\
+New York State Common Retirement Fund & NY & requested & A & 2005 & S P D N \\
+Massachusetts PRIM & MA & requested & A & -- & -- \\
+LACERS & CA & rejected & C & 2001 & reproduction forbidden \\
+LACERA & CA & rejected & C & -- & asset class only \\
+Connecticut & CT & rejected & C & -- & values or commitments \\
+Wisconsin SWIB & WI & rejected & C & -- & values or commitments \\
+Ohio PERS & OH & rejected & C & -- & -- \\
+European Investment Fund & EU & rejected & C & -- & -- \\
+Sweden AP6 & SE & rejected & C & -- & -- \\
+Australia IIF & AU & rejected & C & -- & -- \\
+Academic cash-flow data & -- & rejected & C & -- & licensed \\
+\bottomrule
+\end{longtable}
+
+Still unchecked with priority A: Michigan (no per-fund file before 2006 in the treasury archive) and the University of Michigan
+(a 2023 records release showed commitments only; check Michigan's law shielding venture data first).
+
+%=====================================================================
+\section{Open items}
+\begin{itemize}
+\item \textbf{WSIB follow-up} (dated flows, reports before 4Q95, standard 3Q02 exhibit): no answer. The switch of the main paper to public
+  data waits for it. The Box link expires on 25 December 2026; the local copy is complete.
+\item \textbf{New York}: acknowledgment due 17 December. \textbf{Massachusetts}: answer due about 24 December. Save answers next to the drafts.
+\item \textbf{IPERS}: closed. Possible next step, for the author to decide: ask whether the same quarterly summary exists with cumulative
+  distributions and values per partnership from 2Q2013. That would give final multiples of the 43 partnerships of 1985--1996, but no timing before 2013.
+\item \textbf{Fund library}: fetch the CalPERS table of 2012--2015 and its fund-of-funds pages; review 95 candidate links (Minnesota scan splits,
+  PSERS parallel vehicles); add Oregon and the remaining UC dates; export the combined fund panel in the format of the estimation engine;
+  flag sales without a commitment drop; use SERS's 1995 asset list as values for the early tables; reread Minnesota's other 1990s years.
+\item \textbf{Registry}: 51 investors unchecked; New York's 2005 and 2006 lists not yet loaded.
+\end{itemize}
+
+%=====================================================================
+\appendix
+\section{Request and answer texts}
+Texts as drafted in the project; the requester's name, address and contact details and the names of agency staff are replaced by brackets.
+The WSIB request is the email as sent; its subject line is taken from the draft, because the saved copy of the sent email has no subject.
+
+\subsection{WSIB request, 7 December 2026 (as sent)}\label{app:wsib-request}
+\begin{mail}
+\textbf{Subject:} Public records request: historical private equity fund cash flows
+
+Dear Public Records Officer,
+
+Under the Public Records Act (chapter 42.56 RCW), I request the following existing records in electronic form (Excel or CSV if available):
+
+1. An export from the system used to calculate since-inception IRRs, showing the date and amount of each contribution and distribution,
+by fund, for all private equity and venture capital partnerships that started before January 1, 2003.
+
+2. If item 1 is not available: the quarterly or annual private equity portfolio reports by partnership (paid-in capital, distributions,
+market value, IRR) for all dates before December 31, 2002.
+
+I do not request fund agreements, financial statements, distribution notices or information on portfolio companies. Since-inception
+totals for many of these partnerships are already in your published quarterly reports.
+
+If any part is exempt, please release the rest and name the exemption. Please tell me about any copy charges before you incur them.
+
+Best regards, [requester; name, postal address, email and phone]
+
+2026-12-07
+\end{mail}
+
+\subsection{WSIB answer, 11 December 2026}\label{app:wsib-answer}
+\begin{mail}
+\textbf{From:} publicrecords.mailbox@sib.wa.gov
+
+Hi [requester],
+Thank you for your interest in the Washington State Investment Board (WSIB). This email is to acknowledge your public records request.
+At the following link, [Box link], please find the 4Q95 -- 4Q02 performance reports for private equity, excluding 2Q96 and 3Q00 which
+were disposed of in accordance with the WSIB's records retention schedule. Please be aware this link will be available until Friday,
+December 25, 2026. These sections are pulled from larger performance reports where the majority of the rest of the pages are exempt under
+RCW 42.56.270(6), which exempts from disclosure, ``financial and commercial information supplied to the state investment board by any person
+when the information related to the investment of public trust or retirement funds and when disclosure would result in loss to such funds
+or in private loss to the providers of this information.'' In this case, these records contain financial and commercial information, such
+as investment strategy, competitive advantages, and investment risks, which have been supplied to the WSIB from both their investment
+consultants and the investment partners. Disclosure of this information would result in loss to both the retirement and other public funds
+managed by the WSIB, as well as to the WSIB's investment partners.
+
+Disclosure of this information would expose the partner's investment strategy to the public and undermine its competitive advantage.
+Competitors would gain an economic advantage without the expense incurred by the partner and allow the competitor to leverage confidential
+information to our partner's detriment. This would negatively affect the returns the partner provides to the WSIB and our beneficiaries.
+
+Our partners also provide us confidential information to evaluate and monitor portfolio investments in accordance with our fiduciary duty
+under RCW 43.33A.140. Disclosure of this information would incentivize our partners to limit the information they provide to us to alleviate
+the risk of disclosure, impairing the WSIB's ability to perform its fiduciary duties to monitor and perform compliance responsibilities.
+Disclosure of sensitive investment information, including information about underlying investments, would also increase the WSIB's risk
+profile, resulting in a reduced willingness by potential partners to accept investments from the WSIB.
+
+These reports are also exempt from disclosure under RCW 42.56.270(11)(a), which exempts from disclosure ``proprietary data, trade secrets,
+or other information that related to a vendor's unique methods of conducting business.'' This investment reports include details on the
+partner's efforts to improve the value of individual companies, strategic information about the fund's portfolio, and discussions of
+possible investment sales and purchases. This information reflects the unique investment methodology and strategy used by the partner as
+well as their outlook on the macro-economic environment.
+
+Regarding the performance reports, the performance measures contained in these reports are calculated by Hamilton Lane for the WSIB based
+on information provided by the general partner (e.g.\ cash flows and valuations). Such performance measures have not been confirmed by the
+general partners. The result of the WSIB's performance measures may differ from that generated by the general partner or other limited
+partners, primarily due to lack of industry valuation standards, differences in the investment pace and strategy of various funds, date of
+close, sale of distributed stock, and other factors. Further, the reports include the applicable performance measures used by the WSIB for
+the given asset class.
+
+At this point, the WSIB has fulfilled your request by providing all responsive, non-exempt records, either attached or available by the
+provided link. Therefore, the WSIB does not intend to disclose any other records or further address your request, and considers your
+request closed. Please note that, per RCW 42.56.550(6), the one-year statute of limitations to seek judicial review of this matter has
+started. If you believe this closing letter was sent in error or have any follow-up questions, please let us know within two weeks.
+
+Have a great day! Thanks, [WSIB public records staff]
+\end{mail}
+
+\subsection{WSIB follow-up, 12 December 2026}\label{app:wsib-followup}
+\begin{mail}
+\textbf{Subject:} Re: Public records request PRR 26-161 -- thank you, and a few quick questions
+
+Hi [records officer],
+
+Thank you so much for sending the private equity reports, and for getting them to me so quickly! They are a huge help for my research
+paper on the statistics of private equity. Data from the 1990s is incredibly hard to find, and thanks to you I can now follow more than
+100 funds almost from their very first investment. You really made my week!
+
+You kindly offered to answer follow-up questions, so here are a few:
+
+1. Cash flow dates. The reports show running totals for each fund. Does the WSIB, or Hamilton Lane on your behalf, happen to have a file
+with the dates and amounts of the individual contributions and distributions for funds that started before 2003? If that's too much,
+the funds from before October 1995 would help me the most, and even quarterly or yearly totals would be wonderful.
+
+2. Anything before 4Q95. Are there any older reports or lists that show contributions, distributions, and value by fund? If they're long
+gone, no problem at all. Just a quick note would be great so I can stop looking.
+
+3. Third quarter of 2002. For September 30, 2002, I only received the ``Post Venture'' version (Exhibit I-B). If the standard exhibit is
+still around, could you send that one too?
+
+4. Anything held back. If any records with contributions or distributions by fund had to be withheld, could you let me know which
+exemption applies?
+
+I only need the fund-level numbers, so no manager commentary, portfolio company details, or anything about a partner's strategy.
+
+I know my original request is closed, so if it's easier on your end, please feel free to treat this email as a new request. And if there
+would be any fees, just let me know beforehand.
+
+Thanks again for all your help, [records officer]. I really appreciate it, and I'd be happy to send you a copy of the paper when it's finished!
+
+Happy holidays to you and the whole team, [requester]
+\end{mail}
+
+\subsection{Iowa IPERS request and reply}\label{app:iowa}
+\begin{mail}
+\textbf{Request, 10 December 2026.} Under Iowa Code chapter 22, I request copies of the following records held by the Iowa Public
+Employees' Retirement System (IPERS), including reports IPERS received from its private equity manager, Pathway Capital Management:
+
+For each private equity, venture capital or private debt partnership to which IPERS committed capital from 1985 through 1996, the
+following figures as far as existing records hold them: partnership name and vintage year (or date of first funding); amount committed;
+contributions and distributions for each year (calendar or fiscal), from first funding until the partnership was liquidated or until the
+latest date available; net asset value at each fiscal year-end, or at least the latest one; internal rate of return and multiple, final or latest.
+
+I do not ask IPERS to create new records. Existing records are what I need, for example exports from the private equity accounting or
+performance system, or periodic portfolio reports.
+
+These partnerships began 30 to 40 years ago, and their figures are historical. Their release cannot cause a loss to IPERS or to the
+partnerships, so Iowa Code section 97B.17(2)(e) should not apply. If IPERS withholds any part, please release the rest and state the legal
+basis for the part withheld.
+
+Please provide the records electronically, preferably as spreadsheets (Excel or CSV); PDF is also fine. Please tell me before incurring any
+fee; I do not authorize any charge without my prior approval.
+
+I am an independent researcher. The records are for non-commercial academic research on the returns of private equity and venture capital
+funds, and the results will be published. [requester]
+\end{mail}
+\begin{mail}
+\textbf{Reply, 11 December 2026.} Thank you. Yes, I am interested in the records beginning with 2Q2013, preferably as a spreadsheet
+(Excel or CSV).
+
+Three questions, so that I can use them correctly:
+
+1. Do the 2Q2013 figures run since inception, that is, do contributions, distributions and IRR as of 2Q2013 include all years since each
+partnership's first funding? If so, please include every partnership still listed at that date, including those committed in the 1980s and 1990s.
+
+2. Does the 2Q2013 data also list partnerships that were already liquidated by then, with their final figures? If so, please include them.
+
+3. Do records for earlier periods exist in any other form, for example quarterly or annual portfolio reports from Pathway Capital Management,
+or reports to the Investment Board? If they do, I would like to request them as well, or to narrow the request to what exists. If they no
+longer exist, a short note saying so would help me.
+
+As before, please tell me before incurring any fee. [requester]
+\end{mail}
+
+\subsection{New York FOIL request, 10 December 2026}\label{app:ny}
+\begin{mail}
+\textbf{To:} foil@osc.ny.gov. \textbf{Subject:} FOIL request: Common Retirement Fund alternative investment listings, March 31, 1995-2004
+
+Dear Records Access Officer,
+
+Under the New York Freedom of Information Law (Public Officers Law, Article 6), I request copies of the following records of the New York
+State Common Retirement Fund:
+
+1. The listing of the Fund's alternative investment (private equity) partnerships as of March 31 of each year from 1995 through 2004. I mean
+the same kind of listing the Office published for March 31, 2005 and 2006 under the title ``Alternative Investment Assets'' (for 2005:
+\url{http://www.osc.state.ny.us/pension/alterinvestprivateequityinvest3315.pdf}). For each partnership those listings show the inception date,
+contributions, distributions, remaining market value and total value. The listing as of March 31, 2003 was also posted on the Office's website.
+
+2. For any year in which no such listing exists, any other record from that year that shows, for each partnership, the contributions,
+distributions and market value, such as annual or quarterly private equity portfolio reports prepared by the Fund's staff or consultants.
+
+3. If held in the same records, the amount committed to each partnership.
+
+I do not ask the Office to create new records; existing listings, reports or exports are what I need. Because the Office published the same
+information for 2005 and 2006, I do not expect the earlier listings to raise any confidentiality concern. If any part is withheld, please
+release the rest and state the exemption relied on for the part withheld.
+
+Please send the records by email in electronic form (spreadsheet or PDF). If records for some years are found sooner than others, I would be
+glad to receive them as they become available. Please tell me before incurring any fee; I do not authorize any charge without my prior approval.
+
+I am an independent researcher. The records are for non-commercial academic research on the returns of private equity and venture capital
+funds, and the results will be published. Please reply to this email address. Sincerely, [requester]
+\end{mail}
+
+\subsection{Massachusetts PRIM request, 10 December 2026}\label{app:ma}
+\begin{mail}
+\textbf{To:} inforequests@mapension.com (copy to the records access officer).
+\textbf{Subject:} Public records request: PRIT venture capital and private equity partnerships, 1986-1998
+
+Dear [records access officer],
+
+Under the Massachusetts Public Records Law (G.L. c.~66, s.~10), I request copies of the following records:
+
+1. The record or records PRIM released in 2004 showing the investment results (for example, internal rates of return) of the 103 venture
+capital partnerships in which PRIM invested from 1986 through 1998, as reported in the press at the time.
+
+2. For each venture capital and private equity (special equity) partnership to which PRIM committed capital from 1986 through 1998, the
+following figures as far as PRIM's existing records hold them: partnership name and vintage year; amount committed and date of the first
+capital call; contributions and distributions for each year (calendar or fiscal), from the first capital call until the partnership was
+liquidated or until the latest date available; net asset value at each fiscal year-end, or at least the latest one; internal rate of return
+and multiple, final or latest.
+
+I do not ask PRIM to create new records. Existing records are what I need, for example exports from PRIM's private equity accounting or
+performance system, or periodic performance reports prepared by PRIM staff or its private equity consultant. If any part is withheld, please
+release the rest and state the exemption relied on for the part withheld.
+
+Please provide the records electronically, preferably as spreadsheets (Excel or CSV); PDF is also fine.
+
+I ask that any fee be waived: the request is not commercial, and the records will serve published academic research on public pension
+investments. If a fee will nevertheless apply, please send me an estimate before starting; I do not authorize any charge without my prior approval.
+
+I am an independent researcher. The records are for non-commercial academic research on the returns of private equity and venture capital
+funds, and the results will be published. My preferred contact method is email. Sincerely, [requester]
+\end{mail}
+
+\section{Where everything is}
+\begin{longtable}{@{}p{6.6cm}p{8.3cm}@{}}
+\toprule
+Path & Content \\
+\midrule
+\endhead
+\file{r_project/empirical/public/sources/README.md} & Running log of every source checked (the detailed version of this record) \\
+\file{r_project/empirical/public/sources/search_report_2026-12-07.md} & Second search report, with page-level links \\
+\file{r_project/empirical/public/sources/sample_files_2026-12-07.csv} & URL, date and table page of its 94 sample files \\
+\file{r_project/empirical/public/wsib/README.md} & WSIB pipeline, checks and results \\
+\file{r_project/empirical/public/venture/} & Venture pilot (brief, results) and the repeated test \\
+\file{r_project/empirical/public/RAW_DATA.md} & Inventory of all raw public data \\
+\file{fund_library/README.md} & Fund library: commands, tables, rules \\
+\file{fund_library/registry/targets.csv}, \file{sources.csv} & Target registry (72 investors) and loaded sources \\
+\file{fund_library/curation/} & Hand-checked links and pairs kept apart \\
+\file{fund_library/data/requests/} (not in git) & Request drafts, replies, received files: \file{wsib/} (two zips, emails, history), \file{ipers/} (Excel file, portal timeline) \\
+\file{fund_library/data/tables/} (not in git) & Built library tables (Parquet and CSV) \\
+\file{2025 sdf paper/jbes/public_data_switch_plan.md} & Plan for basing the main paper on public data (on hold) \\
+\bottomrule
+\end{longtable}
+
+\end{document}
