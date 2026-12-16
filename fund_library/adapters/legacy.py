@@ -148,7 +148,9 @@ def mn_sers():
         if not path.exists():
             continue
         sid = SOURCE_OF_VC[row.source]
-        rec = documents.record(sid, path, url=row.url, parser="legacy.mn_sers")
+        archived = "web.archive.org" in row.url
+        rec = documents.record(sid, path, url=_original_url(row.url),
+                               archive_url=row.url if archived else None, parser="legacy.mn_sers")
         docs.append(rec)
         doc_of[row.file] = rec["doc_id"]
 

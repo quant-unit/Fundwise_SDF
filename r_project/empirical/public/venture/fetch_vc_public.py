@@ -22,6 +22,15 @@ SERS_LOCAL = {
     1999: "sers_1999.pdf", 2002: "sers_2002.pdf", 2004: "a2004.pdf",
     2008: "sers_2008.pdf", 2013: "a2013.pdf", 2017: "a2017.pdf",
 }
+# The 1999, 2002 and 2008 samples are not the live annual reports: they are
+# Internet Archive copies of the investment section on the old SERS site.
+# Record that origin, and fetch the same copy if the sample is missing, so a
+# fresh run gets the bytes the analysis used (SHA-256 checked 2026-12-16).
+SERS_ARCHIVED = {
+    1999: "https://web.archive.org/web/20061010155901id_/http://www.sers.state.pa.us/sers/lib/sers/publications/1999_cafr_investment.pdf",
+    2002: "https://web.archive.org/web/20061005084502id_/http://www.sers.state.pa.us/sers/lib/sers/publications/2002_cafr_investment.pdf",
+    2008: "https://web.archive.org/web/20090711020414id_/http://www.sers.state.pa.us:80/sers/lib/sers/publications/2008_sers_cafr.pdf",
+}
 MN_LOCAL = {1995: "q1995-12.pdf", 2009: "q2009-12.pdf"}
 
 
@@ -96,7 +105,7 @@ def main():
             subprocess.run(["curl", "-fsSL", ARCHIVE, "-o", str(index)], check=True)
             time.sleep(PAUSE)
     sers = [
-        ("sers", y, f"https://sers.pa.gov/pdf/ACFR/{y}_SERS_ACFR.pdf", "", SERS_LOCAL.get(y))
+        ("sers", y, SERS_ARCHIVED.get(y, f"https://sers.pa.gov/pdf/ACFR/{y}_SERS_ACFR.pdf"), "", SERS_LOCAL.get(y))
         for y in range(1999, 2018)
     ]
     used = sum(p.stat().st_size for p in raw.glob("*.pdf")) + args.prior_attempt_bytes
