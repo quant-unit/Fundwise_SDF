@@ -12,6 +12,8 @@ State: 2026-12-16. **Add new findings here**, with date, URL and what you saw in
 | [`search_report_2026-12-07.md`](search_report_2026-12-07.md) | Full report of the second search (another AI), with page-level links and dead ends |
 | [`sample_files_2026-12-07.csv`](sample_files_2026-12-07.csv) | URL, report date and table page of the sample files of that search |
 | [`foia_record/foia_record.pdf`](foia_record/foia_record.pdf) | Full record of the search and the records requests to 2026-12-16 (LaTeX source and redacted screenshots in the same folder): online collection, request and answer texts, portal timeline, summary statistics of the fund library and the IPERS file. Holds no contact details or staff names; keep it that way |
+| [`foia_record/file_manifest.csv`](foia_record/file_manifest.csv) | One row per downloaded or received file (471 files, 1.41 GB, on the author's machine): original address, Internet Archive address, download date, bytes, SHA-256, real content type, identical copies. Rebuild with [`foia_record/build_file_manifest.py`](foia_record/build_file_manifest.py) from the repo root (`python3 -I ...`) after new downloads |
+| [`foia_record/search_log.csv`](foia_record/search_log.csv) | Every web search and page read of the work (66 calls, 7–15 December), with result domains and what each led to; recovered from the session transcripts on 2026-12-16 |
 | [`first_report_test.R`](first_report_test.R) | Test of how early the first report must be (needs the licensed Preqin file) |
 | [`ocr_pdf.swift`](ocr_pdf.swift) | Text recognition for scanned PDFs (macOS, nothing to install) |
 
@@ -190,6 +192,9 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 - Open the file before you believe a search summary. Read the footnotes: dates and special lines hide there.
 - Old annual reports of US plans: the Internet Archive copies of publicplansdata.org (section 8). Scans: [`ocr_pdf.swift`](ocr_pdf.swift) reads them far better than their text layer.
 - The Internet Archive throttles: after a few dozen quick requests it refuses connections or answers "Temporarily Offline" for some minutes. Pause between requests and retry later.
+- Archive index query: `https://web.archive.org/cdx/search/cdx?url=<address or folder/*>&output=json&filter=statuscode:200` (add `filter=mimetype:application/pdf`, `collapse=digest`). Raw copy, without the archive banner: `https://web.archive.org/web/<timestamp>id_/<original address>`.
+- Check what a download really is: a file named `.pdf` can be a web page (PSERS, below). The library's fetcher refuses non-PDFs; ad-hoc commands do not.
+- After any new download, add it to the manifest: run `foia_record/build_file_manifest.py` and give addresses not in the library table in its `KNOWN` list.
 
 ## 7. Fund library (from 2026-12-10)
 
@@ -295,6 +300,17 @@ Seen within 6 months: 108 stakes (31 venture, 26 international, 15 small and med
 - **Venture pilot alias missed:** SERS's 1999 row "New Enterprise Assoc. VI" is NEA VI (fixed in `fund_library/curation/links.csv`, not yet in `prep_vc_public.R`).
 - **CalPERS archive coverage:** 56 of 89 quarters from 2003-09 to 2025-09. The 2012–2015 captures of the old address show only a "CalPERS On-Line Has Changed" page; in 2013 the table moved to an address under `index.jsp?bc=/investments/assets/equities/pe/private-equity-review/` that is not fetched yet. The Internet Archive refuses connections after a few dozen quick requests and was offline on 2026-12-10 after the download; the fetcher now pauses 4 seconds and retries after 1, 2 and 4 minutes.
 - **CalPERS fund-of-funds pages** (`aim-detail.xml&FundOfFunds=1..9`, 2004–2014; `fund&id=N` from 2015) list the underlying funds of CalPERS's fund-of-funds and separate accounts. Not fetched yet; they may add smaller venture funds.
+
+### How the files were collected (rebuilt 2026-12-16)
+
+Full account: `foia_record.pdf`, section "How the files were collected", with the manifest and search log above. Findings:
+
+- **SERS 1999, 2002 and 2008 had the wrong address (fixed 2026-12-16).** `fetch_vc_public.py` copied these from the search samples, which are Internet Archive copies of the investment section on the old site (`sers.state.pa.us/sers/lib/sers/publications/<YYYY>_cafr_investment.pdf`, captured 2006 and 2009), but `sources.csv` and the library recorded the live ACFR address (the live 1999 file is 1,073,570 bytes, ours 622,062). The fetcher now records the archive address (`SERS_ARCHIVED`) and would fetch the same copy if the sample were missing; the library's venture loader splits it into original and archive address. The three archive copies were downloaded again on 2026-12-16 and are byte-identical to ours. After the fix the rebuilt library tables equal those of 2026-12-12 cell by cell, except these three addresses.
+- **PSERS's old document addresses forward to the Commonwealth's site search** (`www.pa.gov/search`, status 200, an HTML page titled "Search | Commonwealth of Pennsylvania"; checked 2026-12-16). This is why scripts got a web page; the two PSERS search samples of 2026-12-07 are that page. The library uses archive copies.
+- **WSIB's 4Q2002 PDF from the records request is byte-identical** to the archive copy of `ir123102.pdf` (captured 2016): WSIB sent the file it had posted in 2003.
+- **Recheck 2026-12-16** (library client name): one entry page and one file per source; every file compared has the manifest's SHA-256, except SERS 1999 (above). Gone: WSIB's old folder `financial/pdfs/quarterly/` (404) and `publicplansdata.org/reports/` (404).
+- **Client names.** The generic name `fund-library/0.1 (academic research on public pension records)` is used from 2026-12-10. On 2026-12-07 `fetch_wsib.py` and most typed commands sent curl's default name, `fetch_vc_public.py` sent `Fundwise public-source research`, and 8 exploratory commands sent `Mozilla/5.0` (CalSTRS, WSIB, Oregon, LACERA, Rhode Island, TCDRS, LACERS, SERS, PSERS, sec.gov). Use the generic name from now on.
+- **Search counts.** 58 web searches and 8 page reads in six rounds (7, 10 and 15 December). Round 2b (another AI, 2026-12-07) left no query log; its folder manifests give address and date per file.
 
 ### Next steps for the library
 

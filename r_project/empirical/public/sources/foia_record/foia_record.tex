@@ -15,10 +15,13 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
 \urlstyle{same}
+\makeatletter\g@addto@macro\UrlBreaks{\do-\do=\do&\do?\do_}\makeatother
+\Urlmuskip=0mu plus 1mu
 \setlist{itemsep=2pt,topsep=4pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\file}[1]{\path{#1}}
 \newenvironment{mail}{\begin{quote}\small}{\end{quote}}
 \newcommand{\status}[1]{\textsf{\small #1}}
@@ -36,9 +39,11 @@ what we searched, requested and received}
 This record documents the search for public, shareable fund-level cash flows of private equity and venture capital funds
 from 6 to 16 December 2026: the online collection of pension fund reports, four records requests under US public records laws
 and what came back, the fund library that combines all sources, and every finding about the sources that later work needs.
+Section~\ref{sec:collection} shows how each source was found and downloaded; a tracked manifest lists every file with its address
+and SHA-256, and a search log lists every web search.
 It replaces nothing: the running log stays in \file{r_project/empirical/public/sources/README.md}, and the request files stay in
 \file{fund_library/data/requests/} (not in git). Numbers on the fund library come from the tables built on
-12 December 2026; numbers on the IPERS file from a check run on 15 December 2026.
+12 December 2026 (rebuilt on 16 December with the same numbers; only three document addresses changed); numbers on the IPERS file from a check run on 15 December 2026.
 \end{abstract}
 
 \tableofcontents
@@ -127,13 +132,15 @@ March 2003 & $-$0.06 (0.22) & 0.63 (0.29) \\
 Older vintages also remove the dependence on final values: for vintages 1997--2005 the beta is 0.21, 0.88 or 1.58 when the
 remaining value is counted zero, once or twice; for 1985--2005 it is 1.48, 1.54 and 1.60.
 
-\subsection{Rules of conduct}
+\subsection{Rules of conduct}\label{sec:conduct}
 \begin{itemize}
 \item Only public records go into the fund library; licensed data (Preqin, PitchBook) never does.
 \item Downloads go one at a time, with pauses and a generic client name
   (\texttt{fund-library/0.1 (academic research on public pension records)}), without personal details.
-  No logins, paywalls or CAPTCHAs are bypassed.
-\item Raw files are never edited. Each download is recorded with address, archive address, date and SHA-256.
+  This rule holds from 10 December; the first exploration of 7 December used curl's default name and in a few commands a browser name
+  (Table~\ref{tab:tools}). No logins, paywalls or CAPTCHAs are bypassed.
+\item Raw files are never edited. Each download is recorded with address, archive address, date and SHA-256
+  (\file{foia_record/file_manifest.csv}, Section~\ref{sec:collection}).
   Fixes go into \file{fund_library/curation/} with the page or numbers that justify them.
 \item Request drafts and replies hold the requester's postal address and stay out of git
   (\file{fund_library/data/requests/}). This record names no agency staff.
@@ -164,7 +171,9 @@ Date (2026) & Step \\
 15 Dec & \textbf{IPERS releases an Excel file and closes the request as fulfilled.} File analysed. Portal timeline and the WSIB
   Box folder read from the author's browser. Local copy of the Box folder confirmed complete. The switch of the main paper to public data
   put on hold until WSIB answers the follow-up. \\
-16 Dec & \textbf{Massachusetts PRIM answers by letter: no responsive records.} Registry row set to rejected. This record. \\
+16 Dec & \textbf{Massachusetts PRIM answers by letter: no responsive records.} Registry row set to rejected. This record.
+  File manifest and search log rebuilt from the session logs; one file per source rechecked online.
+  Addresses of three SERS reports corrected in the venture fetcher and the fund library. \\
 \bottomrule
 \end{longtable}
 
@@ -233,11 +242,14 @@ Folder & Files & Size \\
 
 \subsection{Searched and rejected or incomplete}\label{sec:rejected}
 
+\begingroup\small
 \begin{longtable}{@{}p{4.2cm}p{10.7cm}@{}}
 \toprule
 Source & Finding \\
 \midrule
 \endhead
+\bottomrule
+\endlastfoot
 LACERS & Excel only from 2017 (PDFs from 2001); the December 2024 file forbids reproduction. \\
 CalSTRS, Florida, San Francisco (SFERS), Rhode Island, NYC Comptroller & Fund tables only as PDF; early years not checked. \\
 Oregon & Quarterly PDFs 2021--2026 keep finished funds at zero value; no early reports found. \\
@@ -254,8 +266,8 @@ Academic data (Robinson--Sensoy, Driessen et al., Begenau et al.) & Proprietary 
 Harvard Dataverse, Zenodo & Code with mock or pseudo data only. \\
 GitHub CalPERS compilation & 20 of 44 quarters 2014--2025, looks scraped; cross-check only. \\
 SEC filings of single partnerships & Very different outcomes, mostly sold to private investors (Table~\ref{tab:sec}); add-on only, not a sample. \\
-\bottomrule
 \end{longtable}
+\endgroup
 
 \begin{table}[H]
 \centering\small
@@ -284,6 +296,291 @@ ML Oklahoma Venture Partners & 1989 & \$10.2m (LPs) & not computed & Final in-ki
 \end{itemize}
 
 %=====================================================================
+\section{How the files were collected}\label{sec:collection}
+
+Every file came in three steps. A \emph{search} showed that an investor publishes fund tables. A short \emph{mapping} by hand found
+the entry page, the address pattern and, for files no longer online, the Internet Archive copies. A \emph{script} then fetched the
+whole series. This section rebuilds the three steps for each source from the session logs of 7, 10, 12 and 15 December 2026 and from the
+download code. Two tracked files next to this record hold the details:
+\begin{itemize}
+\item \file{file_manifest.csv}: one row per file downloaded or received (471 files, 1.41 GB). Columns: source, group, local path,
+  as-of date, original address, archive address, download date, bytes, SHA-256, content as read from the first bytes, reader,
+  identical copies, notes. Rebuild it from the repo root with \texttt{python3 -I} followed by the script path
+  \file{r_project/empirical/public/sources/foia_record/build_file_manifest.py}.
+\item \file{search_log.csv}: one row per web search or page read of this work (66 calls: 58 searches, 8 page reads).
+  Columns: time (UTC), round, tool, query or page, number of calls, result domains, what it led to. Appendix~\ref{app:searchlog} prints it.
+\end{itemize}
+\textbf{Limits.} Download dates are known to the day only (from the library table or the file date). The queries were not written
+down when they were run. They were recovered on 16 December 2026 from the session transcripts, which keep every tool call with
+its time. The searches of the other AI on 7 December (round 2b below) are not in those transcripts.
+
+\subsection{Search rounds}
+
+\begin{longtable}{@{}P{0.9cm}P{2.1cm}P{4.1cm}P{1.9cm}P{5.2cm}@{}}
+\caption{Search rounds (times UTC)}\label{tab:rounds}\\
+\toprule
+No. & When & Aim & Searches & What it found \\
+\midrule
+\endfirsthead
+\toprule
+No. & When & Aim & Searches & What it found \\
+\midrule
+\endhead
+1 & 7 Dec, 14:27--15:10 & Brief pasted by the author: any public, shareable fund-level private equity data (pension sites, open-data portals,
+  replication archives, GitHub) & 18 & WSIB, CalPERS, the first PSERS and SERS files, UC's list of June 2015; LACERS, CalSTRS, UTIMCO,
+  New York City, Colorado and others rejected (Section~\ref{sec:rejected}) \\
+2 & 7 Dec, 16:49--17:07 & Venture: investors with large early venture programs & 7 & SERS annual reports from 1999, UC venture lists,
+  Minnesota board packets from 1984 \\
+2b & 7 Dec, 17:17--18:37 & The venture question as a prompt for another AI, run by the author & not logged & SEC filings of single
+  partnerships, UK venture trusts, UTIMCO board books, WSIB annual reports 1982--2000 with the June 1992 table \\
+3 & 7 Dec, 19:40--19:54 & Older reports; who may file records requests & 9, and 4 page reads by a helper agent & Law texts
+  (Table~\ref{tab:law}); WSIB's request rules; WSIB request sent the same evening \\
+4 & 10 Dec, 12:15--12:37 & Registry sweep: earliest fund tables of the 72 investors & 13 & Archive copies of
+  publicplansdata.org reports (SERS 1992--1995), New York's archived partnership lists, PRIM's reports of 1997 and 2005 \\
+5 & 10 Dec, 18:16--18:34 & Rules and contacts for New York, Massachusetts and Iowa & 11, and 3 browser reads & Requests sent the same day \\
+6 & 15 Dec, 15:47 & IPERS request page & 1 browser read & Bot check, not passed; the timeline was read in the author's own browser \\
+\bottomrule
+\end{longtable}
+
+\label{sec:otherai}\textbf{Round 2b, the other AI.} At 17:17 UTC on 7 December this session wrote a search prompt on public venture
+cash-flow histories; the author ran it with another AI and pasted the report back at 18:37
+(\file{search_report_2026-12-07.md}). That AI saved 94 sample files with a manifest per folder (address, download date, report date,
+pages, text layer, page of the fund table; combined in \file{sample_files_2026-12-07.csv}). Its report links every claim to a page but
+does not list its queries or its client name. This session checked the main claims in the saved files the same evening and opened
+WSIB's annual reports of 1988--1990 (no payments per fund).
+
+Besides searching, the session read entry pages and files directly with download commands. The main steps are listed per source below.
+
+\subsection{Discovery path per source}
+
+Each block gives: how the source was found (time in UTC, query), the entry page, the address pattern, live or archive copy,
+the download tool, the result, and a recheck on 16 December 2026 (one entry page and one file per source, fetched with the
+library's client name; ``identical'' means the same SHA-256 as in the manifest).
+
+\paragraph{WSIB, quarterly reports December 2002 -- June 2026.}
+\begin{itemize}
+\item \textbf{Found:} round 1, 7 December 14:27, query \emph{Washington State Investment Board private equity portfolio overview by
+  strategy quarterly report archive paid-in capital distributions ``since inception'' xlsx OR pdf}. The results were three live reports
+  of the folder \file{sib.wa.gov/docs/reports/quarterly/} (ir033125, ir093025, ir123123).
+\item \textbf{Entry page:} \url{https://www.sib.wa.gov/reports.html}, section of quarterly ``Portfolio Overview by Strategy'' reports
+  (read 14:44; 65 PDF links on 16 December).
+\item \textbf{Addresses:} one PDF per quarter-end, \file{irMMDDYY.pdf}. Live folder \url{https://www.sib.wa.gov/docs/reports/quarterly/};
+  the site keeps about three years (14 files, March 2023 -- June 2026). The older folder \file{http://www.sib.wa.gov/financial/pdfs/quarterly/}
+  is gone (error 404 on 16 December).
+\item \textbf{Archive copies:} Internet Archive index queries on both folders (PDFs with status 200); for each as-of date the last
+  capture. 71 reports (56 from the old folder, 15 from the new), captured 2016 (46) to 2026 (9).
+\item \textbf{Download:} \file{r_project/empirical/public/wsib/fetch_wsib.py} on 7 December: curl with a 180-second limit, five tries
+  with growing waits, 1.5 seconds between files, keeps only files that start with \texttt{\%PDF}.
+\item \textbf{Result:} 85 of 95 quarters. Missing, neither live nor archived: 2016Q3--2017Q2 and 2017Q4--2019Q1 (10 quarters).
+  Read by the parser \file{legacy.wsib} (text layer).
+\item \textbf{Recheck:} entry page answers; \file{ir063026.pdf} identical; archive copy of \file{ir123102.pdf} identical; old address 404.
+\end{itemize}
+
+\paragraph{WSIB, December 1995 -- December 2002 and June 1992.}
+\begin{itemize}
+\item \textbf{Records request PRR 26-161} (Section~\ref{sec:wsib}): two zip files from WSIB's Box folder, 6.1 MB, with 27 PDFs,
+  unpacked and read by \file{fund_library/adapters/wsib_early.py} on 12 December. The 4Q2002 PDF is byte-identical to the archive copy
+  of \file{ir123102.pdf}: WSIB sent the same file it had posted in 2003.
+\item \textbf{June 1992 table:} annual report at \url{https://churchofthegardens.org/pdf/archive/WSIB_1992_Report.pdf} (a private archive
+  site), found by the other AI. Today's file has the same size as ours (13{,}059{,}453 bytes).
+\end{itemize}
+
+\paragraph{Minnesota State Board of Investment, board packets 1986--2017.}
+\begin{itemize}
+\item \textbf{Found:} round 2, 7 December 17:06, by reading the Minnesota legislative library and \file{msbi.us} pages (annual reports,
+  board meetings) directly; at 17:07 the query \emph{Minnesota State Board of Investment quarterly board meeting materials 1990s alternative
+  investments venture capital funds commitment funded market value distributions IRR lrl.mn.gov} returned the December 1995 packet.
+  The board-meetings page links to the historical archive.
+\item \textbf{Entry page:} \url{https://www.msbi.us/historical-board-meeting-materials} (the old address with \%20 forwards there;
+  171 PDF links on 16 December).
+\item \textbf{Addresses:} no pattern; each meeting date links to a PDF under \file{msbi.us/sites/default/files/<upload-month>/}.
+  The fetcher reads the index and takes one October--December meeting per year, preferring a file named ``3q'', because late-year
+  meetings review the September quarter.
+\item \textbf{Download:} \file{r_project/empirical/public/venture/fetch_vc_public.py} on 7 December: curl, four files at a time with
+  starts at least 2 seconds apart, a 1.5 GB budget, \texttt{\%PDF} check. Live files only.
+\item \textbf{Result:} 32 packets 1986--2017, 634 MB (two reused from the search samples). Read by \file{legacy.mn_sers}; scans by text recognition.
+\item \textbf{Recheck:} index answers; packet of December 1985 identical.
+\end{itemize}
+
+\paragraph{Pennsylvania SERS, annual reports 1992--1995 and 1999--2017.}
+\begin{itemize}
+\item \textbf{Found:} round 1, 7 December 14:29, an open-data query returned a SERS file under \file{sers.pa.gov/pdf/Investments/}.
+  Round 2, 16:49, query \emph{Pennsylvania SERS venture capital commitments funded distributions list of funds quarterly investment report
+  vintage ``venture capital'' limited partnerships PDF}. At 16:52 the session read \file{Publications.html}, \file{Investments.html},
+  \file{About-ACFR.html} and the sitemap, and at 16:55 tested the pattern for every year.
+\item \textbf{Addresses:} \file{https://sers.pa.gov/pdf/ACFR/<YYYY>_SERS_ACFR.pdf}, live for 1999--2024. The old site
+  \file{sers.state.pa.us} survives only in the Internet Archive, found by an index query on \file{sers.state.pa.us/*} (PDFs):
+  \file{/sers/lib/sers/publications/<YYYY>_cafr_investment.pdf} holds the investment section alone.
+\item \textbf{1992--1995:} round 4, 10 December 12:37, query \emph{Pennsylvania State Employees' Retirement System 1997 annual financial
+  report pdf venture capital committed drawn distributed} returned publicplansdata.org reports. Four archive copies (captured March 2022),
+  fetched by \file{fund_library/adapters/pa_sers_early.py} (4 seconds between files) and read from the scans.
+\item \textbf{Download 1999--2017:} \file{fetch_vc_public.py} on 7 December, 19 reports, 85 MB. Three of them (1999, 2002, 2008) were not
+  downloaded from the live address: the fetcher copied the search samples, which are archive copies of the old site's investment sections.
+  Until 16 December the fetcher's log and the library table gave the live address for them. The recheck below found this; the same day
+  the fetcher, its log and the library table were corrected to the archive addresses, which return byte-identical files.
+\item \textbf{Recheck:} 2017 report identical; 1999 differs (live file 1{,}073{,}570 bytes, ours 622{,}062 and identical to the archived
+  investment section); 1992 archive copy identical.
+\end{itemize}
+
+\paragraph{Pennsylvania PSERS, quarterly reports December 2013 -- September 2023.}
+\begin{itemize}
+\item \textbf{Found:} round 1, 7 December 14:27: a general query on pension fund Excel files returned a PSERS report of 2017
+  (\file{psers.pa.gov/About/Investment/Documents/performance/}); round 2 (16:49, 16:56) returned more.
+\item \textbf{Live site:} at 16:56 two report addresses gave the same web page instead of the PDF. The recheck shows why: the old
+  document addresses now forward to the Commonwealth's site search (\file{www.pa.gov/search}), with status 200 and an HTML page titled
+  ``Search | Commonwealth of Pennsylvania''. The two search samples \file{psers2014.pdf} and \file{psers2019.pdf} are that page.
+\item \textbf{Archive copies:} on 10 December, index queries on the documents folder; one capture per quarter, chosen by hand and listed
+  in \file{fund_library/adapters/pa_psers.py} (2015-06 and 2021-06 are not archived). 48 files (38 private equity, 10 private credit),
+  6 seconds between files.
+\item \textbf{Recheck:} old address forwards to the site search; archive copy of the private credit schedule of March 2021 identical.
+\end{itemize}
+
+\paragraph{CalPERS, fund tables September 2003 -- September 2025.}
+\begin{itemize}
+\item \textbf{Found:} round 1, 7 December 14:27, query \emph{CalPERS private equity program fund performance review historical quarterly
+  cash in cash out vintage year csv Wayback dataset}. The same minute, an index query on the whole \file{calpers.ca.gov} domain for page
+  names with ``pep'' or ``aim''; at 14:43 the first archive copy (June 2004).
+\item \textbf{Addresses:} one web page per date, with five addresses over time: the AIM ``Fund Performance Review''
+  (\file{index.jsp?bc=/investments/assets/equities/aim/private-equity-review/aim-perform-review/home.xml}, 2003 to about 2013) and four
+  PEP addresses (2015 on, ending in \file{pep-fund-performance} or \file{-print}).
+\item \textbf{Archive copies:} \file{fund_library/adapters/calpers.py} on 10 December: index queries on the five addresses (status 200,
+  identical captures dropped), 161 captures (\file{captures.csv}); the last capture per calendar quarter, then more captures wherever two
+  reporting dates are more than a quarter apart (up to six rounds). 87 pages fetched, 56 reporting dates kept; 31 pages repeat a date and are
+  not read.
+\item \textbf{Gap:} 2012--2015 captures of the old address show only ``CalPERS On-Line Has Changed''.
+\item \textbf{Recheck:} live page answers; capture of June 2004 identical.
+\end{itemize}
+
+\paragraph{University of California Regents, venture lists 2003, 2010, 2015.}
+\begin{itemize}
+\item \textbf{Found:} round 1, 7 December 14:44, a general query returned UC's list of June 2015 (\file{ucop.edu/investment-office/_files/updates/pe_irr_06_30_15.pdf});
+  round 2, 16:49, query \emph{University of California Regents private equity internal rate of return fund list venture capital Sequoia cash in cash out commitment PDF}.
+  Index queries on \file{ucop.edu} for names with ``irr'', ``ICC'' or ``private equity'', and the reports page.
+\item \textbf{Entry page:} \url{https://www.ucop.edu/investment-office/investment-reports/index.html}. Files, all live: the Regents' meeting
+  spreadsheet of November 2003, the investment committee list of December 2010 and the IRR list of June 2015.
+\item \textbf{Recheck:} reports page answers; the 2003 file identical.
+\end{itemize}
+
+\paragraph{Registry sweep, 10 December: old annual reports, New York and Massachusetts.}
+\begin{itemize}
+\item \textbf{publicplansdata.org:} round 4 queries on Kansas and PSERS (12:15) returned report addresses of publicplansdata.org,
+  whose report folder is gone (error 404 on 16 December). An index query on \file{publicplansdata.org/reports/*} listed about 5{,}800
+  archived reports, all captured in March 2022, named \file{<ST>_<PLAN>_<KIND>_<YYYY>_<id>.pdf}. 19 annual reports of 1985--1999 (Illinois, Ohio,
+  Pennsylvania) were fetched with \file{fund_library/documents.py} (3 seconds between files) and read by text recognition.
+\item \textbf{New York:} query \emph{New York State Common Retirement Fund annual report 1999 ``alternative investments'' partnerships
+  commitment contributed distributions} (12:32) returned \file{osc.state.ny.us}; the archived page \file{pension/alternativeinvestmts.htm}
+  (July 2004) links two partnership lists, fetched as archive copies of May 2006 and February 2007.
+\item \textbf{Massachusetts PRIM:} an index query on \file{mapension.com} for 2003--2007 listed the 1997 summary and detail reports and the
+  2005 results, fetched as archive copies.
+\end{itemize}
+
+\paragraph{Search samples, 7 December.} 121 files (225 MB) in \file{data_in/public_datasets/pe_foia_scout/}: 27 saved by this session
+in rounds 1--2 (CalPERS, CalSTRS, LACERS, WSIB, SERS, PSERS, UC, Minnesota) and 94 by the other AI (SEC filings 71, UK trusts 10,
+UTIMCO 5, WSIB annual reports 8; three of these, 1988--1990, were saved by this session). Index pages and saved index query results are listed too.
+
+\subsection{Internet Archive method}
+
+\begin{itemize}
+\item \textbf{Index query.} \nolinkurl{https://web.archive.org/cdx/search/cdx?url=<address>&output=json&filter=statuscode:200&fl=timestamp,original,mimetype,digest,length}, where a folder is given as \texttt{<folder>/*},
+  with \path{filter=mimetype:application/pdf} for report folders, \path{collapse=digest} to drop identical captures or
+  \path{collapse=urlkey} for one row per address, and \texttt{from} and \texttt{to} to limit the years.
+\item \textbf{Raw copy.} \nolinkurl{https://web.archive.org/web/<timestamp>id_/<original-address>}. The suffix \texttt{id\_} returns the file
+  as captured, without the archive's banner or rewritten links. The manifest's archive address is this form, and its SHA-256 is that of the raw copy.
+\item \textbf{Which capture.} WSIB: the last capture per as-of date. CalPERS: the last per calendar quarter, plus probes in gaps. PSERS:
+  one per quarter, listed in the adapter. publicplansdata.org, New York, PRIM: the capture named by the index query or the archived index page.
+\item \textbf{Pace.} After a few dozen quick requests the archive refuses connections or answers ``Temporarily Offline'' for some minutes.
+  The library waits 3--6 seconds between archive requests and retries after 1, 2 and 4 minutes; \file{fetch_wsib.py} retries five times.
+\item \textbf{Why archive copies.} The original addresses are gone: WSIB's old folder (404), PSERS's documents (forwarded to the site
+  search), the report folder of public\-plans\-data.org (404), CalPERS's AIM pages, and SERS's old site.
+\end{itemize}
+
+\subsection{Download rules as run}
+
+\begin{table}[H]
+\centering\small
+\caption{Download tools, client names and pacing}
+\label{tab:tools}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}P{1.6cm}P{4.6cm}L@{}}
+\toprule
+Tool & Dates & Client name & Pacing and checks \\
+\midrule
+Commands typed in this session (exploration) & 7 Dec & curl's default; ``Mozilla/5.0'' in 8 commands to CalSTRS, WSIB, Oregon, LACERA, Rhode Island,
+  TCDRS, LACERS, SERS, PSERS and sec.gov & One file or page at a time \\
+\file{fetch_wsib.py} & 7 Dec & curl's default & 1.5 s pause, 5 tries, \texttt{\%PDF} check \\
+\file{fetch_vc_public.py} & 7 Dec & \texttt{Fundwise public-source research} & 4 at a time, starts $\geq$2 s apart, 1.5 GB budget, \texttt{\%PDF} check \\
+Fund library (\file{documents.py}, adapters) and commands of 10 Dec & 10--12 Dec & \texttt{fund-library/0.1 (academic research on public pension records)} &
+  One at a time, 1.5 s pause (3--6 s for the archive), retries after 1, 2, 4 min, \texttt{\%PDF} check, SHA-256 recorded \\
+Other AI & 7 Dec & not known & not known \\
+Author's own browser & 15 Dec & --- & IPERS portal and Box folder, read from screenshots \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The rule of a generic, self-describing client name (Section~\ref{sec:conduct}) came with the fund library on 10 December.
+The exploratory commands of 7 December did not follow it yet.
+
+\subsection{The file manifest}
+
+\begin{table}[H]
+\centering\small
+\caption{Files in \texttt{file\_manifest.csv} by group}
+\label{tab:manifest}
+\begin{tabularx}{\textwidth}{@{}lrrrlL@{}}
+\toprule
+Group & Files & MB & Archive copies & Downloaded & Content \\
+\midrule
+library & 275 & 830.7 & 182 & 7--12 Dec & Documents read by the fund library \\
+library\_extra & 31 & 7.1 & 31 & 10 Dec & CalPERS captures that repeat a reporting date \\
+sweep & 24 & 332.0 & 24 & 10 Dec & Old annual reports, New York and PRIM files of the registry sweep \\
+search\_sample & 121 & 225.4 & 11 & 7 Dec & Samples of rounds 1, 2 and 2b \\
+index\_page & 10 & 1.7 & 0 & 7 Dec & Entry and index pages \\
+index\_query & 6 & 0.2 & 0 & 7--10 Dec & Saved Internet Archive index results \\
+request & 4 & 10.0 & 0 & 12--16 Dec & Received records (two WSIB zips, IPERS Excel file, PRIM letter); listed by name, size and hash only \\
+\midrule
+Total & 471 & 1{,}407.1 & 248 & & 452 distinct files \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+What building the manifest showed:
+\begin{itemize}
+\item Every file has an address or a request number. 248 files are archive copies.
+\item 19 pairs of files are byte-identical copies (38 rows with ``same\_as''): search samples later reused by the fetchers, two copies of
+  one Minnesota page, four SERS reports of 1992--1995 in both the sweep and the library folder, and WSIB's 4Q2002 report.
+\item Two files named \file{.pdf} are web pages (the PSERS samples above). All other PDFs start with \texttt{\%PDF}.
+\item The library table gave a wrong address for SERS 1999, 2002 and 2008 (see SERS above). Corrected on 16 December; the rebuilt
+  library tables are otherwise identical, cell by cell, to those of 12 December.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Recheck of 16 December 2026 (client name of the fund library)}
+\label{tab:recheck}
+\begin{tabularx}{\textwidth}{@{}lL l@{}}
+\toprule
+Source & Address checked & Result \\
+\midrule
+WSIB & \file{www.sib.wa.gov/reports.html} & answers, 65 PDF links \\
+WSIB & live \file{ir063026.pdf} & identical \\
+WSIB & archive copy of \file{ir123102.pdf} & identical \\
+WSIB & old folder \file{financial/pdfs/quarterly/ir123102.pdf} & 404 \\
+WSIB & June 1992 report (churchofthegardens.org) & same size \\
+Minnesota & historical packets page & answers (forwarded), 171 PDF links \\
+Minnesota & packet of December 1985 & identical \\
+SERS & \file{pdf/ACFR/2017_SERS_ACFR.pdf} & identical \\
+SERS & \file{pdf/ACFR/1999_SERS_ACFR.pdf} & differs: ours is the archived old-site excerpt \\
+SERS & archive copy of the 1992 report (publicplansdata.org) & identical \\
+PSERS & old report address & forwarded to the site search \\
+PSERS & archive copy, credit schedule March 2021 & identical \\
+CalPERS & live fund table (print version) & answers \\
+CalPERS & archive copy of June 2004 & identical \\
+UC & reports page; Regents' file of November 2003 & answers; identical \\
+publicplansdata.org & live report folder & 404 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
 \section{Records requests}
 
 \subsection{Who may ask}
@@ -308,7 +605,7 @@ Iowa & Iowa Code \S~22.2 & ``Every person''; but IPERS records with financial or
 \end{tabularx}
 \end{table}
 
-\subsection{Washington State Investment Board (PRR 26-161)}
+\subsection{Washington State Investment Board (PRR 26-161)}\label{sec:wsib}
 
 \paragraph{Request, 7 December 2026.} Sent by email to \texttt{requestpublicrecords@sib.wa.gov}. It asked first for an export
 from the system that computes since-inception IRRs, with the date and amount of each contribution and distribution per fund,
@@ -439,7 +736,7 @@ records access officer's name, signature and email are replaced by brackets. Fil
 All public sources are loaded into one Python library at the repository root (\file{fund_library/}): one table of investor reports
 with the document behind each number, accounting checks, and links that put the stakes of different investors in the same fund
 together. One \emph{observation} is one investor's report on one stake at one date; one \emph{position} is one investor's stake over time;
-one \emph{fund} links the positions of all investors in it. Tables built on 12 December 2026.
+one \emph{fund} links the positions of all investors in it. Tables built on 12 December 2026 (same numbers after the rebuild of 16 December).
 
 \begin{table}[H]
 \centering\small
@@ -840,6 +1137,8 @@ Still unchecked with priority A: Michigan (no per-fund file before 2006 in the t
   PSERS parallel vehicles); add Oregon and the remaining UC dates; export the combined fund panel in the format of the estimation engine;
   flag sales without a commitment drop; use SERS's 1995 asset list as values for the early tables; reread Minnesota's other 1990s years.
 \item \textbf{Registry}: 51 investors unchecked; New York's 2005 and 2006 lists not yet loaded.
+\item \textbf{Provenance}: add every new download to the manifest (Section~\ref{sec:collection}); addresses that the library table
+  does not hold go into the build script's list of known addresses.
 \end{itemize}
 
 %=====================================================================
@@ -1073,6 +1372,93 @@ If you have any questions regarding this response, please contact me at [email].
 Sincerely, [records access officer], Records Access Officer/Legal and Governance Analyst
 \end{mail}
 
+\section{Search log}\label{app:searchlog}
+All distinct web searches and page reads of this work, rebuilt on 16 December 2026 from the session transcripts
+(\file{foia_record/search_log.csv}, which adds the result domains). Times are UTC; each row is one call.
+Page reads show the address; the helper agent's question is in the CSV. Round 2b (the other AI) left no log.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}P{1.8cm}P{9.2cm}P{4.6cm}@{}}
+\toprule
+Time & Query or page & Led to \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\textbf{Round 1: any public fund-level data}} \\
+7 Dec 14:27 & public pension private equity fund-level cash flows dataset FOIA quarterly contributions distributions NAV download csv GitHub OR Dataverse OR Zenodo & nothing usable (no shared compilation found) \\
+7 Dec 14:27 & CalPERS private equity program fund performance review historical quarterly cash in cash out vintage year csv Wayback dataset & CalPERS fund table (live page; archive copies from 2004) \\
+7 Dec 14:27 & pension private equity fund performance Excel download quarterly archive contributions distributions market value by partnership state treasury xlsx & CalPERS; first PSERS quarterly report (psers.pa.gov) \\
+7 Dec 14:27 & Washington State Investment Board private equity portfolio overview by strategy quarterly report archive paid-in capital distributions ``since inception'' xlsx OR pdf & WSIB quarterly reports ir\{MMDDYY\}.pdf \\
+7 Dec 14:27 & ``private equity'' partnership cash flows public records request pension ``capital calls'' ``distributions'' by date spreadsheet released CalPERS OR UTIMCO OR ``Washington State Investment Board'' OR Oregon fund-level data researchers download & nothing new \\
+7 Dec 14:29 & CalPERS AIM program fund performance review ``as of'' 2003 OR 2005 OR 2008 ``Cash In'' ``Cash Out'' ``Vintage Year'' table calpers.ca.gov aim-perform-review & CalPERS AIM page address of 2003-2008 \\
+7 Dec 14:29 & open data portal state retirement system private equity investments performance dataset data.gov Socrata ``private equity'' commitment contributed distributed IRR fund vintage csv & first SERS file (sers.pa.gov/pdf/Investments/) \\
+7 Dec 14:36 & UTIMCO private investments fund performance report Excel IRR ``cash in'' ``cash out'' vintage archive quarterly; MassPRIM private equity performance xls; Florida SBA private equity performance Excel & UTIMCO performance summaries (rejected) \\
+7 Dec 14:36 & LACERA OR ``San Francisco Employees'' OR ``Rhode Island Treasury'' OR ``Montana Board of Investments'' private equity fund performance quarterly ``xlsx'' contributions distributions NAV vintage download & LACERS performance reviews (rejected) \\
+7 Dec 14:36 & github public pension private equity fund returns dataset scraped CalPERS CalSTRS WSIB Oregon csv quarterly contributed distributed NAV & GitHub CalPERS compilation (cross-check only) \\
+7 Dec 14:42 & private equity replication package fund-level cash flows public pension FOIA ``data availability'' openICPSR OR Dataverse OR ``Mendeley Data'' limited partner contributions distributions quarterly & nothing usable (Dataverse, Zenodo: mock data) \\
+7 Dec 14:42 & MuckRock private equity pension fund records request spreadsheet capital calls distributions dates each limited partnership released xls & nothing usable \\
+7 Dec 14:44 & CalSTRS private equity portfolio performance by partnership capital contributed distributed table fiscal year & CalSTRS table (rejected) \\
+7 Dec 14:44 & NYC Comptroller pension private equity portfolio fund list committed contributed distributed market value vintage download Excel & NYC Comptroller (rejected) \\
+7 Dec 14:44 & private equity fund performance partnership commitments contributions distributions NAV IRR & UC Regents list of June 2015; Florida SBA; SFERS \\
+7 Dec 14:44 & private equity partnerships performance table commitment contributed distributed market value IRR vintage & Colorado PERA, STRS Ohio, Virginia RS \\
+7 Dec 14:44 & private equity fund performance by partnership commitment contributed distributed NAV vintage & Rhode Island data portal, Kentucky \\
+7 Dec 15:10 & LACERS private equity performance summary as of quarterly xls fund vintage commitment contributions distributions & LACERS Excel series from 2017 (rejected) \\
+\multicolumn{3}{@{}l}{\textbf{Round 2: venture sources}} \\
+7 Dec 16:49 & University of California Regents private equity internal rate of return fund list venture capital Sequoia cash in cash out commitment PDF & UC Regents venture lists \\
+7 Dec 16:49 & Pennsylvania SERS venture capital commitments funded distributions list of funds quarterly investment report vintage ``venture capital'' limited partnerships PDF & SERS annual reports; PSERS quarterly reports \\
+7 Dec 16:49 & UTIMCO private investments fund performance report venture capital partnerships commitment contributed distributions IRR list PDF & UTIMCO (rejected) \\
+7 Dec 16:49 & public pension fund largest venture capital program fund-level performance disclosure quarterly contributions distributions NAV Michigan PRIM SFERS venture capital partnerships & nothing new \\
+7 Dec 16:56 & State of Michigan Retirement Systems venture capital funds list capital committed contributed distributed IRR by fund public report PDF & nothing usable (Michigan) \\
+7 Dec 16:56 & Pennsylvania SERS State Employees' Retirement System private equity venture capital fund-level net asset value IRR by partnership report StepStone Cambridge Associates 2017 Keystone Legacy Fund & SERS: no value per fund; Keystone Legacy Fund from 2018 \\
+7 Dec 17:07 & Minnesota State Board of Investment quarterly board meeting materials 1990s alternative investments venture capital funds commitment funded market value distributions IRR lrl.mn.gov & Minnesota packet of December 1995; then the historical packet page \\
+\multicolumn{3}{@{}l}{\textbf{Round 3: older reports; records-request rules}} \\
+7 Dec 19:40 & state retirement system annual report 1995 venture capital limited partnerships schedule commitment contributions distributions market value by partnership pdf & nothing usable \\
+7 Dec 19:40 & pension fund private equity performance by partnership vintage 1993 1994 1995 1996 venture ``contributions'' ``distributions'' ``IRR'' quarterly report 2000 2001 2002 board materials archive pdf & nothing usable \\
+7 Dec 19:40 & Massachusetts PRIM OR ``Oregon Investment Council'' OR ``Texas UTIMCO'' OR ``Michigan Department of Treasury'' private equity venture partnership list vintage year capital contributed distributed 1999 2002 report pdf & Oregon quarterly PDFs (rejected) \\
+7 Dec 19:46 & California Government Code 7928.710 alternative investments public records disclosure ``cash distributions received'' fiscal year-end contributions net internal rate of return since inception text & California disclosure rule (law table) \\
+7 Dec 19:46 & Washington State Investment Board public records request private equity RCW 42.56.270 ``state investment board'' any person may request out-of-state requester & WSIB request rules; request sent by email \\
+7 Dec 19:46 & Minnesota Statutes 11A.24 subdivision 6 State Board of Investment public data venture capital ``cash distributions'' commitment market value internal rate of return each investment & Minnesota disclosure rule (law table) \\
+7 Dec 19:47 & \emph{helper read:} \path{https://california.public.law/codes/government_code_section_7928.710} & California disclosure rule (law table) \\
+7 Dec 19:47 & \emph{helper read:} \path{https://www.sib.wa.gov/docs/info/records_request_info.pdf} & WSIB: any person may ask; email accepted \\
+7 Dec 19:47 & \emph{helper read:} \path{https://www.sib.wa.gov/docs/policies/2_00_250.pdf} & WSIB records policy \\
+7 Dec 19:47 & \emph{helper read:} \path{https://www.sos.wa.gov/sites/default/files/2025-06/state-investment-board-records-retention-schedule.docx} & WSIB retention periods \\
+7 Dec 19:54 & RCW 42.56.080 ``Agencies shall not distinguish among persons requesting records'' identifiable records text & Washington: no distinction among requesters \\
+7 Dec 19:54 & California Public Records Act who may request ``any person'' non-resident non-citizen Connell v. Superior Court 1997 ``member of the public'' Government Code 7920.515 & California: any person may ask \\
+7 Dec 19:54 & Pennsylvania Right-to-Know Law requester definition ``legal resident of the United States'' Minnesota Government Data Practices Act any person request no citizenship requirement & Pennsylvania: US residents only; Minnesota: any person \\
+\multicolumn{3}{@{}l}{\textbf{Round 4: registry sweep: early fund tables}} \\
+10 Dec 12:15 & Massachusetts PRIM private equity ``limited partnership'' annual report 1996 venture capital fund paid-in distributions & SEC filings of other partnerships (not PRIM) \\
+10 Dec 12:15 & Michigan State Treasurer retirement systems annual report alternative investments venture capital partnerships list 1990s & nothing usable (Michigan) \\
+10 Dec 12:15 & Iowa Public Employees Retirement System private equity portfolio fund list contributions distributions historical & IPERS reports (registry row) \\
+10 Dec 12:15 & Kansas KPERS venture capital program 1980s 1990s direct placements partnerships annual report & archived publicplansdata.org reports (first hit); Kansas rejected \\
+10 Dec 12:15 & New York State Common Retirement Fund private equity partnerships list paid-in distributions annual report historical & New York Comptroller fund reports (recent only) \\
+10 Dec 12:15 & PSERS Pennsylvania private equity partnerships schedule contributions distributions comprehensive annual financial report 1999 & publicplansdata.org copies of SERS and PSERS reports \\
+10 Dec 12:28 & PRIM Massachusetts venture capital fund returns released 2002 2003 Menlo Ventures Invexco IRR list public records & press only \\
+10 Dec 12:29 & mapension.com private equity performance report vintage year partnership capital committed contributions distributions IRR pdf & nothing usable \\
+10 Dec 12:32 & Ohio STRS annual report 1996 private equity ``venture capital'' limited partnerships commitments funded schedule & publicplansdata.org Ohio reports (totals only) \\
+10 Dec 12:32 & New York State Common Retirement Fund annual report 1999 ``alternative investments'' partnerships commitment contributed distributions & osc.state.ny.us: archived alternative-investment lists \\
+10 Dec 12:32 & University of Michigan endowment venture capital fund returns FOIA list funds commitments distributions & press only \\
+10 Dec 12:32 & Michigan Retirement Systems annual report 1999 ``alternative investments'' venture capital partnerships commitment list Bureau of Investments & nothing usable (Michigan) \\
+10 Dec 12:37 & Pennsylvania State Employees' Retirement System 1997 annual financial report pdf venture capital committed drawn distributed & publicplansdata.org SERS reports 1985-1995 \\
+\multicolumn{3}{@{}l}{\textbf{Round 5: request rules and contacts (NY, MA, IA)}} \\
+10 Dec 18:16 & New York FOIL Public Officers Law 89 ``any person'' request records non-resident & New York: any person may ask (law table) \\
+10 Dec 18:17 & Office of the State Comptroller New York FOIL request records access officer submit online & New York request address \\
+10 Dec 18:18 & Massachusetts PRIM 2004 venture capital fund returns disclosed Boston Globe internal rate of return each fund & press only \\
+10 Dec 18:18 & ``Pension Reserves Investment Management'' venture capital partnerships IRR disclosure 2004 ``103'' funds 1986 & PRIM annual report FY2005 (totals) \\
+10 Dec 18:19 & mapension.com private equity performance by partnership vintage year IRR multiple quarterly report PDF & nothing usable \\
+10 Dec 18:20 & Massachusetts public records law alternative investment exemption pension private equity fund information G.L. c. 4 section 7(26) & Massachusetts exemption (26)(n) text \\
+10 Dec 18:22 & \emph{read:} \path{https://malegislature.gov/Laws/GeneralLaws/PartI/TitleX/Chapter66/Section10} & Massachusetts: any person may ask; 10 business days \\
+10 Dec 18:23 & \emph{read:} \path{https://www.sec.state.ma.us/divisions/public-records/download/guide.pdf} & Massachusetts guide \\
+10 Dec 18:24 & IPERS Iowa annual report private equity partnerships list vintage commitment Pathway ``IPERS'' ACFR 2004 OR 2003 OR 2002 & IPERS annual reports (no fund lists found) \\
+10 Dec 18:24 & IPERS private equity portfolio partnership listing ``vintage year'' ``IRR'' fund name ipers.org investment board & nothing usable \\
+10 Dec 18:26 & publications.iowa.gov IPERS comprehensive annual financial report 1998 OR 1997 OR 1996 OR 2000 OR 2001 Iowa Public Employees Retirement System & Iowa publications catalogue \\
+10 Dec 18:26 & \emph{read:} \path{https://publications.iowa.gov/14803/} & Iowa publications catalogue page (not usable) \\
+10 Dec 18:34 & PRIM Massachusetts Pension Reserves Investment Management Board public records request records access officer email & PRIM records officer address; request sent \\
+10 Dec 18:34 & IPERS public records request Iowa Public Employees' Retirement System how to request records email & Iowa rules; request sent on the state portal \\
+\multicolumn{3}{@{}l}{\textbf{Round 6: IPERS portal}} \\
+15 Dec 15:47 & \emph{read:} \path{https://iowaopenrecords.nextrequest.com/requests/26-5797} & bot check: not passed; read in the author's own browser \\
+\bottomrule
+\end{longtable}}
+
+
 \section{Where everything is}
 \begin{longtable}{@{}p{6.6cm}p{8.3cm}@{}}
 \toprule
@@ -1080,6 +1466,9 @@ Path & Content \\
 \midrule
 \endhead
 \file{r_project/empirical/public/sources/README.md} & Running log of every source checked (the detailed version of this record) \\
+\file{r_project/empirical/public/sources/foia_record/file_manifest.csv} & One row per downloaded or received file: addresses, date, size, SHA-256 (Section~\ref{sec:collection}) \\
+\file{r_project/empirical/public/sources/foia_record/build_file_manifest.py} & Rebuilds the manifest from the library table, folder manifests and the files on disk \\
+\file{r_project/empirical/public/sources/foia_record/search_log.csv} & Every web search and page read of the work, with what it led to (Appendix~\ref{app:searchlog}) \\
 \file{r_project/empirical/public/sources/search_report_2026-12-07.md} & Second search report, with page-level links \\
 \file{r_project/empirical/public/sources/sample_files_2026-12-07.csv} & URL, date and table page of its 94 sample files \\
 \file{r_project/empirical/public/wsib/README.md} & WSIB pipeline, checks and results \\

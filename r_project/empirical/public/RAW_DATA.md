@@ -14,6 +14,8 @@ borrowers. Share links, scripts and aggregate results instead.
 | `fund_library/data/` (repo root, not in this folder) | WSIB quarterly reports 4Q95–4Q02, received by records request and not online; PSERS and CalPERS reports; built tables | [`fund_library/README.md`](../../../fund_library/README.md) |
 | `pe_foia_scout` | Sample files from the source search (CalPERS, CalSTRS, LACERS, UC, SEC and others); `fetch_vc_public.py` and the UC final values use some of them | [`sources/README.md`](sources/README.md) |
 
+Every private equity file above (and in `fund_library/data/`) is listed with its address, download date and SHA-256 in [`sources/foia_record/file_manifest.csv`](sources/foia_record/file_manifest.csv).
+
 ## Loans, insurance, real assets
 
 | Folder | Asset class and coverage | Units and cohorts | Cash flows and gaps | Source |
