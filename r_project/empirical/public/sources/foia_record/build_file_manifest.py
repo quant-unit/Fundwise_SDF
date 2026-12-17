@@ -51,6 +51,7 @@ SKIP_SUFFIX = {".md", ".part"}
 REQ_WSIB = "records request PRR 26-161 to WSIB (Box link of 2026-12-11)"
 REQ_IPERS = "records request 26-5797 to IPERS (portal, 2026-12-15)"
 REQ_PRIM = "records request to Massachusetts PRIM (letter of 2026-12-16)"
+REQ_NY = "FOIL request 2026-1289 to the New York State Comptroller (letter of 2026-12-17)"
 
 # path relative to the repo -> (as_of, original_url, archive_url, group, note)
 KNOWN = {
@@ -59,6 +60,7 @@ KNOWN = {
     "fund_library/data/requests/wsib/PRR 26-161-selected-2.zip": ("", REQ_WSIB, "", "request", "zip of 4Q95-4Q02 quarterly reports, part 2"),
     "fund_library/data/requests/ipers/IPERS PMP Commitment Summary 2013-current.xlsx": ("", REQ_IPERS, "", "request", "paid-in by fund and quarter from 2Q2013"),
     "fund_library/data/requests/ma_prim/2083.pdf": ("2026-12-16", REQ_PRIM, "", "request", "answer: no responsive records"),
+    "fund_library/data/requests/ny_osc/2026-1289 First By Time.pdf": ("2026-12-17", REQ_NY, "", "request", "acknowledgment; determination within twenty business days"),
     # Minnesota index page reused by fetch_vc_public.py
     f"{PUB}/vc_public/mn_index.html": ("", "https://www.msbi.us/historical%20board%20meeting%20materials", "", "index_page", "list of board packets 1984-2017; copy of the scout's hist.html"),
     # Registry sweep of 2026-12-10: Massachusetts PRIM and New York State reports
@@ -164,7 +166,7 @@ def source_of(path: str) -> str:
     if "/ppd/" in p:  # sweep files are named STATE_PLAN_KIND_YEAR_ID.pdf
         return Path(p).name.split("_")[1].replace("-", "_")
     for key, src in [("/calpers", "calpers"), ("/calstrs", "calstrs"), ("/lacers", "lacers"), ("/ma_prim", "ma_prim"),
-                     ("/nys_common", "nys_common"), ("/ipers", "ipers"), ("/pa_psers", "pa_psers"), ("psers", "pa_psers"),
+                     ("/nys_common", "nys_common"), ("/ny_osc", "nys_common"), ("/ipers", "ipers"), ("/pa_psers", "pa_psers"), ("psers", "pa_psers"),
                      ("/pa_sers", "pa_sers"), ("sers_", "pa_sers"), ("/wsib", "wsib"), ("wsib_pe", "wsib"),
                      ("/mn/", "mn_sbi"), ("vc_public/raw/mn_", "mn_sbi"), ("mn_index", "mn_sbi"), ("/uc", "uc_regents"),
                      ("/utimco", "utimco"), ("/uk_prelude", "uk_prelude"), ("/uk_quester", "uk_quester"),
