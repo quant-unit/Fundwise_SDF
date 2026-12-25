@@ -52,6 +52,7 @@ REQ_WSIB = "records request PRR 26-161 to WSIB (Box link of 2026-12-11)"
 REQ_IPERS = "records request 26-5797 to IPERS (portal, 2026-12-15)"
 REQ_PRIM = "records request to Massachusetts PRIM (letter of 2026-12-16)"
 REQ_NY = "FOIL request 2026-1289 to the New York State Comptroller (letter of 2026-12-17)"
+REQ_NY2 = "FOIL request 2026-1289 to the New York State Comptroller (delivery of 2026-12-23)"
 
 # path relative to the repo -> (as_of, original_url, archive_url, group, note)
 KNOWN = {
@@ -61,6 +62,10 @@ KNOWN = {
     "fund_library/data/requests/ipers/IPERS PMP Commitment Summary 2013-current.xlsx": ("", REQ_IPERS, "", "request", "paid-in by fund and quarter from 2Q2013"),
     "fund_library/data/requests/ma_prim/2083.pdf": ("2026-12-16", REQ_PRIM, "", "request", "answer: no responsive records"),
     "fund_library/data/requests/ny_osc/2026-1289 First By Time.pdf": ("2026-12-17", REQ_NY, "", "request", "acknowledgment; determination within twenty business days"),
+    "fund_library/data/requests/ny_osc/2026-1289 Response.pdf": ("2026-12-23", REQ_NY2, "", "request", "determination: supplements 1995-2003 delivered, nothing withheld by name"),
+    **{f"fund_library/data/raw/nys_common/{y} Supplement.pdf":
+       (f"{y}-03-31", REQ_NY2, "", "request", "Supplement to the Annual Report; " + ("list of partnerships left out in print (web version only)" if y == 2003 else "image scan with the list of partnerships"))
+       for y in range(1995, 2004)},
     # Minnesota index page reused by fetch_vc_public.py
     f"{PUB}/vc_public/mn_index.html": ("", "https://www.msbi.us/historical%20board%20meeting%20materials", "", "index_page", "list of board packets 1984-2017; copy of the scout's hist.html"),
     # Registry sweep of 2026-12-10: Massachusetts PRIM and New York State reports

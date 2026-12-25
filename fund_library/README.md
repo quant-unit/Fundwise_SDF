@@ -35,12 +35,13 @@ python3 -m fund_library all
 | `fetch calpers` | Lists Internet Archive captures of the CalPERS fund table and downloads one per quarter, then probes gaps (about 5 minutes) | `data/raw/calpers/` |
 | `fetch pa_sers` | Downloads the four SERS annual reports 1992-1995 (archive copies of publicplansdata.org files) | `data/raw/pa_sers/` |
 | `fetch pa_psers` | Downloads the archived PSERS quarterly fund reports 2013-12 to 2023-09 (48 files, about 10 minutes); a rerun fetches only what is missing | `data/raw/pa_psers/` |
+| `fetch nys_common` | Downloads New York's Asset Listings 2004-2026 and the 2003 web supplement (24 files, 40 MB, archive copies); a rerun fetches only what is missing. The supplements 1995-2002 came by records request | `data/raw/nys_common/asset_listings/` |
 | `fetch wsib_early` | Unpacks the WSIB reports 4Q95-4Q02 from the zip files in `data/requests/wsib/` (received by records request, not online) | `data/raw/wsib/` |
 | `ingest` | Runs every adapter | `observations`, `documents` |
 | `check` | Accounting checks; flags only, changes nothing | `checks` |
 | `link` | Builds positions, links them into funds, lists doubtful links | `positions`, `funds`, `link_candidates` |
 | `build` | Amounts per dollar committed, agreement between investors, combined fund panel | `per_dollar`, `agreement`, `fund_panel` |
-| `all` | `ingest`, `check`, `link`, `build` (about 90 seconds; the first run on a new machine also recognises all scans) | |
+| `all` | `ingest`, `check`, `link`, `build` (about 100 seconds; the first run on a new machine also recognises all scans) | |
 | `status` | Counts per source and per strategy | |
 | `targets` | Checks `registry/targets.csv` and prints status by priority and the unchecked priority-A investors | |
 
@@ -84,6 +85,14 @@ adapters (`adapters/legacy.py`) read the parser outputs in place. The WSIB
 reports of 1995-2002 came later, by records request: `adapters/wsib_early.py`,
 same `source_id` and position keys.
 
+New York State (`source_id` `nys_common`) needs two files: `adapters/nys_listings.py`
+downloads the yearly asset listings and reads those with a text layer;
+`adapters/nys_crf.py` reads the scans (1995-2002, 2005-2007), follows each
+partnership across renames and returns all 32 lists. Both have a `check()` against
+the printed totals. The state's lists hold misprints, mostly rows shifted or
+swapped between sister funds; `out_of_line()` flags rows that contradict the years
+before and after. Findings: `r_project/empirical/public/sources/README.md`, section 8.
+
 ## Tables
 
 `observations`: obs_id, source_id, doc_id, page, as_of, position_key, name
@@ -97,7 +106,7 @@ one document.
 
 `checks`: obs_id, check, severity (error, warn, info), detail. Observations
 with an error (negative paid-in, amounts above 20 billion dollars, WSIB's
-September 2002 report on another basis) stay in
+September 2002 report on another basis, New York rows flagged `out_of_line`) stay in
 `observations` but are left out of the panels, and so do a stake's reports
 from a sale on (`stake_sale`: commitment below 90% of the last report and
 set to zero, or cash out up by 15% of the old commitment within two
@@ -142,7 +151,10 @@ first or after its last report. Columns pic, dic, nic per dollar committed.
 3. Register it in `adapters()` in `__main__.py`, run `all`, and review
    `checks`, `link_candidates` and `agreement`.
 
-## State on 2026-12-12
+## State on 2026-12-24
+
+Seven investors, 67,748 observations, 3,582 stakes, 2,856 funds (435 held by two or
+more investors), 307 documents.
 
 See the section "Fund library" in
 `r_project/empirical/public/sources/README.md` for counts and findings.

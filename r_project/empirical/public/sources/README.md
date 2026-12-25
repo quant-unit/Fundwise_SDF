@@ -11,8 +11,8 @@ State: 2026-12-16. **Add new findings here**, with date, URL and what you saw in
 | [`../venture/wsib_venture_test.md`](../venture/wsib_venture_test.md) | The test repeated on 2026-12-12 with WSIB's reports of 1995–2002: plan, results, checks |
 | [`search_report_2026-12-07.md`](search_report_2026-12-07.md) | Full report of the second search (another AI), with page-level links and dead ends |
 | [`sample_files_2026-12-07.csv`](sample_files_2026-12-07.csv) | URL, report date and table page of the sample files of that search |
-| [`foia_record/foia_record.pdf`](foia_record/foia_record.pdf) | Full record of the search and the records requests to 2026-12-16 (LaTeX source and redacted screenshots in the same folder): online collection, request and answer texts, portal timeline, summary statistics of the fund library and the IPERS file. Holds no contact details or staff names; keep it that way |
-| [`foia_record/file_manifest.csv`](foia_record/file_manifest.csv) | One row per downloaded or received file (472 files, 1.41 GB, on the author's machine): original address, Internet Archive address, download date, bytes, SHA-256, real content type, identical copies. Rebuild with [`foia_record/build_file_manifest.py`](foia_record/build_file_manifest.py) from the repo root (`python3 -I ...`) after new downloads |
+| [`foia_record/foia_record.pdf`](foia_record/foia_record.pdf) | Full record of the search and the records requests to 2026-12-24 (LaTeX source and redacted screenshots in the same folder): online collection, request and answer texts, portal timeline, summary statistics of the fund library and the IPERS file. Holds no contact details or staff names; keep it that way |
+| [`foia_record/file_manifest.csv`](foia_record/file_manifest.csv) | One row per downloaded or received file (506 files, 1.63 GB, on the author's machine): original address, Internet Archive address, download date, bytes, SHA-256, real content type, identical copies. Rebuild with [`foia_record/build_file_manifest.py`](foia_record/build_file_manifest.py) from the repo root (`python3 -I ...`) after new downloads |
 | [`foia_record/search_log.csv`](foia_record/search_log.csv) | Every web search and page read of the work (66 calls, 7–15 December), with result domains and what each led to; recovered from the session transcripts on 2026-12-16 |
 | [`first_report_test.R`](first_report_test.R) | Test of how early the first report must be (needs the licensed Preqin file) |
 | [`ocr_pdf.swift`](ocr_pdf.swift) | Text recognition for scanned PDFs (macOS, nothing to install) |
@@ -34,6 +34,7 @@ Raw samples are in `empirical/data_in/public_datasets/pe_foia_scout/` (git-ignor
 - **Massachusetts PRIM answered, 2026-12-16: no records.** One-page letter: "there are no records responsive to your request in PRIM's custody and control", neither the 2004 release on the 103 venture funds of 1986–1998 nor any per-partnership figures for commitments of 1986–1998. No exemption cited, no fee. Details in section 8.
 - **WSIB answered the follow-up, by 2026-12-20.** Treated as a new request; update or first installment on or before 2027-01-08. "These records" and "installment" suggest something was found, but no question is answered yet. The switch of the main paper to public data stays on hold until then. Details in section 4.
 - **New York acknowledged, 2026-12-17.** One-page letter from the Comptroller's Records Access Officer on the fifth business day: the request is FOIL Request #2026-1289, staff were asked to gather the records "to the extent that it is kept or held by this agency", and the Office will write within twenty business days with its determination or a date for it (about 2027-01-19, skipping the holidays of 25 December, 1 January and 18 January). No determination, fee or exemption yet. Letter in `fund_library/data/requests/ny_osc/` (git-ignored); redacted copy in the [FOIA record](foia_record/foia_record.pdf), section on New York.
+- **New York is in the fund library, 1995–2026 (2026-12-24).** The Comptroller answered on 2026-12-23 with nine annual supplements (1995–2003); the asset listings 2004–2026 and the 2003 web supplement were then downloaded from the Internet Archive. Together: 32 yearly lists, 8,301 rows, **848 partnerships**, 715 of them with contributions within one year of inception, 249 of these finished or nearly so. 597 partnerships are held by no other investor in the library. Printed totals match; 102 rows that the state itself misprinted are flagged and left out of the panels. No IRR, flows known to the year only, strategy printed only up to 2004. No beta estimated yet. Details in section 8, "New York answer".
 - **Review of the pilot, same day as the pilot.** Verdict confirmed after correcting misprinted SERS rows and renamed funds (all figures are from the corrected run, 77 funds in 1997–2005). Preqin fails Gate 2 on the same vintages too, so the limit is the sample, not only SERS. **Recommendation: keep Preqin for venture and stop searching for more websites.** If a public venture sample is still wanted, ask for the old cash flows (section 4).
 
 Linked pilot records by first funding year, **usable venture / all found**. The Minnesota table can include buyout and other strategies. Counts and exclusions for every vintage are in the [pilot outputs](../../../results/figures_public_vc/fund_counts.csv).
@@ -161,7 +162,7 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 
 **Follow-up sent on 2026-12-12** (by the author, by email): dated flows per fund, reports before 4Q95, the standard exhibit for September 2002, and which exemption applies if records with flows were withheld. **WSIB answered (date not in the paste; passed on 2026-12-20):** it treats the follow-up as a new request, is "still working with appropriate staff to compile and review these records", and will send "an update or installment on or before Friday, January 8, 2027". Nothing answered yet. Texts, with the sent follow-up's header: `fund_library/data/requests/wsib/` (git-ignored).
 
-**Requests sent on 2026-12-10** (by the author): New York State Comptroller (partnership listings as of March 31, 1995–2004), Massachusetts PRIM (the 2004 release on 103 venture funds of 1986–1998 and yearly flows per partnership), Iowa IPERS (yearly flows per partnership committed 1985–1996). Details and due dates in section 8. Answers so far: IPERS 2026-12-15 (paid-in from 2013 only), PRIM 2026-12-16 (no records); New York acknowledged 2026-12-17 (FOIL Request #2026-1289, determination or a date due by about 2027-01-19).
+**Requests sent on 2026-12-10** (by the author): New York State Comptroller (partnership listings as of March 31, 1995–2004), Massachusetts PRIM (the 2004 release on 103 venture funds of 1986–1998 and yearly flows per partnership), Iowa IPERS (yearly flows per partnership committed 1985–1996). Details and due dates in section 8. Answers so far: IPERS 2026-12-15 (paid-in from 2013 only), PRIM 2026-12-16 (no records); New York 2026-12-23 (FOIL Request #2026-1289: supplements 1995–2003, results in section 8).
 
 **Why ask for the old cash flows.** WSIB's June 2026 report still lists 30 of its 31 venture funds from 1981–1996, so the flows behind their IRRs may still be on file.
 - **WSIB:** request by email, no form needed, answer within five business days ([rules](https://www.sib.wa.gov/docs/info/records_request_info.pdf)). It must release existing records but does not have to create new ones, and it can withhold data that would harm the fund or the manager ([policy](https://www.sib.wa.gov/docs/policies/2_00_250.pdf)). Paper files and consultant reports may be destroyed after six years ([schedule](https://www.sos.wa.gov/sites/default/files/2025-06/state-investment-board-records-retention-schedule.docx)), so ask for an export from the system that computes the IRRs.
@@ -201,6 +202,23 @@ Trial with SERS funds before 1997 added to the pilot: 29 funds, vintages 1984–
 ## 7. Fund library (from 2026-12-10)
 
 All sources are loaded into one Python library at the repo root, [`fund_library/`](../../../../fund_library/README.md): one table of investor reports with the document behind each number, accounting checks, and links that put the stakes of different investors in the same fund together. Run `python3 -m fund_library all` from the repo root (about 90 seconds, most of it for the WSIB scans). Raw files and built tables are in `fund_library/data/` (git-ignored); hand-checked links are in `fund_library/curation/`.
+
+### Content on 2026-12-24 (after New York)
+
+| Source | Reports | Stakes | Dates | First | Last |
+|---|---:|---:|---:|---|---|
+| WSIB | 28,466 | 486 | 112 | 1992-06 | 2026-06 |
+| CalPERS | 16,944 | 993 | 56 | 2003-09 | 2025-09 |
+| PSERS | 10,039 | 411 | 38 | 2013-12 | 2023-09 |
+| **New York State (new)** | 8,301 | 848 | 32 | 1995-03 | 2026-03 |
+| Pennsylvania SERS | 2,094 | 211 | 23 | 1992-12 | 2017-09 |
+| Minnesota SBI | 1,718 | 480 | 27 | 1991-09 | 2017-09 |
+| UC Regents | 186 | 153 | 3 | 2003-03 | 2015-06 |
+| Total | 67,748 | 3,582 | | | |
+
+3,582 stakes form 2,856 funds: 319 held by two investors, 88 by three, 28 by four or five. By strategy: 541 buyout, 422 venture, 84 growth, 64 special situations, 61 distressed, 1,528 without a label (CalPERS, Minnesota and New York's lists after 2004 print none). Same fund, same date: 6,291 DPI pairs, median gap 0.008, 62% within 0.02. The table below is the state before New York; its 492 WSIB stakes count six keys of renamed stakes that are now merged (486).
+
+Venture funds by vintage now (funds / first report within two years / held by 2+ investors): 1985–89 32/0/4, 1990–94 26/15/8, 1995–96 14/9/5, 1997–99 45/38/6, 2000–02 58/53/16, 2003–05 37/29/10, 2006–10 41/33/12. New York helps most for 2000–02 and hardly before 1997.
 
 ### Content on 2026-12-12 (after the WSIB reports of 1995–2002)
 
@@ -316,7 +334,7 @@ Full account: `foia_record.pdf`, section "How the files were collected", with th
 
 ### Next steps for the library
 
-0. Done 2026-12-12: venture test repeated with WSIB's reports ([results](../venture/wsib_venture_test.md)). What would help most now: more venture funds of vintages 1985–1996 with regular reports (the open requests to New York and Massachusetts), not more funds after 1996.
+0. Done 2026-12-12: venture test repeated with WSIB's reports ([results](../venture/wsib_venture_test.md)). What would help most now: more venture funds of vintages 1985–1996 with regular reports, not more funds after 1996. New York's answer of 2026-12-23 adds few of them: 15 venture partnerships begun by 1996, first seen with flows in March 1996, without IRRs (section 8).
 1. Find and fetch the 2012–2015 CalPERS table (address above) and the fund-of-funds pages.
 2. Review the 95 candidate links (Minnesota scan splits; PSERS parallel vehicles such as Bridgepoint Europe III A vs CalPERS's III 'D').
 3. Add Oregon (quarterly PDFs 2021–2026 keep finished funds at zero NAV) and the remaining UC dates (about 30).
@@ -335,7 +353,7 @@ Priority A: helps the venture funds of 1985–1996 directly, either with per-fun
 - **Archive of old annual reports.** publicplansdata.org no longer serves its report PDFs (404), but the Internet Archive kept about 5,800 of them (captured 2022): `https://web.archive.org/web/2022/https://publicplansdata.org/reports/<ST>_<PLAN>_CAFR_<YYYY>_<id>.pdf`. Annual reports before 2001 are there only for Illinois (SERS, SURS, TRS, IMRF), Ohio (PERS, Police & Fire, SERS, STRS) and Pennsylvania (SERS, PSERS, Municipal); all other plans start in 2001. Many are image scans.
 - **Pennsylvania SERS, 1992–1995: per-fund venture tables.** Each annual report has the table "Venture Capital Committed, Drawn and Distributed": first funding date, commitment, drawn and distributions per partnership (20 rows in 1992, 23 in 1993 and 1994, 28 in 1995; PDF pages 23, 16, 29 and 33). From 1993 the same table covers the alternative investments (buyout). The 1995 asset list also values each partnership (estimates, PDF p. 18). Before 1992 there are only totals and manager lists (1987 with a value per partnership, apparently at cost). The 1996–1998 reports are neither in the archive nor on the SERS site. OCR traps: "TDH-11" is TDH-II, "PIA Fund" is the P/A Fund. "CEO Venture Fund-S" ($1m, 1987) is **not** shown to be PSERS's "CEO Venture Fund I" (DPI 1.26 in SERS 2004 vs 1.10 final in PSERS; corrected 2026-12-10). Loaded on 2026-12-10 (section 7).
 - **PSERS: final results of 36 funds of vintages 1985–1996.** The archived report "PSERS PE VC PD Data as of 12/31/2013" lists about 210 partnerships with vintage, commitment, contributions, distributions, value, IRR and multiple, finished funds included: 36 of vintages 1985–1996, 22 of them venture. Eleven are in the SERS tables and now linked (section 7: APA/Fostin I, CEO II, Edison III, Genesis Seed, Grotech IV, Keystone IV, Landmark Equity IV and V, NEPA I and II, P/A Fund), so SERS gives the early path and PSERS the end. The archive has 38 quarterly reports from 2013-12 to 2023-09 (no 2015-06 or 2021-06), plus 10 private credit schedules from 2021-03, all loaded; the PSERS site returns a web page instead of the PDF to scripts. The PSERS annual reports of 1990, 1995 and 1999 list advisors and totals only. Pennsylvania answers requests only from US residents.
-- **New York State Common Retirement Fund: partnership lists from 2005.** Archived scans "Alternative Investment Assets as of March 31" (2005 and 2006; the 2003 list is linked from the archived page but was not captured) give inception date, contributions, distributions, remaining value and total value per partnership, no commitment. The 2005 list has about 160 partnerships, 37 begun 1985–1996: mostly buyout (KKR 1987 and 1996, Warburg Pincus, Kelso, Blackstone, Hellman & Friedman), venture Menlo VI, Healthcare Ventures II and III, Warburg Pincus Ventures, TA/Advent VIII. New York's FOIL is open to any person (verified 2026-12-10 in the statute, section 4), so a request for the same list as of March 1995–2004 is the most promising new request. It goes to the Comptroller's records access officer (foil@osc.ny.gov, [2 NYCRR 110.3](https://www.law.cornell.edu/regulations/new-york/2-NYCRR-110.3)); copies cost 25 cents a page. Risks: the exception for commercial information whose release would cause substantial competitive injury (§ 87(2)(d)), and lists from 1995–2004 may no longer be kept. KKR caveat from section 7 applies.
+- **New York State Common Retirement Fund: partnership lists from 2005.** Archived scans "Alternative Investment Assets as of March 31" (2005 and 2006; the 2003 list is linked from the archived page but was not captured) give inception date, contributions, distributions, remaining value and total value per partnership, no commitment. The 2005 list has about 160 partnerships, 37 begun 1985–1996: mostly buyout (KKR 1987 and 1996, Warburg Pincus, Kelso, Blackstone, Hellman & Friedman), venture Menlo VI, Healthcare Ventures II and III, Warburg Pincus Ventures, TA/Advent VIII. New York's FOIL is open to any person (verified 2026-12-10 in the statute, section 4), so a request for the same list as of March 1995–2004 is the most promising new request. It goes to the Comptroller's records access officer (foil@osc.ny.gov, [2 NYCRR 110.3](https://www.law.cornell.edu/regulations/new-york/2-NYCRR-110.3)); copies cost 25 cents a page. Risks: the exception for commercial information whose release would cause substantial competitive injury (§ 87(2)(d)), and lists from 1995–2004 may no longer be kept. KKR caveat from section 7 applies. **Update 2026-12-24:** all lists 1995–2026 read and loaded ("New York answer" below).
 - **Downgraded:** Ohio PERS (private equity $24.5m in June 2003, a program still being built); Kansas (direct placements in the 1980s, fund commitments from vintage 1997; press only, not checked in files). Illinois TRS, SURS and SERS and Ohio STRS, SERS and Police & Fire: their 1990s annual reports show totals and manager names only, so only a request could give per-fund history (Ohio Police & Fire names five venture partnerships in 1995).
 - **Still unchecked, priority A:** Michigan (no per-fund file before 2006 in the archive of michigan.gov/treasury), University of Michigan (a 2023 records release showed commitments only; check Michigan's law shielding venture data first).
 
@@ -343,7 +361,7 @@ Priority A: helps the venture funds of 1985–1996 directly, either with per-fun
 
 - **Iowa (IPERS): nothing per fund online; a request is open to anyone.** The FY1999 and FY2001 annual reports (archived copies of the State Library's PDFs) give totals only: private equity/debt since 1986, $1.34bn committed to 67 partnerships by June 1999 and $2.27bn to 104 by June 2001, IRR since inception 16.3% (June 1999), managed by Pathway and Warburg Pincus. No partnership list. FY2000, 2002 and 2003 were not opened (the archive refused the lookups; publications.iowa.gov refuses access from here). Iowa Code § 22.2 gives "every person" the right to copy public records, but [§ 97B.17(2)(e)](https://www.legis.iowa.gov/docs/code/97B.17.pdf) takes IPERS records with "financial or commercial information that relates to the investment of retirement system funds" out of public access if disclosure "could result in a loss" to IPERS or to the provider. A request should argue that funds of 1986–1996 are long finished. Requests go through Iowa's portal (iowaopenrecords.nextrequest.com). Status `to_request`, weaker than Massachusetts.
 - **Massachusetts (PRIM): nothing per fund online; a request is open to anyone.** The 2004 release on PRIM's 103 venture funds of 1986–1998 is known only from the press (PlanSponsor, 2004). PRIT's annual reports (FY2005, FY2012) list managers without figures, and the archived PRIM website of 2003–2007 has no per-fund page. The Secretary of the Commonwealth's guide (2022) accepts "any person or entity" and lists no exemption for investment data. Status `to_request`: ask for the 2004 release and yearly paid-in and distributions per fund. **Requested 2026-12-10; answered 2026-12-16: no responsive records** (section 8, "PRIM answer"); status now `rejected`.
-- **New York:** FOIL open to any person, verified in the statute (section 4). The request for the March 1995–2004 lists is ready to draft.
+- **New York:** FOIL open to any person, verified in the statute (section 4). The request for the March 1995–2004 lists is ready to draft. **Requested 2026-12-10; answered 2026-12-23** ("New York answer" below); loaded 2026-12-24, status `in_library`.
 - New registry status `to_request`: checked, nothing per fund online, but a request we may file could give it.
 
 Downloaded files are in `fund_library/data/raw/ppd/`, `raw/pa_psers/`, `raw/nys_common/` and `raw/ma_prim/` (git-ignored).
@@ -386,9 +404,105 @@ PRIM's records access officer sent a short email with a one-page letter dated De
 
 **Possible next step (the author decides):** ask the records access officer whether records were disposed of under a retention schedule, and which is the oldest per-partnership private equity performance report PRIM still holds. If that report still lists funds of 1986–1998 with cumulative figures, it would give final multiples, not timing.
 
+### New York answer, 2026-12-23 (FOIL Request #2026-1289)
+
+**The answer.** One-page letter, nine business days after the request, plus an email with a Google Drive link (open two weeks; everything is saved). From 2004 on, the letter points to the annual report and its Asset Listing, which report "at the fund level". Before 2004 "the data you seek was published in the Supplement to the Annual Report each year"; the supplements of 1995–2003 were sent. For years with fewer fields: "we have no further data responsive to your request". No fee, no exemption cited. Commitments per partnership, the optional wish, were not mentioned. Files: `fund_library/data/raw/nys_common/<year> Supplement.pdf` (1,126 scanned pages, 182 MB) and `fund_library/data/requests/ny_osc/` (both git-ignored); letter text and redacted image in the [FOIA record](foia_record/foia_record.pdf).
+
+**What the lists hold** (as of 31 March, $ millions; committed capital only as a total by category):
+
+| Year | Rows | Committed | Contributed | Distributed | Value | Fields per partnership |
+|---|---:|---:|---:|---:|---:|---|
+| 1995 | 45 | 2,614 | 1,885 | | | market value only |
+| 1996 | 50 | 3,037 | 2,111 | 1,510 | 2,008 | contributed, value, total value |
+| 1997 | 61 | 3,916 | 2,444 | 2,406 | 2,087 | same |
+| 1998 | 72 | 5,424 | 2,778 | 2,941 | 2,640 | same |
+| 1999 | 89 | 7,780 | 3,501 | 3,445 | 3,109 | same |
+| 2000 | 115 | 10,711 | 6,096 | 4,632 | 6,109 | same |
+| 2001 | 141 | 13,729 | 7,778 | 5,756 | 6,892 | start month, contributed, distributed, value, total |
+| 2002 | 156 | 15,850 | 8,754 | 5,844 | 6,480 | same |
+| 2003 | 162 | 16,637 | 10,024 | 6,557 | 6,396 | **list left out in print**, totals only |
+| 2005 | 164 | | 12,201 | 9,316 | 8,064 | same as 2002, start day (found online 2026-12-10) |
+| 2006 | 182 | | 14,682 | 11,637 | 9,747 | same |
+
+Distributions of 1996–2000 are total value minus market value, as defined in print. March 2004 was asked for but not sent.
+
+**Reader:** [`fund_library/adapters/nys_crf.py`](../../../../fund_library/adapters/nys_crf.py). It reads the scans, links partnerships across renames and, with [`nys_listings.py`](../../../../fund_library/adapters/nys_listings.py), returns all 32 lists; part of the library build since 2026-12-24. Checks of the first ten lists:
+- All 111 printed column totals of 1995–2002 matched within $2; row counts equal the printed summary in 1996–2002 (1995: 45 rows, summary says 47).
+- Distributions plus value equal total value in 642 of 643 rows of 2001–2006. Exception: a misprint, Colony Investors III in 2002 ($629,511).
+- Six cells corrected from the page image. Three misprints of 1996 corrected by comparison with 1997: total values of two Equitable funds swapped, Hellman & Friedman III printed as a second "II".
+- Contributions fall in 18 of 795 yearly steps, distributions in 6 (by more than $60,000); 8 and 6 of these between 2000 and 2001, when the layout changed.
+- Against WSIB and CalPERS at the same date, without KKR (185 pairs, 76 funds): median DPI gap 0.001, 71% within 0.02. KKR differs, as always (section 7).
+
+**Partnerships by inception:**
+
+| Inception | Buyout | Venture | Special | International | Real estate | No label | All | First flows within two years |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| no date, listed in 1995 | 6 | 4 | 3 | 0 | 0 | 0 | 13 | – |
+| 1983–1989 | 6 | 6 | 2 | 0 | 0 | 0 | 14 | 0 |
+| 1990–1994 | 8 | 3 | 6 | 0 | 0 | 0 | 17 | 5 |
+| 1995–1997 | 14 | 2 | 5 | 5 | 10 | 0 | 36 | 26 |
+| 1998–2000 | 23 | 15 | 14 | 8 | 7 | 0 | 67 | 66 |
+| 2001–2003 | 4 | 3 | 11 | 4 | 3 | 17 | 42 | 33 |
+| 2004–2006 | 0 | 0 | 0 | 0 | 0 | 45 | 45 | 45 |
+| all | 61 | 33 | 41 | 17 | 20 | 62 | 234 | 175 |
+
+The two tables above describe the first ten lists. In the library the rows of 1995 and 1996 are one lower each (one Forstmann Little fund has two rows).
+
+**Asset listings 2003–2026 (downloaded and loaded 2026-12-24).** 24 files, 40 MB, from the Internet Archive, because the live site refuses scripts (403). In `fund_library/data/raw/nys_common/asset_listings/`; addresses and captures in `adapters/nys_listings.py` and the manifest.
+- **Seven copies at the new address are cut off at exactly 1 MiB** (2005, 2006, 2007, 2010, 2012, 2015, 2017). The older address `osc.state.ny.us/retire/word_and_pdf_documents/publications/cafr/asset_listings_<YY>.pdf` has complete copies. Always check for `%%EOF`.
+- 2005–2007 are scans; all others have a text layer. The 2003 web supplement holds the list that the printed one leaves out.
+- Fields: inception date, contributions, distributions, value, total value; **commitment from 2007**. Never an IRR.
+- Categories (venture, corporate finance, special situations, international) end with 2004. After that one alphabetical private equity list, later joined by opportunistic funds, real assets and credit.
+
+Partnerships per list: 1995 44, 1996 49, 1997 61, 1998 72, 1999 89, 2000 115, 2001 141, 2002 156, 2003 139, 2004 150, 2005 164, 2006 182, 2007 189, 2008 210, 2009 220, 2010 226, 2011 234, 2012 249, 2013 256, 2014 270, 2015 289, 2016 314, 2017 318, 2018 340, 2019 367, 2020 389, 2021 416, 2022 459, 2023 496, 2024 529, 2025 575, 2026 593. On 2026-03-31: $130.2bn committed, 109.1 paid in, 82.3 distributed, 78.0 value.
+
+**Checks of the full series**
+- Text lists: 299 of 301 printed column totals matched within $5. The other two are one cause: the 2023 opportunistic total leaves out AC Side Fund III. Scans: all 124 totals within $2.
+- 2005 and 2006 read twice from different copies: 339 partnerships, no difference in any column.
+- Same fund, same date, without KKR: 892 pairs with CalPERS (median DPI gap 0.008), 1,058 with WSIB (0.006), 250 with PSERS (0.014).
+
+**Misprints in the state's own lists.** 102 of 8,301 rows contradict the years before and after; flagged `out of line` (check `out_of_line`), left out of the panels, kept in the table. Most are amounts printed in the row of a sister fund:
+- **2025 credit list (25 rows):** contributions and distributions sit two rows too low from Bridgepoint Credit Empire to ESC Sustainable Solutions, and are rotated among the Blackstone Tactical Opportunities funds.
+- 2019: HarbourVest VI and VII swapped, Performance Venture Capital I and II, EQT V and VII distributions. 2020 and 2022: PEG Pooled Corporate Finance shows the Direct fund's amounts. 2017: Fairview Ventures I shows Fairview Capital's. 2013: zero contributions for Blackstone VI, SAIF IV, Pioneer B.
+- 2007: values of the J.P. Morgan venture funds in the wrong rows; corrected in `FIXES`.
+- Printed totals of 2023 (private equity, real assets) and 2025 (credit) have commitment and paid-in swapped.
+- After the flags about 51 of 7,317 yearly steps still show contributions falling by more than 5%, 17 of them in 2012, where the lower level lasts (a restatement).
+
+**Partnerships by inception, all 32 lists.** "From the start": contributions within one year of inception. "Over": gone from the 2026 list, or value below 5% of total value.
+
+| Inception | All | From the start | of these over |
+|---|---:|---:|---:|
+| to 1989 | 14 | 0 | 0 |
+| 1990–1994 | 17 | 0 | 0 |
+| 1995–1999 | 81 | 62 | 62 |
+| 2000–2004 | 82 | 74 | 73 |
+| 2005–2009 | 96 | 79 | 67 |
+| 2010–2014 | 85 | 81 | 35 |
+| 2015–2019 | 164 | 155 | 7 |
+| 2020–2026 | 296 | 264 | 5 |
+| no date | 13 | – | – |
+| all | 848 | 715 | 249 |
+
+**Linking.** 251 partnerships are also held by another investor in the library (CalPERS 161, WSIB 115, PSERS 45, Minnesota 39, SERS 13, UC 4), 597 only by New York. Parallel vehicles (Apax IV vs IV-A, Bridgepoint, TA XII-A, Vista VII-Z, Blackstone Tactical Opportunities N vs C) are kept apart as elsewhere, in `curation/not_linked.csv` with their DPI gaps, so the 597 include some funds the library knows through a sister vehicle.
+
+**What it means.**
+- New York is the second source, next to WSIB, that follows many funds from the 1990s to 2026 with paid-in, distributions and value: yearly from 1996 (WSIB: quarterly).
+- Best for vintages 1995–2009: 215 partnerships followed from the start, 202 of them over. This is where WSIB alone is thin (1995–2002).
+- Weak points: flows known to the year, no IRR to check them, no strategy label after 2004 (of the 715, New York itself labels 23 venture and 47 corporate finance). With the labels of other investors 300 of the 848 have one: 145 buyout, 43 venture.
+- Little for old venture: 15 venture partnerships begun by 1996, 13 already running in March 1996.
+- No estimate was run.
+
+**Traps.**
+- Market values may be three months old: from 1998 to 2002 they fit WSIB's December report better than its March report (2001 and 2002: median gap in value over paid-in 0.016 and 0.012 against 0.074 and 0.033), while distributions fit March. In 2005 March fits better. Not tested for later years.
+- Start dates of the 2002 list are often months later than in 2001 and 2005. Use 2005/2006 (day), then 2001.
+- Commitments of euro funds change with the exchange rate.
+- Finished partnerships drop off the list, so the last row is often not the final value.
+- The lists also hold lines that are not partnerships (accruals, stock received, NY Business Development Corporation notes, Franklin Resources). Hedge fund lists (value only) are not loaded. Opportunistic real estate is listed in 2000–2002 only.
+- Each supplement prints fees paid per partnership or manager (PDF pages 103, 109, 128, 133, 135, 148, 135, 134, 73 for 1995–2003). Not extracted.
+
 ### Next steps for the registry
 
 1. ~~Adapters for the SERS 1992–1995 tables and the PSERS quarterly reports; link the shared Pennsylvania funds.~~ Done 2026-12-10 (section 7).
-2. New York: draft the FOIL request for the March 1995–2004 lists (the author sends it); load the 2005 and 2006 lists; check the later asset listings (2006 on).
+2. ~~New York: draft the FOIL request; load the lists.~~ Done 2026-12-24: all 32 lists 1995–2026 are in the library. **Next: repeat the buyout and venture tests with New York's funds.** The lists after 2004 name no strategy, so labels come first: 300 of the 848 partnerships have one today, from New York's early lists or from another investor (145 buyout, 43 venture); 548 have none.
 3. ~~Iowa's 1999 report and the Massachusetts 2004 release.~~ Done 2026-12-10: both need records requests (above).
-4. ~~Records requests to New York, Massachusetts PRIM and Iowa IPERS.~~ Sent by the author on 2026-12-10 (drafts in `fund_library/data/requests/`, git-ignored because they hold the sender's address); registry rows set to `requested`. Replies due: New York acknowledgment within 5 business days (2026-12-17), Massachusetts within 10 business days (about 2026-12-24), Iowa without a fixed date. **Iowa replied on 2026-12-10, portal time (2026-12-11 in Munich)** (portal message): IPERS "can provide this information from 2Q2013", nothing earlier offered. Answer drafted the same day: accept, and ask whether the 2Q2013 figures run since inception (older partnerships included) and whether earlier records exist in any other form. Save answers next to the drafts. Then the priority-B rows. **IPERS delivered on 2026-12-15** (above): commitments and paid-in from 2Q2013 only; registry row set to `partial`. **PRIM answered on 2026-12-16** (above): no responsive records; registry row set to `rejected`. **New York acknowledged on 2026-12-17** (above): FOIL Request #2026-1289; determination or a date due within twenty business days (about 2027-01-19); registry row stays `requested`.
+4. ~~Records requests to New York, Massachusetts PRIM and Iowa IPERS.~~ Sent by the author on 2026-12-10 (drafts in `fund_library/data/requests/`, git-ignored because they hold the sender's address); registry rows set to `requested`. Replies due: New York acknowledgment within 5 business days (2026-12-17), Massachusetts within 10 business days (about 2026-12-24), Iowa without a fixed date. **Iowa replied on 2026-12-10, portal time (2026-12-11 in Munich)** (portal message): IPERS "can provide this information from 2Q2013", nothing earlier offered. Answer drafted the same day: accept, and ask whether the 2Q2013 figures run since inception (older partnerships included) and whether earlier records exist in any other form. Save answers next to the drafts. Then the priority-B rows. **IPERS delivered on 2026-12-15** (above): commitments and paid-in from 2Q2013 only; registry row set to `partial`. **PRIM answered on 2026-12-16** (above): no responsive records; registry row set to `rejected`. **New York acknowledged on 2026-12-17** (above): FOIL Request #2026-1289; determination or a date due within twenty business days (about 2027-01-19). **New York answered on 2026-12-23** (above): supplements 1995–2003; registry row set to `usable`, and to `in_library` on 2026-12-24 after the listings were loaded.

@@ -49,6 +49,8 @@ def _row_checks(o: pd.DataFrame) -> list[pd.DataFrame]:
         f"an amount above {IMPLAUSIBLE:.0e} dollars (parse error)")
     add(_other_basis(o), "other_basis", "error",
         "distributions on another basis than the investor's other reports (WSIB September 2002); left out of panels")
+    add(o["flags"].fillna("").str.contains("out of line: "), "out_of_line", "error",
+        lambda h: h["flags"].str.extract("out of line: (.*)", expand=False) + "; left out of panels")
     add(o.paid_in > 1.25 * o.commitment, "paid_in_above_commitment", "warn",
         lambda h: "paid-in / commitment = " + (h.paid_in / h.commitment).round(2).astype(str))
     gap = (o.commitment - o.paid_in - o.unfunded).abs()

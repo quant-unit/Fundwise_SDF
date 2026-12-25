@@ -15,7 +15,7 @@ from .names import match_key
 from .strategy import from_flags, harmonize
 
 MAX_YEAR_GAP = 2
-SOURCE_RANK = {"wsib": 0, "calpers": 1, "pa_psers": 2, "uc_regents": 3, "pa_sers": 4, "mn_sbi": 5}  # name quality (OCR last)
+SOURCE_RANK = {"wsib": 0, "calpers": 1, "pa_psers": 2, "nys_common": 3, "uc_regents": 4, "pa_sers": 5, "mn_sbi": 6}  # name quality (OCR last)
 
 
 def positions(obs: pd.DataFrame) -> pd.DataFrame:
